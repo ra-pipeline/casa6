@@ -23,6 +23,8 @@
 #ifndef UVContSubTVI_H_
 #define UVContSubTVI_H_
 
+#include <string>
+
 #include <unordered_map>
 
 // Base class
@@ -70,7 +72,7 @@ public:
 	~UVContSubTVI();
 
 	// Report the the ViImplementation type
-	virtual String ViiType() const { return String("UVContSub( ")+getVii()->ViiType()+" )"; };
+	virtual std::string ViiType() const { return std::string("UVContSub( ")+getVii()->ViiType()+" )"; };
 
     virtual void floatData (Cube<float> & vis) const;
     virtual void visibilityObserved (Cube<Complex> & vis) const;

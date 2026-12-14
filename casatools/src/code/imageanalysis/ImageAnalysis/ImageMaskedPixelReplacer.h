@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMASKEDPIXELREPLACER_H
 #define IMAGEANALYSIS_IMAGEMASKEDPIXELREPLACER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <casacore/casa/namespace.h>
 
@@ -36,16 +38,16 @@ public:
     ImageMaskedPixelReplacer(
         const SPIIT image,
         const casacore::Record *const &region = nullptr,
-        const casacore::String& maskInp = ""
+        const std::string& maskInp = ""
     );
 
     ~ImageMaskedPixelReplacer() {}
 
     // Perform the substitution. expr is the LEL expression to use for the new pixel values.
     // If updateMask is true, the false mask values will be changed to true.
-    void replace(const casacore::String& expr, bool updateMask, bool verbose);
+    void replace(const std::string& expr, bool updateMask, bool verbose);
 
-    casacore::String getClass() const;
+    std::string getClass() const;
 
 protected:
     inline  CasacRegionManager::StokesControl _getStokesControl() const {
@@ -57,7 +59,7 @@ protected:
      }
 
 private:
-    static const casacore::String _class;
+    static const std::string _class;
 
     // This class holds a writable image object to write pixel value
     // changes to.

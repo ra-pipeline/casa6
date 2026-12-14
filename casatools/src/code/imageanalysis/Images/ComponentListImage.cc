@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# ComponentListImage.cc: defines the PagedImage class
 //# Copyright (C) 1994,1995,1996,1997,1998,1999,2000,2001,2003
@@ -45,11 +46,11 @@ using namespace casacore;
 
 namespace casa {
 
-const String ComponentListImage::IMAGE_TYPE = "ComponentListImage";
+const std::string ComponentListImage::IMAGE_TYPE = "ComponentListImage";
 
 ComponentListImage::ComponentListImage(
     const ComponentList& compList, const CoordinateSystem& csys,
-    const IPosition& shape, const String& tableName, bool doCache
+    const IPosition& shape, const std::string& tableName, bool doCache
 ) : ImageInterface<float>(RegionHandlerTable(getTable, this)),
     _cl(compList.copy()), _modifiedCL(compList.copy()),
     _cache(doCache) {
@@ -73,7 +74,7 @@ ComponentListImage::ComponentListImage(
 }
 
 ComponentListImage::ComponentListImage(
-    const String& filename, bool doCache, MaskSpecifier maskSpec
+    const std::string& filename, bool doCache, MaskSpecifier maskSpec
 ) : ImageInterface<float>(RegionHandlerTable(getTable, this)), _cl(filename, false, false),
     _modifiedCL(_cl.copy()),
     _cache(doCache) {
@@ -142,17 +143,17 @@ ComponentListImage& ComponentListImage::operator=(const ComponentListImage& othe
     return *this;
 }
 void ComponentListImage::apply(float (*)(float)) {
-    ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
+    ThrowCc("There is no general way to run " + std::string(__func__) + " on a ComponentList");
 }
 
 void ComponentListImage::apply(float (*)(const float&)) {
-    ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
+    ThrowCc("There is no general way to run " + std::string(__func__) + " on a ComponentList");
 }
 
 void ComponentListImage::apply(
     const casacore::Functional<float, float>&
 ) {
-    ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
+    ThrowCc("There is no general way to run " + std::string(__func__) + " on a ComponentList");
 }
 
 ImageInterface<float>* ComponentListImage::cloneII() const {
@@ -160,7 +161,7 @@ ImageInterface<float>* ComponentListImage::cloneII() const {
 }
 
 void ComponentListImage::copyData (const casacore::Lattice<float>&) {
-    ThrowCc("There is no general way to run " + String(__func__) + " on a ComponentList");
+    ThrowCc("There is no general way to run " + std::string(__func__) + " on a ComponentList");
 }
 
 const ComponentList& ComponentListImage::componentList() const {
@@ -245,7 +246,7 @@ void ComponentListImage::doPutSlice (
     const Array<float>&, const IPosition&, const IPosition&
 ) {
     ThrowCc(
-        "ComponentListImage::" + String(__func__)
+        "ComponentListImage::" + std::string(__func__)
         + ": pixel values cannot be modified in a ComponentListImage"
     );
 }
@@ -266,7 +267,7 @@ bool ComponentListImage::hasPixelMask() const {
     return bool(_mask);
 }
 
-String ComponentListImage::imageType() const {
+std::string ComponentListImage::imageType() const {
     return (_cl.getTable().isNull() ? "Temporary " : "Persistent ") + IMAGE_TYPE;
 }
 
@@ -286,8 +287,8 @@ bool ComponentListImage::isWritable() const {
     return false;
 }
 
-String ComponentListImage::name(bool stripPath) const {
-    const static String tempIndicator = "Temporary ComponentListImage";
+std::string ComponentListImage::name(bool stripPath) const {
+    const static std::string tempIndicator = "Temporary ComponentListImage";
     const auto& table = _cl.getTable();
     if (table.isNull()) {
         return tempIndicator;
@@ -308,14 +309,14 @@ bool ComponentListImage::ok() const {
 }
 
 LatticeBase* ComponentListImage::openCLImage(
-    const String& name, const MaskSpecifier&
+    const std::string& name, const MaskSpecifier&
 ) {
     return new ComponentListImage(name);
 }
 
 const Lattice<bool>& ComponentListImage::pixelMask() const {
     ThrowIf(
-        ! _mask, "ComponentListImage::" + String(__func__)
+        ! _mask, "ComponentListImage::" + std::string(__func__)
         + " - no mask attached"
     );
     return *_mask;
@@ -328,7 +329,7 @@ void ComponentListImage::registerOpenFunction() {
 }
 
 void ComponentListImage::removeRegion(
-    const String& name, RegionHandler::GroupType type, bool throwIfUnknown
+    const std::string& name, RegionHandler::GroupType type, bool throwIfUnknown
 ) {
      // Remove the default mask if it is the region to be removed.
      if (name == getDefaultMask()) {
@@ -347,7 +348,7 @@ void ComponentListImage::resize(const TiledShape& newShape) {
 
 void ComponentListImage::set(const float&) {
     ThrowCc(
-        "There is no general way to run " + String(__func__)
+        "There is no general way to run " + std::string(__func__)
         + " on a ComponentList"
     );
 }
@@ -415,7 +416,7 @@ bool ComponentListImage::setCoordinateInfo (const CoordinateSystem& csys) {
     return true;
 }
 
-void ComponentListImage::setDefaultMask(const String& regionName) {
+void ComponentListImage::setDefaultMask(const std::string& regionName) {
     // Use the new region as the image's mask.
     _applyMask(regionName);
     // Store the new default name.
@@ -437,7 +438,7 @@ bool ComponentListImage::setImageInfo(const ImageInfo& info) {
             }
             // Convert info to a record and save as keyword.
             TableRecord rec;
-            String error;
+            std::string error;
             if (imageInfo().toRecord(error, rec)) {
                 tab.rwKeywordSet().defineRecord("imageinfo", rec);
             }
@@ -505,12 +506,12 @@ void ComponentListImage::useMask(MaskSpecifier spec) {
 
 void ComponentListImage::handleMath(const Lattice<float>&, int) {
     ThrowCc(
-        "There is no general way to run " + String(__func__)
+        "There is no general way to run " + std::string(__func__)
         + " on a ComponentList"
     );
 }
 
-void ComponentListImage::_applyMask(const String& maskName) {
+void ComponentListImage::_applyMask(const std::string& maskName) {
     // No region if no mask name is given.
     if (maskName.empty()) {
         _mask.reset();
@@ -604,7 +605,7 @@ void ComponentListImage::_cacheCoordinateInfo(const CoordinateSystem& csys) {
             else {
                 ThrowCc(
                     "Unsupported stokes value " + mystokes + " at pixel "
-                    + casacore::String(casacore::ValueToString(s))
+                    + std::string(casacore::ValueToString(s))
                 );
             }
         }
@@ -1074,7 +1075,7 @@ void ComponentListImage::_restoreAll(const TableRecord& rec) {
 
 void ComponentListImage::_restoreImageInfo (const TableRecord& rec) {
     if (rec.isDefined("imageinfo")) {
-        String error;
+        std::string error;
         ImageInfo info;
         bool ok = info.fromRecord (error, rec.asRecord("imageinfo"));
         if (ok) {
@@ -1096,7 +1097,7 @@ void ComponentListImage::_restoreMiscInfo (const TableRecord& rec) {
 
 void ComponentListImage::_restoreUnits (const TableRecord& rec) {
     Unit retval;
-    String unitName;
+    std::string unitName;
     if (rec.isDefined("units")) {
         if (rec.dataType("units") != TpString) {
             LogIO os;

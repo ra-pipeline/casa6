@@ -28,6 +28,8 @@
 
 #ifndef SYNTHESIS_CUBEMINORCYCLEALGORITHM_H
 #define SYNTHESIS_CUBEMINORCYCLEALGORITHM_H
+
+#include <string>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
@@ -47,22 +49,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		void put();
 
 		// Return the name of the algorithm
-		casacore::String &name();
+		std::string &name();
 	private:
 	  void task();
 	  std::shared_ptr<SIImageStore> subImageStore();
           void reset();
-          void makeTempImage(std::shared_ptr<casacore::ImageInterface<float> >& outptr,  const casacore::String& imagename, const int chanBeg, const int chanEnd, const bool writelock=false);
-          void writeBackToFullImage(const casacore::String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<casacore::ImageInterface<float> > subimptr);
-	  casacore::String myName_p;
+          void makeTempImage(std::shared_ptr<casacore::ImageInterface<float> >& outptr,  const std::string& imagename, const int chanBeg, const int chanEnd, const bool writelock=false);
+          void writeBackToFullImage(const std::string imagename, const int chanBeg, const int chanEnd, std::shared_ptr<casacore::ImageInterface<float> > subimptr);
+	  std::string myName_p;
 	  SynthesisParamsDeconv decPars_p;
 	  casacore::Record iterBotRec_p;
-	  casacore::String modelName_p;
-	  casacore::String residualName_p;
-	  casacore::String psfName_p;
-	  casacore::String maskName_p;
-          casacore::String pbName_p;
-          casacore::String posMaskName_p;
+	  std::string modelName_p;
+	  std::string residualName_p;
+	  std::string psfName_p;
+	  std::string maskName_p;
+          std::string pbName_p;
+          std::string posMaskName_p;
 	  casacore::Vector<int> chanRange_p;
 	  casacore::Record returnRec_p;
           casacore::Record beamsetRec_p;

@@ -141,7 +141,7 @@ private:
   // @param[in] subscan subscan number
   // @param[in] obs_mode observing mode string
   // @return state id
-  inline int updateState(int const &subscan, casacore::String const &obs_mode);
+  inline int updateState(int const &subscan, std::string const &obs_mode);
 
   // update FEED table
   // @param[in] feed_id feed ID
@@ -149,7 +149,7 @@ private:
   // @param[in] pol_type polarization type
   // @return feed row number
   inline int updateFeed(int const &feed_id, int const &spw_id,
-      casacore::String const &pol_type);
+      std::string const &pol_type);
 
   // update POINTING table
   // @param[in] antenna_id antenna id
@@ -193,7 +193,7 @@ private:
   std::unique_ptr<casacore::MSWeatherColumns> weather_columns_;
   std::unique_ptr<Reader> reader_;
   bool is_float_;
-  casacore::String data_key_;
+  std::string data_key_;
 
   // for POINTING table
   int reference_feed_;
@@ -209,7 +209,7 @@ private:
   std::vector<int> subscan_list_;
 
   // for FEED table
-  std::vector<casacore::Vector<casacore::String> *> polarization_type_pool_;
+  std::vector<casacore::Vector<std::string> *> polarization_type_pool_;
 
   // for WEATHER table
   std::vector<sdfiller::WeatherRecord> weather_list_;

@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/CalTables/CalSet.h>
 
 #include <casacore/casa/Arrays.h>
@@ -41,7 +42,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 void smooth(CalSet<Complex>& cs,
-	    const String& smtype,
+	    const std::string& smtype,
 	    const double& smtime,
 	    Vector<int> selfields) {
 

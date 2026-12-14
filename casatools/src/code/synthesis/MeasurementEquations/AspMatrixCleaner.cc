@@ -25,6 +25,7 @@
 //# $Id:  $AspMatrixCleaner.cc
 
 // Same include list as in MatrixCleaner.cc
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -808,8 +809,8 @@ float AspMatrixCleaner::getPsfGaussianWidth(ImageInterface<float>& psf)
   }
 
   CoordinateSystem cs = psf.coordinates();
-  String dirunit = cs.worldAxisUnits()(0);
-  Vector<String> unitas = cs.worldAxisUnits();
+  std::string dirunit = cs.worldAxisUnits()(0);
+  Vector<std::string> unitas = cs.worldAxisUnits();
   unitas(0) = "arcsec";
   unitas(1) = "arcsec";
   cs.setWorldAxisUnits(unitas);
@@ -934,8 +935,8 @@ void AspMatrixCleaner::getLargestScaleSize(ImageInterface<float>& psf)
   const int ny = psfShape_p(1);
 
   CoordinateSystem cs = psf.coordinates();
-  String dirunit = cs.worldAxisUnits()(0);
-  Vector<String> unitas = cs.worldAxisUnits();
+  std::string dirunit = cs.worldAxisUnits()(0);
+  Vector<std::string> unitas = cs.worldAxisUnits();
   unitas(0) = "arcsec";
   unitas(1) = "arcsec";
   cs.setWorldAxisUnits(unitas);

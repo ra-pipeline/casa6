@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGECONVOLVERTASK_H
 #define IMAGES_IMAGECONVOLVERTASK_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/aips.h>
@@ -72,13 +74,13 @@ namespace casa {
 template <class T> class ImageConvolverTask : public ImageTask<T> {
 public:
 
-	const static casacore::String CLASS_NAME;
+	const static std::string CLASS_NAME;
 
 	ImageConvolverTask() = delete;
 
 	ImageConvolverTask(
 		const SPCIIT image, const casacore::Record *const &regionPtr,
-	    const casacore::String& mask, const casacore::String& outname, const bool overwrite
+	    const std::string& mask, const std::string& outname, const bool overwrite
 	);
 	
     ImageConvolverTask(const ImageConvolverTask<T> &other) = delete;
@@ -95,7 +97,7 @@ public:
 
 	void setScale(double d) { _scale = d; }
 
-	casacore::String getClass() const { return CLASS_NAME; }
+	std::string getClass() const { return CLASS_NAME; }
 
 protected:
 

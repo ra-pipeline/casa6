@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# CTPatchPanel.cc: Implementation of CTPatchPanel.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -78,7 +79,7 @@ MSCalPatchKey::MSCalPatchKey(int obs,int scan,int fld,int ent,int spw,int ant) :
 {}
 
 // text output
-String MSCalPatchKey::print() const {
+std::string MSCalPatchKey::print() const {
   return "obs="+(obs_<0 ? "*" : casacore::ValueToString(obs_))+" "
     "scan="+(scan_<0 ? "*" : casacore::ValueToString(scan_))+" "
     "fld="+(fld_<0 ? "*" : casacore::ValueToString(fld_))+" "
@@ -94,7 +95,7 @@ CTCalPatchKey::CTCalPatchKey(int clsl,int obs,int scan,int fld,int spw,int ant) 
 {}
 
 // text output
-String CTCalPatchKey::print() const {
+std::string CTCalPatchKey::print() const {
   return "cl="+(clsl_<0 ? "*" : casacore::ValueToString(clsl_))+" "
     "obs="+(obs_<0 ? "*" : casacore::ValueToString(obs_))+" "
     "scan="+(scan_<0 ? "*" : casacore::ValueToString(scan_))+" "
@@ -186,7 +187,7 @@ FieldCalMap::FieldCalMap(const Vector<int>& calmap) :
   fieldcalmap_("")
 {}
 
-FieldCalMap::FieldCalMap(const String fieldcalmap,
+FieldCalMap::FieldCalMap(const std::string fieldcalmap,
 			 const MeasurementSet& ms, const NewCalTable& ct) :
   CalMap(),
   fieldcalmap_(fieldcalmap)
@@ -201,9 +202,9 @@ FieldCalMap::FieldCalMap(const String fieldcalmap,
 
 }
 
-FieldCalMap::FieldCalMap(const String fieldcalmap, 
+FieldCalMap::FieldCalMap(const std::string fieldcalmap,
 			 const MeasurementSet& ms, const NewCalTable& ct,
-			 String& extfldsel) :
+			 std::string& extfldsel) :
   CalMap(),
   fieldcalmap_(fieldcalmap)
 {
@@ -280,7 +281,7 @@ void FieldCalMap::setNearestFieldMap(const MSFieldColumns& msfc, const ROCTColum
 
 }
 
-void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
+void FieldCalMap::setSelectedFieldMap(const std::string& fieldsel,
 				      const MeasurementSet& ms,
 				      const NewCalTable& ct) {
 
@@ -305,10 +306,10 @@ void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
 
 }
 
-void FieldCalMap::setSelectedFieldMap(const String& fieldsel,
+void FieldCalMap::setSelectedFieldMap(const std::string& fieldsel,
 				      const MeasurementSet& ms,
 				      const NewCalTable& ct,
-				      String& extfldsel) {
+				      std::string& extfldsel) {
 
   
   try {
@@ -355,7 +356,7 @@ ObsCalMap::ObsCalMap() :
   CalMap()
 {}
 
-ObsCalMap::ObsCalMap(const String obscalmap, const MeasurementSet& ms) :
+ObsCalMap::ObsCalMap(const std::string obscalmap, const MeasurementSet& ms) :
   CalMap()
 {
   if (obscalmap=="self") {
@@ -372,7 +373,7 @@ ScanCalMap::ScanCalMap() :
   CalMap()
 {}
 
-ScanCalMap::ScanCalMap(const String scancalmap, const MeasurementSet& ms) :
+ScanCalMap::ScanCalMap(const std::string scancalmap, const MeasurementSet& ms) :
   CalMap()
 {
   if (scancalmap=="self") {
@@ -388,8 +389,8 @@ ScanCalMap::ScanCalMap(const String scancalmap, const MeasurementSet& ms) :
 }
 
 
-CalLibSlice::CalLibSlice(String obs, String scan, String fld, String ent, String spw,
-			 String tinterp,String finterp,
+CalLibSlice::CalLibSlice(std::string obs, std::string scan, std::string fld, std::string ent, std::string spw,
+			 std::string tinterp,std::string finterp,
 			 Vector<int> obsmap, Vector<int> scanmap,
 			 Vector<int> fldmap,
 			 Vector<int> spwmap, Vector<int> antmap) :
@@ -492,7 +493,7 @@ Record CalLibSlice::asRecord() {
 
 bool CalLibSlice::validateCLS(const Record& clslice) {
 
-  String missing("");
+  std::string missing("");
 
   if (!clslice.isDefined("obs"))
     missing+="obs ";
@@ -530,7 +531,7 @@ bool CalLibSlice::validateCLS(const Record& clslice) {
 }
 
 
-String CalLibSlice::state() {
+std::string CalLibSlice::state() {
 
   std::ostringstream o;
 
@@ -581,7 +582,7 @@ void CLPPResult::resize(unsigned int nPar,unsigned int nFPar,unsigned int nChan,
 }
 
 // (caltable only, mainly for testing)
-CLPatchPanel::CLPatchPanel(const String& ctname,
+CLPatchPanel::CLPatchPanel(const std::string& ctname,
 			   const Record& callib,
 			   VisCalEnum::MatrixType mtype,
 			   int nPar,
@@ -821,7 +822,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	      //   (NB: Must use thisMSspw,thisMSant above to avoid duplication in resolved spwmap,antmap)
 
 	      if (ci_.count(ici1)<1) {
-		ciname_[ici1]=ici0.print()+" rows="+casacore::String(casacore::ValueToString(antselCT.nrow()));
+		ciname_[ici1]=ici0.print()+" rows="+std::string(casacore::ValueToString(antselCT.nrow()));
 		Array<float> r(clTres_[iclTres].result(thisMSant));
 		Array<bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 		ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
@@ -875,7 +876,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 } // ctor
 
 // (MS sensitive)
-CLPatchPanel::CLPatchPanel(const String& ctname,
+CLPatchPanel::CLPatchPanel(const std::string& ctname,
 			   const MeasurementSet& ms,
 			   const Record& callib,
 			   VisCalEnum::MatrixType mtype,
@@ -963,7 +964,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
   for (unsigned int ikey=0;ikey<nkey;++ikey) {
 
     // CalTable name might be needed below (eg, for log messages)
-    String ctname=std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable"));
+    std::string ctname=std::string(casacore::GetStringUpToExcluding(Path(ct_.getPartNames()[0]).baseName(), ".tempMemCalTable"));
 
     // Ignore non-Record members in the callib
     if (callib.type(ikey)!=TpRecord)
@@ -1000,7 +1001,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
       // Warn in logger that this slice doesn't match anything
       //  in the selected MS
       //String msname=Path(ms_.tableName()).baseName();
-      String msname=Path(ms_.getPartNames()[0]).baseName();
+      std::string msname=Path(ms_.getPartNames()[0]).baseName();
       logsink_ << LogIO::WARN
 	       << ".   The following callib entry matches no data" << endl
 	       << ".   in the selected MS ("+msname+") and will be ignored:" << endl
@@ -1220,7 +1221,7 @@ CLPatchPanel::CLPatchPanel(const String& ctname,
 	      //   (NB: Must use thisMSspw,thisMSant above to avoid duplication in resolved spwmap,antmap)
 
 	      if (ci_.count(ici1)<1) {
-		ciname_[ici1]=ici0.print()+" rows="+casacore::String(casacore::ValueToString(antselCT.nrow()));
+		ciname_[ici1]=ici0.print()+" rows="+std::string(casacore::ValueToString(antselCT.nrow()));
 		Array<float> r(clTres_[iclTres].result(thisMSant));
 		Array<bool> rf(clTres_[iclTres].resultFlag(thisMSant));
 		ci_[ici1]=(*cttifactoryptr_)(antselCT,cls.tinterp,r,rf);
@@ -1299,11 +1300,11 @@ void CLPatchPanel::recordBadMSIndices(const Vector<int>& obs, const Vector<int>&
 
 
 void CLPatchPanel::selectOnCT(NewCalTable& ctout,const NewCalTable& ctin,
-			      const String& obs, const String& scan,
-			      const String& fld,
-			      const String& spw, const String& ant1) {
+			      const std::string& obs, const std::string& scan,
+			      const std::string& fld,
+			      const std::string& spw, const std::string& ant1) {
 
-  String taql("");
+  std::string taql("");
   if (ant1.length()>0)
     taql="ANTENNA1=="+ant1;
 
@@ -1316,9 +1317,9 @@ void CLPatchPanel::selectOnCT(NewCalTable& ctout,const NewCalTable& ctin,
 }
 
 void CLPatchPanel::selectOnMS(MeasurementSet& msout,const MeasurementSet& msin,
-			      const String& obs, const String& scan,
-			      const String& fld, const String& ent,
-			      const String& spw, const String& ant) {
+			      const std::string& obs, const std::string& scan,
+			      const std::string& fld, const std::string& ent,
+			      const std::string& spw, const std::string& ant) {
 
   // Forward to generic method
   MSInterface msi(msin);
@@ -1326,10 +1327,10 @@ void CLPatchPanel::selectOnMS(MeasurementSet& msout,const MeasurementSet& msin,
 
 }
 void CLPatchPanel::selectOnCTorMS(Table& ctout,MSSelectableTable& msst,
-				  const String& obs, const String& scan,
-				  const String& fld, const String& ent,
-				  const String& spw, const String& ant,
-				  const String& taql) {
+				  const std::string& obs, const std::string& scan,
+				  const std::string& fld, const std::string& ent,
+				  const std::string& spw, const std::string& ant,
+				  const std::string& taql) {
 
   MSSelection mss;
   if (obs.length()>0)
@@ -1353,7 +1354,7 @@ void CLPatchPanel::selectOnCTorMS(Table& ctout,MSSelectableTable& msst,
 
 }
 
-Vector<int> CLPatchPanel::getCLuniqueIds(NewCalTable& ct, String vcol) {
+Vector<int> CLPatchPanel::getCLuniqueIds(NewCalTable& ct, std::string vcol) {
 
   ROCTMainColumns ctmc(ct);
 
@@ -1378,7 +1379,7 @@ Vector<int> CLPatchPanel::getCLuniqueIds(NewCalTable& ct, String vcol) {
 
 }
 
-Vector<int> CLPatchPanel::getMSuniqueIds(MeasurementSet& ms, String which) {
+Vector<int> CLPatchPanel::getMSuniqueIds(MeasurementSet& ms, std::string which) {
 
   MSColumns msc(ms);
 
@@ -1428,7 +1429,7 @@ CLPatchPanel::~CLPatchPanel() {
     logsink_ << LogIO::WARN << "The cal library instructions for caltable = " << endl;
     logsink_ << ct_.keywordSet().asString("VisCal") << ": " << std::string(casacore::GetStringUpToExcluding(Path(ct_.tableName()).baseName(), ".tempMem")) << endl;
     logsink_ << "...excluded calibration instructions for the following joint data selection(s):" << LogIO::POST;
-    for (std::map<MSCalPatchKey,String>::iterator it=passcal_.begin(); it!=passcal_.end(); ++it)
+    for (std::map<MSCalPatchKey,std::string>::iterator it=passcal_.begin(); it!=passcal_.end(); ++it)
       logsink_ << LogIO::WARN << "   " << it->second << LogIO::POST;
     logsink_ << LogIO::WARN << "Therefore, these data were passed uncalibrated (and unflagged) by *this* caltable." << endl;
     logsink_ << "Please check your results carefully to be sure this was intended." << LogIO::POST;
@@ -1538,7 +1539,7 @@ bool CLPatchPanel::interpolate(Cube<float>& resultR, Cube<bool>& resFlag,
 
   // Trap lack of available calibration for requested obs,fld,intent,spw
   if (msTres_.count(ires)==0) {
-    const String tableName = std::string(casacore::GetStringUpToExcluding(
+    const std::string tableName = std::string(casacore::GetStringUpToExcluding(
         Path(ct_.tableName()).baseName(), ".tempMemCalTable"));
     throw AipsError("No calibration arranged for " + ires.print() +
                     " in callib for caltable=" + tableName);
@@ -1586,7 +1587,7 @@ bool CLPatchPanel::interpolate(Cube<float>& resultR, Cube<bool>& resFlag,
 
   // Trap lack of available calibration for requested obs,scan,fld,intent,spw
   if (msTres_.count(ires)==0) {
-    const String tableName = std::string(casacore::GetStringUpToExcluding(
+    const std::string tableName = std::string(casacore::GetStringUpToExcluding(
         Path(ct_.tableName()).baseName(), ".tempMemCalTable"));
     throw AipsError("No calibration arranged for " + ires.print() +
                     " in callib for caltable=" + tableName);
@@ -1649,7 +1650,7 @@ bool CLPatchPanel::getTresult(Cube<float>& resultR, Cube<bool>& resFlag,
   MSCalPatchKey mskey(obs,scan,fld,ent,spw,-1);
 
   if (msTres_.count(mskey)==0) {
-    const String tableName = std::string(casacore::GetStringUpToExcluding(
+    const std::string tableName = std::string(casacore::GetStringUpToExcluding(
         Path(ct_.tableName()).baseName(), ".tempMemCalTable"));
     throw AipsError("(CLPP::getTresult) No calibration arranged for " + mskey.print() +
                     " in callib for caltable=" + tableName);
@@ -1671,11 +1672,11 @@ void CLPatchPanel::listmappings() {
   cout << "CalTable: " << ct_.tableName() << endl;
   cout << "There are " << ci_.size() << " cal interpolation engines." <<  endl;
   cout << "There are " << msci_.size() << " unique MS id combinations mapped to them:" <<  endl;
-  for (std::map<MSCalPatchKey,String>::iterator it=msciname_.begin(); it!=msciname_.end(); ++it)
+  for (std::map<MSCalPatchKey,std::string>::iterator it=msciname_.begin(); it!=msciname_.end(); ++it)
     cout << "MS (" << it->first.print() << ") --> CL (" << it->second << ")" << endl;
 
   cout << endl << "There are " << badmsciname_.size() << " expected but ABSENT MS id combinations (all ants):" << endl;
-  for (std::map<MSCalPatchKey,String>::iterator it=badmsciname_.begin(); it!=badmsciname_.end(); ++it)
+  for (std::map<MSCalPatchKey,std::string>::iterator it=badmsciname_.begin(); it!=badmsciname_.end(); ++it)
     cout << "MS (" << it->first.print() << ")" << endl;
 
   cout << endl;
@@ -1714,7 +1715,7 @@ void CLPatchPanel::state() {
 // Resample in frequency
 void CLPatchPanel::resampleInFreq(Matrix<float>& fres,Matrix<bool>& fflg,const Vector<double>& fout,
 				  Matrix<float>& tres,Matrix<bool>& tflg,const Vector<double>& fin,
-				  String finterp) {
+				  std::string finterp) {
 
   if (CTPATCHPANELVERB) cout << "  CLPatchPanel::resampleInFreq(...)" << endl;
 
@@ -1836,7 +1837,7 @@ void CLPatchPanel::resampleInFreq(Matrix<float>& fres,Matrix<bool>& fflg,const V
 
 void CLPatchPanel::resampleFlagsInFreq(Vector<bool>& flgout,const Vector<double>& fout,
 				       Vector<bool>& flgin,const Vector<double>& fin,
-				       String finterp) {
+				       std::string finterp) {
 
   //  cout << "resampleFlagsInFreq" << endl;
 
@@ -1951,7 +1952,7 @@ void CLPatchPanel::resampleFlagsInFreq(Vector<bool>& flgout,const Vector<double>
 
 }
 
-InterpolateArray1D<double,float>::InterpolationMethod CLPatchPanel::ftype(String& strtype) {
+InterpolateArray1D<double,float>::InterpolationMethod CLPatchPanel::ftype(std::string& strtype) {
   if (casacore::StringContains(strtype, "nearest"))
     return InterpolateArray1D<double,float>::nearestNeighbour;
   if (casacore::StringContains(strtype, "linear"))

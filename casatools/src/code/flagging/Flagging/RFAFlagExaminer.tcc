@@ -74,21 +74,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // parse input arguments: channels
     if( parseRange(sel_chan,parm,RF_CHANS)) 
       {
-        casacore::String sch;
+        std::string sch;
         for( unsigned int i=0; i<sel_chan.ncolumn(); i++) 
           {
             sprintf(s,"%d:%d",sel_chan(0,i),sel_chan(1,i));
             addString(sch,s,",");
           }
-        addString(desc_str, casacore::String(RF_CHANS) + "=" +sch);
+        addString(desc_str, std::string(RF_CHANS) + "=" +sch);
         sel_chan(sel_chan>=0) += -(int)indexingBase();
       }
 
     // parse input arguments: correlations
     if( fieldType(parm,RF_CORR,casacore::TpString,casacore::TpArrayString))
       {
-        casacore::String ss;
-        casacore::Vector<casacore::String> scorr( parm.asArrayString(RF_CORR)) ;
+        std::string ss;
+        casacore::Vector<std::string> scorr( parm.asArrayString(RF_CORR)) ;
         sel_corr.resize( scorr.nelements()) ;
         for( unsigned int i=0; i<scorr.nelements(); i++) 
           {
@@ -97,7 +97,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               os<<"Illegal correlation "<<scorr(i)<<std::endl<<casacore::LogIO::EXCEPTION;
             addString(ss,scorr(i),",");
           }
-        addString(desc_str,casacore::String(RF_CORR)+"="+ss);
+        addString(desc_str,std::string(RF_CORR)+"="+ss);
       }
   }
   
@@ -267,7 +267,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         const casacore::Vector<int> &observation    ( chunk.visBuf().observationId() );
         int array    ( chunk.visBuf().arrayId() );
 
-        const casacore::Vector<casacore::String> &antenna_names( chunk.antNames()) ;
+        const casacore::Vector<std::string> &antenna_names( chunk.antNames()) ;
 
 	// casacore::Vector<Vector<casacore::Double> > &uvw=NULL;//( chunk.visIter.uvw(uvw) );
 	//chunk.visIter().uvw(uvw);

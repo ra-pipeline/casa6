@@ -1,3 +1,4 @@
+#include <string>
 #include <msvis/MSVis/MeasurementSet2.h>
 #include <casacore/ms/MSSel/MSSelection.h>
 #include <casacore/tables/Tables.h>
@@ -38,7 +39,7 @@ MeasurementSet2::operator= (const MeasurementSet2 & other)
 }
 
 MeasurementSet2
-MeasurementSet2::create (const String & filename, const MSSelection * msSelection)
+MeasurementSet2::create (const std::string & filename, const MSSelection * msSelection)
 {
     MeasurementSet msOriginal (filename);
 

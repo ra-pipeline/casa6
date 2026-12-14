@@ -1,3 +1,4 @@
+#include <string>
 #include <iostream>
 #include <set>
 #include <memory>
@@ -88,7 +89,7 @@ void PI_TVI::setupInterpolator(){
 		ss << "select ANTENNA_ID, TIME from $1 "
 		   << "where ANTENNA_ID in " << taQLSet(selectedAntIds) << " "
 		   << "order by distinct ANTENNA_ID, TIME";
-		String qryDistinctPointings(ss.str());
+		std::string qryDistinctPointings(ss.str());
 
 		//cout << "Query string:" << endl;
 		//cout << qryDistinctPointings << endl;
@@ -157,8 +158,8 @@ PI_TVI::~PointingInterpolationTVI() {
 	//cout << "myTVI: destructor: done" << endl;
 }
 
-String PI_TVI::ViiType() const {
-	return String("PointingInterpolation( ") + getVii()->ViiType() + " )";
+std::string PI_TVI::ViiType() const {
+	return std::string("PointingInterpolation( ") + getVii()->ViiType() + " )";
 }
 
 void PI_TVI::origin(){
@@ -207,7 +208,7 @@ std::pair<bool, MDirection> PI_TVI::getPointingAngle (int antId, double timeStam
 	return std::make_pair(true,toDir);
 }
 
-String PI_TVI::taQLSet(const std::set<int> & inputSet){
+std::string PI_TVI::taQLSet(const std::set<int> & inputSet){
 	std::stringstream ss;
 	ss << "[ ";
 	if (not inputSet.empty()){
@@ -216,7 +217,7 @@ String PI_TVI::taQLSet(const std::set<int> & inputSet){
 		while ( ++it != inputSet.end() ) ss << "," << *it ;
 	}
 	ss << " ]";
-	return String(ss.str());
+	return std::string(ss.str());
 }
 
 using PI_Interp = PI_TVI::Interpolator;

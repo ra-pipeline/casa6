@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_CTGLOBALS_H
 #define SYNTHESIS_CTGLOBALS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/CalTables/NewCalTable.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -36,14 +38,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Create a specialized VisCal from VisSet
 void smoothCT(NewCalTable ct,
-	      const casacore::String& smtype,
+	      const std::string& smtype,
 	      const double& smtime,
 	      casacore::Vector<int> selfields,
 		  const bool ratesmooth);
 
 // Extract time-dep scan and field id info from the specified casacore::MS,
 //   and assign them to the NewCalTable
-void assignCTScanField(NewCalTable& ct, casacore::String msName, 
+void assignCTScanField(NewCalTable& ct, std::string msName,
 		       bool doField=true, 
 		       bool doScan=true,
 		       bool doObs=true);

@@ -1,6 +1,8 @@
 #ifndef POINTINGINTERPOLATIONTVI_H_
 #define POINTINGINTERPOLATIONTVI_H_
 
+#include <string>
+
 
 
 #include <casacore/casa/aips.h>
@@ -68,7 +70,7 @@ public:
 	PointingInterpolationTVI(ViImplementation2 * inputVi);
 	~PointingInterpolationTVI();
 
-	virtual casacore::String ViiType() const ;
+	virtual std::string ViiType() const ;
 
 	// Sub-chunk navigation methods
 	virtual void origin();
@@ -87,7 +89,7 @@ private:
 	casacore::MDirection::Ref toRef_;
 	void setupInterpolator();
 	// Utilities
-	casacore::String taQLSet(const std::set<int> &);
+	std::string taQLSet(const std::set<int> &);
 	// Interpolator
 	PointingInterpolationTVI::Interpolator interpolator_;
 };

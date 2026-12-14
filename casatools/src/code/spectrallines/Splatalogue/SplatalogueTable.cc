@@ -26,6 +26,7 @@
 //# $Id$
 //#
 
+#include <string>
 #include <spectrallines/Splatalogue/SplatalogueTable.h>
 
 #include <casacore/casa/Exceptions/Error.h>
@@ -42,44 +43,44 @@ using namespace std;
 using namespace casacore;
 namespace casa {
 
-const String SplatalogueTable::SPECIES = "SPECIES";
-const String SplatalogueTable::RECOMMENDED = "RECOMMENDED";
-const String SplatalogueTable::CHEMICAL_NAME = "CHEMICAL_NAME";
-const String SplatalogueTable::FREQUENCY = "FREQUENCY";
-const String SplatalogueTable::QUANTUM_NUMBERS = "QUANTUM_NUMBERS";
-const String SplatalogueTable::INTENSITY = "INTENSITY";
-const String SplatalogueTable::SMU2 = "SMU2";
-const String SplatalogueTable::LOGA = "LOGA";
-const String SplatalogueTable::EL = "EL";
-const String SplatalogueTable::EU = "EU";
-const String SplatalogueTable::LINELIST = "LINELIST";
-const String SplatalogueTable::ISSPLAT = "isSplat";
+const std::string SplatalogueTable::SPECIES = "SPECIES";
+const std::string SplatalogueTable::RECOMMENDED = "RECOMMENDED";
+const std::string SplatalogueTable::CHEMICAL_NAME = "CHEMICAL_NAME";
+const std::string SplatalogueTable::FREQUENCY = "FREQUENCY";
+const std::string SplatalogueTable::QUANTUM_NUMBERS = "QUANTUM_NUMBERS";
+const std::string SplatalogueTable::INTENSITY = "INTENSITY";
+const std::string SplatalogueTable::SMU2 = "SMU2";
+const std::string SplatalogueTable::LOGA = "LOGA";
+const std::string SplatalogueTable::EL = "EL";
+const std::string SplatalogueTable::EU = "EU";
+const std::string SplatalogueTable::LINELIST = "LINELIST";
+const std::string SplatalogueTable::ISSPLAT = "isSplat";
 
-const String SplatalogueTable::RECORD_VALUE = "value";
-const String SplatalogueTable::RECORD_UNIT = "unit";
-const String SplatalogueTable::RECORD_SPECIES = "species";
-const String SplatalogueTable::RECORD_RECOMMENDED = "recommended";
-const String SplatalogueTable::RECORD_CHEMNAME = "chemname";
-const String SplatalogueTable::RECORD_FREQUENCY = "freq";
-const String SplatalogueTable::RECORD_QNS = "qns";
-const String SplatalogueTable::RECORD_INTENSITY = "intensity";
-const String SplatalogueTable::RECORD_SMU2 = "smu2";
-const String SplatalogueTable::RECORD_LOGA = "loga";
-const String SplatalogueTable::RECORD_EL = "el";
-const String SplatalogueTable::RECORD_EU = "eu";
-const String SplatalogueTable::RECORD_LINE_LIST = "linelist";
+const std::string SplatalogueTable::RECORD_VALUE = "value";
+const std::string SplatalogueTable::RECORD_UNIT = "unit";
+const std::string SplatalogueTable::RECORD_SPECIES = "species";
+const std::string SplatalogueTable::RECORD_RECOMMENDED = "recommended";
+const std::string SplatalogueTable::RECORD_CHEMNAME = "chemname";
+const std::string SplatalogueTable::RECORD_FREQUENCY = "freq";
+const std::string SplatalogueTable::RECORD_QNS = "qns";
+const std::string SplatalogueTable::RECORD_INTENSITY = "intensity";
+const std::string SplatalogueTable::RECORD_SMU2 = "smu2";
+const std::string SplatalogueTable::RECORD_LOGA = "loga";
+const std::string SplatalogueTable::RECORD_EL = "el";
+const std::string SplatalogueTable::RECORD_EU = "eu";
+const std::string SplatalogueTable::RECORD_LINE_LIST = "linelist";
 
 SplatalogueTable::SplatalogueTable(
 	SetupNewTable& snt, unsigned int nrow,
-	const String& freqUnit, const String& smu2Unit,
-	const String& elUnit, const String& euUnit  
+	const std::string& freqUnit, const std::string& smu2Unit,
+	const std::string& elUnit, const std::string& euUnit
 ) : Table(snt, nrow), _freqUnit(freqUnit), _smu2Unit(smu2Unit),
 	 _elUnit(elUnit), _euUnit(euUnit) {
 	_construct(true);
 }
 
 SplatalogueTable::SplatalogueTable(
-	const String& tablename
+	const std::string& tablename
 ) : Table(tablename) {
 	_construct(false);
 }
@@ -90,28 +91,28 @@ SplatalogueTable::SplatalogueTable(
 	_construct(false);
 }
 
-String SplatalogueTable::getFrequencyUnit() const {
+std::string SplatalogueTable::getFrequencyUnit() const {
 	return _freqUnit;
 }
 
-String SplatalogueTable::list() const {
-	ScalarColumn<String> species(*this, SPECIES);
+std::string SplatalogueTable::list() const {
+	ScalarColumn<std::string> species(*this, SPECIES);
 	ScalarColumn<bool> recommended(*this, RECOMMENDED);
-	ScalarColumn<String> chemName(*this, CHEMICAL_NAME);
+	ScalarColumn<std::string> chemName(*this, CHEMICAL_NAME);
 	ScalarColumn<double> freq(*this, FREQUENCY);
-	ScalarColumn<String> qns(*this, QUANTUM_NUMBERS);
+	ScalarColumn<std::string> qns(*this, QUANTUM_NUMBERS);
 	ScalarColumn<float> intensity(*this, INTENSITY);
 	ScalarColumn<float> smu2(*this, SMU2);
 	ScalarColumn<float> logA(*this, LOGA);
 	ScalarColumn<float> el(*this, EL);
 	ScalarColumn<float> eu(*this, EU);
-	ScalarColumn<String> linelist(*this, LINELIST);
+	ScalarColumn<std::string> linelist(*this, LINELIST);
 
 	char cspecies[15], crec[11], cchemName[21], cfreq[12], cqns[21],
 		cintensity[10], csmu2[10], clogA[10], cel[10], ceu[10],
 		clinelist[11];
 	ostringstream os;
-	String rec;
+	std::string rec;
 	os << SPECIES << "       " << RECOMMENDED << "        "
 		<< CHEMICAL_NAME << "   " << FREQUENCY << "     "
 		<< QUANTUM_NUMBERS << "  " << INTENSITY << "      "
@@ -169,17 +170,17 @@ extract (const TableExprNode & col, Extractor extractor)
 
 Record SplatalogueTable::toRecord() const {
 
-	Array<String> species = Kluge<String>::extract (col(SPECIES), & TableExprNode::getColumnString);
+	Array<std::string> species = Kluge<std::string>::extract (col(SPECIES), & TableExprNode::getColumnString);
 	Array<bool> recommended = Kluge<bool>::extract (col(RECOMMENDED), & TableExprNode::getColumnBool);
-	Array<String> chemName = Kluge<String>::extract (col(CHEMICAL_NAME), & TableExprNode::getColumnString);
+	Array<std::string> chemName = Kluge<std::string>::extract (col(CHEMICAL_NAME), & TableExprNode::getColumnString);
 	Array<double> freq = Kluge<double>::extract (col(FREQUENCY), & TableExprNode::getColumnDouble);
-	Array<String> qns = Kluge<String>::extract (col(QUANTUM_NUMBERS), & TableExprNode::getColumnString);
+	Array<std::string> qns = Kluge<std::string>::extract (col(QUANTUM_NUMBERS), & TableExprNode::getColumnString);
 	Array<float> intensity = Kluge<float>::extract (col(INTENSITY), & TableExprNode::getColumnFloat);
 	Array<float> smu2 = Kluge<float>::extract (col(SMU2), & TableExprNode::getColumnFloat);
 	Array<float> loga = Kluge<float>::extract (col(LOGA), & TableExprNode::getColumnFloat);
 	Array<float> el = Kluge<float>::extract (col(EL), & TableExprNode::getColumnFloat);
 	Array<float> eu = Kluge<float>::extract (col(EU), & TableExprNode::getColumnFloat);
-	Array<String> linelist = Kluge<String>::extract (col(LINELIST), & TableExprNode::getColumnString);
+	Array<std::string> linelist = Kluge<std::string>::extract (col(LINELIST), & TableExprNode::getColumnString);
 
 //	Array<String> species = col(SPECIES).getColumnString();
 //	Array<Bool> recommended = col(RECOMMENDED).getColumnBool();
@@ -224,7 +225,7 @@ Record SplatalogueTable::toRecord() const {
 		qeu.define(RECORD_VALUE, eu(idx));
 		line.defineRecord(RECORD_EU, qeu);
 		line.define(RECORD_LINE_LIST, linelist(idx));
-		rec.defineRecord("*" + casacore::String(casacore::ValueToString(i)), line);
+		rec.defineRecord("*" + std::string(casacore::ValueToString(i)), line);
 	}
 	return rec;
 }
@@ -239,8 +240,8 @@ void SplatalogueTable::_construct(const bool setup) {
 	) {
 		throw AipsError("Table is not a splatalogue table");
 	}
-	Vector<String> colNames = tableDesc().columnNames();
-	Vector<String> reqColNames(11);
+	Vector<std::string> colNames = tableDesc().columnNames();
+	Vector<std::string> reqColNames(11);
 	if (colNames.size() != reqColNames.size()) {
 		throw AipsError("Table does not have the required number of columns to be a Splatalogue table");
 	}
@@ -257,12 +258,12 @@ void SplatalogueTable::_construct(const bool setup) {
 	reqColNames[9] = EU;
 	reqColNames[10] = LINELIST;
 	for (
-		Vector<String>::const_iterator riter=reqColNames.begin();
+		Vector<std::string>::const_iterator riter=reqColNames.begin();
 			riter!=reqColNames.end(); riter++
 	) {
 		bool found = false;
 		for (
-			Vector<String>::const_iterator iter=colNames.begin();
+			Vector<std::string>::const_iterator iter=colNames.begin();
 				iter!=colNames.end(); iter++
 			) {
 			if (*iter == *riter) {
@@ -320,7 +321,7 @@ void SplatalogueTable::_addKeywords() {
 	Time now;
 	MVTime mv(now);
 	mv.setFormat(MVTime::YMD, 3);
-	String timeString = mv.string();
+	std::string timeString = mv.string();
 	timeString = timeString.substr(0, timeString.size() - 1);
 	// These are required by the standard measures loading code.
 	rwKeywordSet().define("VS_CREATE", timeString);

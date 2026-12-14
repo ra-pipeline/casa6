@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_EPJONES_H
 #define SYNTHESIS_EPJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -68,8 +70,8 @@ public:
   virtual Type type() { return VisCal::E; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "EP Jones"; };
-  virtual casacore::String longTypeName() { return "EP Jones (pointing errors)"; };
+  virtual std::string typeName()     { return "EP Jones"; };
+  virtual std::string longTypeName() { return "EP Jones (pointing errors)"; };
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -79,7 +81,7 @@ public:
   // Specialized access to pointing parameters (no chan axis)
   casacore::Cube<float>& loadPar();
 
-  virtual void setModel(const casacore::String& modelImage);
+  virtual void setModel(const std::string& modelImage);
   // Set the solving parameters
   virtual void setSolve();
   virtual void setSolve(const casacore::Record& solve);
@@ -140,7 +142,7 @@ public:
   void initSolve(VisSet& vs);
   void initSolvePar();
   void store();
-  void store(const casacore::String& table,const bool& append);
+  void store(const std::string& table,const bool& append);
   bool verifyForSolve(VisBuffer& vb);
   virtual void postSolveMassage(const VisBuffer&);
   virtual void selfGatherAndSolve(VisSet& vs,VisEquation& ve);

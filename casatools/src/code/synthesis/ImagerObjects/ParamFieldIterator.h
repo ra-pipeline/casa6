@@ -35,7 +35,7 @@ namespace casa {
 
 class ParamFieldIterator {
 	casacore::Record *record;
-	casacore::String prefix;
+	std::string prefix;
 	unsigned int field_index;
 
 public:
@@ -52,7 +52,7 @@ public:
 
 	ParamFieldIterator(casacore::Record *rec, const std::string &prefix = "")
 		: record(rec)
-		, prefix(casacore::String(prefix))
+		, prefix(std::string(prefix))
 		, field_index(0) {};
 
 	ParamFieldIterator(const ParamFieldIterator &fit)
@@ -82,7 +82,7 @@ public:
 	};
 
 	casacore::Record & operator*() {
-		return record->rwSubRecord(prefix + casacore::String(casacore::ValueToString(field_index)));
+		return record->rwSubRecord(prefix + std::string(casacore::ValueToString(field_index)));
 	};
 
 	static ParamFieldIterator begin(casacore::Record *rec, const std::string &prefix = "") {

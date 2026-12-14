@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/Annotations/AnnLine.h>
 
 using namespace casacore;
@@ -34,12 +35,12 @@ AnnLine::AnnLine(
 	const Quantity& yPoint1,
 	const Quantity& xPoint2,
 	const Quantity& yPoint2,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrame,
-	const String& dopplerString,
+	const std::string& freqRefFrame,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes>& stokes
 ) : AnnotationBase(
@@ -52,7 +53,7 @@ AnnLine::AnnLine(
 	_inputPoints(0).second = yPoint1;
 	_inputPoints(1).first = xPoint2;
 	_inputPoints(1).second = yPoint2;
-	_checkAndConvertDirections(String(__FUNCTION__), _inputPoints);
+	_checkAndConvertDirections(std::string(__FUNCTION__), _inputPoints);
 }
 
 AnnLine::AnnLine(
@@ -70,7 +71,7 @@ AnnLine::AnnLine(
 	_inputPoints(0).second = yPoint1;
 	_inputPoints(1).first = xPoint2;
 	_inputPoints(1).second = yPoint2;
-	_checkAndConvertDirections(String(__FUNCTION__), _inputPoints);
+	_checkAndConvertDirections(std::string(__FUNCTION__), _inputPoints);
 }
 
 AnnLine& AnnLine::operator= (

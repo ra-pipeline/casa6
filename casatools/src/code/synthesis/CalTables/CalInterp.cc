@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/CalTables/CalInterp.h>
 
 #include <casacore/casa/Arrays.h>
@@ -42,8 +43,8 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 CalInterp::CalInterp(CalSet<Complex>& cs,
-		     const String& timetype,
-		     const String& freqtype) :
+		     const std::string& timetype,
+		     const std::string& freqtype) :
   cs_(&cs),
   timeType_(timetype),
   freqType_(freqtype),

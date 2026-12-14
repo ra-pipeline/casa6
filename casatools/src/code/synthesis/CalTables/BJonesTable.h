@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_BJONESTABLE_H
 #define CALIBRATION_BJONESTABLE_H
 
+#include <string>
+
 #include <synthesis/CalTables/SolvableVJTable.h>
 #include <synthesis/CalTables/BJonesDesc.h>
 
@@ -79,7 +81,7 @@ class BJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   BJonesTable (const casacore::String& tableName, 
+   BJonesTable (const std::string& tableName,
 		casacore::Table::TableOption access = casacore::Table::Old);
 
  private:
@@ -132,7 +134,7 @@ class BJonesPolyTable : public BJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   BJonesPolyTable (const casacore::String& tableName, 
+   BJonesPolyTable (const std::string& tableName,
 		    casacore::Table::TableOption access = casacore::Table::Old);
 
  private:

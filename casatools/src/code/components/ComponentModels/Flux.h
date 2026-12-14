@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_FLUX_H
 #define COMPONENTS_FLUX_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/scimath/Mathematics/NumericTraits.h>
@@ -343,8 +345,8 @@ public:
   // casacore::RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
-  bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  bool fromRecord(std::string& errorMessage, const casacore::RecordInterface& record);
+  bool toRecord(std::string& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // casacore::Function which checks the internal data of this class for correct
@@ -642,8 +644,8 @@ public:
   // casacore::RecordInterface is malformed and append an error message to the supplied
   // string giving the reason.
   // <group>
-  bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
-  bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  bool fromRecord(std::string& errorMessage, const casacore::RecordInterface& record);
+  bool toRecord(std::string& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // casacore::Function which checks the internal data of this class for correct

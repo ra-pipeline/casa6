@@ -28,6 +28,8 @@
 #ifndef CALTABLES_CTPATCHEDINTERP_H
 #define CALTABLES_CTPATCHEDINTERP_H
 
+#include <string>
+
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CTTimeInterp1.h>
 #include <synthesis/CalTables/RIorAParray.h>
@@ -59,9 +61,9 @@ public:
   CTPatchedInterp(NewCalTable& ct,
 		  VisCalEnum::MatrixType mtype,
 		  int nPar,
-		  const casacore::String& timetype,
-		  const casacore::String& freqtype,
-		  const casacore::String& fieldtype,
+		  const std::string& timetype,
+		  const std::string& freqtype,
+		  const std::string& fieldtype,
 		  casacore::Vector<int> spwmap=casacore::Vector<int>(),
 		  casacore::Vector<int> fldmap=casacore::Vector<int>(),
 		  const CTTIFactoryPtr cttifactoryptr=&CTTimeInterp1::factory);
@@ -70,9 +72,9 @@ public:
   CTPatchedInterp(NewCalTable& ct,
 		  VisCalEnum::MatrixType mtype,
 		  int nPar,
-		  const casacore::String& timetype,
-		  const casacore::String& freqtype,
-		  const casacore::String& fieldtype,
+		  const std::string& timetype,
+		  const std::string& freqtype,
+		  const std::string& fieldtype,
 		  const casacore::MeasurementSet& ms,
           const MSMetaInfoForCal& msmc,
 		  casacore::Vector<int> spwmap=casacore::Vector<int>(),
@@ -82,9 +84,9 @@ public:
   CTPatchedInterp(NewCalTable& ct,
 		  VisCalEnum::MatrixType mtype,
 		  int nPar,
-		  const casacore::String& timetype,
-		  const casacore::String& freqtype,
-		  const casacore::String& fieldtype,
+		  const std::string& timetype,
+		  const std::string& freqtype,
+		  const std::string& fieldtype,
 		  const casacore::MSColumns& mscol,
 		  casacore::Vector<int> spwmap=casacore::Vector<int>(),
 		  const CTTIFactoryPtr cttifactoryptr=&CTTimeInterp1::factory);
@@ -93,9 +95,9 @@ public:
   CTPatchedInterp(NewCalTable& ct,
           VisCalEnum::MatrixType mtype,
           int nPar,
-          const casacore::String& timetype,
-          const casacore::String& freqtype,
-          const casacore::String& fieldtype,
+          const std::string& timetype,
+          const std::string& freqtype,
+          const std::string& fieldtype,
           const casacore::MeasurementSet& ms,
           casacore::Vector<int> spwmap=casacore::Vector<int>(),
           const CTTIFactoryPtr cttifactoryptr=&CTTimeInterp1::factory);
@@ -189,7 +191,7 @@ private:
   inline int blnidx(const int& a1, const int& a2, const int& nAnt) { return  a1*nAnt-a1*(a1+1)/2+a2; };
 
   // Translate freq axis interpolation string
-  casacore::InterpolateArray1D<double,float>::InterpolationMethod ftype(casacore::String& strtype);
+  casacore::InterpolateArray1D<double,float>::InterpolationMethod ftype(std::string& strtype);
 
 
   // PRIVATE DATA:
@@ -198,7 +200,7 @@ private:
   NewCalTable ct_;
 
   // The caltable's name (for forming log messages)
-  casacore::String ctname_;
+  std::string ctname_;
   
   // The MSMetaInfoForCal pointer
   const MSMetaInfoForCal* msmc_;
@@ -213,7 +215,7 @@ private:
   int nPar_, nFPar_;
 
   // Interpolation modes
-  casacore::String timeType_, freqTypeStr_;
+  std::string timeType_, freqTypeStr_;
 
   // Relative-to-center interpolation
   bool relativeFreq_;

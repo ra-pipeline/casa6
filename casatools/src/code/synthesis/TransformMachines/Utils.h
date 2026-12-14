@@ -41,6 +41,8 @@
 #ifndef SYNTHESIS_UTILS_H
 #define SYNTHESIS_UTILS_H
 
+#include <string>
+
 namespace casa
 {
   int getPhaseCenter(casacore::MeasurementSet& ms, casacore::MDirection& dir0, int whichField=-1);
@@ -51,22 +53,22 @@ namespace casa
 			 float& maxAbs,casacore::IPosition& posMaxAbs, 
 			 bool flip=false);
   double getCurrentTimeStamp(const VisBuffer& vb);
-  void makeStokesAxis(int npol_p, casacore::Vector<casacore::String>& polType, casacore::Vector<int>& whichStokes);
+  void makeStokesAxis(int npol_p, casacore::Vector<std::string>& polType, casacore::Vector<int>& whichStokes);
   double getPA(const VisBuffer& vb);
-  void storeImg(casacore::String fileName,casacore::ImageInterface<casacore::Complex>& theImg, bool writeReIm=false);
-  void storeImg(casacore::String fileName,casacore::ImageInterface<float>& theImg);
-  void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Complex>& cf);
-  void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::DComplex>& cf);
-  void storeArrayAsImage(casacore::String fileName, const casacore::CoordinateSystem& coords, const casacore::Array<float>& cf);
+  void storeImg(std::string fileName,casacore::ImageInterface<casacore::Complex>& theImg, bool writeReIm=false);
+  void storeImg(std::string fileName,casacore::ImageInterface<float>& theImg);
+  void storeArrayAsImage(std::string fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::Complex>& cf);
+  void storeArrayAsImage(std::string fileName, const casacore::CoordinateSystem& coords, const casacore::Array<casacore::DComplex>& cf);
+  void storeArrayAsImage(std::string fileName, const casacore::CoordinateSystem& coords, const casacore::Array<float>& cf);
 			 
-  bool isVBNaN(const VisBuffer& vb, casacore::String& mesg);
+  bool isVBNaN(const VisBuffer& vb, std::string& mesg);
   namespace SynthesisUtils
   {
     void rotateComplexArray(casacore::LogIO& logIO, casacore::Array<casacore::Complex>& inArray, 
 			    casacore::CoordinateSystem& inCS,
 			    casacore::Array<casacore::Complex>& outArray, 
 			    double dAngleRad, 
-			    casacore::String interpMathod=casacore::String("CUBIC"),
+			    std::string interpMathod=std::string("CUBIC"),
 			    bool modifyInCS=true);
     void findLatticeMax(const casacore::Array<casacore::Complex>& lattice,
 			casacore::Vector<float>& maxAbs,
@@ -124,17 +126,17 @@ namespace casa
 			  float blc[2], float trc[2]);
     bool checkIntersection(const int blc1[2], const int trc1[2], const float blc2[2], const float trc2[2]);
 
-    casacore::String mjdToString(casacore::Time& mjd);
+    std::string mjdToString(casacore::Time& mjd);
 
     template<class Iterator>
     Iterator Unique(Iterator first, Iterator last);
 			  
-    void showCS(const casacore::CoordinateSystem& cs, std::ostream& os, const casacore::String& msg=casacore::String());
-    const casacore::Array<casacore::Complex> getCFPixels(const casacore::String& Dir, const casacore::String& fileName);
+    void showCS(const casacore::CoordinateSystem& cs, std::ostream& os, const std::string& msg=std::string());
+    const casacore::Array<casacore::Complex> getCFPixels(const std::string& Dir, const std::string& fileName);
 
     void rotate2(const double& actualPA, CFCell& baseCFC, CFCell& cfc, const double& rotAngleIncr);
 
-    casacore::TableRecord getCFParams(const casacore::String& dirName,const casacore::String& fileName,
+    casacore::TableRecord getCFParams(const std::string& dirName,const std::string& fileName,
 				      casacore::Array<casacore::Complex>& pixelBuffer,
 				      casacore::CoordinateSystem& coordSys, 
 				      double& sampling,

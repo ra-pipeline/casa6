@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# MultiTermFTNew.cc: Implementation of MultiTermFTNew class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -118,7 +119,7 @@ using namespace casa::vi;
   MultiTermFTNew::MultiTermFTNew(const RecordInterface& stateRec)
   : FTMachine()
   {
-    String error;
+    std::string error;
     if (!fromRecord(error, stateRec)) {
       throw (AipsError("Failed to create gridder: " + error));
     };
@@ -199,7 +200,7 @@ using namespace casa::vi;
   MultiTermFTNew::~MultiTermFTNew()
   {
   }
-  void MultiTermFTNew::setMovingSource(const String& sourcename, const String& ephemtable){
+  void MultiTermFTNew::setMovingSource(const std::string& sourcename, const std::string& ephemtable){
     for (unsigned int k=0;  k < subftms_p.nelements(); ++k)
       (subftms_p[k])->setMovingSource(sourcename, ephemtable);
   }
@@ -645,7 +646,7 @@ void MultiTermFTNew::finalizeToSkyNew(bool dopsf,
   //---------------------------------------------------------------------------------------------------
   //------------------------ To / From Records ---------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
-  bool MultiTermFTNew::toRecord(String& error, RecordInterface& outRec, bool withImage, const String diskimage) 
+  bool MultiTermFTNew::toRecord(std::string& error, RecordInterface& outRec, bool withImage, const std::string diskimage)
   {
     //    cout << "MTFTNew :: toRecord for " << subftms_p.nelements() << " subftms" << endl;
     bool retval = true;
@@ -661,19 +662,19 @@ void MultiTermFTNew::finalizeToSkyNew(bool dopsf,
     for(unsigned int tix=0;tix<subftms_p.nelements();tix++)
       {
 	Record subFTContainer;
-	String elimage="";
+	std::string elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+"_term_"+casacore::String(casacore::ValueToString(tix));
+	  elimage=diskimage+"_term_"+std::string(casacore::ValueToString(tix));
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
-	outRec.defineRecord("subftm_"+casacore::String(casacore::ValueToString(tix)),subFTContainer);
+	outRec.defineRecord("subftm_"+std::string(casacore::ValueToString(tix)),subFTContainer);
       }
     
     return retval;
   }
   
   //---------------------------------------------------------------------------------------------------
-  bool MultiTermFTNew::fromRecord(String& error, const RecordInterface& inRec)
+  bool MultiTermFTNew::fromRecord(std::string& error, const RecordInterface& inRec)
   {
     //cout << "MTFTNew :: fromRecord "<< endl;
     bool retval = true;
@@ -691,12 +692,12 @@ void MultiTermFTNew::finalizeToSkyNew(bool dopsf,
     //cerr << "number of ft " << nftms << endl;
     for(int tix=0;tix<nftms;tix++)
       {
-	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
+	Record subFTMRec=inRec.asRecord("subftm_"+std::string(casacore::ValueToString(tix)));
 	subftms_p[tix].reset(VisModelData::NEW_FT(subFTMRec));
 	if((subftms_p[tix] == nullptr))
 	  throw(AipsError("Could not recover from record term "+casacore::ValueToString(tix)+" ftmachine"));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));
-	if(!retval) throw(AipsError("Could not recover term "+casacore::String(casacore::ValueToString(tix))+" ftmachine; \n Error being "+error));
+	if(!retval) throw(AipsError("Could not recover term "+std::string(casacore::ValueToString(tix))+" ftmachine; \n Error being "+error));
       }
     
     
@@ -704,7 +705,7 @@ void MultiTermFTNew::finalizeToSkyNew(bool dopsf,
   }
   //---------------------------------------------------------------------------------------------------
   
-  bool MultiTermFTNew::storeAsImg(String fileName, ImageInterface<float>& theImg)
+  bool MultiTermFTNew::storeAsImg(std::string fileName, ImageInterface<float>& theImg)
   {
     PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<float> le(theImg);

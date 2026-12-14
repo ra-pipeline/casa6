@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_CEMEMMODEL_H
 #define SYNTHESIS_CEMEMMODEL_H
 
+#include <string>
+
 
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -304,7 +306,7 @@ protected:
 
   void formGDS() { itsGradDotStep1=itsEntropy_ptr->formGDS(); }
 
-  void entropyType(casacore::String &str) { itsEntropy_ptr->entropyType(str); }
+  void entropyType(std::string &str) { itsEntropy_ptr->entropyType(str); }
 
   void relaxMin() { itsRequiredModelMin = itsEntropy_ptr->relaxMin(); }
 

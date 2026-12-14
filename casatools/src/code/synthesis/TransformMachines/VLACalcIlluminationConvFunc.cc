@@ -28,6 +28,7 @@
 //# $Id$
 
 #define USETABLES 1
+#include <string>
 #include <synthesis/TransformMachines/VLACalcIlluminationConvFunc.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
@@ -735,7 +736,7 @@ namespace casa{
       skyMuller(uvgrid,-1);
   }
   
-  void VLACalcIlluminationConvFunc::loadFromImage(String& /*fileName*/)
+  void VLACalcIlluminationConvFunc::loadFromImage(std::string& /*fileName*/)
   {
     throw(AipsError("VLACalcIlluminationConvFunc::loadFromImage() not yet supported."));
   };

@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SynthesisUtilMethods.cc: 
 //# Copyright (C) 2013-2018
@@ -78,9 +79,9 @@ using namespace std;
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  casacore::String SynthesisUtilMethods::g_hostname;
-  casacore::String SynthesisUtilMethods::g_startTimestamp;
-  const casacore::String SynthesisUtilMethods::g_enableOptMemProfile =
+  std::string SynthesisUtilMethods::g_hostname;
+  std::string SynthesisUtilMethods::g_startTimestamp;
+  const std::string SynthesisUtilMethods::g_enableOptMemProfile =
       "synthesis.imager.memprofile.enable";
 
   SynthesisUtilMethods::SynthesisUtilMethods()
@@ -186,7 +187,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool SynthesisUtilMethods::fitPsfBeam(const String& imagename, const int nterms, const float psfcutoff)
+  bool SynthesisUtilMethods::fitPsfBeam(const std::string& imagename, const int nterms, const float psfcutoff)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "fitPsfBeam"));
 
@@ -224,7 +225,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Evaluate a polynomial from Taylor coefficients and expand to a Cube.
   // Since this funcion is primarily for use with mtmfs_via_cube, this step applies only to 
   // the multiterm.model.ttx images and the cube.model image cube.  
-  bool SynthesisUtilMethods::taylorCoeffsToCube(const String& cubename,const String& mtname,  const int nterms, const String& reffreq)
+  bool SynthesisUtilMethods::taylorCoeffsToCube(const std::string& cubename,const std::string& mtname,  const int nterms, const std::string& reffreq)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "taylorCoeffsToCube"));
 
@@ -332,7 +333,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // imtype=1 : residual with nterms terms
   // imtype=2 : pb with 1 term
   // imtype=3 : sumwt with 2nterms-1 terms
-  bool SynthesisUtilMethods::cubeToTaylorSum(const String& cubename,const String& mtname,  const int nterms, const String& reffreq, const int imtype, const float pblimit)
+  bool SynthesisUtilMethods::cubeToTaylorSum(const std::string& cubename,const std::string& mtname,  const int nterms, const std::string& reffreq, const int imtype, const float pblimit)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "cubeToTaylorSum"));
 
@@ -553,7 +554,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }//end of func
 
 
-  bool SynthesisUtilMethods::removeFreqDepPB(const String& cubename, const String& mtname, const float pblimit)
+  bool SynthesisUtilMethods::removeFreqDepPB(const std::string& cubename, const std::string& mtname, const float pblimit)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "removeFreqDepPB"));
 
@@ -627,7 +628,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 
-  bool SynthesisUtilMethods::applyFreqDepPB(const String& cubename, const String& mtname, const float pblimit)
+  bool SynthesisUtilMethods::applyFreqDepPB(const std::string& cubename, const std::string& mtname, const float pblimit)
   {
     LogIO os(LogOrigin("SynthesisUtilMethods", "applyFreqDepPB"));
 
@@ -706,11 +707,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   /***make a record of synthesisimager::weight parameters***/
-  Record SynthesisUtilMethods::fillWeightRecord(const String& type, const String& rmode,
+  Record SynthesisUtilMethods::fillWeightRecord(const std::string& type, const std::string& rmode,
 			       const Quantity& noise, const double robust,
 			       const Quantity& fieldofview,
 				 const int npixels, const bool multiField, const bool useCubeBriggs,
-			       const String& filtertype, const Quantity& filterbmaj,
+			       const std::string& filtertype, const Quantity& filterbmaj,
                                                 const Quantity& filterbmin, const Quantity& filterbpa, const double& fracBW){
 
     Record outRec;
@@ -736,14 +737,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return outRec;
   }
-  void SynthesisUtilMethods::getFromWeightRecord(String& type, String& rmode,
+  void SynthesisUtilMethods::getFromWeightRecord(std::string& type, std::string& rmode,
 			       Quantity& noise, double& robust,
 			       Quantity& fieldofview,
 				int& npixels, bool& multiField, bool& useCubeBriggs,
-			       String& filtertype, Quantity& filterbmaj,
+			       std::string& filtertype, Quantity& filterbmaj,
                                                  Quantity& filterbmin, Quantity& filterbpa, double& fracBW, const Record& inRec){
     QuantumHolder qh;
-    String err;
+    std::string err;
     if(!inRec.isDefined("type"))
       throw(AipsError("Record is not filled with SynthesisUtilMethods::fillWeightRecord"));
     inRec.get("type", type);
@@ -799,7 +800,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
    *
    * @return a longish 'memprofile' filename including PID, machine, timestamp, etc.
    **/
-  String SynthesisUtilMethods::makeResourceFilename(int pid)
+  std::string SynthesisUtilMethods::makeResourceFilename(int pid)
   {
     if (g_hostname.empty() or g_startTimestamp.empty()) {
       // TODO: not using HOST_NAME_MAX because of issues with __APPLE__
@@ -817,17 +818,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       g_startTimestamp = timestr;
     }
 
-    return "casa.synthesis.imager.memprofile." + casacore::String(casacore::ValueToString(pid)) +
+    return "casa.synthesis.imager.memprofile." + std::string(casacore::ValueToString(pid)) +
 		  "." + g_hostname + "." + g_startTimestamp + ".txt";
   }
 
     bool SynthesisUtilMethods::adviseChanSel(double& freqStart, double& freqEnd, 
 		       const double& freqStep,  const MFrequency::Types& freqframe,
 		       Vector<int>& spw, Vector<int>& start,
-					     Vector<int>& nchan, const String& ms, const String& ephemtab, const int field_id, const bool getFreqRange, const String spwselection){
+					     Vector<int>& nchan, const std::string& ms, const std::string& ephemtab, const int field_id, const bool getFreqRange, const std::string spwselection){
 
   LogIO os(LogOrigin("SynthesisUtilMethods", "adviseChanSel"));
-  if(ms==String("")){
+  if(ms==std::string("")){
     throw(AipsError("Need a valid MS"));
   }
   spw.resize();
@@ -849,7 +850,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       {
 	
-	MeasurementSet elms(String(ms), TableLock(TableLock::AutoNoReadLocking), Table::Old);
+	MeasurementSet elms(std::string(ms), TableLock(TableLock::AutoNoReadLocking), Table::Old);
 	if(ephemtab != "" && freqframe == MFrequency::REST ){
 	   MSUtil::getSpwInSourceFreqRange(bspw, bstart, bnchan, elms, fS, fE, fabs(freqStep), ephemtab, field_id);
 	}
@@ -867,7 +868,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       {
 	MeasurementSet elms(ms, TableLock(TableLock::AutoNoReadLocking), Table::Old);
 	MSSelection thisSelection;
-	String spsel=spwselection;
+	std::string spsel=spwselection;
 	if(spsel=="")spsel="*";
 	thisSelection.setSpwExpr(spsel);
 	TableExprNode exprNode=thisSelection.toTableExprNode(&elms);
@@ -884,7 +885,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  const MSColumns mscol(ms);
 	  MEpoch ep=mscol.timeMeas()(0);
 	  Quantity sysvel;
-	  String ephemTable("");
+	  std::string ephemTable("");
 	  MDirection::Types mtype=MDirection::APP;
 	  MDirection mdir(mtype);
 	  if(Table::isReadable(ephemtab)){
@@ -925,7 +926,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   }
 
-  void SynthesisUtilMethods::getResource(String label, String fname)
+  void SynthesisUtilMethods::getResource(std::string label, std::string fname)
   {
      // TODO: not tested on anything else than LINUX (MACOS for the future)
 #if !defined(AIPS_LINUX)
@@ -1060,15 +1061,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os( LogOrigin("SynthesisUtilMethods","continuumDataPartition",WHERE) );
 
     Record onepart, allparts;
-    Vector<Vector<String> > timeSelPerPart;
+    Vector<Vector<std::string> > timeSelPerPart;
     timeSelPerPart.resize(selpars.nfields());
 
     // Duplicate the entire input record npart times, with a specific partition id.
     // Modify each sub-record according to partition id.
     for (unsigned int msID=0;msID<selpars.nfields();msID++)
       {
-	Record thisMS= selpars.subRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))));
-	String msName = thisMS.asString("msname");
+	Record thisMS= selpars.subRecord(RecordFieldId("ms"+std::string(casacore::ValueToString(msID))));
+	std::string msName = thisMS.asString("msname");
 	timeSelPerPart[msID].resize(npart,true);
 	//
 	// Make a selected MS and extract the time-column information
@@ -1153,10 +1154,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	thisPart.assign(selpars);
 	for (unsigned int msID=0; msID<selpars.nfields(); msID++)	  
 	  {
-	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))));
+	    Record thisMS = thisPart.subRecord(RecordFieldId("ms"+std::string(casacore::ValueToString(msID))));
 
 	    thisMS.define("taql",timeSelPerPart[msID][iPart]);
-	    thisPart.defineRecord(RecordFieldId("ms"+casacore::String(casacore::ValueToString(msID))) , thisMS);
+	    thisPart.defineRecord(RecordFieldId("ms"+std::string(casacore::ValueToString(msID))) , thisMS);
 	  }
 	allparts.defineRecord(RecordFieldId(casacore::ValueToString(iPart)), thisPart);
       }
@@ -1276,10 +1277,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   Record msRec=selpars.asRecord("ms"+casacore::ValueToString(j));
     		  if(!msRec.isDefined("msname"))
     			  throw(AipsError("No msname key in ms record"));
-    		  String msname=msRec.asString("msname");
-    		  String userspw=msRec.isDefined("spw")? msRec.asString("spw") : "*";
-    		  String userfield=msRec.isDefined("field") ? msRec.asString("field") : "*";
-                  String userstate=msRec.isDefined("state") ? msRec.asString("state") : "*";
+                  std::string msname=msRec.asString("msname");
+                  std::string userspw=msRec.isDefined("spw")? msRec.asString("spw") : "*";
+                  std::string userfield=msRec.isDefined("field") ? msRec.asString("field") : "*";
+                  std::string userstate=msRec.isDefined("state") ? msRec.asString("state") : "*";
                   
     		  MeasurementSet elms(msname);
     		  Record laSelection=elms.msseltoindex(userspw, userfield);
@@ -1313,7 +1314,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     		  Vector<int> freqSpw;
     		  Vector<int> freqStart;
     		  Vector<int> freqNchan;
-		  String newspw;
+		  std::string newspw;
 		  try{
 		    MSUtil::getSpwInFreqRange(freqSpw, freqStart, freqNchan, elms, freqBeg(k), freqEnd(k),0.0, eltype, fieldsel[0]);
 		    newspw=mergeSpwSel(freqSpw, freqStart, freqNchan, spwsel);
@@ -1340,9 +1341,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
- String  SynthesisUtilMethods::mergeSpwSel(const Vector<int>& fspw, const Vector<int>& fstart, const Vector<int>& fnchan, const Matrix<int>& spwsel)
+ std::string  SynthesisUtilMethods::mergeSpwSel(const Vector<int>& fspw, const Vector<int>& fstart, const Vector<int>& fnchan, const Matrix<int>& spwsel)
   {
-	 String retval="";
+	 std::string retval="";
 	 int cstart, cend;
   	  for(int k=0; k < fspw.shape()(0); ++k){
   		  cstart=fstart(k);
@@ -1355,7 +1356,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  if(cstart < spwsel(j,1)) cstart=spwsel(j,1);
 			  if(cend > spwsel(j,2)) cend= spwsel(j,2);
   				if(!retval.empty()) retval=retval+(",");
-                                retval=retval+casacore::String(casacore::ValueToString(fspw[k]))+":"+casacore::String(casacore::ValueToString(cstart))+"~"+casacore::String(casacore::ValueToString(cend));
+                                retval=retval+std::string(casacore::ValueToString(fspw[k]))+":"+std::string(casacore::ValueToString(cstart))+"~"+std::string(casacore::ValueToString(cend));
   			}
   		  }
   	  }
@@ -1390,8 +1391,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    onefld.define("nchan", nchan/npart);
 	    onefld.define("freqstart", (((bool)part)?("1.2GHz"):("1.0GHz"))  );
 
-	    String imname = onefld.asString("imagename");
-	    onefld.define("imagename", imname+".n"+casacore::String(casacore::ValueToString(part)));
+	    std::string imname = onefld.asString("imagename");
+	    onefld.define("imagename", imname+".n"+std::string(casacore::ValueToString(part)));
 
 	    onepart.defineRecord( RecordFieldId( casacore::ValueToString(imfld) ), onefld );
 	  }// end ms loop
@@ -1406,7 +1407,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  String SynthesisUtilMethods::asComprehensibleDirectionString(MDirection const &direction)
+  std::string SynthesisUtilMethods::asComprehensibleDirectionString(MDirection const &direction)
   {
     MVAngle mvRa=direction.getAngle().getValue()(0);
     MVAngle mvDec=direction.getAngle().getValue()(1);
@@ -1429,11 +1430,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Read String from Record
-  String SynthesisParams::readVal(const Record &rec, String id, String& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, std::string& val) const
   {
     if( rec.isDefined( id ) )
       {
-	String inval("");
+	std::string inval("");
 	if( rec.dataType( id )==TpString ) 
 	  { rec.get( id , inval );  // Read into temp string
 	    //	    val = inval;
@@ -1441,73 +1442,73 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    // Set value only if it is not a null string. Otherwise, leave it unchanged as it will
 	    // retain the default value that was set before this function was called.
 	    if(inval.length()>0){val=inval;}
-	    return String(""); 
+	    return std::string("");
 	  }
-	else { return String(id + " must be a string\n"); }
+	else { return std::string(id + " must be a string\n"); }
       }
-    else { return String("");}
+    else { return std::string("");}
   }
 
   // Read Integer from Record
-  String SynthesisParams::readVal(const Record &rec, String id, int& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, int& val) const
   {
     if( rec.isDefined( id ) )
       {
-	if( rec.dataType( id )==TpInt ) { rec.get( id , val ); return String(""); }
-	else  { return String(id + " must be an integer\n"); }
+	if( rec.dataType( id )==TpInt ) { rec.get( id , val ); return std::string(""); }
+	else  { return std::string(id + " must be an integer\n"); }
       }
-    else { return String(""); }
+    else { return std::string(""); }
   }
 
   // Read Float from Record
-  String SynthesisParams::readVal(const Record &rec, String id, float& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, float& val) const
   {
     if( rec.isDefined( id ) )
       {
       if ( rec.dataType( id )==TpFloat || rec.dataType( id )==TpDouble )  
-	{ rec.get( id , val ); return String(""); }
-      else { return String(id + " must be a float\n"); }
+	{ rec.get( id , val ); return std::string(""); }
+      else { return std::string(id + " must be a float\n"); }
       }
-    else { return String(""); }
+    else { return std::string(""); }
   }
 
   // Read Bool from Record
-  String SynthesisParams::readVal(const Record &rec, String id, bool& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, bool& val) const
   {
     if( rec.isDefined( id ) )
       {
-	if( rec.dataType( id )==TpBool ) { rec.get( id , val ); return String(""); }
-	else { return String(id + " must be a bool\n"); }
+	if( rec.dataType( id )==TpBool ) { rec.get( id , val ); return std::string(""); }
+	else { return std::string(id + " must be a bool\n"); }
       }
-    else{ return String(""); }
+    else{ return std::string(""); }
   }
 
   // Read Vector<Int> from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Vector<int>& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, Vector<int>& val) const
   {
     if( rec.isDefined( id ) )
       {
 	if( rec.dataType( id )==TpArrayInt || rec.dataType( id )==TpArrayUInt ) 
-	  { rec.get( id , val ); return String(""); }
+	  { rec.get( id , val ); return std::string(""); }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
 	    Vector<bool> vec; rec.get( id, vec );
-	    if( vec.nelements()==0 ){val.resize(0); return String("");}
-	    else{ return String(id + " must be a vector of strings.\n"); }
+	    if( vec.nelements()==0 ){val.resize(0); return std::string("");}
+	    else{ return std::string(id + " must be a vector of strings.\n"); }
 	  }
-	else { return String(id + " must be a vector of integers\n"); }
+	else { return std::string(id + " must be a vector of integers\n"); }
       }
-    else{ return String(""); }
+    else{ return std::string(""); }
   }
 
   // Read Vector<Float> from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Vector<float>& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, Vector<float>& val) const
   {
     if( rec.isDefined( id ) )
       {
 	if( rec.dataType( id )==TpArrayFloat )
 	  { 
-	    rec.get( id , val ); return String(""); 
+	    rec.get( id , val ); return std::string("");
 	    /*
 	    Array<Float> vec; rec.get(id, vec );
 	    cout << " vec : " << vec << endl;
@@ -1525,71 +1526,71 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    Vector<double> vec; rec.get( id, vec );
 	    val.resize(vec.nelements());
 	    for(unsigned int i=0;i<val.nelements();i++){val[i]=(float)vec[i];}
-	    return String("");
+	    return std::string("");
 	  }
 	else if ( rec.dataType( id ) ==TpArrayInt ) 
 	  {
 	    Vector<int> vec; rec.get( id, vec );
 	    val.resize(vec.nelements());
 	    for(unsigned int i=0;i<val.nelements();i++){val[i]=(float)vec[i];}
-	    return String("");
+	    return std::string("");
 	  }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
 	    Vector<bool> vec; rec.get( id, vec );
-	    if( vec.shape().product()==0 ){val.resize(0); return String("");}
-	    else{ return String(id + " must be a vector of strings.\n"); }
+	    if( vec.shape().product()==0 ){val.resize(0); return std::string("");}
+	    else{ return std::string(id + " must be a vector of strings.\n"); }
 	    // val.resize(0); return String("");
 	  }
-	else { return String(id + " must be a vector of floats\n"); }
+	else { return std::string(id + " must be a vector of floats\n"); }
       }
-    else{ return String(""); }
+    else{ return std::string(""); }
   }
 
   // Read Vector<String> from Record
-  String SynthesisParams::readVal(const Record &rec, String id, Vector<String>& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, Vector<std::string>& val) const
   {
     if( rec.isDefined( id ) )
       {
 	if( rec.dataType( id )==TpArrayString || rec.dataType( id )==TpArrayChar ) 
-	  { rec.get( id , val ); return String(""); }
+	  { rec.get( id , val ); return std::string(""); }
 	else if ( rec.dataType( id ) == TpArrayBool ) // An empty python vector [] comes in as this.
 	  {
 	    Vector<bool> vec; rec.get( id, vec );
-	    if( vec.nelements()==0 ){val.resize(0); return String("");}
-	    else{ return String(id + " must be a vector of strings.\n"); }
+	    if( vec.nelements()==0 ){val.resize(0); return std::string("");}
+	    else{ return std::string(id + " must be a vector of strings.\n"); }
 	  }
-	else { return String(id + " must be a vector of strings.\n"); 
+	else { return std::string(id + " must be a vector of strings.\n");
 	}
       }
-    else{ return String(""); }
+    else{ return std::string(""); }
   }
 
   // Convert String to Quantity
-  String SynthesisParams::stringToQuantity(String instr, Quantity& qa) const
+  std::string SynthesisParams::stringToQuantity(std::string instr, Quantity& qa) const
   {
     //QuantumHolder qh;
     //String error;
     //    if( qh.fromString( error, instr ) ) { qa = qh.asQuantity(); return String(""); }
     //else { return String("Error in converting " + instr + " to a Quantity : " + error + " \n"); }
-    if ( casacore::Quantity::read( qa, instr ) ) { return String(""); }
-    else  { return String("Error in converting " + instr + " to a Quantity \n"); }
+    if ( casacore::Quantity::read( qa, instr ) ) { return std::string(""); }
+    else  { return std::string("Error in converting " + instr + " to a Quantity \n"); }
   }
 
   // Convert String to MDirection
   // UR : TODO :    If J2000 not specified, make it still work.
-  String SynthesisParams::stringToMDirection(String instr, MDirection& md) const
+  std::string SynthesisParams::stringToMDirection(std::string instr, MDirection& md) const
   {
     try
       {
-	String tmpRF, tmpRA, tmpDEC;
+	std::string tmpRF, tmpRA, tmpDEC;
 	std::istringstream iss(instr);
 	iss >> tmpRF >> tmpRA >> tmpDEC;
 	if( tmpDEC.length() == 0 )// J2000 may not be specified.
 	  {
 	    tmpDEC = tmpRA;
 	    tmpRA = tmpRF;
-	    tmpRF = String("J2000");
+	    tmpRF = std::string("J2000");
 	  }
 	casacore::Quantity tmpQRA;
 	casacore::Quantity tmpQDEC;
@@ -1611,50 +1612,50 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  throw AipsError();
 	}
 	md = MDirection (tmpQRA, tmpQDEC, theRF);
-	return String("");
+	return std::string("");
       }
     catch(AipsError &x)
       {
-	return String("Error in converting '" + instr + "' to MDirection. Need format : 'J2000 19:59:28.500 +40.44.01.50'\n");
+	return std::string("Error in converting '" + instr + "' to MDirection. Need format : 'J2000 19:59:28.500 +40.44.01.50'\n");
       }
   }
 
   // Read Quantity from a Record string
-  String SynthesisParams::readVal(const Record &rec, String id, Quantity& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, Quantity& val) const
   {
     if( rec.isDefined( id ) )
       {
 	if( rec.dataType( id )==TpString ) 
-	  { String valstr;  rec.get( id , valstr ); return stringToQuantity(valstr, val); }
-	else { return String(id + " must be a string in the format : '1.5GHz' or '0.2arcsec'...'\n"); }
+	  { std::string valstr;  rec.get( id , valstr ); return stringToQuantity(valstr, val); }
+	else { return std::string(id + " must be a string in the format : '1.5GHz' or '0.2arcsec'...'\n"); }
       }
-    else{ return String(""); }
+    else{ return std::string(""); }
   }
 
   // Read MDirection from a Record string
-  String SynthesisParams::readVal(const Record &rec, String id, MDirection& val) const
+  std::string SynthesisParams::readVal(const Record &rec, std::string id, MDirection& val) const
   {
     if( rec.isDefined( id ) )
       {
 	if( rec.dataType( id )==TpString ) 
-	  { String valstr;  rec.get( id , valstr ); return stringToMDirection(valstr, val); }
-	else { return String(id + " must be a string in the format : 'J2000 19:59:28.500 +40.44.01.50'\n"); }
+	  { std::string valstr;  rec.get( id , valstr ); return stringToMDirection(valstr, val); }
+	else { return std::string(id + " must be a string in the format : 'J2000 19:59:28.500 +40.44.01.50'\n"); }
       }
-    else{ return String(""); }
+    else{ return std::string(""); }
   }
 
   // Convert MDirection to String
-  String SynthesisParams::MDirectionToString(MDirection val) const
+  std::string SynthesisParams::MDirectionToString(MDirection val) const
   {
     MVDirection mvpc( val.getAngle() );
     MVAngle ra = mvpc.get()(0);
     MVAngle dec = mvpc.get()(1);
     // Beware of precision here......( for VLBA / ALMA ). 14 gives 8 digits after the decimal for arcsec.
-    return  String(val.getRefString() + " " + ra.string(MVAngle::TIME,14) + " " +  dec.string(MVAngle::ANGLE,14));
+    return  std::string(val.getRefString() + " " + ra.string(MVAngle::TIME,14) + " " +  dec.string(MVAngle::ANGLE,14));
   }
 
   // Convert Quantity to String
-  String SynthesisParams::QuantityToString(Quantity val) const
+  std::string SynthesisParams::QuantityToString(Quantity val) const
   {
     std::ostringstream ss;
     //use digits10 to ensure the conersions involve use full decimal digits guranteed to be 
@@ -1670,10 +1671,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   // Convert Record contains Quantity or Measure quantities to String
-  String SynthesisParams::recordQMToString(const Record &rec) const
+  std::string SynthesisParams::recordQMToString(const Record &rec) const
   { 
      double val;
-     String unit;
+     std::string unit;
      if ( rec.isDefined("m0") ) 
        {
          Record subrec = rec.subRecord("m0");
@@ -1685,7 +1686,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
          rec.get("value",val);
          rec.get("unit",unit);
        }
-     return casacore::String(casacore::ValueToString(val)) + unit;
+     return std::string(casacore::ValueToString(val)) + unit;
   } 
 
 
@@ -1732,48 +1733,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     setDefaults();
 
-    String err("");
+    std::string err("");
 
     try
       {
 	
-	err += readVal( inrec, String("msname"), msname );
+	err += readVal( inrec, std::string("msname"), msname );
 
-	err += readVal( inrec, String("readonly"), readonly );
-	err += readVal( inrec, String("usescratch"), usescratch );
+	err += readVal( inrec, std::string("readonly"), readonly );
+	err += readVal( inrec, std::string("usescratch"), usescratch );
 
 	// override with entries from savemodel.
-	String savemodel("");
-	err += readVal( inrec, String("savemodel"), savemodel );
+	std::string savemodel("");
+	err += readVal( inrec, std::string("savemodel"), savemodel );
 	if( savemodel=="none" ){usescratch=false; readonly=true;}
 	else if( savemodel=="virtual" ){usescratch=false; readonly=false;}
 	else if ( savemodel=="modelcolumn" ){ usescratch=true; readonly=false; }
 
-	err += readVal( inrec, String("incrmodel"), incrmodel );
+	err += readVal( inrec, std::string("incrmodel"), incrmodel );
 
-	err += readVal( inrec, String("spw"), spw );
+	err += readVal( inrec, std::string("spw"), spw );
 
 	/// -------------------------------------------------------------------------------------
 	// Why are these params here ? Repeats of defineimage.
-	err += readVal( inrec, String("freqbeg"), freqbeg);
-	err += readVal( inrec, String("freqend"), freqend);
+	err += readVal( inrec, std::string("freqbeg"), freqbeg);
+	err += readVal( inrec, std::string("freqend"), freqend);
 
-	String freqframestr( MFrequency::showType(freqframe) );
-	err += readVal( inrec, String("outframe"), freqframestr);
+	std::string freqframestr( MFrequency::showType(freqframe) );
+	err += readVal( inrec, std::string("outframe"), freqframestr);
 	if( ! MFrequency::getType(freqframe, freqframestr) )
 	  { err += "Invalid Frequency Frame " + freqframestr ; }
 	/// -------------------------------------------------------------------------------------
 
-	err += readVal( inrec, String("field"),field);
-	err += readVal( inrec, String("antenna"),antenna);
-	err += readVal( inrec, String("timestr"),timestr);
-	err += readVal( inrec, String("scan"),scan);
-	err += readVal( inrec, String("obs"),obs);
-	err += readVal( inrec, String("state"),state);
-	err += readVal( inrec, String("uvdist"),uvdist);
-	err += readVal( inrec, String("taql"),taql);
+	err += readVal( inrec, std::string("field"),field);
+	err += readVal( inrec, std::string("antenna"),antenna);
+	err += readVal( inrec, std::string("timestr"),timestr);
+	err += readVal( inrec, std::string("scan"),scan);
+	err += readVal( inrec, std::string("obs"),obs);
+	err += readVal( inrec, std::string("state"),state);
+	err += readVal( inrec, std::string("uvdist"),uvdist);
+	err += readVal( inrec, std::string("taql"),taql);
 
-	err += readVal( inrec, String("datacolumn"),datacolumn);
+	err += readVal( inrec, std::string("datacolumn"),datacolumn);
 
 	err += verify();
 
@@ -1787,9 +1788,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
   }
 
-  String SynthesisParamsSelect::verify() const
+  std::string SynthesisParamsSelect::verify() const
   {
-    String err;
+    std::string err;
     // Does the MS exist on disk.
     Directory thems( msname );
     if( thems.exists() )
@@ -1937,11 +1938,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SynthesisParamsImage::fromRecord(const casacore::Record &inrec,
                                         const bool isSingleDish) {
     setDefaults();
-    String err("");
+    std::string err("");
     LogIO os(LogOrigin("SynthesisParamsImage", "fromRecord"));
 
     try {
-      err += readVal(inrec, String("imagename"), imageName);
+      err += readVal(inrec, std::string("imagename"), imageName);
 
       //// imsize
       if (inrec.isDefined("imsize")) {
@@ -1990,15 +1991,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               err += "cellsize must be a single integer/string, or a vector of two integers/strings\n";
             }
           } else if (tp == TpString) {
-            String cell;
+            std::string cell;
             inrec.get("cell", cell);
             Quantity qcell;
             err += stringToQuantity(cell, qcell);
             cellsize.set(qcell);
           } else if (tp == TpArrayString) {
-            Array<String> cells;
+            Array<std::string> cells;
             inrec.get("cell", cells);
-            Vector<String> vcells(cells);
+            Vector<std::string> vcells(cells);
             if (cells.nelements() == 1) { // [ cellx ]
               Quantity qcell;
               err += stringToQuantity(vcells[0], qcell);
@@ -2018,7 +2019,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       } // cellsize
 
         //// stokes
-      err += readVal(inrec, String("stokes"), stokes);
+      err += readVal(inrec, std::string("stokes"), stokes);
       if ((stokes == "pseudoI")) {
         stokes = "I";
         pseudoi = true;
@@ -2029,20 +2030,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       /// PseudoI
 
       ////nchan
-      err += readVal(inrec, String("nchan"), nchan);
+      err += readVal(inrec, std::string("nchan"), nchan);
 
       /// phaseCenter (as a string) . // Add INT support later.
       //err += readVal( inrec, String("phasecenter"), phaseCenter );
       if (inrec.isDefined("phasecenter")) {
-        String pcent("");
+        std::string pcent("");
         if (inrec.dataType("phasecenter") == TpString) {
           inrec.get("phasecenter", pcent);
           if (pcent.length() > 0) { // if it's zero length, it means 'figure out from first field in MS'.
-            err += readVal(inrec, String("phasecenter"), phaseCenter);
+            err += readVal(inrec, std::string("phasecenter"), phaseCenter);
             phaseCenterFieldId = -1;
             //// Phase Center Field ID.... if explicitly specified, and not via phasecenter.
             //   Need this, to deal with a null phase center being translated to a string to go back out.
-            err += readVal(inrec, String("phasecenterfieldid"), phaseCenterFieldId);
+            err += readVal(inrec, std::string("phasecenterfieldid"), phaseCenterFieldId);
           } else {
             phaseCenterFieldId = -2; // deal with this later in buildCoordinateSystem to assign the first selected field 
           }
@@ -2051,18 +2052,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             inrec.dataType("phasecenter") == TpFloat ||
             inrec.dataType("phasecenter") == TpDouble) {
           // This will override the previous setting to 0 if the phaseCenter string is zero length.
-          err += readVal(inrec, String("phasecenter"), phaseCenterFieldId);
+          err += readVal(inrec, std::string("phasecenter"), phaseCenterFieldId);
         }
         if ((inrec.dataType("phasecenter") != TpString && inrec.dataType("phasecenter") != TpInt
             && inrec.dataType("phasecenter") != TpFloat && inrec.dataType("phasecenter") != TpDouble)) {
-          err += String("Cannot set phasecenter. Please specify a string or int\n");
+          err += std::string("Cannot set phasecenter. Please specify a string or int\n");
         }
       }
 
       //// Projection
       if (inrec.isDefined("projection")) {
           if (inrec.dataType("projection") == TpString) {
-              String pstr;
+              std::string pstr;
               inrec.get("projection", pstr);
               try {
                   if ((pstr == "NCP")) {
@@ -2071,7 +2072,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   }
                   projection = Projection::type(pstr);
               } catch (AipsError &x) {
-                  err += String("Invalid projection code : " + pstr);
+                  err += std::string("Invalid projection code : " + pstr);
               }
           } else {
               err += "projection must be a string\n";
@@ -2079,24 +2080,24 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       } //projection
 
       // Frequency frame stuff. 
-      err += readVal(inrec, String("specmode"), mode);
+      err += readVal(inrec, std::string("specmode"), mode);
       // Alias for 'mfs' is 'cont'
       if (mode == "cont") mode = "mfs";
 
-      err += readVal(inrec, String("outframe"), frame);
+      err += readVal(inrec, std::string("outframe"), frame);
       qmframe = "";
       // mveltype is only set when start/step is given in mdoppler
       mveltype = "";
       //start 
-      String startType("");
-      String widthType("");
+      std::string startType("");
+      std::string widthType("");
       if (inrec.isDefined("start")) {
         if (inrec.dataType("start") == TpInt) {
-          err += readVal(inrec, String("start"), chanStart);
+          err += readVal(inrec, std::string("start"), chanStart);
           start = casacore::ValueToString(chanStart);
           startType = "chan";
         } else if (inrec.dataType("start") == TpString) {
-            err += readVal(inrec, String("start"), start);
+            err += readVal(inrec, std::string("start"), start);
             if (casacore::StringContains(start, "Hz")) {
               stringToQuantity(start, freqStart);
               startType = "freq";
@@ -2111,11 +2112,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             startRecord = inrec.subRecord("start");
             if (startRecord.isDefined("m0")) {
               //must be a measure
-              String mtype;
+              std::string mtype;
               startRecord.get("type", mtype);
               if (mtype == "frequency") {
                 //mfrequency
-                startRecord.get(String("refer"), qmframe);
+                startRecord.get(std::string("refer"), qmframe);
                 if (frame != "" && frame != qmframe) {
                   // should emit warning to the logger
                   cerr << "The frame in start:" << qmframe << " Override frame=" << frame << endl;
@@ -2125,7 +2126,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 startType = "freq";
               } else if (mtype == "radialvelocity") {
                 //mradialvelocity
-                startRecord.get(String("refer"), qmframe);
+                startRecord.get(std::string("refer"), qmframe);
                 if (frame != "" && frame != qmframe) {
                   // should emit warning to the logger
                   cerr << "The frame in start:" << qmframe << " Override frame=" << frame << endl;
@@ -2138,7 +2139,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   //start = MDopToVelString(startRecord);
                   start = recordQMToString(startRecord);
                   stringToQuantity(start, velStart);
-                  startRecord.get(String("refer"), mveltype);
+                  startRecord.get(std::string("refer"), mveltype);
                   casacore::ToLowerCaseInPlace(mveltype);
                   startType = "vel";
               }
@@ -2151,22 +2152,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                     stringToQuantity(start, velStart);
                     startType = "vel";
                 } else {
-                    err += String("Unrecognized Quantity unit for start, must contain m/s or Hz\n");
+                    err += std::string("Unrecognized Quantity unit for start, must contain m/s or Hz\n");
                 }
             }
         } else {
-            err += String("start must be an integer, a string, or frequency/velocity in Quantity/Measure\n");
+            err += std::string("start must be an integer, a string, or frequency/velocity in Quantity/Measure\n");
         }
       }
 
         //step
       if (inrec.isDefined("width")) {
         if (inrec.dataType("width") == TpInt) {
-          err += readVal(inrec, String("width"), chanStep);
+          err += readVal(inrec, std::string("width"), chanStep);
           step = casacore::ValueToString(chanStep);
           widthType = "chan";
         } else if (inrec.dataType("width") == TpString) {
-          err += readVal(inrec, String("width"), step);
+          err += readVal(inrec, std::string("width"), step);
           if (casacore::StringContains(step, "Hz")) {
             stringToQuantity(step, freqStep);
             widthType = "freq";
@@ -2181,11 +2182,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           stepRecord = inrec.subRecord("width");
           if (stepRecord.isDefined("m0")) {
             //must be a measure
-            String mtype;
+            std::string mtype;
             stepRecord.get("type", mtype);
             if (mtype == "frequency") {
               //mfrequency
-              stepRecord.get(String("refer"), qmframe);
+              stepRecord.get(std::string("refer"), qmframe);
               if (frame != "" && frame != qmframe) {
                 // should emit warning to the logger
                 cerr << "The frame in step:" << qmframe << " Override frame=" << frame << endl;
@@ -2195,7 +2196,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               widthType = "freq";
             } else if (mtype == "radialvelocity") {
               //mradialvelocity
-              stepRecord.get(String("refer"), qmframe);
+              stepRecord.get(std::string("refer"), qmframe);
               if (frame != "" && frame != qmframe) {
                 // should emit warning to the logger
                 cerr << "The frame in step:" << qmframe << " Override frame=" << frame << endl;
@@ -2207,7 +2208,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               //step = MDopToVelString(stepRecord);
               step = recordQMToString(stepRecord);
               stringToQuantity(step, velStep);
-              startRecord.get(String("refer"), mveltype);
+              startRecord.get(std::string("refer"), mveltype);
               casacore::ToLowerCaseInPlace(mveltype);
               widthType = "vel";
             }
@@ -2220,69 +2221,69 @@ namespace casa { //# NAMESPACE CASA - BEGIN
               stringToQuantity(step, velStep);
               widthType = "vel";
             } else {
-              err += String("Unrecognized Quantity unit for step, must contain m/s or Hz\n");
+              err += std::string("Unrecognized Quantity unit for step, must contain m/s or Hz\n");
             }
           }
         } else {
-          err += String("step must be an integer, a string, or frequency/velocity in Quantity/Measure\n");
+          err += std::string("step must be an integer, a string, or frequency/velocity in Quantity/Measure\n");
         }
       }
 
       //check for start, width unit consistentcy
       if (startType != widthType && startType != "" && widthType != "") {
-        err += String("Cannot mix start and width with different unit types (e.g. km/s vs. Hz)\n");
+        err += std::string("Cannot mix start and width with different unit types (e.g. km/s vs. Hz)\n");
       }
 
       //reffreq (String, Quantity, or Measure)
       if (inrec.isDefined("reffreq")) {
         if (inrec.dataType("reffreq") == TpString) {
-          err += readVal(inrec, String("reffreq"), refFreq);
+          err += readVal(inrec, std::string("reffreq"), refFreq);
         } else if (inrec.dataType("reffreq") == TpRecord) {
-          String reffreqstr;
+          std::string reffreqstr;
           reffreqRecord = inrec.subRecord("reffreq");
           if (reffreqRecord.isDefined("m0")) {
-            String mtype;
+            std::string mtype;
             reffreqRecord.get("type", mtype);
             if (mtype == "frequency") {
               reffreqstr = recordQMToString(reffreqRecord);
               stringToQuantity(reffreqstr, refFreq);
             } else {
-              err += String("Unrecognized Measure for reffreq, must be a frequency measure\n");
+              err += std::string("Unrecognized Measure for reffreq, must be a frequency measure\n");
             }
           } else {
             reffreqstr = recordQMToString(reffreqRecord);
             if (casacore::StringContains(reffreqstr, "Hz")) {
               stringToQuantity(reffreqstr, refFreq);
             } else {
-              err += String("Unrecognized Quantity unit for reffreq, must contain Hz\n");
+              err += std::string("Unrecognized Quantity unit for reffreq, must contain Hz\n");
             }
           }
         } else {
-          err += String("reffreq must be a string, or frequency in Quantity/Measure\n");
+          err += std::string("reffreq must be a string, or frequency in Quantity/Measure\n");
         }
       }
 
-      err += readVal(inrec, String("veltype"), veltype);
+      err += readVal(inrec, std::string("veltype"), veltype);
       veltype = mveltype != "" ? mveltype : veltype;
       // sysvel (String, Quantity)
       if (inrec.isDefined("sysvel")) {
         if (inrec.dataType("sysvel") == TpString) {
-          err += readVal(inrec, String("sysvel"), sysvel);
+          err += readVal(inrec, std::string("sysvel"), sysvel);
         } else if (inrec.dataType("sysvel") == TpRecord) {
           sysvelRecord = inrec.subRecord("sysvel");
           sysvel = recordQMToString(sysvelRecord);
           if (sysvel == "" || !casacore::StringContains(sysvel, "m/s")) {
-            err += String("Unrecognized Quantity unit for sysvel, must contain m/s\n");
+            err += std::string("Unrecognized Quantity unit for sysvel, must contain m/s\n");
           }
         } else {
-          err += String("sysvel must be a string, or velocity in Quantity\n");
+          err += std::string("sysvel must be a string, or velocity in Quantity\n");
         }
       }
-      err += readVal(inrec, String("sysvelframe"), sysvelframe);
+      err += readVal(inrec, std::string("sysvelframe"), sysvelframe);
 
       // rest frequencies (record or vector of Strings)
       if (inrec.isDefined("restfreq")) {
-        Vector<String> rfreqs(0);
+        Vector<std::string> rfreqs(0);
         Record restfreqSubRecord;
         if (inrec.dataType("restfreq") == TpRecord) {
           restfreqRecord = inrec.subRecord("restfreq");
@@ -2295,10 +2296,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             }
           }
         } else if (inrec.dataType("restfreq") == TpArrayString) {
-          err += readVal(inrec, String("restfreq"), rfreqs);
+          err += readVal(inrec, std::string("restfreq"), rfreqs);
         } else if (inrec.dataType("restfreq") == TpString) {
           rfreqs.resize(1);
-          err += readVal(inrec, String("restfreq"), rfreqs[0]);
+          err += readVal(inrec, std::string("restfreq"), rfreqs[0]);
         }
         restFreq.resize(rfreqs.nelements());
         for (unsigned int fr = 0; fr < rfreqs.nelements(); fr++) {
@@ -2316,7 +2317,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         }
         if (inrec.isDefined("imshape")) {
           if (inrec.dataType("imshape") == TpArrayInt) {
-            err += readVal(inrec, String("imshape"), imshape);
+            err += readVal(inrec, std::string("imshape"), imshape);
           }
         }
       }
@@ -2326,18 +2327,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //if( ! MFrequency::getType(freqFrame, freqframestr) )
       //  { err += "Invalid Frequency Frame " + freqframestr ; }
 
-      String freqframestr = (frame != "" && qmframe != "") ? qmframe : frame;
+      std::string freqframestr = (frame != "" && qmframe != "") ? qmframe : frame;
       if (frame != "" && !MFrequency::getType(freqFrame, freqframestr)) {
         err += "Invalid Frequency Frame " + freqframestr;
       }
-      err += readVal(inrec, String("restart"), overwrite);
+      err += readVal(inrec, std::string("restart"), overwrite);
 
-      err += readVal(inrec, String("freqframevalid"), freqFrameValid);
+      err += readVal(inrec, std::string("freqframevalid"), freqFrameValid);
       // startmodel parsing copied in SynthesisParamDeconv. Clean this up !!! 
       if (inrec.isDefined("startmodel")) {
         if (inrec.dataType("startmodel") == TpString) {
-          String onemodel;
-          err += readVal(inrec, String("startmodel"), onemodel);
+          std::string onemodel;
+          err += readVal(inrec, std::string("startmodel"), onemodel);
           if (onemodel.length() > 0) {
             startModel.resize(1);
             startModel[0] = onemodel;
@@ -2346,20 +2347,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
         } else if (inrec.dataType("startmodel") == TpArrayString ||
                     inrec.dataType("startmodel") == TpArrayBool) {
-          err += readVal(inrec, String("startmodel"), startModel);
+          err += readVal(inrec, std::string("startmodel"), startModel);
         } else {
-          err += String("startmodel must be either a string(singleterm) or a list of strings(multiterm)\n");
+          err += std::string("startmodel must be either a string(singleterm) or a list of strings(multiterm)\n");
         }
       }
 
-      err += readVal(inrec, String("nterms"), nTaylorTerms);
-      err += readVal(inrec, String("deconvolver"), deconvolver);
+      err += readVal(inrec, std::string("nterms"), nTaylorTerms);
+      err += readVal(inrec, std::string("deconvolver"), deconvolver);
 
       // Force nchan=1 for anything other than cube modes...
       if (mode == "mfs") nchan = 1;
       //read obslocation
       if (inrec.isDefined("obslocation_rec")) {
-        String errorobs;
+        std::string errorobs;
         const Record obsrec = inrec.asRecord("obslocation_rec");
         MeasureHolder mh;
         if (!mh.fromRecord(errorobs, obsrec)) {
@@ -2376,17 +2377,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (err.length() > 0) throw(AipsError("Invalid Image Parameter set : " + err));
   }
 
-  String SynthesisParamsImage::MDopToVelString(Record &rec)
+  std::string SynthesisParamsImage::MDopToVelString(Record &rec)
   {
     if( rec.isDefined("type") ) {
-      String measType;
-      String unit;
+      std::string measType;
+      std::string unit;
       double val = 0;
       rec.get("type", measType);
       if(measType=="doppler") {
-        rec.get(String("refer"), mveltype);
+        rec.get(std::string("refer"), mveltype);
         Record dopRecord = rec.subRecord("m0");
-        String dopstr = recordQMToString(dopRecord);
+        std::string dopstr = recordQMToString(dopRecord);
         //cerr<<"dopstr="<<dopstr<<endl;
         MRadialVelocity::Types mvType;
         //use input frame
@@ -2399,20 +2400,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         double velval = mRadVel.get("m/s").getValue();
         return start = casacore::ValueToString(velval) + "m/s";
       }
-      else { return String("");}
+      else { return std::string("");}
     }
-    else { return String("");}
+    else { return std::string("");}
   }
 
-  String SynthesisParamsImage::verify() const
+  std::string SynthesisParamsImage::verify() const
   {
     verify(false);
   }
 
-  String SynthesisParamsImage::verify(const bool isSingleDish) const
+  std::string SynthesisParamsImage::verify(const bool isSingleDish) const
   {
     LogIO os;
-    String err;
+    std::string err;
 
     if(imageName=="") {err += "Please supply an image name\n";}
 
@@ -2450,15 +2451,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if(deconvolver!="mtmfs"){
 
         if( startModel.nelements()!=1 ){
-          err += String("Only one startmodel image is allowed.\n");
+          err += std::string("Only one startmodel image is allowed.\n");
         }
         else{
-          File fp(imageName+String(".model"));
+          File fp(imageName+std::string(".model"));
           if(fp.exists()) err += "Model " + imageName+".model exists, but a starting model of " + startModel[0] + " is also being requested. Please either reset startmodel='' to use what already exists, or delete " + imageName + ".model so that it uses the new model specified in startmodel.";
         }
       }
       else{// mtmfs
-        File fp(imageName+String(".model.tt0")); 
+        File fp(imageName+std::string(".model.tt0"));
         if(fp.exists()){
           err += "Model " + imageName+".model.tt* exists, but a starting model of ";
           for (unsigned int i=0;i<startModel.nelements();i++){err += startModel[i] + ",";}
@@ -2507,7 +2508,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void SynthesisParamsImage::setDefaults()
   {
     // Image definition parameters
-    imageName = String("");
+    imageName = std::string("");
     imsize.resize(2); imsize.set(100);
     cellsize.resize(2); cellsize.set( Quantity(1.0,"arcsec") );
     stokes="I";
@@ -2515,7 +2516,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     phaseCenterFieldId=-1;
     projection=Projection::SIN;
     useNCP=false;
-    startModel=Vector<String>(0);
+    startModel=Vector<std::string>(0);
     freqFrameValid=true;
     overwrite=false;
     // PseudoI
@@ -2536,7 +2537,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     freqStep=Quantity(0,"");
     velStart=Quantity(0,"");
     velStep=Quantity(0,"");
-    veltype=String("radio");
+    veltype=std::string("radio");
     restFreq.resize(0);
     refFreq = Quantity(0,"Hz");
     frame = "";
@@ -2554,7 +2555,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     Record impar;
     impar.define("imagename", imageName);
     impar.define("imsize", imsize);
-    Vector<String> cells(2);
+    Vector<std::string> cells(2);
     cells[0] = QuantityToString( cellsize[0] );
     cells[1] = QuantityToString( cellsize[1] );
     impar.define("cell", cells );
@@ -2621,7 +2622,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     else
       {
-        Vector<String> rfs( restFreq.nelements() );
+        Vector<std::string> rfs( restFreq.nelements() );
         for(unsigned int rf=0; rf<restFreq.nelements(); rf++){rfs[rf] = QuantityToString(restFreq[rf]);}
         impar.define("restfreq", rfs);
       }
@@ -2654,7 +2655,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    else cout << " NO CSYS INFO to write to output record " << endl;
     ///Now save obslocation
     Record tmprec;
-    String err;
+    std::string err;
     MeasureHolder mh(obslocation);
     if(mh.toRecord(err, tmprec)){
       impar.defineRecord("obslocation_rec", tmprec);
@@ -2754,7 +2755,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    if(!trackSource){
 	      throw(AipsError("Cannot be in cubesource without tracking a moving source"));
 	    }
-	    String ephemtab(movingSource);
+	    std::string ephemtab(movingSource);
 	    if(movingSource=="TRACKFIELD"){
 	      int fieldID=MSColumns(*mss[j]).fieldId()(0);
 	      ephemtab=Path(MSColumns(*mss[j]).field().ephemPath(fieldID)).absoluteName();
@@ -2874,7 +2875,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     else {
       MSColumns msc(msobj);
-      String telescop = msc.observation().telescopeName()(0);
+      std::string telescop = msc.observation().telescopeName()(0);
       MEpoch obsEpoch = msc.timeMeas()(0);
       MPosition obsPosition;
     if(!(MeasTable::Observatory(obsPosition, telescop)))
@@ -3046,7 +3047,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         dataChanWidth = tempChanWidth;
       }
     Quantity qrestfreq = restFreq.nelements() >0 ? restFreq[0]: Quantity(0.0, "Hz");
-    String cubemode;
+    std::string cubemode;
     if ( qrestfreq.getValue("Hz")==0 ) 
       {
         MSDopplerUtil msdoppler(msobj);
@@ -3074,7 +3075,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     double refPix;
     Vector<double> chanFreq;
     Vector<double> chanFreqStep;
-    String specmode;
+    std::string specmode;
 
     if(mode=="cubesource"){
       MDoppler mdop(sysvelvalue, MDoppler::RELATIVISTIC);
@@ -3092,7 +3093,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       throw(AipsError("Failed to determine channelization parameters"));
 
     bool nonLinearFreq(false);
-    String veltype_p=veltype;
+    std::string veltype_p=veltype;
     casacore::ToUpperCaseInPlace(veltype_p);
     if(casacore::StringContains(veltype_p, "OPTICAL") || (veltype_p == "Z") || casacore::StringContains(veltype_p, "BETA") ||
          casacore::StringContains(veltype_p, "RELATI") || casacore::StringContains(veltype_p, "GAMMA"))
@@ -3500,7 +3501,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   MDirection SynthesisParamsImage::getMovingSourceDir(const MeasurementSet& ms, const MEpoch& refEp, const MPosition& obsposition, const MDirection::Types outframe){
     MDirection outdir;
-    String ephemtab(movingSource);
+    std::string ephemtab(movingSource);
     if(movingSource=="TRACKFIELD"){
       int fieldID=MSColumns(ms).fieldId()(0);
       ephemtab=Path(MSColumns(ms).field().ephemPath(fieldID)).absoluteName();
@@ -3530,7 +3531,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   bool SynthesisParamsImage::getImFreq(Vector<double>& chanFreq, Vector<double>& chanFreqStep, 
-                                       double& refPix, String& specmode,
+                                       double& refPix, std::string& specmode,
                                        const MEpoch& obsEpoch, const MPosition& obsPosition, 
                                        const Vector<double>& dataChanFreq, 
                                        const Vector<double>& dataChanWidth,
@@ -3539,9 +3540,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				       const MDirection& phaseCenter) 
   {
 
-    String inStart, inStep; 
+    std::string inStart, inStep;
     specmode = findSpecMode(mode);
-    String freqframe;
+    std::string freqframe;
     bool verbose("true"); // verbose logging messages from calcChanFreqs
     LogIO os( LogOrigin("SynthesisParamsImage","getImFreq",WHERE) );
 
@@ -3551,7 +3552,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     if( casacore::StringContains(mode, "cube") )
       { 
-        String restfreq=QuantityToString(qrestfreq);
+        std::string restfreq=QuantityToString(qrestfreq);
         // use frame from input start or width in MFreaquency or MRadialVelocity
         freqframe = qmframe!=""? qmframe: MFrequency::showType(freqFrame);
         // emit warning here if qmframe is used 
@@ -3593,7 +3594,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             if (!(casacore::RegexIndex(inStep, casacore::Regex("^-")) != std::string::npos)) descendingfreq=true;
           }
 
-      if (inStep=='0') inStep="";
+      if (inStep=="0") inStep="";
 
       MRadialVelocity mSysVel; 
       Quantity qVel;
@@ -3733,7 +3734,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////
   double SynthesisParamsImage::getCubeImageStartFreq(){
     double inStartFreq=-1.0;
-    String checkspecmode("");
+    std::string checkspecmode("");
     if(casacore::StringContains(mode, "cube")) {
       checkspecmode = findSpecMode(mode);
     } 
@@ -3760,9 +3761,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  String SynthesisParamsImage::findSpecMode(const String& mode) const
+  std::string SynthesisParamsImage::findSpecMode(const std::string& mode) const
   {
-    String specmode;
+    std::string specmode;
     specmode="channel";
     if ( casacore::StringContains(mode, "cube") ) {
       // if velstart or velstep is defined -> specmode='vel'
@@ -3782,7 +3783,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  Vector<int> SynthesisParamsImage::decideNPolPlanes(const String& stokes) const
+  Vector<int> SynthesisParamsImage::decideNPolPlanes(const std::string& stokes) const
   {
     Vector<int> whichStokes(0);
     if(stokes=="I" || stokes=="Q" || stokes=="U" || stokes=="V" || 
@@ -3851,7 +3852,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
              {
                Record dirRec = newimpar.subRecord("direction0");
                Vector<double> cdelta = dirRec.asArrayDouble("cdelt");
-               Vector<String> cells(2);
+               Vector<std::string> cells(2);
                cells[0] = casacore::ValueToString(-1*cdelta[0]) + "rad";
                cells[1] = casacore::ValueToString(-1*cdelta[1]) + "rad";
                newimpar.define("cell", cells );
@@ -3859,8 +3860,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
            if ( newimpar.isDefined("stokes1") )
              {
                Record stokesRec = newimpar.subRecord("stokes1");
-               Vector<String> stokesvecs = stokesRec.asArrayString("stokes"); 
-               String stokesStr;
+               Vector<std::string> stokesvecs = stokesRec.asArrayString("stokes");
+               std::string stokesStr;
                for (unsigned int j = 0; j < stokesvecs.nelements(); j++)
                  {
                      stokesStr+=stokesvecs[j];
@@ -3876,7 +3877,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                if ( specRec.isDefined("restfreqs") ) 
                  {
                    Vector<double> restfs = specRec.asArrayDouble("restfreqs");
-                   Vector<String> restfstrs(restfs.nelements());
+                   Vector<std::string> restfstrs(restfs.nelements());
                    for(unsigned int restf=0; restf<restfs.nelements(); restf++){restfstrs[restf] = casacore::ValueToString(restfs[restf]) + "Hz";}
                    newimpar.define("restfreq",restfstrs);
                  }
@@ -3905,20 +3906,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     setDefaults();
 
-    String err("");
+    std::string err("");
 
     try {
-      err += readVal( inrec, String("imagename"), imageName );
+      err += readVal( inrec, std::string("imagename"), imageName );
 
       // FTMachine parameters
-      err += readVal( inrec, String("gridder"), gridder );
-      err += readVal( inrec, String("padding"), padding );
-      err += readVal( inrec, String("useautocorr"), useAutoCorr );
-      err += readVal( inrec, String("usedoubleprec"), useDoublePrec );
-      err += readVal( inrec, String("wprojplanes"), wprojplanes );
-      err += readVal( inrec, String("convfunc"), convFunc );
+      err += readVal( inrec, std::string("gridder"), gridder );
+      err += readVal( inrec, std::string("padding"), padding );
+      err += readVal( inrec, std::string("useautocorr"), useAutoCorr );
+      err += readVal( inrec, std::string("usedoubleprec"), useDoublePrec );
+      err += readVal( inrec, std::string("wprojplanes"), wprojplanes );
+      err += readVal( inrec, std::string("convfunc"), convFunc );
 
-      err += readVal( inrec, String("vptable"), vpTable );
+      err += readVal( inrec, std::string("vptable"), vpTable );
 
 
 
@@ -3961,48 +3962,48 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         
       }
 
-      String deconvolver;
-      err += readVal( inrec, String("deconvolver"), deconvolver );
+      std::string deconvolver;
+      err += readVal( inrec, std::string("deconvolver"), deconvolver );
       if (deconvolver=="mtmfs") {
         mType = "multiterm"; // Takes precedence over imagemosaic
       }
 
       // facets
-      err += readVal( inrec, String("facets"), facets );
+      err += readVal( inrec, std::string("facets"), facets );
       // chanchunks
-      err += readVal( inrec, String("chanchunks"), chanchunks );
+      err += readVal( inrec, std::string("chanchunks"), chanchunks );
 
       // Spectral interpolation
-      err += readVal( inrec, String("interpolation"), interpolation ); // not used in SI yet...
+      err += readVal( inrec, std::string("interpolation"), interpolation ); // not used in SI yet...
       // Track moving source ?
-      err += readVal( inrec, String("distance"), distance );
-      err += readVal( inrec, String("tracksource"), trackSource );
-      err += readVal( inrec, String("trackdir"), trackDir );
+      err += readVal( inrec, std::string("distance"), distance );
+      err += readVal( inrec, std::string("tracksource"), trackSource );
+      err += readVal( inrec, std::string("trackdir"), trackDir );
 
       // The extra params for WB-AWP
-      err += readVal( inrec, String("aterm"), aTermOn );
-      err += readVal( inrec, String("psterm"), psTermOn );
-      err += readVal( inrec, String("mterm"), mTermOn );
-      err += readVal( inrec, String("wbawp"), wbAWP );
-      err += readVal( inrec, String("cfcache"), cfCache );
-      err += readVal( inrec, String("usepointing"), usePointing );
-      err += readVal( inrec, String("pointingoffsetsigdev"), pointingOffsetSigDev );
-      err += readVal( inrec, String("dopbcorr"), doPBCorr );
-      err += readVal( inrec, String("conjbeams"), conjBeams );
-      err += readVal( inrec, String("psfmode"), psfMode );
-      err += readVal( inrec, String("computepastep"), computePAStep );
-      err += readVal( inrec, String("rotatepastep"), rotatePAStep );
+      err += readVal( inrec, std::string("aterm"), aTermOn );
+      err += readVal( inrec, std::string("psterm"), psTermOn );
+      err += readVal( inrec, std::string("mterm"), mTermOn );
+      err += readVal( inrec, std::string("wbawp"), wbAWP );
+      err += readVal( inrec, std::string("cfcache"), cfCache );
+      err += readVal( inrec, std::string("usepointing"), usePointing );
+      err += readVal( inrec, std::string("pointingoffsetsigdev"), pointingOffsetSigDev );
+      err += readVal( inrec, std::string("dopbcorr"), doPBCorr );
+      err += readVal( inrec, std::string("conjbeams"), conjBeams );
+      err += readVal( inrec, std::string("psfmode"), psfMode );
+      err += readVal( inrec, std::string("computepastep"), computePAStep );
+      err += readVal( inrec, std::string("rotatepastep"), rotatePAStep );
 
       // The extra params for single-dish
-      err += readVal( inrec, String("pointingcolumntouse"), pointingDirCol );
-      err += readVal( inrec, String("convertfirst"), convertFirst );
-      err += readVal( inrec, String("skypolthreshold"), skyPosThreshold );
-      err += readVal( inrec, String("convsupport"), convSupport );
-      err += readVal( inrec, String("truncate"), truncateSize );
-      err += readVal( inrec, String("gwidth"), gwidth );
-      err += readVal( inrec, String("jwidth"), jwidth );
-      err += readVal( inrec, String("minweight"), minWeight );
-      err += readVal( inrec, String("clipminmax"), clipMinMax );
+      err += readVal( inrec, std::string("pointingcolumntouse"), pointingDirCol );
+      err += readVal( inrec, std::string("convertfirst"), convertFirst );
+      err += readVal( inrec, std::string("skypolthreshold"), skyPosThreshold );
+      err += readVal( inrec, std::string("convsupport"), convSupport );
+      err += readVal( inrec, std::string("truncate"), truncateSize );
+      err += readVal( inrec, std::string("gwidth"), gwidth );
+      err += readVal( inrec, std::string("jwidth"), jwidth );
+      err += readVal( inrec, std::string("minweight"), minWeight );
+      err += readVal( inrec, std::string("clipminmax"), clipMinMax );
 
       // Single or MultiTerm mapper : read in 'deconvolver' and set mType here.
       // err += readVal( inrec, String("mtype"), mType );
@@ -4032,9 +4033,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  String SynthesisParamsGrid::verify() const
+  std::string SynthesisParamsGrid::verify() const
   {
-    String err;
+    std::string err;
 
     // Check for valid FTMachine type.
     // Valid other params per FTM type, etc... ( check about nterms>1 )
@@ -4162,7 +4163,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     chanchunks=1;
 
     // Spectral Axis interpolation
-    interpolation=String("nearest");
+    interpolation=std::string("nearest");
 
     //mosaic use pointing
     usePointing=false;
@@ -4198,7 +4199,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     clipMinMax = false;
 
     // Mapper type
-    mType = String("default");
+    mType = std::string("default");
     
   }
 
@@ -4278,13 +4279,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     setDefaults();
 
-    String err("");
+    std::string err("");
 
     try
       {
 	
-	err += readVal( inrec, String("imagename"), imageName );
-	err += readVal( inrec, String("deconvolver"), algorithm );
+	err += readVal( inrec, std::string("imagename"), imageName );
+	err += readVal( inrec, std::string("deconvolver"), algorithm );
 
 
 	//err += readVal( inrec, String("startmodel"), startModel );
@@ -4293,8 +4294,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("startmodel")==TpString )
 	      {
-		String onemodel;
-		err += readVal( inrec, String("startmodel"), onemodel );
+		std::string onemodel;
+		err += readVal( inrec, std::string("startmodel"), onemodel );
 		if( onemodel.length()>0 )
 		  {
 		    startModel.resize(1);
@@ -4305,21 +4306,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    else if( inrec.dataType("startmodel")==TpArrayString || 
 		     inrec.dataType("startmodel")==TpArrayBool)
 	      {
-		err += readVal( inrec, String("startmodel"), startModel );
+		err += readVal( inrec, std::string("startmodel"), startModel );
 	      }
 	    else {
-	      err += String("startmodel must be either a string(singleterm) or a list of strings(multiterm)\n");
+	      err += std::string("startmodel must be either a string(singleterm) or a list of strings(multiterm)\n");
 	      }
 	  }
 	//------------------------
 
-	err += readVal( inrec, String("id"), deconvolverId );
-	err += readVal( inrec, String("nterms"), nTaylorTerms );
+	err += readVal( inrec, std::string("id"), deconvolverId );
+	err += readVal( inrec, std::string("nterms"), nTaylorTerms );
 
-	err += readVal( inrec, String("scales"), scales );
-	err += readVal( inrec, String("scalebias"), scalebias );
+	err += readVal( inrec, std::string("scales"), scales );
+	err += readVal( inrec, std::string("scalebias"), scalebias );
 
-        err += readVal( inrec, String("usemask"), maskType );
+        err += readVal( inrec, std::string("usemask"), maskType );
         if( maskType=="auto-thresh" ) 
           {
             autoMaskAlgorithm = "thresh";
@@ -4342,23 +4343,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("mask")==TpString )
               {
-                err+= readVal( inrec, String("mask"), maskString );
+                err+= readVal( inrec, std::string("mask"), maskString );
               }
             else if( inrec.dataType("mask")==TpArrayString ) 
               {
-                err+= readVal( inrec, String("mask"), maskList );
+                err+= readVal( inrec, std::string("mask"), maskList );
               }
            }
         
         if( inrec.isDefined("pbmask") )
           {
-            err += readVal( inrec, String("pbmask"), pbMask ); 
+            err += readVal( inrec, std::string("pbmask"), pbMask );
           }
         if( inrec.isDefined("maskthreshold") ) 
           {
             if( inrec.dataType("maskthreshold")==TpString )
               {
-                err += readVal( inrec, String("maskthreshold"), maskThreshold );
+                err += readVal( inrec, std::string("maskthreshold"), maskThreshold );
                 //deal with the case a string is a float value without unit
                 Quantity testThresholdString;
                 Quantity::read(testThresholdString,maskThreshold);
@@ -4367,14 +4368,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                     if(testThresholdString.getValue()<1.0)
                       {
                           fracOfPeak = testThresholdString.getValue();
-                          maskThreshold=String("");
+                          maskThreshold=std::string("");
                       }
                   }
               }
             else if( inrec.dataType("maskthreshold")==TpFloat || inrec.dataType("maskthreshold")==TpDouble )
               {
 
-                err += readVal( inrec, String("maskthreshold"), fracOfPeak );
+                err += readVal( inrec, std::string("maskthreshold"), fracOfPeak );
                 if( fracOfPeak >=1.0 ) 
                   {
                     // maskthreshold is sigma ( * rms = threshold) 
@@ -4392,20 +4393,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           { 
             if( inrec.dataType("maskresolution")==TpString )
               {
-                err += readVal(inrec, String("maskresolution"), maskResolution );
+                err += readVal(inrec, std::string("maskresolution"), maskResolution );
                 //deal with the case a string is a float value without unit
                 Quantity testResolutionString;
                 Quantity::read(testResolutionString,maskResolution);
                 if( testResolutionString.getUnit()=="" )
                   {
                       maskResByBeam = testResolutionString.getValue();
-                      maskResolution=String("");
+                      maskResolution=std::string("");
                   }
               }
             else if( inrec.dataType("maskresolution")==TpFloat || inrec.dataType("maskresolution")==TpDouble )
               {
 
-                err += readVal( inrec, String("maskresolution"), maskResByBeam );
+                err += readVal( inrec, std::string("maskresolution"), maskResByBeam );
               }
             else 
               {
@@ -4418,7 +4419,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("nmask")==TpInt )
               {
-                err+= readVal(inrec, String("nmask"), nMask );
+                err+= readVal(inrec, std::string("nmask"), nMask );
               }
             else 
               {
@@ -4429,7 +4430,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("autoadjust")==TpBool )
               {
-                err+= readVal(inrec, String("autoadjust"), autoAdjust );
+                err+= readVal(inrec, std::string("autoadjust"), autoAdjust );
               }
             else 
               {
@@ -4440,14 +4441,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if (inrec.isDefined("fusedthreshold"))
         {
           if (inrec.dataType("fusedthreshold") == TpFloat || inrec.dataType("fusedthreshold") == TpDouble)
-            err += readVal(inrec, String("fusedthreshold"), fusedThreshold);
+            err += readVal(inrec, std::string("fusedthreshold"), fusedThreshold);
           else 
             err += "fusedthreshold must be a float or double";
         }
          if (inrec.isDefined("specmode"))
         {
           if(inrec.dataType("specmode") == TpString)
-            err += readVal(inrec, String("specmode"), specmode);
+            err += readVal(inrec, std::string("specmode"), specmode);
           else 
             err += "specmode must be a string";
         }
@@ -4455,7 +4456,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if (inrec.isDefined("largestscale"))
         {
           if (inrec.dataType("largestscale") == TpInt)
-            err += readVal(inrec, String("largestscale"), largestscale);
+            err += readVal(inrec, std::string("largestscale"), largestscale);
           else 
             err += "largestscale must be an integer";
         }
@@ -4464,7 +4465,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if(inrec.dataType("sidelobethreshold")==TpFloat || inrec.dataType("sidelobethreshold")==TpDouble )
               {
-                err+= readVal(inrec, String("sidelobethreshold"), sidelobeThreshold );
+                err+= readVal(inrec, std::string("sidelobethreshold"), sidelobeThreshold );
               }
             else 
               {
@@ -4476,7 +4477,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if(inrec.dataType("noisethreshold")==TpFloat || inrec.dataType("noisethreshold")==TpDouble )
               {
-                err+= readVal(inrec, String("noisethreshold"), noiseThreshold );
+                err+= readVal(inrec, std::string("noisethreshold"), noiseThreshold );
               }
             else 
               {
@@ -4487,7 +4488,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if(inrec.dataType("lownoisethreshold")==TpFloat || inrec.dataType("lownoisethreshold")==TpDouble )
               {
-                err+= readVal(inrec, String("lownoisethreshold"), lowNoiseThreshold );
+                err+= readVal(inrec, std::string("lownoisethreshold"), lowNoiseThreshold );
               }
             else 
               {
@@ -4498,7 +4499,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if(inrec.dataType("negativethreshold")==TpFloat || inrec.dataType("negativethreshold")==TpDouble )
               {
-                err+= readVal(inrec, String("negativethreshold"), negativeThreshold );
+                err+= readVal(inrec, std::string("negativethreshold"), negativeThreshold );
               }
             else 
               {
@@ -4509,7 +4510,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("smoothfactor")==TpFloat || inrec.dataType("smoothfactor")==TpDouble )
               {
-                err+= readVal(inrec, String("smoothfactor"), smoothFactor );
+                err+= readVal(inrec, std::string("smoothfactor"), smoothFactor );
               }
             else 
               {
@@ -4520,7 +4521,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("minbeamfrac")==TpFloat || inrec.dataType("minbeamfrac")==TpDouble )
               {
-                err+= readVal(inrec, String("minbeamfrac"), minBeamFrac );
+                err+= readVal(inrec, std::string("minbeamfrac"), minBeamFrac );
               }
             else 
               {
@@ -4537,7 +4538,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           {
             if( inrec.dataType("cutthreshold")==TpFloat || inrec.dataType("cutthreshold")==TpDouble )
               {
-                err+= readVal(inrec, String("cutthreshold"), cutThreshold );
+                err+= readVal(inrec, std::string("cutthreshold"), cutThreshold );
               }
             else {
                 err+= "cutthreshold must be a float or double";
@@ -4546,7 +4547,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("growiterations"))
           {
             if (inrec.dataType("growiterations")==TpInt) {
-                err+= readVal(inrec, String("growiterations"), growIterations );
+                err+= readVal(inrec, std::string("growiterations"), growIterations );
             }
             else {
                 err+= "growiterations must be an integer\n";
@@ -4555,7 +4556,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("dogrowprune"))
           {
             if (inrec.dataType("dogrowprune")==TpBool) {
-                err+= readVal(inrec, String("dogrowprune"), doGrowPrune );
+                err+= readVal(inrec, std::string("dogrowprune"), doGrowPrune );
             }
             else {
                 err+= "dogrowprune must be a bool\n";
@@ -4564,7 +4565,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("minpercentchange"))
           {
             if (inrec.dataType("minpercentchange")==TpFloat || inrec.dataType("minpercentchange")==TpDouble ) {
-                err+= readVal(inrec, String("minpercentchange"), minPercentChange );
+                err+= readVal(inrec, std::string("minpercentchange"), minPercentChange );
             }
             else {
                 err+= "minpercentchange must be a float or double";
@@ -4573,7 +4574,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("verbose")) 
           {
             if (inrec.dataType("verbose")==TpBool ) {
-               err+= readVal(inrec, String("verbose"), verbose);
+               err+= readVal(inrec, std::string("verbose"), verbose);
             }
             else {
                err+= "verbose must be a bool";
@@ -4582,7 +4583,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("fastnoise"))
           {
             if (inrec.dataType("fastnoise")==TpBool ) {
-               err+= readVal(inrec, String("fastnoise"), fastnoise);
+               err+= readVal(inrec, std::string("fastnoise"), fastnoise);
             }
             else {
                err+= "fastnoise must be a bool";
@@ -4591,12 +4592,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("nsigma") )
           {
             if(inrec.dataType("nsigma")==TpFloat || inrec.dataType("nsigma")==TpDouble ) {
-               err+= readVal(inrec, String("nsigma"), nsigma );
+               err+= readVal(inrec, std::string("nsigma"), nsigma );
               }
 	    else if(inrec.dataType("nsigma")==TpInt)
 	      {
 		int tnsigma;
-		err+= readVal(inrec, String("nsigma"), tnsigma );
+		err+= readVal(inrec, std::string("nsigma"), tnsigma );
 		nsigma = float(tnsigma);
 	      }
             else {
@@ -4606,7 +4607,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("noRequireSumwt") )
           {
             if (inrec.dataType("noRequireSumwt")==TpBool) {
-              err+= readVal(inrec, String("noRequireSumwt"), noRequireSumwt);
+              err+= readVal(inrec, std::string("noRequireSumwt"), noRequireSumwt);
             }
             else {
               err+= "noRequireSumwt must be a bool";
@@ -4615,7 +4616,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("fullsummary") )
           {
             if (inrec.dataType("fullsummary")==TpBool) {
-              err+= readVal(inrec, String("fullsummary"), fullsummary);
+              err+= readVal(inrec, std::string("fullsummary"), fullsummary);
             }
             else {
               err+= "fullsummary must be a bool";
@@ -4623,28 +4624,28 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
         if( inrec.isDefined("restoringbeam") )     
 	  {
-	    String errinfo("");
+	    std::string errinfo("");
 	    try {
 	      
 	      if( inrec.dataType("restoringbeam")==TpString )     
 		{
-		  err += readVal( inrec, String("restoringbeam"), usebeam);
+		  err += readVal( inrec, std::string("restoringbeam"), usebeam);
           // FIXME ! usebeam.length() == 0 is a poorly formed conditional, it
           // probably needs simplification or parenthesis, the compiler is
           // compaining about it
 		  if( (usebeam != "common") && usebeam.length()!=0 )
 		    {
 		      Quantity bsize;
-		      err += readVal( inrec, String("restoringbeam"), bsize );
+		      err += readVal( inrec, std::string("restoringbeam"), bsize );
 		      restoringbeam.setMajorMinor( bsize, bsize );
-		      usebeam = String("");
+		      usebeam = std::string("");
 		    }
 		  errinfo = usebeam;
 		}
 	      else if( inrec.dataType("restoringbeam")==TpArrayString )
 		{
-		  Vector<String> bpars;
-		  err += readVal( inrec, String("restoringbeam"), bpars );
+		  Vector<std::string> bpars;
+		  err += readVal( inrec, std::string("restoringbeam"), bpars );
 
 		  for (unsigned int i=0;i<bpars.nelements();i++) { errinfo += bpars[i] + " "; }
 
@@ -4665,13 +4666,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    restoringbeam.setPA( pa );
 		  }else {
 		    restoringbeam = GaussianBeam();
-		    usebeam = String("");
+		    usebeam = std::string("");
 		  }
 		}
 	    } catch( AipsError &x) {
 	      err += "Cannot construct a restoringbeam from supplied parameters " + errinfo + ". Please check that majoraxis >= minoraxis and all entries are strings.";
 	      restoringbeam = GaussianBeam();
-	      usebeam = String("");
+	      usebeam = std::string("");
 	    }
 	    
 	  }// if isdefined(restoringbeam)
@@ -4679,9 +4680,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         if( inrec.isDefined("interactive") ) 
 	  {    
 	    if( inrec.dataType("interactive")==TpBool )     
-	      {err += readVal( inrec, String("interactive"), interactive );}
+	      {err += readVal( inrec, std::string("interactive"), interactive );}
 	    else if ( inrec.dataType("interactive")==TpInt )
-	      {int inter=0; err += readVal( inrec, String("interactive"), inter); interactive=(bool)inter;}
+	      {int inter=0; err += readVal( inrec, std::string("interactive"), inter); interactive=(bool)inter;}
 	  }
 
 	//err += readVal( inrec, String("interactive"), interactive );
@@ -4698,9 +4699,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
   }
 
-  String SynthesisParamsDeconv::verify() const
+  std::string SynthesisParamsDeconv::verify() const
   {
-    String err;
+    std::string err;
 
     if( imageName=="" ) {err += "Please supply an image name\n";}
     
@@ -4736,7 +4737,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     imageName="";
     algorithm="hogbom";
-    startModel=Vector<String>(0);
+    startModel=Vector<std::string>(0);
     deconvolverId=0;
     nTaylorTerms=1;
     scales.resize(1); scales[0]=0.0;

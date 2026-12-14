@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <flagging/Flagging/RFAFlagCubeBase.h>
    
 using namespace casacore;
@@ -36,7 +37,7 @@ unsigned int RFABase::indexing_base = 0;
 // -----------------------------------------------------------------------
 RFABase::RFABase ( RFChunkStats &ch,const RecordInterface &parm )
   : chunk(ch),params(parm),
-    myname(parm.isDefined(RF_NAME)?parm.asString(RF_NAME):String("RFABase")),
+    myname(parm.isDefined(RF_NAME)?parm.asString(RF_NAME):std::string("RFABase")),
     only_selector(false),
     os(LogOrigin("Flagger",myname))
 {
@@ -84,7 +85,7 @@ const RecordInterface & RFAFlagCubeBase::getDefaults ()
 // RFAFlagCubeBase::getDesc
 // Returns description of parameters
 // -----------------------------------------------------------------------
-String RFAFlagCubeBase::getDesc ()
+std::string RFAFlagCubeBase::getDesc ()
 {
 //   if( fieldType(params,RF_POLICY,TpString) )
 //   {
@@ -101,7 +102,7 @@ String RFAFlagCubeBase::getDesc ()
 // RFAFlagCubeBase::getStats
 // Returns flagging stats
 // -----------------------------------------------------------------------
-String RFAFlagCubeBase::getStats ()
+std::string RFAFlagCubeBase::getStats ()
 {  
   return flag.getSummary();
 }

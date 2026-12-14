@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmAAspClean.h>
@@ -72,7 +73,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsIsSingle(isSingle),
     itsUserLargestScale(largestScale)
   {
-    itsAlgorithmName = String("asp");
+    itsAlgorithmName = std::string("asp");
   }
 
   SDAlgorithmAAspClean::~SDAlgorithmAAspClean()

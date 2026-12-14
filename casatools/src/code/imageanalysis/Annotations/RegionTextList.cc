@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# AsciiRegionFile.cc
 //# Copyright (C) 1998,1999,2000,2001
@@ -44,9 +45,9 @@ RegionTextList::RegionTextList(
 ) : _csys(csys), _shape(shape), _canGetRegion(true) {}
 
 RegionTextList::RegionTextList(
-    const String& filename, const CoordinateSystem& csys,
+    const std::string& filename, const CoordinateSystem& csys,
     const IPosition shape,
-    const String& prependRegion, const String& globalOverrideChans, const String& globalOverrrideStokes,
+    const std::string& prependRegion, const std::string& globalOverrideChans, const std::string& globalOverrrideStokes,
     const int requireAtLeastThisVersion, bool verbose, bool requireImageRegion
 ) : _csys(csys), _shape(shape), _canGetRegion(true) {
     RegionTextParser parser(
@@ -62,9 +63,9 @@ RegionTextList::RegionTextList(
 }
 
 RegionTextList::RegionTextList(
-    const CoordinateSystem& csys, const String& text,
-    const IPosition shape, const String& prependRegion,
-    const String& globalOverrideChans, const String& globalOverrrideStokes,
+    const CoordinateSystem& csys, const std::string& text,
+    const IPosition shape, const std::string& prependRegion,
+    const std::string& globalOverrideChans, const std::string& globalOverrrideStokes,
     bool verbose, bool requireImageRegion
 ) : _csys(csys), _shape(shape), _canGetRegion(true) {
     RegionTextParser parser(

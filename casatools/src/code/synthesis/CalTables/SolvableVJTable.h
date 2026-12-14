@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_SOLVABLEVJTABLE_H
 #define CALIBRATION_SOLVABLEVJTABLE_H
 
+#include <string>
+
 #include <synthesis/CalTables/TimeVarVJTable.h>
 #include <synthesis/CalTables/SolvableVJDesc.h>
 
@@ -79,11 +81,11 @@ class SolvableVisJonesTable : public TimeVarVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   SolvableVisJonesTable (const casacore::String& tableName, 
+   SolvableVisJonesTable (const std::string& tableName,
 			 casacore::Table::TableOption access = casacore::Table::Old);
 
-   SolvableVisJonesTable (const casacore::String& tableName, 
-			  const casacore::String& type,
+   SolvableVisJonesTable (const std::string& tableName,
+			  const std::string& type,
 			 casacore::Table::TableOption access = casacore::Table::Old);
 
  private:
@@ -136,7 +138,7 @@ class GJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   GJonesTable (const casacore::String& tableName, 
+   GJonesTable (const std::string& tableName,
 		casacore::Table::TableOption access = casacore::Table::Old);
 
  private:
@@ -189,7 +191,7 @@ class GJonesDelayRateSBTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   GJonesDelayRateSBTable (const casacore::String& tableName, 
+   GJonesDelayRateSBTable (const std::string& tableName,
 			   casacore::Table::TableOption access = casacore::Table::Old);
 
  private:
@@ -242,7 +244,7 @@ class DJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   DJonesTable (const casacore::String& tableName, 
+   DJonesTable (const std::string& tableName,
 		casacore::Table::TableOption access = casacore::Table::Old);
 
  private:
@@ -295,7 +297,7 @@ class TJonesTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   TJonesTable (const casacore::String& tableName, 
+   TJonesTable (const std::string& tableName,
 		casacore::Table::TableOption access = casacore::Table::Old);
 
  private:

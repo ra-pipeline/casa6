@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/Annotations/AnnText.h>
 
 using namespace casacore;
@@ -31,13 +32,13 @@ namespace casa {
 
 AnnText::AnnText(
 	const Quantity& xPos, const Quantity& yPos,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
-	const String& text,
+	const std::string& text,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrame,
-	const String& dopplerString,
+	const std::string& freqRefFrame,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes>& stokes
 ) : AnnotationBase(
@@ -52,7 +53,7 @@ AnnText::AnnText(
 AnnText::AnnText(
 	const Quantity& xPos, const Quantity& yPos,
 	const CoordinateSystem& csys,
-	const String& text,
+	const std::string& text,
 	const Vector<Stokes::StokesTypes>& stokes
 ) : AnnotationBase(TEXT, csys, stokes),
 	_inputDirection(AnnotationBase::Direction(1)),
@@ -77,7 +78,7 @@ void AnnText::_init(const Quantity& x, const Quantity& y) {
 	_inputDirection[0].first = x;
 	_inputDirection[0].second = y;
 	_checkAndConvertDirections(
-		String(__FUNCTION__), _inputDirection
+		std::string(__FUNCTION__), _inputDirection
 	);
 }
 
@@ -85,7 +86,7 @@ MDirection AnnText::getDirection() const {
 	return getConvertedDirections()[0];
 }
 
-String AnnText::getText() const {
+std::string AnnText::getText() const {
 	return _text;
 }
 

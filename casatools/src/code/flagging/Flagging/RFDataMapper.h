@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFDATAMAPPER_H
 #define FLAGGING_RFDATAMAPPER_H
 
+#include <string>
+
 #include <flagging/Flagging/RFChunkStats.h> 
 #include <flagging/Flagging/DDMapper.h> 
 #include <casacore/casa/Arrays/Cube.h>
@@ -77,9 +79,9 @@ public:
   typedef enum { MAPROW,MAPCORR } MapperType;
     
   // construct from a column and a DDMapper
-  RFDataMapper( const casacore::String &col,DDMapper *map );
+  RFDataMapper( const std::string &col,DDMapper *map );
   // construct from a column and an expression
-  RFDataMapper( const casacore::Vector<casacore::String> &expr,const casacore::String &defcol = "" );
+  RFDataMapper( const casacore::Vector<std::string> &expr,const std::string &defcol = "" );
   // destructor
   ~RFDataMapper();
   
@@ -105,9 +107,9 @@ public:
   void  setVisBuffer (VisBuffer &vb);
 
   // returns description
-  casacore::String description () const;
+  std::string description () const;
   // returns description of expression
-  casacore::String descExpression () const;
+  std::string descExpression () const;
 
   // a cube mapper function maps a visbuffer to a data cube. This
   // belongs in private or protected, but the SGI compiler wouldn't hear of it
@@ -116,9 +118,9 @@ public:
 protected:
 
   // static helper function to interpret constructor parameters into a cube mapper
-  static CubeMapperFunc getCubeMapper( const casacore::String &col,bool throw_excp = false );
+  static CubeMapperFunc getCubeMapper( const std::string &col,bool throw_excp = false );
       
-  casacore::String expr_desc,desc;           // expression and description of data mapper
+  std::string expr_desc,desc;           // expression and description of data mapper
   DDMapper *ddm;                   // data mapper
   RowMapperFunc rowmapper;         // row mapper
   casacore::Cube<casacore::Complex> *pviscube;         // pointer to visibilities cube 
@@ -157,9 +159,9 @@ inline float RFDataMapper::mapValue ( unsigned int ich,unsigned int irow )
 inline float RFDataMapper::mapValue ( unsigned int irow )
 { return (this->*rowmapper)(irow); }
 
-inline casacore::String RFDataMapper::description () const
+inline std::string RFDataMapper::description () const
 { return desc; }
-inline casacore::String RFDataMapper::descExpression () const
+inline std::string RFDataMapper::descExpression () const
 { return expr_desc; }
 
 inline double RFDataMapper::getValueCycle ()

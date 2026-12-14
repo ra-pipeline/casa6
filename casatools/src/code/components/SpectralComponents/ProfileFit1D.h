@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_PROFILEFIT1D_H
 #define COMPONENTS_PROFILEFIT1D_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -217,7 +219,7 @@ public:
     //</group>
 
     // Recover the error message
-    casacore::String errorMessage () const {return itsError;};
+    std::string errorMessage () const {return itsError;};
 
 private:
    casacore::Vector<double> itsX;                    // Abcissa (really should not be type T)
@@ -229,7 +231,7 @@ private:
    SpectralList itsList;                   // casacore::List of elements to fit for
 //
    SpectralFit itsFitter;                  // Fitter
-   mutable casacore::String itsError;                // Error message
+   mutable std::string itsError;                // Error message
 
 // Functions
    casacore::Vector<bool> makeTotalMask() const;

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_MPITRANSPORT_H
 #define SYNTHESIS_MPITRANSPORT_H
 
+#include <string>
+
 #include <synthesis/Parallel/PTransport.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -96,7 +98,7 @@ class MPITransport : public PTransport {
   virtual int put(const casacore::Complex &);
   virtual int put(const casacore::DComplex &);
   virtual int put(const int &);
-  virtual int put(const casacore::String &);
+  virtual int put(const std::string &);
   virtual int put(const bool &);
   virtual int put(const casacore::Record &);
 
@@ -110,7 +112,7 @@ class MPITransport : public PTransport {
   virtual int get(casacore::Complex &);
   virtual int get(casacore::DComplex &);
   virtual int get(int &);
-  virtual int get(casacore::String &);
+  virtual int get(std::string &);
   virtual int get(bool &);
   virtual int get(casacore::Record &);
 

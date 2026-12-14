@@ -1,5 +1,7 @@
 #ifndef asdmCASASAXHANDLER_H
 #define asdmCASASAXHANDLER _H
+
+#include <string>
 /*
  *
  * Spawn from CasaSaxHandler to parse ASDM XML tables
@@ -33,7 +35,7 @@ namespace casa {
 
 class asdmCasaSaxHandler : public DefaultHandler {
 	public :
-		asdmCasaSaxHandler(casacore::Table &, const casacore::String &tabName);
+		asdmCasaSaxHandler(casacore::Table &, const std::string &tabName);
 		void characters (const XMLCh * const chars,
 				 const unsigned int length);
 		void startElement (const XMLCh * const uri,
@@ -44,15 +46,15 @@ class asdmCasaSaxHandler : public DefaultHandler {
 				 const XMLCh * const localname,
 				 const XMLCh * const qname);
 		void fatalError(const SAXParseException&);
-		void setDescriptor (const casacore::String tabName);
+		void setDescriptor (const std::string tabName);
                 int countIt(char *str);
-                casacore::Array<casacore::String> sSplit(char *str);
+                casacore::Array<std::string> sSplit(char *str);
                 casacore::Array<double> sSplit_d(char *str);
                 casacore::Array<int>    sSplit_i(char *str);
 
 		void    assignColumn(char *str, casacore::Array<double> &doubleColumn);
                 void    assignColumn(char *str, casacore::Array<int> &intColumn);
-                void    assignColumn(char *str, casacore::Array<casacore::String> &stringColumn);
+                void    assignColumn(char *str, casacore::Array<std::string> &stringColumn);
                 void    assignColumn(char *str, casacore::Array<bool> &stringColumn);
                 void    assignColumn(char *str, casacore::Array<casacore::Complex> &stringColumn);
 
@@ -62,11 +64,11 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		bool itsEntityRef;
                 int  nRow;
 		int nElements;
-		casacore::String itsElement;
-		casacore::String currentElement;
-		casacore::String valueName;
-		casacore::String tName;
-		casacore::String xmlTableName;
+		std::string itsElement;
+		std::string currentElement;
+		std::string valueName;
+		std::string tName;
+		std::string xmlTableName;
 		//casacore::TableDesc itsTableDesc;
 		casacore::Table &itsTable;
 		std::string  itsTag;
@@ -96,54 +98,54 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 //
 	        //Scan table definition
 		//
-		casacore::ScalarColumn<casacore::String> execBlockId;
+		casacore::ScalarColumn<std::string> execBlockId;
                 casacore::ScalarColumn<int>    scanNumber;
-                casacore::ScalarColumn<casacore::String> startTime;
-                casacore::ScalarColumn<casacore::String> endTime;
+                casacore::ScalarColumn<std::string> startTime;
+                casacore::ScalarColumn<std::string> endTime;
                 casacore::ScalarColumn<int>    numSubScan;
                 casacore::ScalarColumn<int>    numIntent;
-                casacore::ArrayColumn<casacore::String>  scanIntent;
+                casacore::ArrayColumn<std::string>  scanIntent;
                 casacore::ScalarColumn<bool>   flagRow;
                 casacore::ScalarColumn<int>    numField;
-                casacore::ScalarColumn<casacore::String> sourceName;
-                casacore::ArrayColumn<casacore::String>  fieldName;
+                casacore::ScalarColumn<std::string> sourceName;
+                casacore::ArrayColumn<std::string>  fieldName;
 
                 //Main table
 
-                casacore::ScalarColumn<casacore::String> configDescriptionId;
-                casacore::ScalarColumn<casacore::String> fieldId;
-                casacore::ScalarColumn<casacore::String> time;
-                casacore::ArrayColumn<casacore::String>  stateId;
+                casacore::ScalarColumn<std::string> configDescriptionId;
+                casacore::ScalarColumn<std::string> fieldId;
+                casacore::ScalarColumn<std::string> time;
+                casacore::ArrayColumn<std::string>  stateId;
                 casacore::ScalarColumn<int>    subscanNumber;
                 casacore::ScalarColumn<int>    integrationNumber;
                 casacore::ArrayColumn<double>  uvw;
-                casacore::ArrayColumn<casacore::String>  exposure;
-                casacore::ArrayColumn<casacore::String>  timeCentroid;
-                casacore::ScalarColumn<casacore::String>  dataOid;
+                casacore::ArrayColumn<std::string>  exposure;
+                casacore::ArrayColumn<std::string>  timeCentroid;
+                casacore::ScalarColumn<std::string>  dataOid;
                 casacore::ArrayColumn<int>     flagAnt;
                 casacore::ArrayColumn<int>     flagPol;
                 casacore::ArrayColumn<int>     flagBaseband;
-                casacore::ScalarColumn<casacore::String> interval;
+                casacore::ScalarColumn<std::string> interval;
                 casacore::ScalarColumn<int>    subintegrationNumber;
                
                 //AlmaCorrelatorModeId Table
 
-                casacore::ScalarColumn<casacore::String> almaCorrelatorModeId;
+                casacore::ScalarColumn<std::string> almaCorrelatorModeId;
                 casacore::ScalarColumn<int>    numBaseband;
                 casacore::ArrayColumn<int>     basebandIndex;
-                casacore::ScalarColumn<casacore::String> accumMode;
+                casacore::ScalarColumn<std::string> accumMode;
                 casacore::ArrayColumn<int>     basebandConfig;
                 casacore::ScalarColumn<int>    binMode;
                 casacore::ScalarColumn<bool>   quantization;
-                casacore::ScalarColumn<casacore::String> windowFunction;
+                casacore::ScalarColumn<std::string> windowFunction;
                 casacore::ArrayColumn<int>     axesOrderArray;
 
 		//Antenna Table
 
-                casacore::ScalarColumn<casacore::String> antennaId;
-                casacore::ScalarColumn<casacore::String> stationId;
-                casacore::ScalarColumn<casacore::String> name;
-                casacore::ScalarColumn<casacore::String> type;
+                casacore::ScalarColumn<std::string> antennaId;
+                casacore::ScalarColumn<std::string> stationId;
+                casacore::ScalarColumn<std::string> name;
+                casacore::ScalarColumn<std::string> type;
                 casacore::ScalarColumn<double> xPosition;
                 casacore::ScalarColumn<double> yPosition;
                 casacore::ScalarColumn<double> zPosition;
@@ -151,17 +153,17 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<double> yOffset;
                 casacore::ScalarColumn<double> zOffset;
                 casacore::ScalarColumn<double> dishDiameter;
-                casacore::ScalarColumn<casacore::String> assocAntennaId;
+                casacore::ScalarColumn<std::string> assocAntennaId;
 
                 //ConfigDescription Table
                 //The AUX suffix in antennaIdAUX stands for
 		//auxiliary
                 
-                casacore::ArrayColumn <casacore::String>  dataDescriptionId;
-                casacore::ArrayColumn <casacore::String>  antennaIdAUX;
+                casacore::ArrayColumn <std::string>  dataDescriptionId;
+                casacore::ArrayColumn <std::string>  antennaIdAUX;
                 casacore::ArrayColumn <int>     feedId;
-                casacore::ScalarColumn<casacore::String>  processorId;
-                casacore::ArrayColumn <casacore::String>  switchCycleId;
+                casacore::ScalarColumn<std::string>  processorId;
+                casacore::ArrayColumn <std::string>  switchCycleId;
                 casacore::ScalarColumn<int>     numAntenna;
                 casacore::ScalarColumn<int>     numFeed;
                 casacore::ArrayColumn <int>     numSubBand;
@@ -172,28 +174,28 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		
 		//DataDescription Table
 
-                casacore::ScalarColumn<casacore::String>  dataDescriptionIdDDT;
-                casacore::ScalarColumn<casacore::String>  polOrHoloId;
-                casacore::ScalarColumn<casacore::String>  spectralWindowId;
+                casacore::ScalarColumn<std::string>  dataDescriptionIdDDT;
+                casacore::ScalarColumn<std::string>  polOrHoloId;
+                casacore::ScalarColumn<std::string>  spectralWindowId;
 
 		//ExecBlock Table
 
-                casacore::ScalarColumn<casacore::String> telescopeName;
-                casacore::ScalarColumn<casacore::String> configName;
+                casacore::ScalarColumn<std::string> telescopeName;
+                casacore::ScalarColumn<std::string> configName;
                 casacore::ScalarColumn<double> baseRangeMin;
                 casacore::ScalarColumn<double> baseRangeMax;
                 casacore::ScalarColumn<double> baseRangeMinor;
                 casacore::ScalarColumn<double> baseRangeMajor;
                 casacore::ScalarColumn<double> basePa;
-                casacore::ScalarColumn<casacore::String> timeInterval;
-                casacore::ScalarColumn<casacore::String> observerName;
-                casacore::ArrayColumn<casacore::String>  observingLog;
-                casacore::ArrayColumn<casacore::String>  schedulerMode;
-                casacore::ScalarColumn<casacore::String> projectId;
+                casacore::ScalarColumn<std::string> timeInterval;
+                casacore::ScalarColumn<std::string> observerName;
+                casacore::ArrayColumn<std::string>  observingLog;
+                casacore::ArrayColumn<std::string>  schedulerMode;
+                casacore::ScalarColumn<std::string> projectId;
                 casacore::ScalarColumn<double> siteLongitude;
                 casacore::ScalarColumn<double> siteLatitude;
                 casacore::ScalarColumn<double> siteAltitude;
-                casacore::ScalarColumn<casacore::String> execBlockUID;
+                casacore::ScalarColumn<std::string> execBlockUID;
                 casacore::ScalarColumn<bool>   aborted;
 
 		//Feed Table
@@ -203,66 +205,66 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<int>    numReceptors;
                 casacore::ArrayColumn<double>  beamOffset;
                 casacore::ArrayColumn<double>  focusReference;
-                casacore::ArrayColumn<casacore::String>  polarizationType;
+                casacore::ArrayColumn<std::string>  polarizationType;
                 casacore::ArrayColumn<casacore::Complex> polResponse;
                 casacore::ArrayColumn<double>  receptorAngle;
-                casacore::ArrayColumn<casacore::String>  beamId;
+                casacore::ArrayColumn<std::string>  beamId;
                 casacore::ScalarColumn<int>    feedNum;
                 casacore::ScalarColumn<float>  illumOffset;
                 casacore::ScalarColumn<float>  illumOffsetPa;
 
 	        //Field Table
 
-                casacore::ScalarColumn<casacore::String> fieldNameAUX;
-                casacore::ScalarColumn<casacore::String> code;
+                casacore::ScalarColumn<std::string> fieldNameAUX;
+                casacore::ScalarColumn<std::string> code;
                 casacore::ScalarColumn<int>    numPoly;
                 casacore::ArrayColumn<double>  delayDir;
                 casacore::ArrayColumn<double>  phaseDir;
                 casacore::ArrayColumn<double>  referenceDir;
-                casacore::ArrayColumn<casacore::String>  assocFieldId;
-                casacore::ScalarColumn<casacore::String> ephemerisId;
+                casacore::ArrayColumn<std::string>  assocFieldId;
+                casacore::ScalarColumn<std::string> ephemerisId;
                 casacore::ScalarColumn<int>    sourceId;
-                casacore::ScalarColumn<casacore::String> assocNature;
+                casacore::ScalarColumn<std::string> assocNature;
 
 		//Polarization Table
 
-		casacore::ScalarColumn<casacore::String> polarizationId;
+		casacore::ScalarColumn<std::string> polarizationId;
                 casacore::ScalarColumn<int>    numCorr;
                 casacore::ArrayColumn<int>     corrType;
                 casacore::ArrayColumn<int>     corrProduct;
 
                 //Processor Table
 
-		casacore::ScalarColumn<casacore::String> subType;
+		casacore::ScalarColumn<std::string> subType;
 
 		//Reciever Table
 
                 casacore::ScalarColumn<int>    receiverIdAUX;
                 casacore::ScalarColumn<int>    numLo;
-                casacore::ScalarColumn<casacore::String> frequencyBand;
+                casacore::ScalarColumn<std::string> frequencyBand;
                 casacore::ArrayColumn<double>  freqLo;
                 casacore::ScalarColumn<double> stability;
                 casacore::ArrayColumn<int>     sidebandLo;
                 casacore::ScalarColumn<double> tDewar;
-                casacore::ScalarColumn<casacore::String> stabilityDuration;
-                casacore::ScalarColumn<casacore::String> dewarName;
+                casacore::ScalarColumn<std::string> stabilityDuration;
+                casacore::ScalarColumn<std::string> dewarName;
                 casacore::ScalarColumn<bool>   stabilityflag;
 
 		//SBSummary Table
 
-                casacore::ScalarColumn<casacore::String> sbId;
-                casacore::ScalarColumn<casacore::String> obsUnitSetId;
-                casacore::ScalarColumn<casacore::String> sbIntent;
-                casacore::ScalarColumn<casacore::String> sbType;
-                casacore::ScalarColumn<casacore::String> sbDuration;
+                casacore::ScalarColumn<std::string> sbId;
+                casacore::ScalarColumn<std::string> obsUnitSetId;
+                casacore::ScalarColumn<std::string> sbIntent;
+                casacore::ScalarColumn<std::string> sbType;
+                casacore::ScalarColumn<std::string> sbDuration;
                 casacore::ScalarColumn<int>    numScan;
                 casacore::ScalarColumn<int>    numberRepeats;
-                casacore::ArrayColumn<casacore::String>  weatherConstraint;
-                casacore::ArrayColumn<casacore::String>  scienceGoal;
+                casacore::ArrayColumn<std::string>  weatherConstraint;
+                casacore::ArrayColumn<std::string>  scienceGoal;
                 casacore::ScalarColumn<double> raCenter;
                 casacore::ScalarColumn<double> decCenter;
                 casacore::ScalarColumn<double> frequency;
-                casacore::ArrayColumn<casacore::String>  observingMode;
+                casacore::ArrayColumn<std::string>  observingMode;
 
 		//Source Table
 
@@ -270,13 +272,13 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ArrayColumn<double>  direction;
                 casacore::ArrayColumn<double>  properMotion;
                 casacore::ScalarColumn<int>    sourceParameterId;
-                casacore::ScalarColumn<casacore::String> catalog;
+                casacore::ScalarColumn<std::string> catalog;
                 casacore::ScalarColumn<int>    calibrationGroup;
                 casacore::ArrayColumn<double>  position;
-                casacore::ArrayColumn<casacore::String>  transition;
+                casacore::ArrayColumn<std::string>  transition;
                 casacore::ArrayColumn<double>  restFrequency;
                 casacore::ArrayColumn<double>  sysVel;
-                casacore::ScalarColumn<casacore::String> sourceModel;
+                casacore::ScalarColumn<std::string> sourceModel;
                 casacore::ScalarColumn<double> deltaVel;
                 casacore::ArrayColumn<double>  rangeVel;
 
@@ -290,36 +292,36 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ArrayColumn<double>  resolution;
                 casacore::ScalarColumn<double> totBandwidth;
                 casacore::ScalarColumn<int>    netSideband;
-                casacore::ArrayColumn<casacore::String>  assocSpectralWindowId;
+                casacore::ArrayColumn<std::string>  assocSpectralWindowId;
                 casacore::ScalarColumn<int>    dopplerId;
                 casacore::ScalarColumn<int>    measFreqRef;
                 casacore::ScalarColumn<int>    bbcNo;
                 casacore::ScalarColumn<int>    bbcSideband;
                 casacore::ScalarColumn<int>    ifConvChain;
                 casacore::ScalarColumn<int>    freqGroup;
-                casacore::ScalarColumn<casacore::String> freqGroupName;
-                casacore::ArrayColumn<casacore::String>  assocNatureAUX;
+                casacore::ScalarColumn<std::string> freqGroupName;
+                casacore::ArrayColumn<std::string>  assocNatureAUX;
 
 		//State Table
 
-                casacore::ScalarColumn<casacore::String> stateIdAUX;
+                casacore::ScalarColumn<std::string> stateIdAUX;
                 casacore::ScalarColumn<bool>   sig;
                 casacore::ScalarColumn<bool>   ref;
                 casacore::ScalarColumn<int>    calloadNum;
-                casacore::ScalarColumn<casacore::String> obsMode;
-                casacore::ScalarColumn<casacore::String> obsIntent;
+                casacore::ScalarColumn<std::string> obsMode;
+                casacore::ScalarColumn<std::string> obsIntent;
                 casacore::ScalarColumn<float>  weight;
 
 		//Subscan Table
 
-                casacore::ScalarColumn<casacore::String> subscanIntent;
+                casacore::ScalarColumn<std::string> subscanIntent;
                 casacore::ScalarColumn<int>    numberIntegration;
                 casacore::ArrayColumn<int>     numberSubintegration;
-                casacore::ScalarColumn<casacore::String> subscanMode;
+                casacore::ScalarColumn<std::string> subscanMode;
 
 		//SwitchCycle Table
 
-                casacore::ScalarColumn<casacore::String> switchCycleIdAUX;
+                casacore::ScalarColumn<std::string> switchCycleIdAUX;
                 casacore::ScalarColumn<int>    numStep;
                 casacore::ArrayColumn<double>   weightArray;
                 casacore::ArrayColumn<double>  offsetArray;
@@ -327,38 +329,38 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//CalCurve Table
 
-                casacore::ScalarColumn<casacore::String> calDataId;
-                casacore::ScalarColumn<casacore::String> calReductionId;
-                casacore::ScalarColumn<casacore::String> antennaName;
-                casacore::ScalarColumn<casacore::String> startValidTime;
-                casacore::ScalarColumn<casacore::String> endValidTime;
-                casacore::ScalarColumn<casacore::String> typeCurve;
+                casacore::ScalarColumn<std::string> calDataId;
+                casacore::ScalarColumn<std::string> calReductionId;
+                casacore::ScalarColumn<std::string> antennaName;
+                casacore::ScalarColumn<std::string> startValidTime;
+                casacore::ScalarColumn<std::string> endValidTime;
+                casacore::ScalarColumn<std::string> typeCurve;
                 casacore::ArrayColumn<double>  curve;
                 casacore::ArrayColumn<double>  frequencyRange;
-                casacore::ScalarColumn<casacore::String> refAntennaName;
-                casacore::ScalarColumn<casacore::String> receiverBand;
-                casacore::ScalarColumn<casacore::String> timeOrigin;
+                casacore::ScalarColumn<std::string> refAntennaName;
+                casacore::ScalarColumn<std::string> receiverBand;
+                casacore::ScalarColumn<std::string> timeOrigin;
 
 
 		//CalData Table
 
                 casacore::ArrayColumn<int>     scanSet;
-                casacore::ScalarColumn<casacore::String> calType;
-                casacore::ScalarColumn<casacore::String> startTimeObserved;
-                casacore::ScalarColumn<casacore::String> endTimeObserved;
-                casacore::ScalarColumn<casacore::String> calDataType;
+                casacore::ScalarColumn<std::string> calType;
+                casacore::ScalarColumn<std::string> startTimeObserved;
+                casacore::ScalarColumn<std::string> endTimeObserved;
+                casacore::ScalarColumn<std::string> calDataType;
                 casacore::ScalarColumn<int>    frequencyGroup;
-                casacore::ArrayColumn<casacore::String>  fieldCode;
-                casacore::ArrayColumn<casacore::String>  sourceNameAUX;
-                casacore::ArrayColumn<casacore::String>  sourceCode;
-                casacore::ScalarColumn<casacore::String> assocCalDataId;
-                casacore::ScalarColumn<casacore::String> assocCalNature;
+                casacore::ArrayColumn<std::string>  fieldCode;
+                casacore::ArrayColumn<std::string>  sourceNameAUX;
+                casacore::ArrayColumn<std::string>  sourceCode;
+                casacore::ScalarColumn<std::string> assocCalDataId;
+                casacore::ScalarColumn<std::string> assocCalNature;
 
 		//CalPhase Table
 
-                casacore::ScalarColumn<casacore::String> basebandName;
+                casacore::ScalarColumn<std::string> basebandName;
                 casacore::ScalarColumn<int>    numBaseline;
-                casacore::ArrayColumn<casacore::String>  antennaNames;
+                casacore::ArrayColumn<std::string>  antennaNames;
                 casacore::ArrayColumn<double>  decorrelationFactor;
                 casacore::ArrayColumn<double>  uncorrPhaseRms;
                 casacore::ArrayColumn<double>  corrPhaseRms;
@@ -369,13 +371,13 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
                 casacore::ScalarColumn<int>    numApplied;
                 casacore::ScalarColumn<int>    numParam;
-                casacore::ScalarColumn<casacore::String> timeReduced;
-                casacore::ArrayColumn<casacore::String>  calAppliedArray;
-                casacore::ArrayColumn<casacore::String>  paramSet;
-                casacore::ScalarColumn<casacore::String> messages;
-                casacore::ScalarColumn<casacore::String> software;
-                casacore::ScalarColumn<casacore::String> softwareVersion;
-                casacore::ScalarColumn<casacore::String> invalidConditions;
+                casacore::ScalarColumn<std::string> timeReduced;
+                casacore::ArrayColumn<std::string>  calAppliedArray;
+                casacore::ArrayColumn<std::string>  paramSet;
+                casacore::ScalarColumn<std::string> messages;
+                casacore::ScalarColumn<std::string> software;
+                casacore::ScalarColumn<std::string> softwareVersion;
+                casacore::ScalarColumn<std::string> invalidConditions;
 
 		//CalSeeingTable
 
@@ -390,7 +392,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
                 casacore::ScalarColumn<int>    numFreq;
                 casacore::ArrayColumn<double>  frequencySpectrum;
-                casacore::ScalarColumn<casacore::String> syscalType;
+                casacore::ScalarColumn<std::string> syscalType;
                 casacore::ArrayColumn<double>  tSysSpectrum;
                 casacore::ArrayColumn<double>  tRecSpectrum;
                 casacore::ArrayColumn<double>  tAtmSpectrum;
@@ -425,7 +427,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
         
                 //AlmaRadiometer Table
 
-                casacore::ScalarColumn<casacore::String> modeId;
+                casacore::ScalarColumn<std::string> modeId;
                 casacore::ScalarColumn<int>    numBand;
 
 		//CalDelay Table
@@ -450,7 +452,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ArrayColumn<double>  frequencyWidth;
                 casacore::ArrayColumn<double>  flux;
                 casacore::ArrayColumn<double>  fluxError;
-                casacore::ScalarColumn<casacore::String> fluxMethod;
+                casacore::ScalarColumn<std::string> fluxMethod;
                 casacore::ArrayColumn<double>  size;
                 casacore::ArrayColumn<double>  sizeError;
                 casacore::ArrayColumn<double>  PA;
@@ -461,7 +463,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
                 casacore::ArrayColumn<double>  offset;
                 casacore::ArrayColumn<double>  error;
-                casacore::ScalarColumn<casacore::String> method;
+                casacore::ScalarColumn<std::string> method;
                 casacore::ArrayColumn<double>  pointingDirection;
                 casacore::ArrayColumn<bool>    wasFixed;
 
@@ -470,12 +472,12 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
                 casacore::ScalarColumn<int>    numCoeff;
                 casacore::ArrayColumn<double>  focusRMS;
-                casacore::ArrayColumn<casacore::String>  coeffName;
-                casacore::ArrayColumn<casacore::String>  coeffFormula;
+                casacore::ArrayColumn<std::string>  coeffName;
+                casacore::ArrayColumn<std::string>  coeffFormula;
                 casacore::ArrayColumn<double>  coeffValue;
                 casacore::ArrayColumn<double>  coeffError;
                 casacore::ArrayColumn<bool>    coeffFixed;
-                casacore::ScalarColumn<casacore::String> focusModel;
+                casacore::ScalarColumn<std::string> focusModel;
                 casacore::ScalarColumn<int>    numSourceObs;
 
 
@@ -495,20 +497,20 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ArrayColumn<double>  focusPosition;
                 casacore::ScalarColumn<double> rawRms;
                 casacore::ScalarColumn<double> weightedRms;
-                casacore::ArrayColumn<casacore::String>  screwName;
+                casacore::ArrayColumn<std::string>  screwName;
                 casacore::ArrayColumn<double>  screwMotion;
                 casacore::ArrayColumn<double>  screwMotionError;
                 casacore::ScalarColumn<int>    panelModes;
-                casacore::ScalarColumn<casacore::String> beamMapUID;
-                casacore::ScalarColumn<casacore::String> surfaceMapUID;
+                casacore::ScalarColumn<std::string> beamMapUID;
+                casacore::ScalarColumn<std::string> surfaceMapUID;
 
 
                 //CalPointing Table
 
                 casacore::ArrayColumn<double>  collOffset;
                 casacore::ArrayColumn<double>  collError;
-                casacore::ScalarColumn<casacore::String> pointingMethod;
-                casacore::ScalarColumn<casacore::String> mode;
+                casacore::ScalarColumn<std::string> pointingMethod;
+                casacore::ScalarColumn<std::string> mode;
                 casacore::ArrayColumn<double>  beamWidth;
                 casacore::ArrayColumn<double>  beamWidthError;
                 casacore::ScalarColumn<double> beamPA;
@@ -525,19 +527,19 @@ class asdmCasaSaxHandler : public DefaultHandler {
                 casacore::ScalarColumn<double> elevationRms;
                 casacore::ScalarColumn<double> skyRms;
                 casacore::ArrayColumn<double>  coeffVal;
-                casacore::ScalarColumn<casacore::String> pointingModel;
+                casacore::ScalarColumn<std::string> pointingModel;
 
 		//CalPosition Table
 
                 casacore::ArrayColumn<double>  positionOffset;
                 casacore::ArrayColumn<double>  positionErr;
-                casacore::ScalarColumn<casacore::String> delayRms;
+                casacore::ScalarColumn<std::string> delayRms;
                 casacore::ScalarColumn<double> phaseRms;
                 casacore::ScalarColumn<double> axesOffset;
                 casacore::ScalarColumn<bool>   axesOffsetFixed;
                 casacore::ScalarColumn<double> axesOffsetErr;
-                casacore::ScalarColumn<casacore::String> positionMethod;
-                casacore::ArrayColumn<casacore::String>  refAntennaNames;
+                casacore::ScalarColumn<std::string> positionMethod;
+                casacore::ArrayColumn<std::string>  refAntennaNames;
 
                 //CalPrimaryBeam Table
 
@@ -554,7 +556,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 	        //CalWVR Table
        
-                casacore::ScalarColumn<casacore::String> WVRMethod;
+                casacore::ScalarColumn<std::string> WVRMethod;
                 casacore::ArrayColumn<double>  pathCoeff;
 
 		//Doppler Table
@@ -564,19 +566,19 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		
 		//Observation Table
 
-                casacore::ScalarColumn<casacore::String> observationId;
+                casacore::ScalarColumn<std::string> observationId;
 
                 //FlagCmd Table
 
-                casacore::ScalarColumn<casacore::String> reason;
+                casacore::ScalarColumn<std::string> reason;
                 casacore::ScalarColumn<int>    level;
                 casacore::ScalarColumn<int>    severity;
                 casacore::ScalarColumn<bool>   applied;
-                casacore::ScalarColumn<casacore::String> command;
+                casacore::ScalarColumn<std::string> command;
 
 		//Focus Table
 
-                casacore::ScalarColumn<casacore::String> focusModelId;
+                casacore::ScalarColumn<std::string> focusModelId;
                 casacore::ScalarColumn<double> xFocusPosition;
                 casacore::ScalarColumn<double> yFocusPosition;
                 casacore::ScalarColumn<double> zFocusPosition;
@@ -588,8 +590,8 @@ class asdmCasaSaxHandler : public DefaultHandler {
 		//GainTracking Table
 
                 casacore::ScalarColumn<double> attenuator;
-                casacore::ScalarColumn<casacore::String> delayoff1;
-                casacore::ScalarColumn<casacore::String> delayoff2;
+                casacore::ScalarColumn<std::string> delayoff1;
+                casacore::ScalarColumn<std::string> delayoff2;
                 casacore::ScalarColumn<double> phaseoff1;
                 casacore::ScalarColumn<double> phaseoff2;
                 casacore::ScalarColumn<double> rateoff1;
@@ -599,17 +601,17 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//History Table
 
-                casacore::ScalarColumn<casacore::String> message;
-                casacore::ScalarColumn<casacore::String> priority;
-                casacore::ScalarColumn<casacore::String> origin;
-                casacore::ScalarColumn<casacore::String> objectId;
-                casacore::ScalarColumn<casacore::String> application;
-                casacore::ScalarColumn<casacore::String> cliCommand;
-                casacore::ScalarColumn<casacore::String> appParms;
+                casacore::ScalarColumn<std::string> message;
+                casacore::ScalarColumn<std::string> priority;
+                casacore::ScalarColumn<std::string> origin;
+                casacore::ScalarColumn<std::string> objectId;
+                casacore::ScalarColumn<std::string> application;
+                casacore::ScalarColumn<std::string> cliCommand;
+                casacore::ScalarColumn<std::string> appParms;
 
 		//Holography Table
 
-                casacore::ScalarColumn<casacore::String> holographyId;
+                casacore::ScalarColumn<std::string> holographyId;
                 casacore::ScalarColumn<double> distance;
                 casacore::ScalarColumn<double> focus;
 
@@ -642,8 +644,8 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
                 //SquareLawDetector Table
 
-                casacore::ScalarColumn<casacore::String> squareLawDetectorId;
-                casacore::ScalarColumn<casacore::String> bandType;
+                casacore::ScalarColumn<std::string> squareLawDetectorId;
+                casacore::ScalarColumn<std::string> bandType;
 
 		//SysCal Table
                 casacore::ScalarColumn<int>    numLoad;
@@ -691,8 +693,8 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//WVMCal Table
 
-                casacore::ScalarColumn<casacore::String> calibrationMode;
-                casacore::ScalarColumn<casacore::String> operationMode;
+                casacore::ScalarColumn<std::string> calibrationMode;
+                casacore::ScalarColumn<std::string> operationMode;
                 casacore::ScalarColumn<double> wvrefModel;
 
 		//Weather Table
@@ -714,7 +716,7 @@ class asdmCasaSaxHandler : public DefaultHandler {
 
 		//ASDM Table
 
-                casacore::ScalarColumn<casacore::String> Name;
+                casacore::ScalarColumn<std::string> Name;
                 casacore::ScalarColumn<int>    NumberRows;
 
 

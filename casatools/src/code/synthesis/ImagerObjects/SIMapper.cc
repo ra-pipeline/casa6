@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SIMapper.cc: Implementation of SIMapper.h
 //# Copyright (C) 1997-2008
@@ -89,7 +90,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   SIMapper::SIMapper(const ComponentList& cl, 
-		     String& whichMachine)
+		     std::string& whichMachine)
   {
     ft_p=NULL;
     ift_p=NULL;
@@ -336,14 +337,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool SIMapper::getFTMRecord(Record& rec, const String diskimage)
+  bool SIMapper::getFTMRecord(Record& rec, const std::string diskimage)
   {
     //LogIO os( LogOrigin("SIMapper","getFTMRecord",WHERE) );
     if((ft_p == nullptr) && !useViVb2_p)
     	return false;
      if((ft2_p == nullptr) && useViVb2_p)
     	return false;
-    String err;
+    std::string err;
     if(!useViVb2_p)
       return ft_p->toRecord(err, rec, true, diskimage);
     return ft2_p->toRecord(err, rec, true, diskimage);
@@ -354,7 +355,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     if((cft_p == nullptr) && (cft2_p == nullptr))
       return false;
-    String err;
+    std::string err;
     return cl_p.toRecord(err, rec);
   }
 

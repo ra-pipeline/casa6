@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# MSContinuumSubtractor.cc:  Subtract continuum from spectral line data
 //# Copyright (C) 2004
@@ -92,7 +93,7 @@ MSContinuumSubtractor::~MSContinuumSubtractor()
 {}
 
 // Set the required field Ids
-void MSContinuumSubtractor::setField(const String& field)
+void MSContinuumSubtractor::setField(const std::string& field)
 {
 
   MSSelection mssel;
@@ -111,7 +112,7 @@ void MSContinuumSubtractor::setFields(const Vector<int>& fieldIds)
 
 
 // Set the channels to use in the fit
-void MSContinuumSubtractor::setFitSpw(const String& fitspw)
+void MSContinuumSubtractor::setFitSpw(const std::string& fitspw)
 {
   // NB: this method assumes spwids == ddids!
 
@@ -133,7 +134,7 @@ void MSContinuumSubtractor::setFitSpw(const String& fitspw)
 }
 
 // Set the channels from which the fit should be subtracted
-void MSContinuumSubtractor::setSubSpw(const String& subspw)
+void MSContinuumSubtractor::setSubSpw(const std::string& subspw)
 {
   // Using MSSelection  
   MSSelection mssel;
@@ -154,7 +155,7 @@ void MSContinuumSubtractor::setSolutionInterval(float solInt)
 }
 
 // Set the solution interval in seconds, the value zero implies scan averaging
-void MSContinuumSubtractor::setSolutionInterval(String solInt)
+void MSContinuumSubtractor::setSolutionInterval(std::string solInt)
 {
 
   LogIO os(LogOrigin("MSContinuumSubtractor","setSolutionInterval"));
@@ -175,7 +176,7 @@ void MSContinuumSubtractor::setSolutionInterval(String solInt)
   else {
     // User-selected timescale
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solInt);
     if (error.length()!=0)
@@ -206,7 +207,7 @@ void MSContinuumSubtractor::setOrder(int order)
 }
 
 // Set the processing mode: subtract, model or replace
-void MSContinuumSubtractor::setMode(const String& mode)
+void MSContinuumSubtractor::setMode(const std::string& mode)
 {
   itsMode = mode;
 }
@@ -311,7 +312,7 @@ void MSContinuumSubtractor::subtract()
     }
 
     // select parallel hand polarizations
-    Vector<String> polSel(corrTypes.nelements()); 
+    Vector<std::string> polSel(corrTypes.nelements());
     int nPol = 0;
     for (unsigned int j=0; j<corrTypes.nelements(); j++) {
       if (corrTypes(j)==Stokes::XX||corrTypes(j)==Stokes::YY||
@@ -487,7 +488,7 @@ void MSContinuumSubtractor::subtract2()
     }
 
     // select parallel hand polarizations with MSSelection
-    Vector<String> polSel(corrTypes.nelements()); 
+    Vector<std::string> polSel(corrTypes.nelements());
     int nPol = 0;
     for (unsigned int j=0; j<corrTypes.nelements(); j++) {
       if (corrTypes(j)==Stokes::XX || corrTypes(j)==Stokes::YY ||
@@ -496,7 +497,7 @@ void MSContinuumSubtractor::subtract2()
       }
     }
     polSel.resize(nPol,true);
-    String polnExpr("");
+    std::string polnExpr("");
     if (nPol > 0) {
         polnExpr = polSel[0];
         for (int np=1; np<nPol; ++np) {
@@ -504,7 +505,7 @@ void MSContinuumSubtractor::subtract2()
         }
     }
     // apply selection to get correlation slices
-    String spwExpr = casacore::ValueToString(thisDDId);
+    std::string spwExpr = casacore::ValueToString(thisDDId);
     MeasurementSet spwSelMS(selectedMS);
     Vector<Vector<Slice> > chansel;
     Vector<Vector<Slice> > corrsel;

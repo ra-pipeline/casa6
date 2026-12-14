@@ -52,7 +52,7 @@ synthesisutils::~synthesisutils()
 	  Vector<int>  start;
 	  Vector<int>  nchan;
 	  MFrequency::Types tp;
-	  String specframe(upcase(String(freqframe)));
+	  std::string specframe(upcase(std::string(freqframe)));
 	  
 	  if(freqframe=="SOURCE"){
 	    tp=MFrequency::REST;
@@ -143,9 +143,9 @@ synthesisutils::~synthesisutils()
       std::unique_ptr<casacore::Record> recpars(toRecord( selpars ));
       casacore::Quantity qstart(1.0, "GHz");
       casacore::Quantity qend(1.5,"GHz");
-      if( (fstart.toString().size() != 0) && String(fstart.toString()) != String("[]"))
+      if( (fstart.toString().size() != 0) && std::string(fstart.toString()) != std::string("[]"))
 	qstart=casaQuantity(fstart);
-      if( (fend.toString().size() != 0) && String(fend.toString()) != String("[]"))
+      if( (fend.toString().size() != 0) && std::string(fend.toString()) != std::string("[]"))
 	qend=casaQuantity(fend);
       
       casacore::MFrequency::Types eltype;

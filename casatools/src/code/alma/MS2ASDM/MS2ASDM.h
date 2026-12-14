@@ -88,15 +88,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   ~MS2ASDM();
   
-  const casacore::String& showversion();
+  const std::string& showversion();
 
   // set verbosity of the write methods
   void setVerbosity(const unsigned int verbosity = 2){ // 0 = only warnings, 1 = most, 2 = everything
     verbosity_p = verbosity; }
   
-  void setBaseUid(const casacore::String& baseuid);
+  void setBaseUid(const std::string& baseuid);
   
-  const casacore::String& getBaseUid();
+  const std::string& getBaseUid();
   
   const std::string& getCurrentUid();
   
@@ -122,17 +122,17 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   bool dataIsAPCorrected(){ return dataIsAPCorrected_p; }
 
-  void setObservatoryName(const casacore::String& telName){
+  void setObservatoryName(const std::string& telName){
     telName_p = telName; }
 
-  void getObservatoryName( casacore::String& telName ){
+  void getObservatoryName( std::string& telName ){
     telName = telName_p; }
 
   // convert CASA casacore::Stokes to ASDM Stokes
   StokesParameterMod::StokesParameter ASDMStokesParameter( casacore::Stokes::StokesTypes s);
 
   // convert CASA antenna type string to ASDM antenna type enum
-  AntennaTypeMod::AntennaType ASDMAntennaType( const casacore::String& type ); 
+  AntennaTypeMod::AntennaType ASDMAntennaType( const std::string& type );
 
   // convert time in seconds to an array time
   asdm::ArrayTime ASDMArrayTime( const double seconds ){ 
@@ -178,23 +178,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   FrequencyReferenceCodeMod::FrequencyReferenceCode ASDMFreqRefCode( const casacore::MFrequency::Types refFrame ); 
 
-  casacore::Unit unitASDMFreq(){ return casacore::Unit(casacore::String(asdm::Frequency::unit())); }
+  casacore::Unit unitASDMFreq(){ return casacore::Unit(std::string(asdm::Frequency::unit())); }
 
-  casacore::Unit unitASDMAngle(){ return casacore::Unit(casacore::String(asdm::Angle::unit())); }
+  casacore::Unit unitASDMAngle(){ return casacore::Unit(std::string(asdm::Angle::unit())); }
 
-  casacore::Unit unitASDMAngularRate(){ return casacore::Unit(casacore::String(asdm::AngularRate::unit())); }
+  casacore::Unit unitASDMAngularRate(){ return casacore::Unit(std::string(asdm::AngularRate::unit())); }
 
-  casacore::Unit unitASDMLength(){ return casacore::Unit(casacore::String(asdm::Length::unit())); }
+  casacore::Unit unitASDMLength(){ return casacore::Unit(std::string(asdm::Length::unit())); }
 
-  casacore::Unit unitASDMTemp(){ return casacore::Unit(casacore::String(asdm::Temperature::unit())); }
+  casacore::Unit unitASDMTemp(){ return casacore::Unit(std::string(asdm::Temperature::unit())); }
 
   asdm::Complex ASDMComplex( casacore::Complex x ){ return asdm::Complex(x.real(), x.imag()); }
 
   // write the entire ASDM from scratch
-  bool writeASDM(const casacore::String& asdmfile="", 
-		 const casacore::String& datacolumn="data", 
-		 const casacore::String& archiveid="S0", 
-		 const casacore::String& rangeid="X1", 
+  bool writeASDM(const std::string& asdmfile="",
+		 const std::string& datacolumn="data",
+		 const std::string& archiveid="S0",
+		 const std::string& rangeid="X1",
 		 const bool verbose=true,
 		 const double maxSubscanDuration = 24.*3600.,
 		 const double maxSchedBlockDuration = 2700.,
@@ -206,7 +206,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   bool incrementUid(); // returns true if successful
 
-  bool setDirectory(const casacore::String& asdmfile);
+  bool setDirectory(const std::string& asdmfile);
 
 
   bool writeStation();
@@ -255,12 +255,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   bool writeSBSummaryAndExecBlockStubs(); // "stubs" because these tables will be completed later
                                           //  with information from the APDM
-  bool writeMainAndScanAndSubScan(const casacore::String& datacolumn);
+  bool writeMainAndScanAndSubScan(const std::string& datacolumn);
 
   // write the Main binary data for one DataDescId/FieldId pair and one SubScan
   // (return number of integrations written and set the last three parameters in the list)
   int writeMainBinSubScanForOneDDIdFIdPair(const int theDDId, const int theFieldId, 
-					   const casacore::String& datacolumn, 
+					   const std::string& datacolumn,
 					   const unsigned int theScan, const unsigned int theSubScan,
 					   const unsigned int startRow, const unsigned int endRow,
 					   const asdm::Tag eBlockId,
@@ -287,15 +287,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   unsigned int verbosity_p; // verbosity of the write methods
 
-  casacore::String baseUid_p;  // the part of the UID which is common to all elements of the ASDM,
+  std::string baseUid_p;  // the part of the UID which is common to all elements of the ASDM,
                     // i.e. typically "uid://archiveid/rangeid/"
 
   unsigned int runningId_p; // counter for the tables written; starts at 1!
                     // used to construct the UIDs: uid = baseUid_p + (runningId_p converted to unpadded hex string)
 
-  casacore::String currentUid_p; // the last used uid
+  std::string currentUid_p; // the last used uid
 
-  casacore::String telName_p; // the name of the observatory from first row of casacore::MS observation table
+  std::string telName_p; // the name of the observatory from first row of casacore::MS observation table
 
   double subscanDuration_p; // maximum duration of a subscan in seconds
 
@@ -307,10 +307,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   std::string asdmUID_p; // ASDM UID == container ID of all tables
 
-  casacore::String asdmDir_p; // ASDM output directory name
+  std::string asdmDir_p; // ASDM output directory name
 
   // The default value for the Tag keys is Tag(), so the std::map works as is
-  std::map <casacore::String, asdm::Tag> asdmStationId_p;  
+  std::map <std::string, asdm::Tag> asdmStationId_p;
   std::map <int, asdm::Tag> asdmAntennaId_p;
   std::map <int, asdm::Tag> asdmSpectralWindowId_p;
   std::map <int, asdm::Tag> asdmPolarizationId_p;

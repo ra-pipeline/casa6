@@ -14,6 +14,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/Annotations/AnnEllipse.h>
 
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -27,13 +28,13 @@ AnnEllipse::AnnEllipse(
 	const Quantity& xcenter, const Quantity& ycenter,
 	const Quantity& semiMajorAxis,
 	const Quantity& semiMinorAxis, const Quantity& positionAngle,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrameString,
-	const String& dopplerString,
+	const std::string& freqRefFrameString,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,
@@ -170,7 +171,7 @@ void AnnEllipse::_init(
 	_inputCenter[0].first = xcenter;
 	_inputCenter[0].second = ycenter;
 
-	_checkAndConvertDirections(String(__func__), _inputCenter);
+	_checkAndConvertDirections(std::string(__func__), _inputCenter);
 
 	Vector<double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
 

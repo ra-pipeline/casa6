@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/TJonesTable.h>
 
 using namespace casacore;
@@ -51,7 +52,7 @@ TJonesPolyTable::~TJonesPolyTable()
 
 //----------------------------------------------------------------------------
 
-TJonesPolyTable::TJonesPolyTable (const String& tableName, 
+TJonesPolyTable::TJonesPolyTable (const std::string& tableName,
 				  Table::TableOption access) :
   itsTJonesPolyDesc()
 {
@@ -94,7 +95,7 @@ TJonesSplineTable::~TJonesSplineTable()
 
 //----------------------------------------------------------------------------
 
-TJonesSplineTable::TJonesSplineTable (const String& tableName, 
+TJonesSplineTable::TJonesSplineTable (const std::string& tableName,
 				      Table::TableOption access) :
   itsTJonesSplineDesc()
 {

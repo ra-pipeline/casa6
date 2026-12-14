@@ -20,6 +20,8 @@
 #ifndef STATWTTVI_H_
 #define STATWTTVI_H_
 
+#include <string>
+
 #include <msvis/MSVis/TransformingVi2.h>
 
 #include <casacore/casa/aipstype.h>
@@ -52,7 +54,7 @@ class StatWtTVI : public TransformingVi2 {
 
 public:
 
-    static const casacore::String CHANBIN;
+    static const std::string CHANBIN;
 
     // The following fields are supported in the input configuration record
     // combine           String, if contains "corr", data will be aggregated
@@ -96,8 +98,8 @@ public:
 
     virtual ~StatWtTVI();
 
-    virtual casacore::String ViiType() const {
-        return casacore::String("StatWt( ") + getVii()->ViiType() + " )";
+    virtual std::string ViiType() const {
+        return std::string("StatWt( ") + getVii()->ViiType() + " )";
     };
 
     void initWeightSpectrum (const casacore::Cube<float>& wtspec);

@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_VISEQUATION_H
 #define SYNTHESIS_VISEQUATION_H
 
+#include <string>
+
 #include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -186,7 +188,7 @@ public:
   // Differentiate w.r.t. MODEL Stokes Params
   //   I.e., _corrupt_ dM/d(I,Q,U,V)
   //   NB: results stored in the sdb
-  void diffModelStokes(vi::VisBuffer2& vb, std::map<casacore::String,casacore::Cube<casacore::Complex> > dMdS);
+  void diffModelStokes(vi::VisBuffer2& vb, std::map<std::string,casacore::Cube<casacore::Complex> > dMdS);
   
   // Report the VisEq's state
   void state();

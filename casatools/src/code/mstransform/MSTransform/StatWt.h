@@ -23,6 +23,8 @@
 #ifndef STATWT_H_
 #define STATWT_H_
 
+#include <string>
+
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/scimath/StatsFramework/StatisticsAlgorithmFactory.h>
 
@@ -59,9 +61,9 @@ public:
     ~StatWt();
 
     // set columns for which to ignore changes when aggregating data
-    void setCombine(const casacore::String& combine);
+    void setCombine(const std::string& combine);
 
-    void setOutputMS(const casacore::String& outname);
+    void setOutputMS(const std::string& outname);
 
     // set preview mode (True) or not (False)
     void setPreview(bool preview);
@@ -78,13 +80,13 @@ public:
 
 private:
     casacore::MeasurementSet* _ms;
-    casacore::String _outname = "";
+    std::string _outname = "";
     // time bin width in seconds
     double _timeBinWidth = 1;
     casacore::LogIO _log;
     std::unique_ptr<int> _chanBinWidthInt  {};
     std::unique_ptr<casacore::Record> _chanBinWidthQ = {};
-    casacore::String _combine = "";
+    std::string _combine = "";
     casacore::StatisticsAlgorithmFactory<
         double, casacore::Array<float>::const_iterator,
         casacore::Array<bool>::const_iterator

@@ -23,6 +23,8 @@
 #ifndef MSTransformIteratorFactory_H_
 #define MSTransformIteratorFactory_H_
 
+#include <string>
+
 // Where ViFactory interface is defined
 #include <msvis/MSVis/VisibilityIterator2.h>
 
@@ -159,7 +161,7 @@ protected:
 private:
 
 	casacore::Record configuration_p;
-	casacore::String tmpMSFileName_p;
+	std::string tmpMSFileName_p;
 	mutable std::shared_ptr<MSTransformManager> manager_p;
 	casacore::MrsEligibility eligibleSubTables_p;
 };

@@ -1,6 +1,8 @@
 #ifndef IMAGES_IMAGEFFTER_H
 #define IMAGES_IMAGEFFTER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/namespace.h>
@@ -32,7 +34,7 @@ public:
 
 	ImageFFTer(
 		const SPCIIT image, const casacore::Record *const region,
-		const casacore::String& maskInp,
+		const std::string& maskInp,
 		const casacore::Vector<unsigned int>& axes
 	);
 
@@ -41,14 +43,14 @@ public:
 
 	void fft() const;
 
-	void setReal(const casacore::String& name) { _real = name; }
-	void setImag(const casacore::String& name) { _imag = name; }
-	void setAmp(const casacore::String& name) { _amp = name; }
-	void setPhase(const casacore::String& name) { _phase = name; }
-	void setComplex(const casacore::String& name) { _complex = name; }
+	void setReal(const std::string& name) { _real = name; }
+	void setImag(const std::string& name) { _imag = name; }
+	void setAmp(const std::string& name) { _amp = name; }
+	void setPhase(const std::string& name) { _phase = name; }
+	void setComplex(const std::string& name) { _complex = name; }
 
-	casacore::String getClass() const {
-	    const static casacore::String s = "ImageFFTer";
+	std::string getClass() const {
+	    const static std::string s = "ImageFFTer";
 	    return s;
 	}
 
@@ -63,7 +65,7 @@ protected:
 
 private:
 	casacore::Vector<unsigned int> _axes;
-	casacore::String _real, _imag, _amp, _phase, _complex;
+	std::string _real, _imag, _amp, _phase, _complex;
 
 	// disallow default constructor
 	ImageFFTer();
@@ -73,11 +75,11 @@ private:
 	) const;
 
 	template <class U> void _createImage(
-	    SPIIU& out, const casacore::String& name,
+	    SPIIU& out, const std::string& name,
 	    const casacore::SubImage<T>& subimage
 	) const;
 
-	static void _checkExists(const casacore::String& name);
+	static void _checkExists(const std::string& name);
 };
 }
 

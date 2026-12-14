@@ -165,10 +165,10 @@ ms::~ms()
 /////// Internal helper functions ///////
 
 // Takes a variant a returns a casa String, converting -1 to "" along the way.
-inline static String m1toBlankCStr_(const ::casac::variant& v)
+inline static std::string m1toBlankCStr_(const ::casac::variant& v)
 {
-    String cs(toCasaString(v));
-    return cs == String("-1") ? "" : cs;
+    std::string cs(toCasaString(v));
+    return cs == std::string("-1") ? "" : cs;
 }
 
 // Returns whether or not the MS pointed to by itsMS can be written to,
@@ -201,9 +201,9 @@ ms::createmultims(const std::string &outputTableName,
     *itsLog << LogOrigin("ms", "createmultims");
 
     try {
-        Block<String> tableNameVector(tableNames.size());
-        Block<String> subtableVector(subtableNames.size());
-        Block<String> omitSubtables(omitSubtableNames.size());
+        Block<std::string> tableNameVector(tableNames.size());
+        Block<std::string> subtableVector(subtableNames.size());
+        Block<std::string> omitSubtables(omitSubtableNames.size());
 
         /* Copy the input vectors into Block */
         for (unsigned int idx=0; idx<tableNameVector.nelements(); idx++) {
@@ -281,7 +281,7 @@ ms::getreferencedtables()
 
     try {
         if (!detached()) {
-            Block<String> refTables = itsMS->getPartNames();
+            Block<std::string> refTables = itsMS->getPartNames();
             rvalue.resize(refTables.nelements());
 
             /* Copy the return block to an output vector */
@@ -493,10 +493,10 @@ ms::fromfits(const std::string& msfile, const std::string &fitsfile,
         *itsLog << LogOrigin("ms", "fromfits")
                 << LogIO::NORMAL3 << "Opening fits file " << fitsfile << LogIO::POST;
 
-        String namescheme(antnamescheme);
+        std::string namescheme(antnamescheme);
         casacore::ToLowerCaseInPlace(namescheme);
 
-        MSFitsInput msfitsin(String(msfile), String(fitsfile), (namescheme=="new"));
+        MSFitsInput msfitsin(std::string(msfile), std::string(fitsfile), (namescheme=="new"));
         msfitsin.readFitsFile(obstype);
 
         *itsLog << LogOrigin("ms", "fromfits")
@@ -523,7 +523,7 @@ ms::fromfitsidi(const std::string& msfile, const std::string &fitsidifile, const
         *itsLog << LogIO::NORMAL3 << "Opening FITS-IDI file " << fitsidifile << LogIO::POST;
 
         {
-            MSFitsIDI msfitsidi(String(fitsidifile), String(msfile), !nomodify, obstype); // i.e. overwrite == !nomodify
+            MSFitsIDI msfitsidi(std::string(fitsidifile), std::string(msfile), !nomodify, obstype); // i.e. overwrite == !nomodify
             msfitsidi.fillMS();
         } // let the msfitsidi go out of scope in order to close the new MS
 
@@ -652,18 +652,18 @@ ms::tofits(
         if (!detached()) {
             unique_ptr<MeasurementSet> mssel(new MeasurementSet());
             bool subselect=false;
-            String fieldS(m1toBlankCStr_(field));
-            String spwS(m1toBlankCStr_(spw));
-            String baselineS = toCasaString(baseline);
-            String timeS     = toCasaString(time);
-            String scanS     = toCasaString(scan);
-            String uvrangeS  = toCasaString(uvrange);
-            String taqlS     = toCasaString(taql);
+            std::string fieldS(m1toBlankCStr_(field));
+            std::string spwS(m1toBlankCStr_(spw));
+            std::string baselineS = toCasaString(baseline);
+            std::string timeS     = toCasaString(time);
+            std::string scanS     = toCasaString(scan);
+            std::string uvrangeS  = toCasaString(uvrange);
+            std::string taqlS     = toCasaString(taql);
             int inchan(1);
             int istart(0);
             int istep(1);
 
-            if (spwS == String("")) {
+            if (spwS == std::string("")) {
                 spwS="*";
             }
 
@@ -827,9 +827,9 @@ ms::summary(
 
             // Restore cout's buffer
             cout.rdbuf(backup);
-            String str(ostr.str());
+            std::string str(ostr.str());
             int count = std::count(str.begin(), str.end(), '\n') + 1;
-            String *s = new String[count];
+            std::string *s = new std::string[count];
             static const Regex regx(".*\tINFO\t[+]?\t");
             casacore::split(str, s, count, "\n");
             ofstream file;
@@ -840,7 +840,7 @@ ms::summary(
                 // Write output string to a file
                 int matchLength = 0;
                 const auto position = regx.search(s[i].c_str(), s[i].size(), matchLength);
-                if (position != String::npos) {
+                if (position != std::string::npos) {
                     file << s[i].substr(position + matchLength);
                 }
                 if (i < count - 1) {
@@ -924,8 +924,8 @@ ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, co
         if (!detached()) {
             *itsLog << LogOrigin("ms", "getfielddirmeas");
 
-            String error;
-            String colname(dircolname);
+            std::string error;
+            std::string colname(dircolname);
             casacore::ToUpperCaseInPlace(colname);
 
             casacore::MSFieldColumns msfc(itsMS->field());
@@ -949,7 +949,7 @@ ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, co
                         << LogIO::POST;
             }
 
-            String f(format);
+            std::string f(format);
             casacore::ToLowerCaseInPlace(f);
             if (f.starts_with("s")) {
                 return new variant(casacore::ValueToString(d));
@@ -962,7 +962,7 @@ ms::getfielddirmeas(const std::string& dircolname, long fieldid, double time, co
                 retval = new variant(fromRecord(outRec));
             }
             else {
-                error += String("Failed to generate direction return value.\n");
+                error += std::string("Failed to generate direction return value.\n");
                 *itsLog << LogIO::SEVERE << error << LogIO::POST;
             }
         }
@@ -1227,7 +1227,7 @@ ms::statisticsold(const std::string& column,
                That is something completely different than
                MSSelection.
             */
-            const String dummyExpr = String("");
+            const std::string dummyExpr = std::string("");
 
             if (0) cerr << "selection: " << endl <<
                        "time = " << time << endl <<
@@ -1271,7 +1271,7 @@ ms::statisticsold(const std::string& column,
                 sel_p = itsMS;
             }
 
-            String mycolumn(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA")));
+            std::string mycolumn(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA")));
 
             *itsLog << "Use " << itsMS->tableName() <<
                 ", useflags = " << useflags << LogIO::POST;
@@ -1836,7 +1836,7 @@ ms::statistics(
                That is something completely different than
                MSSelection.
             */
-            const String dummyExpr = String("");
+            const std::string dummyExpr = std::string("");
 
             if (0) cerr << "selection: " << endl <<
                        "time = " << time << endl <<
@@ -1878,7 +1878,7 @@ ms::statistics(
                 sel_p = itsMS;
             }
 
-            String mycolumn(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA")));
+            std::string mycolumn(std::string(casacore::GetStringUpToExcluding(upcase(column), "_DATA")));
 
             *itsLog << "Use " << itsMS->tableName() <<
                 ", useflags = " << useflags <<
@@ -2532,8 +2532,8 @@ ms::selectinit(const long datadescid, const bool resetsel)
                 initSel_p = false;
             }
             else {
-                String selDDID = casacore::ValueToString(datadescid);
-                String ddidTaql = "DATA_DESC_ID IN [" + selDDID + "]";
+                std::string selDDID = casacore::ValueToString(datadescid);
+                std::string ddidTaql = "DATA_DESC_ID IN [" + selDDID + "]";
                 Record taqlSelRec(Record::Variable);
                 taqlSelRec.define("taql", ddidTaql);
                 std::unique_ptr<::casac::record> casacRec(fromRecord(taqlSelRec));
@@ -2547,7 +2547,7 @@ ms::selectinit(const long datadescid, const bool resetsel)
                     initSel_p = retval;
                 }
                 catch (const AipsError& x) {  // MSSelectionNullSelection
-                    String mesg = "selectinit failed for datadescid " + selDDID;
+                    std::string mesg = "selectinit failed for datadescid " + selDDID;
                     *itsLog << LogOrigin("ms", "selectinit");
                     *itsLog << LogIO::WARN << mesg << LogIO::POST;
                     retval = initSel_p = false;
@@ -2608,7 +2608,7 @@ ms::select(const ::casac::record& items)
               std::unique_ptr<Record> selRecord(toRecord(items));
 
               for (unsigned int field = 0; field < selRecord->nfields(); ++field) {
-                String fieldStr = selRecord->name(field);
+                std::string fieldStr = selRecord->name(field);
                 casacore::ToUpperCaseInPlace(fieldStr);
 
                 if (fieldStr=="ANTENNA1" || 
@@ -2620,7 +2620,7 @@ ms::select(const ::casac::record& items)
                     fieldStr=="SCAN_NUMBER" ||
                     fieldStr=="DATA_DESC_ID" ||
                     fieldStr=="ROWS") {
-                  String taqlStr = fieldStr;
+                  std::string taqlStr = fieldStr;
 
                   if (fieldStr == "ROWS") {
                       taqlStr = "ROWID()";
@@ -2633,13 +2633,13 @@ ms::select(const ::casac::record& items)
                 }
                 else if (fieldStr == "IFR_NUMBER") {
                     Vector<int> ifrNums = selRecord->asArrayInt(RecordFieldId(field));
-                    String antennaExpr("");
+                    std::string antennaExpr("");
                     Record antSelRec(Record::Variable);
 
                     for (unsigned int nums = 0; nums < ifrNums.nelements(); ++nums) {
                         int ant1 = ifrNums(nums) / 1000;
                         int ant2 = ifrNums(nums) % 1000;
-                        String bslnExpr = casacore::ValueToString(ant1) + "&" + casacore::ValueToString(ant2);
+                        std::string bslnExpr = casacore::ValueToString(ant1) + "&" + casacore::ValueToString(ant2);
                         antennaExpr += bslnExpr + ";";
                     }
 
@@ -2654,7 +2654,7 @@ ms::select(const ::casac::record& items)
                     if (times.nelements() == 2) {
                         MVTime startTime = MVTime(times[0] / 86400.0);
                         MVTime stopTime  = MVTime(times[1] / 86400.0);
-                        String timeExpr = startTime.string(MVTime::YMD) + "~" + stopTime.string(MVTime::YMD);
+                        std::string timeExpr = startTime.string(MVTime::YMD) + "~" + stopTime.string(MVTime::YMD);
 
                         Record timeSelRec(Record::Variable);
                         timeSelRec.define("time", timeExpr);
@@ -2672,7 +2672,7 @@ ms::select(const ::casac::record& items)
                     Vector<double> uvw = selRecord->asArrayDouble(RecordFieldId(field));
 
                     if (uvw.nelements() == 2) {
-                        String uvwStr = "UVW[";
+                        std::string uvwStr = "UVW[";
 
                         if (fieldStr=="U") {
                             uvwStr += "1]";
@@ -2684,9 +2684,9 @@ ms::select(const ::casac::record& items)
                             uvwStr += "3]";
                         }
 
-                        String taqlStr = uvwStr + ">=" + casacore::String(casacore::ValueToString(uvw[0]));
+                        std::string taqlStr = uvwStr + ">=" + std::string(casacore::ValueToString(uvw[0]));
                         taqlStr += " && ";
-                        taqlStr += uvwStr + "<=" + casacore::String(casacore::ValueToString(uvw[1]));
+                        taqlStr += uvwStr + "<=" + std::string(casacore::ValueToString(uvw[1]));
                         retval = retval & selecttaql(taqlStr);
                     } else {
                         *itsLog << LogIO::WARN << "Illegal value for uvdist range selection: two element numeric vector required" << LogIO::POST;
@@ -2698,7 +2698,7 @@ ms::select(const ::casac::record& items)
 
                     if (uvdist.nelements() == 2) {
                         Record uvdistSelRec(Record::Variable);
-                        String uvdistExpr = casacore::ValueToString(uvdist[0]) + "~" + casacore::ValueToString(uvdist[1]);
+                        std::string uvdistExpr = casacore::ValueToString(uvdist[0]) + "~" + casacore::ValueToString(uvdist[1]);
                         uvdistSelRec.define("uvdist", uvdistExpr);
                         std::unique_ptr<::casac::record> casacRec(fromRecord(uvdistSelRec));
                         retval = retval & doMSSelection(*casacRec);
@@ -2708,7 +2708,7 @@ ms::select(const ::casac::record& items)
                     }
                 }
                 else if (fieldStr == "TIMES") {
-                    String column = MS::columnName(MS::TIME);
+                    std::string column = MS::columnName(MS::TIME);
                     Vector<double> time = selRecord->asArrayDouble(RecordFieldId(field));
                     MeasurementSet selms = (*itsSelectedMS)((itsSelectedMS->col(column)).in(time));
                     *itsSelectedMS = selms;
@@ -2769,7 +2769,7 @@ ms::selecttaql(const std::string& taqlstr)
     try {
         if (!detached()) {
             Record taqlSelRec(Record::Variable);
-            String taqlExpr = casacore::ValueToString(taqlstr);
+            std::string taqlExpr = casacore::ValueToString(taqlstr);
             taqlSelRec.define("taql", taqlExpr);
             std::unique_ptr<::casac::record> casacRec(fromRecord(taqlSelRec));
             retval = doMSSelection(*casacRec);
@@ -2819,11 +2819,11 @@ ms::selectchannelold(const long nchan, const long start, const long width, const
     return retval;
 }
 
-String
+std::string
 ms::getSpwExpr()
 {
     // Get spw selection
-    String spwExpr;
+    std::string spwExpr;
     Vector<int> selSpws = getspectralwindows();
     unsigned int totalSpws = itsSelectedMS->dataDescription().nrow();
 
@@ -2867,7 +2867,7 @@ ms::selectchannel(const long nchan, const long start, const long width, const lo
                 // Make channel selection string
                 int firstchan = start;
                 Vector<int> selChans(chanbin);
-                String chanSelStr;
+                std::string chanSelStr;
 
                 for (int outchan = 0; outchan < nchan; ++outchan) {
                     int chan = firstchan;
@@ -2901,7 +2901,7 @@ ms::selectchannel(const long nchan, const long start, const long width, const lo
                 }
                 
                 // Check spw selection;
-                String spwExpr = getSpwExpr();
+                std::string spwExpr = getSpwExpr();
                 spwExpr += chanSelStr;
 
                 // If spw is set you can't set it again with channel ranges
@@ -2970,8 +2970,8 @@ ms::selectpolarization(const std::vector<std::string>& wantedpol)
             if (checkinit()) {
                 *itsLog << LogOrigin("ms", "selectpolarization");
                 Record polnSelRec(Record::Variable);
-                Vector<String> const wantedpolV(wantedpol);
-                String polnExpr = MSSelection::nameExprStr(wantedpolV);
+                Vector<std::string> const wantedpolV(wantedpol);
+                std::string polnExpr = MSSelection::nameExprStr(wantedpolV);
                 polnSelRec.define("polarization", polnExpr);
                 std::unique_ptr<::casac::record> casacRec(fromRecord(polnSelRec));
                 retval = doMSSelection(*casacRec);
@@ -3076,11 +3076,11 @@ ms::regridspw(const std::string& outframe,
 
         SubMS *subms = new SubMS(*itsMS);
         *itsLog << LogIO::NORMAL << "Starting spectral frame transformation / regridding ..." << LogIO::POST;
-        String t_outframe=toCasaString(outframe);
-        String t_regridQuantity=toCasaString(regrid_quantity);
-        String t_regridInterpMeth=toCasaString(regrid_interp_meth);
+        std::string t_outframe=toCasaString(outframe);
+        std::string t_regridQuantity=toCasaString(regrid_quantity);
+        std::string t_regridInterpMeth=toCasaString(regrid_interp_meth);
         int rval;
-        String regridMessage;
+        std::string regridMessage;
 
         if((rval = subms->regridSpw(regridMessage,
                                     t_outframe,
@@ -3096,12 +3096,12 @@ ms::regridspw(const std::string& outframe,
             *itsLog << LogIO::NORMAL << "Spectral frame transformation/regridding completed." << LogIO::POST;
 
             // Update HISTORY table of modfied MS
-            String message= "Transformed/regridded with regridspw";
+            std::string message= "Transformed/regridded with regridspw";
             writehistory(message, regridMessage, "ms::regridspw()", "", "ms"); // empty name writes to itsMS
             rstat = true;
         }
         else if (rval == 0) { // an unsuccessful modification of the MS took place
-            String message= "Frame transformation to " + t_outframe + " failed. MS probably invalid.";
+            std::string message= "Frame transformation to " + t_outframe + " failed. MS probably invalid.";
             *itsLog << LogIO::WARN << message << LogIO::POST;
 
             // Update HISTORY table of the unsuccessfully modfied MS
@@ -3111,7 +3111,7 @@ ms::regridspw(const std::string& outframe,
                   << " chanwidth= " << regrid_chan_width << " restfreq= " << regrid_velo_restfrq
                   << " interpolation= " << t_regridInterpMeth;
 
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(message, paramstr, "ms::regridspw()", "", "ms"); // empty name writes to itsMS
         }
         else {
@@ -3153,13 +3153,13 @@ ms::cvel(const std::string& mode,
 
         bool t_doHanning = hanning;
 
-        String t_phasec = toCasaString(phasec);
+        std::string t_phasec = toCasaString(phasec);
 
-        String t_mode;
-        String t_outframe;
-        String t_regridQuantity;
+        std::string t_mode;
+        std::string t_outframe;
+        std::string t_regridQuantity;
         double t_restfreq;
-        String t_regridInterpMeth;
+        std::string t_regridInterpMeth;
         double t_cstart;
         double t_bandwidth;
         double t_cwidth;
@@ -3235,7 +3235,7 @@ ms::cvel(const std::string& mode,
 
         *itsLog << LogOrigin("ms", "cvel");
 
-        String originalName = itsMS->tableName();
+        std::string originalName = itsMS->tableName();
 
         // test parameters of input SPWs
         bool foundInconsistentSPW = false;
@@ -3315,7 +3315,7 @@ ms::cvel(const std::string& mode,
 
         // check disk space: need at least twice the size of the original for safety
         if (2 * DOos::totalSize(itsMS->tableName(), true) >
-            DOos::freeSpace(Vector<String>(1, itsMS->tableName()), true)(0)) {
+            DOos::freeSpace(Vector<std::string>(1, itsMS->tableName()), true)(0)) {
             *itsLog << "Not enough disk space. To be on the safe side, need at least "
                     << 2 * DOos::totalSize(itsMS->tableName(), true)/1E6
                     << " MBytes on the filesystem containing " << itsMS->tableName()
@@ -3350,7 +3350,7 @@ ms::cvel(const std::string& mode,
         *itsLog << LogIO::NORMAL << "Testing if spectral frame transformation/regridding is needed ..." << LogIO::POST;
 
         int rval;
-        String regridMessage;
+        std::string regridMessage;
 
         if((rval = sms->regridSpw(regridMessage,
                                   t_outframe,
@@ -3379,12 +3379,12 @@ ms::cvel(const std::string& mode,
             }
 
             // Update HISTORY table of modfied MS
-            String message = "Transformed/regridded with cvel";
+            std::string message = "Transformed/regridded with cvel";
             writehistory(message, regridMessage, "ms::cvel()", originalName, "ms");
             rstat = true;
         }
         else if (rval == 0) { // an unsuccessful modification of the MS took place
-            String message = "Frame transformation to " + t_outframe + " failed. MS probably invalid.";
+            std::string message = "Frame transformation to " + t_outframe + " failed. MS probably invalid.";
             *itsLog << LogIO::WARN << message << LogIO::POST;
 
             // Update HISTORY table of the unsuccessfully modfied MS
@@ -3393,7 +3393,7 @@ ms::cvel(const std::string& mode,
                   << " start= " << t_start << " bandwidth=" << t_bandwidth
                   << " chanwidth= " << t_width << " restfreq= " << t_restfreq
                   << " interpolation= " << t_regridInterpMeth;
-            String paramstr=param.str();
+            std::string paramstr=param.str();
             writehistory(message,paramstr,"ms::cvel()", originalName, "ms");
             rstat = false;
         }
@@ -3564,7 +3564,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
 
             // determine observation epoch
             casacore::MEpoch theObsTime;
-            String t_obstime = toCasaString(obstime);
+            std::string t_obstime = toCasaString(obstime);
 
             if (obstime.length() > 0) {
                 Quantum<double> qt;
@@ -3636,7 +3636,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
             casacore::MDirection phaseCenter;
             casacore::MRadialVelocity mRV; // needed when using outframe "SOURCE"
             int phasec_fieldid = -1;
-            String t_phasec = toCasaString(phasec);
+            std::string t_phasec = toCasaString(phasec);
 
             //If phasecenter is a simple numeric value then it's taken as a fieldid
             //otherwise its converted to a MDirection
@@ -3686,7 +3686,7 @@ ms::cvelfreqs(const std::vector<long>& spwids,
             casacore::MPosition mObsPos;
             {
                 casacore::MPosition Xpos;
-                String Xobservatory;
+                std::string Xobservatory;
                 MSObservationColumns XObsCols(itsMS->observation());
 
                 if (itsMS->observation().nrow() > 0) {
@@ -3968,7 +3968,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 
           if (checkinit()) {
             Record out(RecordInterface::Variable);
-            Vector<String> itemnames(items);
+            Vector<std::string> itemnames(items);
             int axisgap = ifraxisgap;
             doingAveraging_p = average;
             bool chanAverage = ((chansel_p.size() > 0) && (chansel_p[2] > 1));
@@ -4013,7 +4013,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
             info_options = false;
 
             for (unsigned int it = 0; it < itemnames.size(); ++it) {
-                String name = downcase(itemnames(it));
+                std::string name = downcase(itemnames(it));
                 itemnames(it) = name;
 
                 if (name == "flag_sum") {
@@ -4246,7 +4246,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
                 auto flagVector = flagArray.reform(onedim);
 
                 for (unsigned int it = 0; it < itemnames.size(); ++it) {
-                    String name = itemnames(it);
+                    std::string name = itemnames(it);
 
                     if (!name.empty() && itemIsData(name)) {
                         int fieldnum = out.fieldNumber(name);
@@ -4378,7 +4378,7 @@ ms::getdata(const std::vector<std::string>& items, const bool ifraxis, const lon
 }
 
 bool
-ms::itemIsData(String item)
+ms::itemIsData(std::string item)
 {
    bool isdata = (
       (item.find("data") != std::string::npos) ||
@@ -4390,11 +4390,11 @@ ms::itemIsData(String item)
 }
 
 void
-ms::getAveragedValues(Vector<String> fieldnames, Record& rec)
+ms::getAveragedValues(Vector<std::string> fieldnames, Record& rec)
 {
     for (unsigned int it = 0; it < fieldnames.size(); ++it) {
-        String field = fieldnames(it);
-        String recname(field);
+        std::string field = fieldnames(it);
+        std::string recname(field);
 
         // remove "avg_" from fieldname for switch but keep it in recname
         if (!field.empty() && field.starts_with("avg_")) {
@@ -4636,7 +4636,7 @@ ms::convertPoln(Cube<Complex>& inputcube, vi::VisBuffer2* vb)
 template <typename T>
 void
 ms::addArrayToRec(Array<T>& inputarray, Record& rec, 
-                  String field, bool ifraxis)
+                  std::string field, bool ifraxis)
 {
     Array<T> fieldArray;
 
@@ -4682,7 +4682,7 @@ ms::addArrayToRec(Array<T>& inputarray, Record& rec,
 }
 
 void
-ms::completeMissingIfrs(Vector<int>& inputvec, Record& rec, String field)
+ms::completeMissingIfrs(Vector<int>& inputvec, Record& rec, std::string field)
 {
     // missing antennas result in -1; try to fill in
     Vector<int> fields = rec.asArrayInt(field);
@@ -4750,7 +4750,7 @@ ms::getInfoOptions(Vector<bool> info_options, Record& outputRec)
 {
     // get [axis_info][time_axis]["MJDseconds"]
     // previously obtained with getdata(["time"])
-    String infoName = "axis_info";
+    std::string infoName = "axis_info";
     Record axisInfoRec = outputRec.asRecord(infoName);
     outputRec.removeField(infoName);
     Record timeAxisRec = axisInfoRec.asRecord("time_axis");
@@ -4825,10 +4825,10 @@ ms::getInfoOptions(Vector<bool> info_options, Record& outputRec)
     outputRec.defineRecord(infoName, axisInfoRec);
 }
 
-Vector<String>
+Vector<std::string>
 ms::getCorrAxis(vi::VisBuffer2* vb2)
 {
-    casacore::Vector<casacore::String> names;
+    casacore::Vector<std::string> names;
     getWantedPolNames(names);
 
     if (names.size() == 0) {
@@ -4844,10 +4844,10 @@ ms::getCorrAxis(vi::VisBuffer2* vb2)
     return names;
 }
 
-Vector<String>
+Vector<std::string>
 ms::getCorrAxis(MSColumns& msc)
 {
-    Vector<String> names;
+    Vector<std::string> names;
     getWantedPolNames(names);  // user selected poln needing conversion
 
     if (names.size() == 0) {
@@ -4898,7 +4898,7 @@ ms::getCorrTypes(MSColumns& msc)
 }
 
 void
-ms::getWantedPolNames(casacore::Vector<casacore::String>& names)
+ms::getWantedPolNames(casacore::Vector<std::string>& names)
 {
     unsigned int polSize = wantedpol_p.size(); // types for conversion
 
@@ -4976,16 +4976,16 @@ ms::getIfrAxis()
     Record ifrAxisRec;
     ifrAxisRec.define("ifr_number", ifrnumbers_p);
     // storage
-    Vector<String> ifrnames(ifrnumbers_p.size());
-    Vector<String> ifrshortnames(ifrnumbers_p.size());
+    Vector<std::string> ifrnames(ifrnumbers_p.size());
+    Vector<std::string> ifrshortnames(ifrnumbers_p.size());
     Vector<double> baselines(ifrnumbers_p.size(), 0.0);
     // read columns from MS
     MSColumns msCol(*itsSelectedMS);
-    Vector<String> antnames = msCol.antenna().name().getColumn();
+    Vector<std::string> antnames = msCol.antenna().name().getColumn();
     Array<double> antpos = msCol.antenna().position().getColumn();
 
     int ant1, ant2;
-    String name1, name2, shortname1, shortname2;
+    std::string name1, name2, shortname1, shortname2;
     for (unsigned int i=0; i<ifrnumbers_p.size(); ++i) {
         ant1 = ifrnumbers_p(i)/1000;
         ant2 = ifrnumbers_p(i)%1000;
@@ -5022,7 +5022,7 @@ ms::addTimeAxis(Record& out)
     Array<double> times = out.asArrayDouble("time");
     Record timeAxisRec;
     timeAxisRec.define("MJDseconds", times);
-    String fieldname = "axis_info";
+    std::string fieldname = "axis_info";
     if (!out.isDefined(fieldname)) fieldname = "AXIS_INFO";
     Record axisInfoRec = out.asRecord(fieldname);
     out.removeField(fieldname);
@@ -5031,10 +5031,10 @@ ms::addTimeAxis(Record& out)
 }
 
 bool
-ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
+ms::getitem(std::string item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
 {
     bool getokay(true);
-    String itemname = downcase(item);
+    std::string itemname = downcase(item);
     Record intermediateValue(RecordInterface::Variable); // for visibilities, get data first
     bool fieldExists = outputRec.isDefined(itemname);
 
@@ -5744,7 +5744,7 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
             if (!fieldExists) { // corr_, freq_, ifr_axis same for all iterations!
                 Record info(RecordInterface::Variable);
                 // corr_axis
-                Vector<String> corrAxis = getCorrAxis(vb2);
+                Vector<std::string> corrAxis = getCorrAxis(vb2);
                 info.define("corr_axis", corrAxis);
 
                 // freq_axis
@@ -5773,10 +5773,10 @@ ms::getitem(String item, vi::VisBuffer2* vb2, Record& outputRec, bool ifraxis)
 }
 
 bool
-ms::getitem(String item, MSColumns& msc, Record& outputRec)
+ms::getitem(std::string item, MSColumns& msc, Record& outputRec)
 {
     bool getokay(true);
-    String itemname = downcase(item);
+    std::string itemname = downcase(item);
     Record intermediateValue(RecordInterface::Variable); // for visibilities, get data first
 
     MSS::Field fld;
@@ -6080,7 +6080,7 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
         case MSS::AXIS_INFO: {
             Record info(RecordInterface::Variable);
             // corr_axis
-            Vector<String> corraxis = getCorrAxis(msc);
+            Vector<std::string> corraxis = getCorrAxis(msc);
             info.define("corr_axis", corraxis);
 
             // freq_axis
@@ -6100,12 +6100,12 @@ ms::getitem(String item, MSColumns& msc, Record& outputRec)
     return getokay;
 }
 
-casacore::String
-ms::getbaseitem(String itemname)
+std::string
+ms::getbaseitem(std::string itemname)
 {
     // Return data string for requested column, e.g. "model_data" for "avg_model_amplitude"
-    String derivedItem(itemname);
-    String baseItem("data");
+    std::string derivedItem(itemname);
+    std::string baseItem("data");
 
     // remove "avg_"
     if (itemname.starts_with("avg_")) {
@@ -6186,7 +6186,7 @@ ms::putdata(const ::casac::record& items)
             // check for valid fields for putdata, issue warning once
             Vector<bool> allowed(putRecord->nfields());
             for (unsigned int i = 0; i < putRecord->nfields(); ++i) {
-                String fieldname = downcase(putRecord->name(i));
+                std::string fieldname = downcase(putRecord->name(i));
                 allowed(i) = allowPut(fieldname);
             }
 
@@ -6264,7 +6264,7 @@ ms::putdata(const ::casac::record& items)
 }
 
 bool
-ms::allowPut(String fieldname)
+ms::allowPut(std::string fieldname)
 {
     MSColumns msc(*itsSelectedMS);
     MSS::Field fld = MSS::field(fieldname);
@@ -6305,7 +6305,7 @@ void
 ms::putitem(unsigned int fieldId, vi::VisBuffer2* vb2, Record& inputRecord,
     int startrow, int subchunk)
 {
-    String fieldname = inputRecord.name(fieldId);
+    std::string fieldname = inputRecord.name(fieldId);
     MSS::Field fld = MSS::field(downcase(fieldname));
 
     switch (fld) {
@@ -6460,7 +6460,7 @@ ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, cons
             }
 
             if (DOos::totalSize(msfile, true) >
-                DOos::freeSpace(Vector<String>(1, itsMS->tableName()), true)(0)) {
+                DOos::freeSpace(Vector<std::string>(1, itsMS->tableName()), true)(0)) {
                 *itsLog << "There does not appear to be enough free disk space "
                         << "(on the filesystem containing " << itsMS->tableName()
                         << ") for the concatantion to succeed." << LogIO::EXCEPTION;
@@ -6491,7 +6491,7 @@ ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, cons
             mscat.setWeightScale(weightscale);
             mscat.concatenate(appendedMS, static_cast<uint>(handling), destmsfile);
 
-            String message = String(msfile) + " appended to " + itsMS->tableName();
+            std::string message = std::string(msfile) + " appended to " + itsMS->tableName();
             std::ostringstream param;
             param << "msfile='" << msfile
                   << "' freqTol='" << casaQuantity(freqtol)
@@ -6499,7 +6499,7 @@ ms::concatenate(const std::string& msfile, const ::casac::variant& freqtol, cons
                   << "' respectname='" << respectname
                   << "' handling= " << handling
                   << " destmsfile='" << destmsfile << "'";
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(std::string(message.data()), std::string(paramstr.data()),
                          std::string("ms::concatenate()"), msfile, "ms");
         }
@@ -6555,12 +6555,12 @@ ms::testconcatenate(const std::string& msfile, const ::casac::variant& freqtol,
             mscat.setRespectForFieldName(respectname);
             mscat.concatenate(appendedMS, 3); // 3 meaning "don't concatenate Main and Pointing table"
 
-            String message = "Subtables from "+String(msfile) + " appended to those from " + itsMS->tableName();
+            std::string message = "Subtables from "+std::string(msfile) + " appended to those from " + itsMS->tableName();
             std::ostringstream param;
             param << "msfile= " << msfile
                   << " freqTol='" << casaQuantity(freqtol) << "' dirTol='"
                   << casaQuantity(dirtol) << "'" << "' respectname='" << respectname;
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(std::string(message.data()), std::string(paramstr.data()),
                          std::string("ms::testconcatenate()"), msfile, "ms");
             itsMS->flush(true);
@@ -6620,15 +6620,15 @@ ms::virtconcatenate(const std::string& msfile, const std::string& auxfile, const
             mscat.setRespectForFieldName(respectname);
             mscat.setWeightScale(weightscale);
 
-            mscat.virtualconcat(appendedMS, true, casacore::String(auxfile));
+            mscat.virtualconcat(appendedMS, true, std::string(auxfile));
 
-            String message = String(msfile) + " virtually concatenated with " + itsMS->tableName();
+            std::string message = std::string(msfile) + " virtually concatenated with " + itsMS->tableName();
             std::ostringstream param;
             param << "msfile='" << msfile
                   << "' freqTol='" << casaQuantity(freqtol)
                   << "' dirTol='" << casaQuantity(dirtol)
                   << "' respectname='" << respectname << "'";
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(std::string(message.data()), std::string(paramstr.data()),
                          std::string("ms::virtconcatenate()"), msfile, "ms");
         }
@@ -6655,14 +6655,14 @@ ms::timesort(const std::string& msname)
             *itsLog << LogOrigin("ms", "timesort");
 
             if (DOos::totalSize(itsMS->tableName(), true) >
-                DOos::freeSpace(Vector<String>(1, itsMS->tableName()), true)(0)) {
+                DOos::freeSpace(Vector<std::string>(1, itsMS->tableName()), true)(0)) {
                 *itsLog << "There does not appear to be enough free disk space "
                         << "(on the filesystem containing " << itsMS->tableName()
                         << ") for the sorting to succeed." << LogIO::EXCEPTION;
             }
 
             {
-                String originalName = itsMS->tableName();
+                std::string originalName = itsMS->tableName();
                 itsMS->flush();
                 MeasurementSet sortedMS = itsMS->sort("TIME");
 
@@ -6680,14 +6680,14 @@ ms::timesort(const std::string& msname)
                     // reopen
                     open(originalName,  Table::Update, false);
                     *itsLog << LogOrigin("ms", "timesort");
-                    String message = "Sorted by TIME in ascending order.";
+                    std::string message = "Sorted by TIME in ascending order.";
                     writehistory(std::string(message.data()), "", std::string("ms::timesort()"), originalName, "ms");
                     *itsLog << LogIO::NORMAL << "Sorted main table of " << originalName << " by TIME."
                             << LogIO::POST;
                 }
                 else { // sort into a new MS
                     sortedMS.deepCopy(msname, Table::New);
-                    String message = "Generated from " + originalName + " by sorting by TIME in ascending order.";
+                    std::string message = "Generated from " + originalName + " by sorting by TIME in ascending order.";
                     writehistory(std::string(message.data()), "", std::string("ms::timesort()"), msname, "ms");
 
                     *itsLog << LogIO::NORMAL << "Sorted main table of " << originalName << " by TIME and stored it in "
@@ -6718,7 +6718,7 @@ ms::sort(const std::string& msname,const std::vector<std::string>& columns)
             *itsLog << LogOrigin("ms", "sort");
 
             if (DOos::totalSize(itsMS->tableName(), true) >
-                DOos::freeSpace(Vector<String>(1, itsMS->tableName()), true)(0)) {
+                DOos::freeSpace(Vector<std::string>(1, itsMS->tableName()), true)(0)) {
                 *itsLog << "There does not appear to be enough free disk space "
                         << "(on the filesystem containing " << itsMS->tableName()
                         << ") for the sorting to succeed." << LogIO::EXCEPTION;
@@ -6726,7 +6726,7 @@ ms::sort(const std::string& msname,const std::vector<std::string>& columns)
 
             {
                 // Prepare columns for Table::sort method
-                Block<String> cols(columns.size());
+                Block<std::string> cols(columns.size());
                 for (unsigned int col = 0; col < columns.size(); col++) {
                     cols[col] = columns.at(col);
                 }
@@ -6735,9 +6735,9 @@ ms::sort(const std::string& msname,const std::vector<std::string>& columns)
                 std::ostringstream oss;
                 oss.clear();
                 oss << columns;
-                String strCols(oss.str());
+                std::string strCols(oss.str());
 
-                String originalName = itsMS->tableName();
+                std::string originalName = itsMS->tableName();
                 itsMS->flush();
 
                 MeasurementSet sortedMS = itsMS->sort(cols);
@@ -6756,14 +6756,14 @@ ms::sort(const std::string& msname,const std::vector<std::string>& columns)
                     // reopen
                     open(originalName,  Table::Update, false);
                     *itsLog << LogOrigin("ms", "sort");
-                    String message = "Sorted by " + oss.str() + " in ascending order.";
+                    std::string message = "Sorted by " + oss.str() + " in ascending order.";
                     writehistory(std::string(message.data()), "", std::string("ms::sort()"), originalName, "ms");
                     *itsLog << LogIO::NORMAL << "Sorted main table of " << originalName << " by  " + strCols + " ."
                             << LogIO::POST;
                 }
                 else { // sort into a new MS
                     sortedMS.deepCopy(msname, Table::New);
-                    String message = "Generated from " + originalName + " by sorting by  " + strCols + "  in ascending order.";
+                    std::string message = "Generated from " + originalName + " by sorting by  " + strCols + "  in ascending order.";
                     writehistory(std::string(message.data()), "", std::string("ms::sort()"), msname, "ms");
 
                     *itsLog << LogIO::NORMAL << "Sorted main table of " << originalName << " by  " + strCols + "  and stored it in "
@@ -6801,10 +6801,10 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
 
         SubMS subtractor(*itsMS);
         *itsLog << LogIO::NORMAL2 << "Sub MS created" << LogIO::POST;
-        String t_field(m1toBlankCStr_(field));
-        String t_fitspw(m1toBlankCStr_(fitspw));
-        String t_spw(m1toBlankCStr_(spw));
-        String t_unionspw(m1toBlankCStr_(unionspw));
+        std::string t_field(m1toBlankCStr_(field));
+        std::string t_fitspw(m1toBlankCStr_(fitspw));
+        std::string t_spw(m1toBlankCStr_(spw));
+        std::string t_unionspw(m1toBlankCStr_(unionspw));
 
         if (t_spw == "") { // MSSelection doesn't respond well to "", and setting it
             t_spw = "*";   // at the XML level does not work.
@@ -6820,10 +6820,10 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
                     << LogIO::POST;
         }
 
-        String t_scan   = toCasaString(scan);
-        String t_intent = toCasaString(intent);
-        String t_obs    = toCasaString(obs);
-        String t_correlation = upcase(correlation);
+        std::string t_scan   = toCasaString(scan);
+        std::string t_intent = toCasaString(intent);
+        std::string t_obs    = toCasaString(obs);
+        std::string t_correlation = upcase(correlation);
 
         if (!subtractor.setmsselect(t_unionspw,
                                     t_field,
@@ -6842,10 +6842,10 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
             return false;
         }
 
-        String t_outputms(outputms);
-        String t_whichcol(whichcol);
+        std::string t_outputms(outputms);
+        std::string t_whichcol(whichcol);
         Vector<int> t_tileshape(1, 0);
-        const String t_combine = downcase(combine);
+        const std::string t_combine = downcase(combine);
 
         subtractor.setFitOrder(fitorder);
         subtractor.setFitSpw(t_fitspw);
@@ -6863,11 +6863,11 @@ ms::contsub(const std::string& outputms,    const ::casac::variant& fitspw,
         *itsLog << LogIO::NORMAL2 << "Continuum subtracted" << LogIO::POST;
 
         { // Update HISTORY table of newly created MS
-            String message = "Continuum subtracted from " + itsMS->tableName();
+            std::string message = "Continuum subtracted from " + itsMS->tableName();
             std::ostringstream param;
             param << "fieldids=" << t_field << " spwids=" << t_spw
                   << " whichcol='" << whichcol << "'";
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(message, paramstr, "ms::contsub()", outputms, "ms");
         }
 
@@ -6902,20 +6902,20 @@ ms::oldstatwt(const bool dorms,                    const bool /*byantenna*/,
         Reweighter reweighter(itsMS->tableName(), dorms, minsamp);
         *itsLog << LogIO::NORMAL2 << "Reweighter created" << LogIO::POST;
 
-        String t_field(m1toBlankCStr_(field));
-        String t_fitspw(m1toBlankCStr_(fitspw));
-        String t_spw(m1toBlankCStr_(spw));
+        std::string t_field(m1toBlankCStr_(field));
+        std::string t_fitspw(m1toBlankCStr_(fitspw));
+        std::string t_spw(m1toBlankCStr_(spw));
 
         if (t_spw == "") { // MSSelection doesn't respond well to "", and setting it
             t_spw = "*";   // at the XML level does not work.
         }
 
-        String t_baseline = toCasaString(baseline);
-        String t_scan     = toCasaString(scan);
-        String t_intent   = toCasaString(intent);
-        String t_obs      = toCasaString(obs);
-        String t_subarray = toCasaString(subarray);
-        String t_correlation = upcase(correlation);
+        std::string t_baseline = toCasaString(baseline);
+        std::string t_scan     = toCasaString(scan);
+        std::string t_intent   = toCasaString(intent);
+        std::string t_obs      = toCasaString(obs);
+        std::string t_subarray = toCasaString(subarray);
+        std::string t_correlation = upcase(correlation);
 
         if (!reweighter.setmsselect(t_fitspw,
                                     t_spw,
@@ -6933,10 +6933,10 @@ ms::oldstatwt(const bool dorms,                    const bool /*byantenna*/,
         }
 
         double timeInSec = casaQuantity(timebin).get("s").getValue();
-        reweighter.selectTime(timeInSec, String(timerange));
+        reweighter.selectTime(timeInSec, std::string(timerange));
 
-        String t_whichcol(datacol);
-        const String t_combine = downcase(combine);
+        std::string t_whichcol(datacol);
+        const std::string t_combine = downcase(combine);
 
         reweighter.setFitSpw(t_fitspw);
         reweighter.setOutSpw(t_spw);
@@ -6982,21 +6982,21 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
         splitter = new SubMS(*itsMS);
         *itsLog << LogIO::NORMAL2 << "Sub MS created" << LogIO::POST;
 
-        String t_field(m1toBlankCStr_(field));
-        String t_spw(m1toBlankCStr_(spw));
+        std::string t_field(m1toBlankCStr_(field));
+        std::string t_spw(m1toBlankCStr_(spw));
 
         if (t_spw == "") { // MSSelection doesn't respond well to "", and setting it
             t_spw = "*";   // at the XML level does not work.
         }
 
-        String t_antenna = toCasaString(antenna);
-        String t_scan    = toCasaString(scan);
-        String t_intent  = toCasaString(intent);
-        String t_obs     = toCasaString(obs);
-        String t_uvrange = toCasaString(uvrange);
-        String t_taql(taql);
-        const String t_subarray = toCasaString(subarray);
-        String t_correlation = upcase(correlation);
+        std::string t_antenna = toCasaString(antenna);
+        std::string t_scan    = toCasaString(scan);
+        std::string t_intent  = toCasaString(intent);
+        std::string t_obs     = toCasaString(obs);
+        std::string t_uvrange = toCasaString(uvrange);
+        std::string t_taql(taql);
+        const std::string t_subarray = toCasaString(subarray);
+        std::string t_correlation = upcase(correlation);
         //if(t_correlation == "")
         //  t_correlation = "*";   // * doesn't work.
 
@@ -7011,18 +7011,18 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
         }
 
         double timeInSec = casaQuantity(timebin).get("s").getValue();
-        splitter->selectTime(timeInSec, String(timerange));
+        splitter->selectTime(timeInSec, std::string(timerange));
 
-        String t_outputms(outputms);
-        String t_whichcol(whichcol);
+        std::string t_outputms(outputms);
+        std::string t_whichcol(whichcol);
         Vector<int> t_tileshape(1, 0);
 
-        if (toCasaString(tileShape) != String("")) {
+        if (toCasaString(tileShape) != std::string("")) {
             t_tileshape.resize();
             t_tileshape=Vector<int>(tileShape.toIntVec());
         }
 
-        const String t_combine = downcase(combine);
+        const std::string t_combine = downcase(combine);
 
         if (!splitter->makeSubMS(t_outputms, t_whichcol, t_tileshape, t_combine)) {
             //      *itsLog << LogIO::WARN
@@ -7038,11 +7038,11 @@ ms::split(const std::string&      outputms,  const ::casac::variant& field,
         splitter = nullptr;
 
         { // Update HISTORY table of newly created MS
-            String message = toCasaString(outputms) + " split from " + itsMS->tableName();
+            std::string message = toCasaString(outputms) + " split from " + itsMS->tableName();
             std::ostringstream param;
             param << "fieldids=" << t_field << " spwids=" << t_spw
                   << " step=" << Vector<int>(step) << " which='" << whichcol << "'";
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(message, paramstr, "ms::split()", outputms, "ms");
         }
 
@@ -7080,20 +7080,20 @@ ms::partition(const std::string&      outputms,   const ::casac::variant& field,
         Partition *partitioner = new Partition(*itsMS);
         *itsLog << LogIO::NORMAL2 << "Sub MS created" << LogIO::POST;
 
-        String t_field(m1toBlankCStr_(field));
-        String t_spw(m1toBlankCStr_(spw));
+        std::string t_field(m1toBlankCStr_(field));
+        std::string t_spw(m1toBlankCStr_(spw));
 
         if (t_spw == "") { // MSSelection doesn't respond well to "", and setting it
             t_spw = "*";   // at the XML level does not work.
         }
 
-        String t_antenna = toCasaString(antenna);
-        String t_scan    = toCasaString(scan);
-        String t_intent  = toCasaString(intent);
-        String t_obs     = toCasaString(obs);
-        String t_uvrange = toCasaString(uvrange);
-        String t_taql(taql);
-        const String t_subarray = toCasaString(subarray);
+        std::string t_antenna = toCasaString(antenna);
+        std::string t_scan    = toCasaString(scan);
+        std::string t_intent  = toCasaString(intent);
+        std::string t_obs     = toCasaString(obs);
+        std::string t_uvrange = toCasaString(uvrange);
+        std::string t_taql(taql);
+        const std::string t_subarray = toCasaString(subarray);
 
         if (!partitioner->setmsselect(t_spw, t_field, t_antenna, t_scan, t_uvrange,
                                       t_taql, t_subarray, t_intent, t_obs)) {
@@ -7105,18 +7105,18 @@ ms::partition(const std::string&      outputms,   const ::casac::variant& field,
         }
 
         double timeInSec = casaQuantity(timebin).get("s").getValue();
-        partitioner->selectTime(timeInSec, String(timerange));
+        partitioner->selectTime(timeInSec, std::string(timerange));
 
-        String t_outputms(outputms);
-        String t_whichcol(whichcol);
+        std::string t_outputms(outputms);
+        std::string t_whichcol(whichcol);
         Vector<int> t_tileshape(1,0);
 
-        if (toCasaString(tileShape) != String("")) {
+        if (toCasaString(tileShape) != std::string("")) {
             t_tileshape.resize();
             t_tileshape=Vector<int>(tileShape.toIntVec());
         }
 
-        const String t_combine = downcase(combine);
+        const std::string t_combine = downcase(combine);
 
         if (!partitioner->makePartition(t_outputms, t_whichcol, t_tileshape, t_combine)) {
             *itsLog << LogIO::SEVERE
@@ -7180,9 +7180,9 @@ ms::iterinitold(const std::vector<std::string>& columns, const double interval,
 
     try {
         if (!detached()) {
-            Vector<String> cols = toVectorString(columns);
+            Vector<std::string> cols = toVectorString(columns);
 
-            if (cols.nelements()==1 && (cols[0]==String(""))) {
+            if (cols.nelements()==1 && (cols[0]==std::string(""))) {
                 cols.resize();
             }
 
@@ -7221,7 +7221,7 @@ ms::iterinit(const std::vector<std::string>& columns, const double interval,
             // Iterating parameters for first layer (basic VIImpl2)
             // Process given columns
             Block<int> columnIds = Block<int>();
-            Vector<String> colNames = casa::toVectorString(columns);
+            Vector<std::string> colNames = casa::toVectorString(columns);
             int n = colNames.nelements();
 
             if ((n > 0) && (colNames(0) != "")) {
@@ -7606,7 +7606,7 @@ ms::asdmref(const std::string& abspath)
         if (!detached()) {
             // get the data manager of the DATA column or FLOAT_DATA
             TableDesc mSTD(itsMS->actualTableDesc());
-            String dataColName("DATA");
+            std::string dataColName("DATA");
 
             // doing it this way, if there is no DATA or FLOAT_DATA, DATA is reported as the unknown column
             if (!mSTD.isColumn(dataColName) && mSTD.isColumn("FLOAT_DATA")) {
@@ -7614,9 +7614,9 @@ ms::asdmref(const std::string& abspath)
             }
 
             ColumnDesc myColDesc(mSTD.columnDesc(dataColName));
-            String hcName(myColDesc.dataManagerGroup());
+            std::string hcName(myColDesc.dataManagerGroup());
             DataManager* myDM = itsMS->findDataManager(hcName);
-            String dataManName(myDM->dataManagerName());
+            std::string dataManName(myDM->dataManagerName());
 
             if (dataManName != "AsdmStMan") {
                 *itsLog << LogIO::NORMAL << "MS does not reference an ASDM." << LogIO::POST;
@@ -7624,15 +7624,15 @@ ms::asdmref(const std::string& abspath)
             else {
                 AsdmStMan* myASTMan = static_cast<AsdmStMan*>(itsMS->findDataManager(hcName));
 
-                Block<String> bDFNames;
+                Block<std::string> bDFNames;
                 myASTMan->getBDFNames(bDFNames);
 
                 if (bDFNames.size() != 0) {
                     // from name 0 determine path
                     Path tmpPath(bDFNames[0]);
                     tmpPath = Path(tmpPath.dirName()); // remove BLOB name
-                    String binDir(tmpPath.baseName()); // memorize the ASDMBinary dir name
-                    String presentPath(tmpPath.dirName()); // remove ASDMBinary dir name
+                    std::string binDir(tmpPath.baseName()); // memorize the ASDMBinary dir name
+                    std::string presentPath(tmpPath.dirName()); // remove ASDMBinary dir name
                     *itsLog << LogIO::NORMAL << "Present ASDM reference path:\n"
                             << presentPath << LogIO::POST;
 
@@ -7645,7 +7645,7 @@ ms::asdmref(const std::string& abspath)
                             retval = presentPath;
                         }
                         else {
-                            String absPath(abspath);
+                            std::string absPath(abspath);
                             if (absPath.at(absPath.size() - 1) != '/') {
                                 absPath += "/";
                             }
@@ -7825,7 +7825,7 @@ ms::msseltoindex(const std::string& vis, const ::casac::variant& spw,
                                             toCasaString(uvrange),
                                             toCasaString(observation),
                                             toCasaString(polarization),
-                                            String(taql));
+                                            std::string(taql));
         rstat = fromRecord(selected);
     }
     catch (const AipsError& x) {
@@ -7856,7 +7856,7 @@ ms::hanningsmooth(const std::string& datacolumn)
         Block<int> noSort;
         Matrix<int> allChannels;
         double intrvl = 0;
-        String dcol(datacolumn);
+        std::string dcol(datacolumn);
         casacore::ToLowerCaseInPlace(dcol);
         // don't add scratch columns if they don't exist already
         // and the requested output column is == "data" or "all"
@@ -7971,7 +7971,7 @@ ms::doMSSelection(const ::casac::record& exprs, const bool onlyparse)
 
     try {
         std::unique_ptr<Record> casaRec(toRecord(exprs));
-        String spwExpr, timeExpr, fieldExpr, baselineExpr, scanExpr, scanIntentExpr,
+        std::string spwExpr, timeExpr, fieldExpr, baselineExpr, scanExpr, scanIntentExpr,
             polnExpr, uvDistExpr, obsExpr, arrayExpr, taQLExpr;
         int nFields = casaRec->nfields();
 
@@ -8088,9 +8088,9 @@ ms::addephemeris(const long id,
     try {
         *itsLog << LogOrigin("ms", "addephemeris");
 
-        String t_field(m1toBlankCStr_(field));
-        String t_name     = toCasaString(ephemerisname);
-        String t_comment = toCasaString(comment);
+        std::string t_field(m1toBlankCStr_(field));
+        std::string t_name     = toCasaString(ephemerisname);
+        std::string t_comment = toCasaString(comment);
         Record selrec;
         Vector<int> fieldids;
 
@@ -8141,7 +8141,7 @@ ms::addephemeris(const long id,
             theId = id;
         }
         else { // if the given id is invalid, determine the next free id
-            String ephIDName = MSField::columnName(MSField::EPHEMERIS_ID);
+            std::string ephIDName = MSField::columnName(MSField::EPHEMERIS_ID);
 
             if (itsMS->field().actualTableDesc().isColumn(ephIDName)) {
                 ScalarColumn<int> ephid(itsMS->field(), ephIDName);
@@ -8187,11 +8187,11 @@ ms::addephemeris(const long id,
         }
 
         { // Update HISTORY table of newly created MS
-            String message = "Added ephemeris to FIELD table.";
+            std::string message = "Added ephemeris to FIELD table.";
             std::ostringstream param;
             param << "field=" << t_field << " id=" << id
                   << " name='" << t_name << "' coment='" << comment << "'";
-            String paramstr = param.str();
+            std::string paramstr = param.str();
             writehistory(message, paramstr, "ms::addephemeris()", itsMS->tableName(), "ms");
         }
 
@@ -8221,7 +8221,7 @@ ms::addephemcol(const casacore::MeasurementSet& appendedMS)
         }
 
         if (usesEphems) { // if yes, the ephID column needs to be added to this MS FIELD table
-            String thisMSName = Path(itsMS->tableName()).absoluteName();
+            std::string thisMSName = Path(itsMS->tableName()).absoluteName();
             *itsLog << LogIO::NORMAL << "Adding the EPHEMERIS_ID column to the FIELD table of first MS. "
                     << LogIO::POST;
 
@@ -8377,7 +8377,7 @@ ms::ngetdata(const std::vector<std::string>& items, const bool /*ifraxis*/, cons
         int nItems = items.size();
 
         for (int i = 0; i < nItems; i++) {
-            String item(items[i]);
+            std::string item(items[i]);
             casacore::ToLowerCaseInPlace(item);
             MSS::Field fld=MSS::field(item);
 

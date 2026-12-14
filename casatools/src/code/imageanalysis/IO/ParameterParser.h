@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_PARAMETERPARSER_H
 #define IMAGEANALYSIS_PARAMETERPARSER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -68,13 +70,13 @@ public:
 	// nSelectedChannels will have the total number of channels selected for the
 	// specification, for an image that has nChannels.
 	static std::vector<unsigned int> spectralRangesFromChans(
-		unsigned int& nSelectedChannels, const casacore::String& specification, const unsigned int nChannels
+		unsigned int& nSelectedChannels, const std::string& specification, const unsigned int nChannels
 	);
 
 	// get a vector of correlations, represented by casacore::String, from a stokes string specifcation,
 	// eg, "LLRR", "IV", etc that is commonly used in the stokes parameter in
 	// casa image analysis tasks
-	static std::vector<casacore::String> stokesFromString(casacore::String& specification);
+	static std::vector<std::string> stokesFromString(std::string& specification);
 };
 
 };

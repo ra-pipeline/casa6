@@ -29,6 +29,7 @@
 // uncomment the following line:
 //#define COPYTIMER
 
+#include <string>
 #include <msvis/MSVis/Partition.h>
 #include <msvis/MSVis/SubMS.h>
 #include <casacore/ms/MSSel/MSSelection.h>
@@ -97,7 +98,7 @@ namespace casa {
 //typedef ROVisibilityIterator ROVisIter;
 //typedef VisibilityIterator VisIter;
 
-Partition::Partition(String& theMS, Table::TableOption option) :
+Partition::Partition(std::string& theMS, Table::TableOption option) :
 		  ms_p(MeasurementSet(theMS, option)),
 		  mssel_p(ms_p),
 		  msc_p(NULL),
@@ -157,7 +158,7 @@ Partition::~Partition()
 	SubMS::parseColumnNames("None");
 }
 
-bool Partition::selectSpw(const String& spwstr)
+bool Partition::selectSpw(const std::string& spwstr)
 {
 	LogIO os(LogOrigin("Partition", "selectSpw()"));
 
@@ -172,7 +173,7 @@ bool Partition::selectSpw(const String& spwstr)
 	}
 
 	MSSelection mssel;
-	String myspwstr(spwstr == "" ? "*" : spwstr);
+	std::string myspwstr(spwstr == "" ? "*" : spwstr);
 
 	mssel.setSpwExpr(myspwstr);
 
@@ -219,16 +220,16 @@ bool Partition::selectSpw(const String& spwstr)
 	return true;
 }
 
-bool Partition::setmsselect(const String& spw, const String& field,
-		const String& baseline, const String& scan,
-		const String& uvrange, const String& taql,
-		const String& subarray, const String& intent,
-		const String& obs)
+bool Partition::setmsselect(const std::string& spw, const std::string& field,
+		const std::string& baseline, const std::string& scan,
+		const std::string& uvrange, const std::string& taql,
+		const std::string& subarray, const std::string& intent,
+		const std::string& obs)
 {
 	LogIO os(LogOrigin("Partition", "setmsselect()"));
 	bool  ok;
 
-	String myspwstr(spw == "" ? "*" : spw);
+	std::string myspwstr(spw == "" ? "*" : spw);
 	Record selrec = ms_p.msseltoindex(myspwstr, field);
 
 	ok = selectSource(selrec.asArrayInt("field"));
@@ -246,7 +247,7 @@ bool Partition::setmsselect(const String& spw, const String& field,
 
 	if(baseline != ""){
 		Vector<int> antid(0);
-		Vector<String> antstr(1,baseline);
+		Vector<std::string> antstr(1,baseline);
 		selectAntenna(antid, antstr);
 	}
 	scanString_p    = scan;
@@ -294,7 +295,7 @@ bool Partition::selectSource(const Vector<int>& fieldid)
 	return cando;
 }
 
-void Partition::selectArray(const String& subarray)
+void Partition::selectArray(const std::string& subarray)
 {
 	arrayExpr_p = subarray;
 	if(arrayExpr_p == "")      // Zap any old ones.
@@ -302,15 +303,15 @@ void Partition::selectArray(const String& subarray)
 	// else arrayId_p will get set in makeSelection().
 }
 
-void Partition::selectTime(double timeBin, String timerng)
+void Partition::selectTime(double timeBin, std::string timerng)
 {  
 	timeBin_p   = timeBin;
 	timeRange_p = timerng;
 }
 
 
-bool Partition::makePartition(String& msname, String& colname,
-		const Vector<int>& tileShape, const String& combine)
+bool Partition::makePartition(std::string& msname, std::string& colname,
+		const Vector<int>& tileShape, const std::string& combine)
 {
 	LogIO os(LogOrigin("Partition", "makePartition()"));
 	try{
@@ -365,7 +366,7 @@ bool Partition::makePartition(String& msname, String& colname,
 			// If a non-DATA column, i.e. CORRECTED_DATA, is being written to DATA,
 			// datacolname must be set to DATA because the tile management in
 			// setupMS() will look for "TiledDATA", not "TiledCorrectedData".
-			String datacolname = MS::columnName(MS::DATA);
+			std::string datacolname = MS::columnName(MS::DATA);
 			// But if DATA is not present in the input MS, using it would cause a
 			// segfault.
 			if(!td.isColumn(datacolname))
@@ -375,8 +376,8 @@ bool Partition::makePartition(String& msname, String& colname,
 
 			const ColumnDesc& cdesc = td[datacolname];
 
-			String dataManType = cdesc.dataManagerType();
-			String dataManGroup = cdesc.dataManagerGroup();
+			std::string dataManType = cdesc.dataManagerType();
+			std::string dataManGroup = cdesc.dataManagerGroup();
 
 			bool tiled = (casacore::StringContains(dataManType, "Tiled"));
 
@@ -462,7 +463,7 @@ bool Partition::makePartition(String& msname, String& colname,
 
 }
 
-MeasurementSet* Partition::makeScratchPartition(const String& colname,
+MeasurementSet* Partition::makeScratchPartition(const std::string& colname,
 		const bool forceInMemory)
 {
 	return makeScratchPartition(SubMS::parseColumnNames(colname, ms_p),
@@ -501,7 +502,7 @@ MeasurementSet* Partition::makeScratchPartition(const Vector<MS::PredefinedColum
 	}
 	mscIn_p=new MSColumns(mssel_p);
 	double sizeInMB= 1.5 * n_bytes() / (1024.0 * 1024.0);
-	String msname=AppInfo::workFileName(static_cast<unsigned int>(sizeInMB), "TempPartition");
+	std::string msname=AppInfo::workFileName(static_cast<unsigned int>(sizeInMB), "TempPartition");
 
 	MeasurementSet* outpointer = setupMS(msname, mssel_p, maxnchan_p, maxncorr_p,
 			mscIn_p->observation().telescopeName()(0),
@@ -666,8 +667,8 @@ bool Partition::makeSelection()
 	return true;
 }
 
-MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementSet& inms,
-		const int nchan, const int nCorr, const String& telescop,
+MeasurementSet* Partition::setupMS(const std::string& outFileName, const MeasurementSet& inms,
+		const int nchan, const int nCorr, const std::string& telescop,
 		const Vector<MS::PredefinedColumns>& colNames,
 		const int obstype)
 {
@@ -676,7 +677,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 	IPosition tileShape = MSTileLayout::tileShape(dataShape, obstype, telescop);
 	return setupMS(outFileName, inms, nchan, nCorr, colNames, tileShape.asVector());
 }
-MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementSet& inms,
+MeasurementSet* Partition::setupMS(const std::string& outFileName, const MeasurementSet& inms,
 		const int nchan, const int nCorr,
 		const Vector<MS::PredefinedColumns>& colNamesTok,
 		const Vector<int>& tshape)
@@ -708,7 +709,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 	// Make the MS table
 	TableDesc td = MS::requiredTableDesc();
 
-	Vector<String> tiledDataNames;
+	Vector<std::string> tiledDataNames;
 
 	// Even though we know the data is going to be the same shape throughout I'll
 	// still create a column that has a variable shape as this will permit MS's
@@ -720,7 +721,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 	{
 
 		MS::addColumnToDesc(td, MS::DATA, 2);
-		String hcolName=String("Tiled")+String("DATA");
+		std::string hcolName=std::string("Tiled")+std::string("DATA");
 		td.defineHypercolumn(hcolName, 3,
 				stringToVector("DATA"));
 		tiledDataNames.resize(1);
@@ -743,7 +744,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 				throw(AipsError(MS::columnName(colNamesTok[i]) +
 						" is not a recognized data column "));
 
-			String hcolName = String("Tiled") + MS::columnName(colNamesTok[i]);
+			std::string hcolName = std::string("Tiled") + MS::columnName(colNamesTok[i]);
 			td.defineHypercolumn(hcolName, 3,
 					stringToVector(MS::columnName(colNamesTok[i])));
 			tiledDataNames[i] = hcolName;
@@ -876,7 +877,7 @@ MeasurementSet* Partition::setupMS(const String& outFileName, const MeasurementS
 
 		TableInfo& info(ms->tableInfo());
 		info.setType(TableInfo::type(TableInfo::MEASUREMENTSET));
-		info.setSubType(String("UVFITS"));
+		info.setSubType(std::string("UVFITS"));
 		info.readmeAddLine
 		("This is a measurement set Table holding astronomical observations");
 

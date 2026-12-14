@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_EPOINTTABLE_H
 #define CALIBRATION_EPOINTTABLE_H
 
+#include <string>
+
 #include <synthesis/CalTables/TimeVarVJTable.h>
 #include <synthesis/CalTables/SolvableVJTable.h>
 #include <synthesis/CalTables/EPointDesc.h>
@@ -42,10 +44,10 @@ class EPointTable : public SolvableVisJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   EPointTable (const casacore::String& tableName, 
+   EPointTable (const std::string& tableName,
 		casacore::Table::TableOption access = casacore::Table::Old);
-   EPointTable (const casacore::String& tableName, 
-		const casacore::String& type,
+   EPointTable (const std::string& tableName,
+		const std::string& type,
 		casacore::Table::TableOption access = casacore::Table::Old);
 
  private:

@@ -25,6 +25,7 @@
 //#
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <casacore/measures/Measures/Muvw.h>
 #include <casacore/measures/Measures/MCBaseline.h>
 #include <msvis/MSVis/ViImplementation2.h>
@@ -38,7 +39,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 //----------------------------------------------------------------------------
 
-ROCTIter::ROCTIter(NewCalTable tab, const Block<String>& sortcol) :
+ROCTIter::ROCTIter(NewCalTable tab, const Block<std::string>& sortcol) :
   sortCols_(sortcol.begin( ),sortcol.end( )),
   singleSpw_(false),
   parentNCT_(tab),
@@ -55,7 +56,7 @@ ROCTIter::ROCTIter(NewCalTable tab, const Block<String>& sortcol) :
   attach();
 
   // If SPW a sort column, then 
-  singleSpw_=anyEQ(sortCols_,String("SPECTRAL_WINDOW_ID"));
+  singleSpw_=anyEQ(sortCols_,std::string("SPECTRAL_WINDOW_ID"));
 
   /*
   cout << "singleSpw_ = " << boolalpha << singleSpw_ << endl;
@@ -135,8 +136,8 @@ Cube<float> ROCTIter::fparam() const { return iROCTMainCols_->fparam().getColumn
 void ROCTIter::fparam(Cube<float>& f) const { iROCTMainCols_->fparam().getColumn(f); };
 
 // Complex as Float
-Cube<float> ROCTIter::casfparam(String what) const { return iROCTMainCols_->fparamArray(what); };
-void ROCTIter::casfparam(Cube<float>& f,String what) const { iROCTMainCols_->fparamArray(f,what); };
+Cube<float> ROCTIter::casfparam(std::string what) const { return iROCTMainCols_->fparamArray(what); };
+void ROCTIter::casfparam(Cube<float>& f,std::string what) const { iROCTMainCols_->fparamArray(f,what); };
 
 Cube<float> ROCTIter::paramErr() const { return iROCTMainCols_->paramerr().getColumn(); };
 void ROCTIter::paramErr(Cube<float>& c) const { iROCTMainCols_->paramerr().getColumn(c); };
@@ -339,7 +340,7 @@ void ROCTIter::updateAntennaUVW() {
   // WSRT convention: phase opposite to VLA (l increases toward increasing RA)
   int obsId = thisObs();
   if (obsId < 0) obsId = 0;
-  casacore::String telescope = calCol_->observation().telescopeName()(obsId);
+  std::string telescope = calCol_->observation().telescopeName()(obsId);
   bool wsrtConvention = (telescope == "WSRT");
 
   antennaUVW_.resize(nAnt_);
@@ -360,7 +361,7 @@ void ROCTIter::updateAntennaUVW() {
 
 // CTIter
 
-CTIter::CTIter(NewCalTable tab, const Block<String>& sortcol) :
+CTIter::CTIter(NewCalTable tab, const Block<std::string>& sortcol) :
   ROCTIter(tab,sortcol),
   irwnct_(NULL),
   iRWCTMainCols_(NULL)

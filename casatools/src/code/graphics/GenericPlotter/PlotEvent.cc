@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <graphics/GenericPlotter/PlotEvent.h>
 
 using namespace std;
@@ -97,7 +98,7 @@ vector<PlotKeyEvent::Modifier> PlotKeyEvent::modifiers() const {
     return m_mods;
 }
 
-String PlotKeyEvent::toString() const {
+std::string PlotKeyEvent::toString() const {
     stringstream ss;
     
     for(unsigned int i = 0; i < m_mods.size(); i++) {

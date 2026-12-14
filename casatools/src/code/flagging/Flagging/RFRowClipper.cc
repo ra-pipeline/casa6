@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <flagging/Flagging/Flagger.h>
 #include <flagging/Flagging/RFFlagCube.h>
 #include <flagging/Flagging/RFChunkStats.h>
@@ -171,7 +172,7 @@ float RFRowClipper::updateSigma (unsigned int &ifrmax,unsigned int &itmax,bool f
           {
           }
         }
-        String ifrid( chunk.ifrString(ifr) );
+        std::string ifrid( chunk.ifrString(ifr) );
 //        dprintf(os,"IFR %d (%s): %d rows flagged, recalc=%d\n",ifr,ifrid.chars(),nbad,(Int)recalc);
       } // endwhile(recalc)
     } // endif( sigupated(ifr) )

@@ -35,6 +35,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMETADATA_TCC
 #define IMAGEANALYSIS_IMAGEMETADATA_TCC
 
+#include <string>
+
 using namespace casacore;
 
 namespace casa {
@@ -44,17 +46,17 @@ template <class T> ImageMetaData<T>::ImageMetaData(
 ) : ImageMetaDataBase<T>(image), _image(image), _info(image->imageInfo()),
     _csys(image->coordinates()) {}
 
-template<class T> String ImageMetaData<T>::_getBrightnessUnit() const {
+template<class T> std::string ImageMetaData<T>::_getBrightnessUnit() const {
     return _image->units().getName();
 }
 
 template<class T> casacore::Record ImageMetaData<T>::summary(
-    const casacore::String& doppler, const bool list,
+    const std::string& doppler, const bool list,
     const bool pixelorder, const bool verbose
 ) {
     auto log = this->_getLog();
     log << casacore::LogOrigin("ImageMetaData", __func__);
-    casacore::Vector<casacore::String> messages;
+    casacore::Vector<std::string> messages;
     casacore::Record retval;
     casacore::ImageSummary<T> s(*_image);
     casacore::MDoppler::Types velType;
@@ -98,7 +100,7 @@ template<class T> casacore::Record ImageMetaData<T>::summary(
 
     const auto& info = _image->imageInfo();
     casacore::Record iRec;
-    casacore::String error;
+    std::string error;
     using casacore::AipsError;
     ThrowIf(
         ! info.toRecord(error, iRec),
@@ -123,14 +125,14 @@ template <class T> Record ImageMetaData<T>::toRecord(bool verbose) const {
     return _header;
 }
 
-template <class T> Vector<String> ImageMetaData<T>::_getAxisNames() const {
+template <class T> Vector<std::string> ImageMetaData<T>::_getAxisNames() const {
     if (_axisNames.empty()) {
         _axisNames = _getCoords().worldAxisNames();
     }
     return _axisNames;
 }
 
-template <class T> Vector<String> ImageMetaData<T>::_getAxisUnits() const {
+template <class T> Vector<std::string> ImageMetaData<T>::_getAxisUnits() const {
     if (_axisUnits.empty()) {
         _axisUnits = _getCoords().worldAxisUnits();
     }
@@ -153,7 +155,7 @@ template <class T> GaussianBeam ImageMetaData<T>::_getBeam() const {
     }
 }
 
-template <class T> String ImageMetaData<T>::_getEquinox() const {
+template <class T> std::string ImageMetaData<T>::_getEquinox() const {
     if (_equinox.empty()) {
         if (_getCoords().hasDirectionCoordinate()) {
             _equinox = MDirection::showType(
@@ -164,7 +166,7 @@ template <class T> String ImageMetaData<T>::_getEquinox() const {
     return _equinox;
 }
 
-template <class T> String ImageMetaData<T>::_getImType() const {
+template <class T> std::string ImageMetaData<T>::_getImType() const {
     if (_imtype.empty()) {
         _imtype = ImageInfo::imageType(_getInfo().imageType());
     }
@@ -174,7 +176,7 @@ template <class T> String ImageMetaData<T>::_getImType() const {
 template <class T> vector<Quantity> ImageMetaData<T>::_getIncrements() const {
     if (_increment.size() == 0) {
         Vector<double> incs = _getCoords().increment();
-        Vector<String> units = _getAxisUnits();
+        Vector<std::string> units = _getAxisUnits();
         for (unsigned int i=0; i<incs.size(); i++) {
             _increment.push_back(Quantity(incs[i], units[i]));
         }
@@ -182,14 +184,14 @@ template <class T> vector<Quantity> ImageMetaData<T>::_getIncrements() const {
     return _increment;
 }
 
-template <class T> String ImageMetaData<T>::_getObject() const {
+template <class T> std::string ImageMetaData<T>::_getObject() const {
     if (_object.empty()) {
         _object = _getInfo().objectName();
     }
     return _object;
 }
 
-template <class T> Vector<String> ImageMetaData<T>::_getMasks() const {
+template <class T> Vector<std::string> ImageMetaData<T>::_getMasks() const {
     if (_masks.empty()) {
         _masks = _image->regionNames(RegionHandler::Masks);
     }
@@ -203,14 +205,14 @@ template <class T> MEpoch ImageMetaData<T>::_getObsDate() const {
     return _obsdate;
 }
 
-template <class T> String ImageMetaData<T>::_getObserver() const {
+template <class T> std::string ImageMetaData<T>::_getObserver() const {
     if (_observer.empty()) {
         _observer = _getCoords().obsInfo().observer();
     }
     return _observer;
 }
 
-template <class T> String ImageMetaData<T>::_getProjection() const {
+template <class T> std::string ImageMetaData<T>::_getProjection() const {
     if (_projection.empty()) {
         _projection = ImageMetaDataBase<T>::_getProjection();
     }
@@ -224,7 +226,7 @@ template <class T> Vector<double> ImageMetaData<T>::_getRefPixel() const {
     return _refPixel;
 }
 
-template <class T> Vector<String> ImageMetaData<T>::_getStokes() const {
+template <class T> Vector<std::string> ImageMetaData<T>::_getStokes() const {
     const CoordinateSystem csys = _getCoords();
     ThrowIf(
         ! csys.hasPolarizationCoordinate(),
@@ -239,7 +241,7 @@ template <class T> Vector<String> ImageMetaData<T>::_getStokes() const {
 template <class T> Vector<Quantity> ImageMetaData<T>::_getRefValue() const {
     if (_refVal.size() == 0) {
         Vector<double> vals = _getCoords().referenceValue();
-        Vector<String> units = _getAxisUnits();
+        Vector<std::string> units = _getAxisUnits();
         for (unsigned int i=0; i<vals.size(); i++) {
             _refVal.push_back(Quantity(vals[i], units[i]));
         }
@@ -247,7 +249,7 @@ template <class T> Vector<Quantity> ImageMetaData<T>::_getRefValue() const {
     return Vector<Quantity>(_refVal);
 }
 
-template <class T> String ImageMetaData<T>::_getRefFreqType() const {
+template <class T> std::string ImageMetaData<T>::_getRefFreqType() const {
     if (_reffreqtype.empty() && _getCoords().hasSpectralAxis()) {
         _reffreqtype = MFrequency::showType(
             _getCoords().spectralCoordinate().frequencySystem(false)
@@ -278,7 +280,7 @@ template <class T> Record ImageMetaData<T>::_getStatistics() const {
     return _stats;
 }
 
-template <class T> String ImageMetaData<T>::_getTelescope() const {
+template <class T> std::string ImageMetaData<T>::_getTelescope() const {
     if (_telescope.empty()) {
         _telescope = _getCoords().obsInfo().telescope();
     }

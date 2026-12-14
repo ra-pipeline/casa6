@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/Annotations/AnnVector.h>
 
 using namespace casacore;
@@ -33,12 +34,12 @@ AnnVector::AnnVector(
 	const Quantity& yStart,
 	const Quantity& xEnd,
 	const Quantity& yEnd,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrame,
-	const String& dopplerString,
+	const std::string& freqRefFrame,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes>& stokes
 ) : AnnotationBase(
@@ -81,7 +82,7 @@ void AnnVector::_init(
 	_inputPoints[0].second = yBegin;
 	_inputPoints[1].first = xEnd;
 	_inputPoints[1].second = yEnd;
-	_checkAndConvertDirections(String(__FUNCTION__), _inputPoints);
+	_checkAndConvertDirections(std::string(__FUNCTION__), _inputPoints);
 }
 
 Vector<MDirection> AnnVector::getEndPoints() const {

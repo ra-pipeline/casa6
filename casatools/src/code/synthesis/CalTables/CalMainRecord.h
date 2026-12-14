@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALMAINRECORD_H
 #define CALIBRATION_CALMAINRECORD_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/MEpoch.h>
 #include <casacore/casa/Containers/Record.h>
@@ -102,11 +104,11 @@ class CalMainRecord
    void definePulsarBin (const int& pulsarBin);
    void definePulsarGateId (const int& pulsarGateId);
    void defineFreqGrp (const int& freqGrp);
-   void defineFreqGrpName (const casacore::String& freqGrpName);
-   void defineFieldName (const casacore::String& fieldName);
-   void defineFieldCode (const casacore::String& fieldCode);
-   void defineSourceName (const casacore::String& sourceName);
-   void defineSourceCode (const casacore::String& sourceCode);
+   void defineFreqGrpName (const std::string& freqGrpName);
+   void defineFieldName (const std::string& fieldName);
+   void defineFieldCode (const std::string& fieldCode);
+   void defineSourceName (const std::string& sourceName);
+   void defineSourceCode (const std::string& sourceCode);
    void defineCalGrp (const int& calGrp);
    void defineGain (const casacore::Array<casacore::Complex>& gain);
    void defineRefAnt (const casacore::Array<int>& refAnt);
@@ -135,11 +137,11 @@ class CalMainRecord
    void getPulsarBin (int& pulsarBin);
    void getPulsarGateId (int& pulsarGateId);
    void getFreqGrp (int& freqGrp);
-   void getFreqGrpName (casacore::String& freqGrpName);
-   void getFieldName (casacore::String& fieldName);
-   void getFieldCode (casacore::String& fieldCode);
-   void getSourceName (casacore::String& sourceName);
-   void getSourceCode (casacore::String& sourceCode);
+   void getFreqGrpName (std::string& freqGrpName);
+   void getFieldName (std::string& fieldName);
+   void getFieldCode (std::string& fieldCode);
+   void getSourceName (std::string& sourceName);
+   void getSourceCode (std::string& sourceCode);
    void getCalGrp (int& calGrp);
    void getGain (casacore::Array<casacore::Complex>& gain);
    void getRefAnt (casacore::Array<int>& refAnt);

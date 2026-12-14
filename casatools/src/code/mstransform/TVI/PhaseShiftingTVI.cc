@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <mstransform/TVI/PhaseShiftingTVI.h>
 
 using namespace casacore;
@@ -80,7 +81,7 @@ void PhaseShiftingTVI::parsePhasecenter(const Record &config)
 
   // phasecenter can be given as a string or as a dict (per-field centers)
   auto isStr = false;
-  casacore::String phaseCenterStr;
+  std::string phaseCenterStr;
   try {
     config.get(exists, phaseCenterStr);
     isStr = true;
@@ -154,7 +155,7 @@ void PhaseShiftingTVI::parsePhasecenterDict(const Record &config)
  *
  * @returns direction as an MDirection
  */
-MDirection PhaseShiftingTVI::checkPhaseCenterStr(const String &phasecenter,
+MDirection PhaseShiftingTVI::checkPhaseCenterStr(const std::string &phasecenter,
 						 const std::string &fieldInfo)
 {
   // casaMDirection requires a variant

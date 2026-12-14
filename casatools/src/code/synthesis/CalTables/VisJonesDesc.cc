@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/VisJonesDesc.h>
 
 using namespace casacore;
@@ -40,7 +41,7 @@ VisJonesDesc::VisJonesDesc() : CalTableDesc()
 
 //----------------------------------------------------------------------------
 
-VisJonesDesc::VisJonesDesc (const String& type) : CalTableDesc (type)
+VisJonesDesc::VisJonesDesc (const std::string& type) : CalTableDesc (type)
 {
 // Constructor for the VisJones calibration table description (v2.0)
 // Inputs:

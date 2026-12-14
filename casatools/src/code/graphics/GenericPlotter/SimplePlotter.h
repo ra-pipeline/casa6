@@ -28,6 +28,8 @@
 #ifndef SIMPLEPLOTTER_H_
 #define SIMPLEPLOTTER_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/PlotFactory.h>
 
 #include <casacore/casa/Arrays/Matrix.h>
@@ -82,13 +84,13 @@ public:
     // Plotter customization
     
     // Sets the title of the plotting window to the given.
-    void setWindowTitle(const casacore::String& windowTitle);
+    void setWindowTitle(const std::string& windowTitle);
     
     // Sets the title of the canvas to the given.
-    void setCanvasTitle(const casacore::String& canvasTitle);
+    void setCanvasTitle(const std::string& canvasTitle);
     
     // Sets the X_BOTTOM and Y_LEFT axes labels to the given.
-    void setAxesLabels(const casacore::String& xLabel, const casacore::String& yLabel);
+    void setAxesLabels(const std::string& xLabel, const std::string& yLabel);
     
     // Show/hide Cartesian axes.  (See PlotCanvas::showCartesianAxis()).
     void showCartesianAxes(bool show = true);
@@ -117,16 +119,16 @@ public:
     
     // Set the line for future plots to the given characteristics.  Color can
     // be hexadecimal form ("000000") or name form ("black").
-    void setLine(const casacore::String& color,
+    void setLine(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID,  double width = 1.0);
     
     // Set the symbol for future plots and points to the given characteristics.
-    void setSymbol(PlotSymbol::Symbol symbol, const casacore::String& color = "blue",
+    void setSymbol(PlotSymbol::Symbol symbol, const std::string& color = "blue",
                    double size = 5, bool outline = true);
     
     // Set the area fill for future histograms, shapes, etc. to the given
     // characteristics.
-    void setAreaFill(const casacore::String& color,
+    void setAreaFill(const std::string& color,
                      PlotAreaFill::Pattern pattern = PlotAreaFill::FILL);
     
     
@@ -290,7 +292,7 @@ public:
     // Shapes, Annotations, etc.
     
     // Draw an annotation (text) on the canvas at the given point.
-    PlotAnnotationPtr annotation(double x, double y, const casacore::String& text);
+    PlotAnnotationPtr annotation(double x, double y, const std::string& text);
     
     // Draw a rectangle from the given upper left point to the given
     // lower right point.
@@ -353,31 +355,31 @@ public:
     // Show a file chooser dialog with the given optional window title and
     // starting directory.  Returns the absolute filename that the user
     // selected, or an empty casacore::String if they pushed "Cancel".
-    casacore::String fileChooserDialog(const casacore::String& title = "File Chooser",
-                             const casacore::String& directory = "");
+    std::string fileChooserDialog(const std::string& title = "File Chooser",
+                             const std::string& directory = "");
     
     // Exports the plotter to a PDF file at the given location.  If highQuality
     // is false, a screenshot-like export is used.  Dots per inch can be set
     // using dpi.
-    bool exportPDF(const casacore::String& location, bool highQuality = false,
+    bool exportPDF(const std::string& location, bool highQuality = false,
                    int dpi = -1);
     
     // Exports the plotter to a PS file at the given location.  If highQuality
     // is false, a screenshot-like export is used.  Dots per inch can be set
     // using dpi.
-    bool exportPS(const casacore::String& location, bool highQuality = false,
+    bool exportPS(const std::string& location, bool highQuality = false,
                   int dpi = -1);
     
     // Exports the plotter to a JPG file at the given location.  If highQuality
     // is false, a screenshot-like export is used.  Width and height of the
     // image can be set.
-    bool exportJPG(const casacore::String& location, bool highQuality = false,
+    bool exportJPG(const std::string& location, bool highQuality = false,
                    int width = -1, int height = -1);
     
     // Exports the plotter to a PNG file at the given location.  If highQuality
     // is false, a screenshot-like export is used.  Width and height of the
     // image can be set.
-    bool exportPNG(const casacore::String& location, bool highQuality = false,
+    bool exportPNG(const std::string& location, bool highQuality = false,
                    int width = -1, int height = -1);
     
     // Exports the plotter using the given format.

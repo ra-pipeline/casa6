@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISBUFFERIMPL2_H
 #define MSVIS_VISBUFFERIMPL2_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 //#warning "Remove next line later"
@@ -173,7 +175,7 @@ public:
     virtual casacore::Vector<casacore::Stokes::StokesTypes> getCorrelationTypesSelected () const;
 
     virtual casacore::Vector<int> getCorrelationTypes () const;
-    virtual casacore::String getFillErrorMessage () const;
+    virtual std::string getFillErrorMessage () const;
     virtual double getFrequency (int rowInBuffer, int frequencyIndex, int frame = FrameNotSpecified) const;
     virtual const casacore::Vector<double> & getFrequencies (int rowInBuffer,
                                                    int frame = FrameNotSpecified) const;
@@ -257,7 +259,7 @@ public:
     virtual bool isWritable () const;
     virtual casacore::IPosition getShape () const;
     virtual int msId() const;
-    virtual casacore::String msName (bool stripPath = false) const;
+    virtual std::string msName (bool stripPath = false) const;
     virtual Subchunk getSubchunk () const;
 
     virtual bool areCorrelationsSorted() const;
@@ -422,7 +424,7 @@ protected:
 
     virtual void checkVisIter (const char * func, const char * file, int line, const char * extra = "") const;
     void computeRowWeightFactors (casacore::Matrix <float> & rowWeightFactors, bool useWeightSpectrum);
-    virtual void configureNewSubchunk (int msId, const casacore::String & msName, bool isNewMs,
+    virtual void configureNewSubchunk (int msId, const std::string & msName, bool isNewMs,
                                        bool isNewArrayId, bool isNewFieldId,
                                        bool isNewSpectralWindow, const Subchunk & subchunk,
                                        const casacore::Vector<casacore::rownr_t>& nRowsPerShape,
@@ -477,7 +479,7 @@ protected:
     float getSigmaScaled (int correlation, int row) const;
     float getSigmaScaled (int correlation, int channel, int row) const;
     virtual std::shared_ptr<WeightScaling> getWeightScaling () const;
-    void setIterationInfo (int msId, const casacore::String & msName, bool isNewMs,
+    void setIterationInfo (int msId, const std::string & msName, bool isNewMs,
                            bool isNewArrayId, bool isNewFieldId, bool isNewSpectralWindow,
                            const Subchunk & subchunk, const casacore::Vector<int> & correlations,
                            const casacore::Vector<casacore::Stokes::StokesTypes> & correlationsDefined,

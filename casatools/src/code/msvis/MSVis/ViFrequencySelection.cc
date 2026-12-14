@@ -1,3 +1,4 @@
+#include <string>
 #include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/ViFrequencySelection.h>
 #include <msvis/MSVis/MSUtil.h>
@@ -30,10 +31,10 @@ FrequencySelection::filterWindow() const
     return filterWindowId_p;
 }
 
-String
+std::string
 FrequencySelection::frameName (int referenceFrame)
 {
-    String result;
+    std::string result;
 
     if (referenceFrame >= 0 && referenceFrame < MFrequency::N_Types){
 
@@ -285,10 +286,10 @@ FrequencySelectionUsingChannels::size () const
 }
 
 
-String
+std::string
 FrequencySelectionUsingChannels::toString () const
 {
-    String s = casacore::FormatString ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
+    std::string s = casacore::FormatString ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
 
     for (Elements::const_iterator e = elements_p.begin();
          e != elements_p.end();
@@ -392,10 +393,10 @@ FrequencySelectionUsingFrame::Element::getSpectralWindow () const
     return spectralWindow_p;
 }
 
-String
+std::string
 FrequencySelectionUsingFrame::toString () const
 {
-    String s = casacore::FormatString ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
+    std::string s = casacore::FormatString ("{frame='%s' {", frameName (getFrameOfReference()).c_str());
 
     for (Elements::const_iterator e = elements_p.begin();
          e != elements_p.end();

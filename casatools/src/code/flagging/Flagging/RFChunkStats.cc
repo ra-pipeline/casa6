@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <flagging/Flagging/Flagger.h>
@@ -51,12 +52,12 @@ const MeasurementSet & RFChunkStats::measSet () const
   return flagger.measSet(); 
 } 
 
-const String RFChunkStats::msName () const 
+const std::string RFChunkStats::msName () const
 { 
   return flagger.measSet().tableName(); 
 } 
 
-const Vector<String> & RFChunkStats::antNames () const 
+const Vector<std::string> & RFChunkStats::antNames () const
 { 
   return flagger.antNames(); 
 } 
@@ -255,13 +256,13 @@ void RFChunkStats::ifrToAnt ( unsigned int &ant1,unsigned int &ant2,unsigned int
   flagger.ifrToAnt(ant1,ant2,ifr); 
 }
 
-String RFChunkStats::ifrString ( unsigned int ifr )
+std::string RFChunkStats::ifrString ( unsigned int ifr )
 {
   unsigned int a1,a2;
   ifrToAnt(a1,a2,ifr);
   char s[32];
   sprintf(s,"%d-%d",a1,a2);
-  return String(s);
+  return std::string(s);
 }
 
 void RFChunkStats::printStats ()

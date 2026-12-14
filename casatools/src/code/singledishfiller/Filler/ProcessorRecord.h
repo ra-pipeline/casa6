@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_PROCESSORRECORD_H_
 #define SINGLEDISH_FILLER_PROCESSORRECORD_H_
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MSProcessor.h>
 #include <casacore/ms/MeasurementSets/MSProcessorColumns.h>
@@ -20,8 +22,8 @@ struct ProcessorRecord {
   typedef casacore::MSProcessorColumns AssociatingColumns;
 
   // mandatory
-  casacore::String type;
-  casacore::String sub_type;
+  std::string type;
+  std::string sub_type;
   int type_id;
   int mode_id;
 

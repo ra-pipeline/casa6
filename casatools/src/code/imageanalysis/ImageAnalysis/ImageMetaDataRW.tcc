@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEMETADATARW_TCC
 #define IMAGES_IMAGEMETADATARW_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageMetaDataRW.h>
 
 #include <casacore/casa/Containers/ValueHolder.h>
@@ -67,7 +69,7 @@ template <class T> bool ImageMetaDataRW<T>::_isWritable() const {
     return _image->isWritable();
 }
 
-template <class T> bool ImageMetaDataRW<T>::_setUnit(const String& unit) {
+template <class T> bool ImageMetaDataRW<T>::_setUnit(const std::string& unit) {
     return _image->setUnits(unit);
 }
 
@@ -83,12 +85,12 @@ template <class T> void ImageMetaDataRW<T>::_setMiscInfo(const TableRecord& rec)
     );
 }
 
-template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHolder& value) {
+template <class T> bool ImageMetaDataRW<T>::add(const std::string& key, const ValueHolder& value) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; metadata may not be added to it"
     );
-    String c = key;
+    std::string c = key;
     casacore::ToLowerCaseInPlace(c);
     ThrowIf(
         c.starts_with(ImageMetaDataConstants::_CDELT)
@@ -154,16 +156,16 @@ template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
             key + " is already present and has value "
             + _getBrightnessUnit() + ". It may be modified but not added."
         );
-        String v = value.asString();
+        std::string v = value.asString();
         ThrowIf(
             ! _setUnit(v),
             "Unable to set " + key
         );
         _bunit = v;
-        _modHistory(__func__, c, String(""), v);
+        _modHistory(__func__, c, std::string(""), v);
     }
     else if (c == ImageMetaDataConstants::_IMTYPE) {
-        String imtype = _getImType();
+        std::string imtype = _getImType();
         ThrowIf(
             ! imtype.empty(),
             "The image type ("
@@ -173,7 +175,7 @@ template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
         set(c, value);
     }
     else if (c == ImageMetaDataConstants::_OBJECT) {
-        String object = _getObject();
+        std::string object = _getObject();
         ThrowIf(
             ! object.empty(),
             key + " is already present and has value "
@@ -182,7 +184,7 @@ template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
         set(c, value);
     }
     else if (c == ImageMetaDataConstants::_OBSERVER) {
-        String observer = _getObserver();
+        std::string observer = _getObserver();
         ThrowIf(
             ! observer.empty(),
             key + " is already present and has value "
@@ -194,7 +196,7 @@ template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
         ThrowIf(
             _getRestFrequency().getValue() > 0,
             "The rest frequency ("
-            + key + "=" + casacore::String(casacore::ValueToString(_getRestFrequency().getValue()))
+            + key + "=" + std::string(casacore::ValueToString(_getRestFrequency().getValue()))
             + _getRestFrequency().getUnit()
             + ") already exists. It may be modified but not added "
             + "by this application. If you wish to append a rest frequency "
@@ -203,7 +205,7 @@ template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
         set(c, value);
     }
     else if (c == ImageMetaDataConstants::_TELESCOPE) {
-        String telescope = _getTelescope();
+        std::string telescope = _getTelescope();
         ThrowIf(
             ! telescope.empty(),
             key + " is already present and has value "
@@ -242,12 +244,12 @@ template <class T> bool ImageMetaDataRW<T>::add(const String& key, const ValueHo
 }
 
 
-template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
+template <class T> bool ImageMetaDataRW<T>::remove(const std::string& key) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; metadata may not be removed from it"
     );
-    String c = key;
+    std::string c = key;
     auto log = this->_getLog();
     log << _ORIGINA;
     casacore::ToLowerCaseInPlace(c);
@@ -317,7 +319,7 @@ template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
             "Unable to clear " + key
         );
         _bunit = "";
-        _modHistory(__func__, c, oldUnit, String(""));
+        _modHistory(__func__, c, oldUnit, std::string(""));
         log << LogIO::NORMAL << "Setting " << key << " to empty string" << LogIO::POST;
     }
     else if (c == ImageMetaDataConstants::_OBJECT) {
@@ -327,7 +329,7 @@ template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
         _setImageInfo(info);
         log << LogIO::NORMAL << "Setting " << key << " to empty string" << LogIO::POST;
         _object = "";
-        _modHistory(__func__, c, old, String(""));
+        _modHistory(__func__, c, old, std::string(""));
     }
     else if (c == ImageMetaDataConstants::_OBSERVER) {
         CoordinateSystem csys = _getCoords();
@@ -338,7 +340,7 @@ template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
         _setCsys(csys);
         log << LogIO::NORMAL << "Setting " << key << " to empty string" << LogIO::POST;
         _observer = "";
-        _modHistory(__func__, c, old, String(""));
+        _modHistory(__func__, c, old, std::string(""));
     }
     else if (c == ImageMetaDataConstants::_TELESCOPE) {
         CoordinateSystem csys = _getCoords();
@@ -349,7 +351,7 @@ template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
         _setCsys(csys);
         log << LogIO::NORMAL << "Setting " << key << " to empty string" << LogIO::POST;
         _telescope = "";
-        _modHistory(__func__, c, old, String(""));
+        _modHistory(__func__, c, old, std::string(""));
     }
     else if (
         c == ImageMetaDataConstants::_BEAMMAJOR
@@ -361,7 +363,7 @@ template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
     ) {
         ImageInfo info = _getInfo();
         if (info.hasBeam()) {
-            String history;
+            std::string history;
             if (info.hasSingleBeam()) {
                 log << LogIO::NORMAL << "Removing this image's single beam"
                     << LogIO::POST;
@@ -405,11 +407,11 @@ template <class T> bool ImageMetaDataRW<T>::remove(const String& key) {
     return true;
 }
 
-template <class T> bool ImageMetaDataRW<T>::_hasRegion(const String& maskName) const {
+template <class T> bool ImageMetaDataRW<T>::_hasRegion(const std::string& maskName) const {
     return _image->hasRegion(maskName, RegionHandler::Masks);
 }
 
-template <class T> bool ImageMetaDataRW<T>::removeMask(const String& maskName) {
+template <class T> bool ImageMetaDataRW<T>::removeMask(const std::string& maskName) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; a mask(s) may not be removed from it"
@@ -417,16 +419,16 @@ template <class T> bool ImageMetaDataRW<T>::removeMask(const String& maskName) {
     auto log = this->_getLog();
     log << _ORIGINA;
     if (maskName.empty()) {
-        Vector<String> masks = _getMasks().copy();
+        Vector<std::string> masks = _getMasks().copy();
         if (masks.size() == 0) {
             log << LogIO::WARN << "This image has no masks, so nothing to do."
                 << LogIO::POST;
             return true;
         }
         else {
-            Vector<String>::const_iterator end = masks.end();
+            Vector<std::string>::const_iterator end = masks.end();
             for (
-                Vector<String>::const_iterator iter=masks.begin();
+                Vector<std::string>::const_iterator iter=masks.begin();
                 iter!=end; iter++
             ) {
                 removeMask(*iter);
@@ -480,7 +482,7 @@ template <class T> std::unique_ptr<CoordinateSystem> ImageMetaDataRW<T>::_makeCo
     }
 
     // Fix up any body longitude ranges...
-    String errMsg;
+    std::string errMsg;
     if (! CoordinateUtil::cylindricalFix(*pCS, errMsg, shape)) {
        this->_getLog() << LogOrigin("ImageMetaDataRW", __func__)
            << LogIO::WARN << errMsg << LogIO::POST;
@@ -498,7 +500,7 @@ template <class T> bool ImageMetaDataRW<T>::_setImageInfo(const ImageInfo& info)
 
 template <class T> Quantity ImageMetaDataRW<T>::_getQuantity(const ValueHolder& v) {
     QuantumHolder qh;
-    String error;
+    std::string error;
     DataType type = v.dataType();
     if (type == TpRecord) {
         ThrowIf(
@@ -525,13 +527,13 @@ template <class T> Quantity ImageMetaDataRW<T>::_getQuantity(const ValueHolder& 
 }
 
 template <class T> bool ImageMetaDataRW<T>::set(
-    const String& key, const ValueHolder& value
+    const std::string& key, const ValueHolder& value
 ) {
     ThrowIf(
         ! _isWritable(),
         "This image is not writable; metadata may not be modified in it"
     );
-    String c = key;
+    std::string c = key;
     casacore::ToLowerCaseInPlace(c);
     ValueHolder old;
     if (c == ImageMetaDataConstants::_BUNIT) {
@@ -559,7 +561,7 @@ template <class T> bool ImageMetaDataRW<T>::set(
             "This image does not have a direction "
             "coordinate and so a direction projection cannot be added."
         );
-        String v = _getString(key, value);
+        std::string v = _getString(key, value);
         casacore::ToUpperCaseInPlace(v);
         MDirection::Types type;
         ThrowIf(
@@ -581,8 +583,8 @@ template <class T> bool ImageMetaDataRW<T>::set(
         _equinox = v;
     }
     else if (c == ImageMetaDataConstants::_IMTYPE) {
-        String v = _getString(key, value);
-        String imtype = _getImType();
+        std::string v = _getString(key, value);
+        std::string imtype = _getImType();
         /*
         ImageInfo info = _floatImage
             ? _floatImage->imageInfo()
@@ -592,15 +594,15 @@ template <class T> bool ImageMetaDataRW<T>::set(
         old = ValueHolder(ImageInfo::imageType(info.imageType()));
         info.setImageType(ImageInfo::imageType(v));
         _setImageInfo(info);
-        String newType = ImageInfo::imageType(info.imageType());
+        std::string newType = ImageInfo::imageType(info.imageType());
         _imtype = newType;
     }
     else if (c == ImageMetaDataConstants::MASKS) {
         ThrowCc("This application does not support modifying masks.");
     }
     else if (c == ImageMetaDataConstants::_OBJECT) {
-        String v = _getString(key, value);
-        String object = _getObject();
+        std::string v = _getString(key, value);
+        std::string object = _getObject();
         ImageInfo info = _getInfo();
         old = ValueHolder(info.objectName());
         info.setObjectName(v);
@@ -631,7 +633,7 @@ template <class T> bool ImageMetaDataRW<T>::set(
         _obsdate = epoch;
     }
     else if (c == ImageMetaDataConstants::_OBSERVER) {
-        String v = _getString(key, value);
+        std::string v = _getString(key, value);
         CoordinateSystem csys = _getCoords();
         ObsInfo info = csys.obsInfo();
         old = ValueHolder(info.observer());
@@ -641,7 +643,7 @@ template <class T> bool ImageMetaDataRW<T>::set(
         _observer = v;
     }
     else if (c == ImageMetaDataConstants::_PROJECTION) {
-        String v = _getString(key, value);
+        std::string v = _getString(key, value);
         ThrowIf(
             ! _getCoords().hasDirectionCoordinate(),
             "This image does not have a direction "
@@ -669,7 +671,7 @@ template <class T> bool ImageMetaDataRW<T>::set(
         _projection = _getProjection();
     }
     else if (c == ImageMetaDataConstants::_REFFREQTYPE) {
-        String v = _getString(key, value);
+        std::string v = _getString(key, value);
         ThrowIf(
             ! _getCoords().hasSpectralAxis(),
             "This image does not have a spectral coordinate"
@@ -733,7 +735,7 @@ template <class T> bool ImageMetaDataRW<T>::set(
     }
 
     else if (c == ImageMetaDataConstants::_TELESCOPE) {
-        String v = _getString(key, value);
+        std::string v = _getString(key, value);
         CoordinateSystem csys = _getCoords();
         ObsInfo info = csys.obsInfo();
         old = ValueHolder(info.telescope());
@@ -822,7 +824,7 @@ template <class T> bool ImageMetaDataRW<T>::set(
 }
 
 template <class T> void ImageMetaDataRW<T>::_setUserDefined(
-    const String& key, const ValueHolder& value
+    const std::string& key, const ValueHolder& value
 ) {
     TableRecord info = _miscInfo();
     DataType type = value.dataType();
@@ -877,10 +879,10 @@ template <class T> void ImageMetaDataRW<T>::_setUserDefined(
 }
 
 template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
-    const String& key, const ValueHolder& value
+    const std::string& key, const ValueHolder& value
 ) {
     LogIO log = this->_getLog();
-    String prefix = key.substr(0, 5);
+    std::string prefix = key.substr(0, 5);
     CoordinateSystem csys = _getCoords();
     unsigned int n = this->_getAxisNumber(key);
     ValueHolder old;
@@ -898,7 +900,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             qinc.setUnit(oldUnit);
         }
         old = ValueHolder(
-            casacore::String(casacore::ValueToString(increments[n-1])) + oldUnit
+            std::string(casacore::ValueToString(increments[n-1])) + oldUnit
         );
         increments[n-1] = qinc.getValue(_getAxisUnits()[n-1]);
         csys.setIncrement(increments);
@@ -953,29 +955,29 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
                 "Data type to put must be either a string array or string"
             );
             unsigned int nStokes = csys.stokesCoordinate().stokes().size();
-            Vector<String> stokesTypes;
+            Vector<std::string> stokesTypes;
             if (dType == TpString) {
                 ThrowIf(
                     nStokes > 1,
-                    "There are " + casacore::String(casacore::ValueToString(nStokes))
+                    "There are " + std::string(casacore::ValueToString(nStokes))
                     + " polarization values, "
                     "so a string array of that length is needed"
                 );
-                stokesTypes = Vector<String>(1, value.asString());
+                stokesTypes = Vector<std::string>(1, value.asString());
             }
             else if (dType == TpArrayString) {
                 ThrowIf(
                     value.asArrayString().size() != nStokes,
-                    "There are " + casacore::String(casacore::ValueToString(nStokes))
+                    "There are " + std::string(casacore::ValueToString(nStokes))
                     + " polarization values, "
                     "so a string array of that length is needed"
                 );
                 stokesTypes = value.asArrayString();
             }
             Vector<int> stokesNumbers(nStokes);
-            Vector<String>::const_iterator begin = stokesTypes.begin();
-            Vector<String>::const_iterator typeIter = stokesTypes.begin();
-            Vector<String>::const_iterator end = stokesTypes.end();
+            Vector<std::string>::const_iterator begin = stokesTypes.begin();
+            Vector<std::string>::const_iterator typeIter = stokesTypes.begin();
+            Vector<std::string>::const_iterator end = stokesTypes.end();
             Vector<int>::iterator numberIter = stokesNumbers.begin();
             while (typeIter != end) {
                 *numberIter = (int)Stokes::type(*typeIter);
@@ -996,7 +998,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
             if (qval.getUnit().empty()) {
                 qval.setUnit(oldUnit);
             }
-            old = ValueHolder(casacore::String(casacore::ValueToString(refval[n-1])) + oldUnit);
+            old = ValueHolder(std::string(casacore::ValueToString(refval[n-1])) + oldUnit);
             refval[n-1] = qval.getValue(_getAxisUnits()[n-1]);
             csys.setReferenceValue(refval);
             if (! _refVal.empty()) {
@@ -1021,7 +1023,7 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
         auto u = _getString(key, value);
         // Test to see if CASA supports this string as a Unit
         Unit x = Unit(u);
-        Vector<String> units = _getAxisUnits();
+        Vector<std::string> units = _getAxisUnits();
         old = ValueHolder(units[n-1]);
         units[n-1] = u;
         csys.setWorldAxisUnits(units, true);
@@ -1037,8 +1039,8 @@ template <class T> void ImageMetaDataRW<T>::_setCoordinateValue(
 }
 
 
-template <class T> String ImageMetaDataRW<T>::_getString(
-    const String& key, const ValueHolder& v
+template <class T> std::string ImageMetaDataRW<T>::_getString(
+    const std::string& key, const ValueHolder& v
 ) const {
     ThrowIf(
         v.dataType() != TpString,
@@ -1047,14 +1049,14 @@ template <class T> String ImageMetaDataRW<T>::_getString(
     return v.asString();
 }
 
-template <class T> Vector<String> ImageMetaDataRW<T>::_getAxisNames() const {
+template <class T> Vector<std::string> ImageMetaDataRW<T>::_getAxisNames() const {
     if (_axisNames.size() == 0) {
         _axisNames = _getCoords().worldAxisNames();
     }
     return _axisNames;
 }
 
-template <class T> Vector<String> ImageMetaDataRW<T>::_getAxisUnits() const {
+template <class T> Vector<std::string> ImageMetaDataRW<T>::_getAxisUnits() const {
     if (_axisUnits.size() == 0) {
         _axisUnits = _getCoords().worldAxisUnits();
     }
@@ -1077,14 +1079,14 @@ template <class T> GaussianBeam ImageMetaDataRW<T>::_getBeam() const {
     }
 }
 
-template <class T> String ImageMetaDataRW<T>::_getBrightnessUnit() const {
+template <class T> std::string ImageMetaDataRW<T>::_getBrightnessUnit() const {
     if (_bunit.empty()) {
         _bunit = _image->units().getName();
     }
     return _bunit;
 }
 
-template <class T> String ImageMetaDataRW<T>::_getEquinox() const {
+template <class T> std::string ImageMetaDataRW<T>::_getEquinox() const {
     const CoordinateSystem& csys = _getCoords();
     if (_equinox.empty()) {
         if (csys.hasDirectionCoordinate()) {
@@ -1096,7 +1098,7 @@ template <class T> String ImageMetaDataRW<T>::_getEquinox() const {
     return _equinox;
 }
 
-template <class T> String ImageMetaDataRW<T>::_getImType() const {
+template <class T> std::string ImageMetaDataRW<T>::_getImType() const {
     if (_imtype.empty()) {
         _imtype = ImageInfo::imageType(_getInfo().imageType());
     }
@@ -1106,7 +1108,7 @@ template <class T> String ImageMetaDataRW<T>::_getImType() const {
 template <class T> vector<Quantity> ImageMetaDataRW<T>::_getIncrements() const {
     if (_increment.size() == 0) {
         Vector<double> incs = _getCoords().increment();
-        Vector<String> units = _getAxisUnits();
+        Vector<std::string> units = _getAxisUnits();
         for (unsigned int i=0; i<incs.size(); i++) {
             _increment.push_back(Quantity(incs[i], units[i]));
         }
@@ -1114,7 +1116,7 @@ template <class T> vector<Quantity> ImageMetaDataRW<T>::_getIncrements() const {
     return _increment;
 }
 
-template <class T> String ImageMetaDataRW<T>::_getObject() const {
+template <class T> std::string ImageMetaDataRW<T>::_getObject() const {
     if (_object.empty()) {
         _object = _getInfo().objectName();
     }
@@ -1129,7 +1131,7 @@ template <class T> const CoordinateSystem& ImageMetaDataRW<T>::_getCoords() cons
     return _image->coordinates();
 }
 
-template <class T> Vector<String> ImageMetaDataRW<T>::_getMasks() const {
+template <class T> Vector<std::string> ImageMetaDataRW<T>::_getMasks() const {
     if (_masks.empty()) {
         _masks = _image->regionNames(RegionHandler::Masks);
     }
@@ -1143,14 +1145,14 @@ template <class T> MEpoch ImageMetaDataRW<T>::_getObsDate() const {
     return _obsdate;
 }
 
-template <class T> String ImageMetaDataRW<T>::_getObserver() const {
+template <class T> std::string ImageMetaDataRW<T>::_getObserver() const {
     if (_observer.empty()) {
         _observer = _getCoords().obsInfo().observer();
     }
     return _observer;
 }
 
-template <class T> String ImageMetaDataRW<T>::_getProjection() const {
+template <class T> std::string ImageMetaDataRW<T>::_getProjection() const {
     if (_projection.empty()) {
         _projection = ImageMetaDataBase<T>::_getProjection();
     }
@@ -1164,7 +1166,7 @@ template <class T> Vector<double> ImageMetaDataRW<T>::_getRefPixel() const {
     return _refPixel;
 }
 
-template <class T> Vector<String> ImageMetaDataRW<T>::_getStokes() const {
+template <class T> Vector<std::string> ImageMetaDataRW<T>::_getStokes() const {
     const CoordinateSystem csys = _getCoords();
     ThrowIf(
         ! csys.hasPolarizationCoordinate(),
@@ -1179,7 +1181,7 @@ template <class T> Vector<String> ImageMetaDataRW<T>::_getStokes() const {
 template <class T> Vector<Quantity> ImageMetaDataRW<T>::_getRefValue() const {
     if (_refVal.size() == 0) {
         Vector<double> vals = _getCoords().referenceValue();
-        Vector<String> units = _getAxisUnits();
+        Vector<std::string> units = _getAxisUnits();
         for (unsigned int i=0; i<vals.size(); i++) {
             _refVal.push_back(Quantity(vals[i], units[i]));
         }
@@ -1187,7 +1189,7 @@ template <class T> Vector<Quantity> ImageMetaDataRW<T>::_getRefValue() const {
     return Vector<Quantity>(_refVal);
 }
 
-template <class T> String ImageMetaDataRW<T>::_getRefFreqType() const {
+template <class T> std::string ImageMetaDataRW<T>::_getRefFreqType() const {
     const CoordinateSystem& csys = _getCoords();
     if (_reffreqtype.empty() && csys.hasSpectralAxis()) {
         _reffreqtype = MFrequency::showType(csys.spectralCoordinate().frequencySystem(false));
@@ -1210,7 +1212,7 @@ template <class T> Quantity ImageMetaDataRW<T>::_getRestFrequency() const {
     return _restFreq;
 }
 
-template <class T> String ImageMetaDataRW<T>::_getTelescope() const {
+template <class T> std::string ImageMetaDataRW<T>::_getTelescope() const {
     if (_telescope.empty()) {
         _telescope = _getCoords().obsInfo().telescope();
     }
@@ -1225,7 +1227,7 @@ template <class T> Record ImageMetaDataRW<T>::_getStatistics() const {
 }
 
 template <class T> template <class U> void ImageMetaDataRW<T>::_addHistory(
-    const String& func, const String& keyword, const U& newVal
+    const std::string& func, const std::string& keyword, const U& newVal
 ) {
     std::ostringstream oss;
     oss << "Added " << keyword << " = "
@@ -1234,7 +1236,7 @@ template <class T> template <class U> void ImageMetaDataRW<T>::_addHistory(
 }
 
 template <class T> template <class U, class V> void ImageMetaDataRW<T>::_modHistory(
-    const String& func, const String& keyword,
+    const std::string& func, const std::string& keyword,
     const U& oldVal, const V& newVal
 ) {
     std::ostringstream oss;
@@ -1244,13 +1246,13 @@ template <class T> template <class U, class V> void ImageMetaDataRW<T>::_modHist
 }
 
 template <class T> void ImageMetaDataRW<T>::_toHistory(
-    const String& origin, const String& record
+    const std::string& origin, const std::string& record
 ) {
     ImageHistory<T> ih(_image);
     ih.addHistory("ImageMetaDataRW::" + origin, record);
 }
 
-template <class T> template <class U> String ImageMetaDataRW<T>::_quotify(const U& val) {
+template <class T> template <class U> std::string ImageMetaDataRW<T>::_quotify(const U& val) {
     std::ostringstream oss;
     DataType x = whatType<U>();
     if (x == TpOther && typeid(ValueHolder) == typeid(val)) {

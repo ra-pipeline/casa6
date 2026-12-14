@@ -24,15 +24,16 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //   
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageConvolverTask.h>
 
 namespace casa {
 
-template <class T> const casacore::String ImageConvolverTask<T>::CLASS_NAME = "ImageConvolverTask";
+template <class T> const std::string ImageConvolverTask<T>::CLASS_NAME = "ImageConvolverTask";
 
 template <class T> ImageConvolverTask<T>::ImageConvolverTask(
     const SPCIIT image, const casacore::Record *const &region,
-    const casacore::String& mask, const casacore::String& outname, const bool overwrite
+    const std::string& mask, const std::string& outname, const bool overwrite
 ) : ImageTask<T>(image, "", region, "", "", "", mask, outname, overwrite),
     _kernel(), _scale(0) {
     this->_construct(true);
@@ -56,7 +57,7 @@ template <class T> SPIIT ImageConvolverTask<T>::convolve() {
         _scale, copyMisc
     );
     if (_kernel.ndim() < subImage->ndim()) {
-        String msg = "NOTE: kernel with fewer dimensions than the input image applied. Degenerate axes added to the kernel";
+        std::string msg = "NOTE: kernel with fewer dimensions than the input image applied. Degenerate axes added to the kernel";
         this->addHistory(LogOrigin("ImageConvolverTask", __func__), msg);
     }
     return this->_prepareOutputImage(x);

@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalDescRecord.h>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/casa/Arrays.h>
@@ -203,7 +204,7 @@ void CalDescRecord::defineChanRange (const Array <int>& chanRange)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::definePolznType (const Array <String>& polznType)
+void CalDescRecord::definePolznType (const Array <std::string>& polznType)
 {
 // Define the POLARIZATION_TYPE field value
 // Input:
@@ -218,7 +219,7 @@ void CalDescRecord::definePolznType (const Array <String>& polznType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineJonesType (const String& jonesType)
+void CalDescRecord::defineJonesType (const std::string& jonesType)
 {
 // Define the JONES_TYPE field value
 // Input:
@@ -233,7 +234,7 @@ void CalDescRecord::defineJonesType (const String& jonesType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::defineMSName (const String& msName)
+void CalDescRecord::defineMSName (const std::string& msName)
 {
 // Define the MS_NAME field value
 // Input:
@@ -352,7 +353,7 @@ void CalDescRecord::getChanRange (Array <int>& chanRange)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getPolznType (Array <String>& polznType)
+void CalDescRecord::getPolznType (Array <std::string>& polznType)
 {
 // Get the POLARIZATION_TYPE field value
 // Output:
@@ -365,7 +366,7 @@ void CalDescRecord::getPolznType (Array <String>& polznType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getJonesType (String& jonesType)
+void CalDescRecord::getJonesType (std::string& jonesType)
 {
 // Get the JONES_TYPE field value
 // Output:
@@ -378,7 +379,7 @@ void CalDescRecord::getJonesType (String& jonesType)
 
 //----------------------------------------------------------------------------
 
-void CalDescRecord::getMSName (String& msName)
+void CalDescRecord::getMSName (std::string& msName)
 {
 // Get the MS_NAME field value
 // Output:

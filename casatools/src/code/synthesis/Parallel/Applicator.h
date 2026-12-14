@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_APPLICATOR_H
 #define SYNTHESIS_APPLICATOR_H
 
+#include <string>
+
 //# Includes
 
 #include <map>
@@ -144,7 +146,7 @@ class Applicator {
   int put(const double &n) {return comm->put(n);};
   int put(const int &n) {return comm->put(n);};
   int put(const bool &b) {return comm->put(b);};
-  int put(const casacore::String &s) {return comm->put(s);};
+  int put(const std::string &s) {return comm->put(s);};
   int put(const casacore::Record &r) {return comm->put(r);};
 
   int get(casacore::Array<float> &an) {return comm->get(an);};
@@ -158,7 +160,7 @@ class Applicator {
   int get(casacore::DComplex &n) {return comm->get(n);};
   int get(int &n) {return comm->get(n);};
   int get(bool &b) {return comm->get(b);};
-  int get(casacore::String &s) {return comm->get(s);};
+  int get(std::string &s) {return comm->get(s);};
   int get(casacore::Record &r) {return comm->get(r);};
 
  private:
@@ -166,7 +168,7 @@ class Applicator {
   PTransport *comm;
 
   // casacore::Map of known algorithm names and id.'s
-  std::map<casacore::String, int> algorithmIds;
+  std::map<std::string, int> algorithmIds;
   std::map<int, Algorithm*> knownAlgorithms;
 
   // ID for the last Algorithm defined.

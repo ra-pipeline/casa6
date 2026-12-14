@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $kgolap$
+#include <string>
 #include <cmath>
 #include <synthesis/MeasurementEquations/Feather.h>
 #include <synthesis/MeasurementEquations/Imager.h>
@@ -222,7 +223,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     highIm_p->copyData(*intcopy);
     ImageUtilities::copyMiscellaneous(*highIm_p, *intcopy);
-    String maskname=intcopy->getDefaultMask();
+    std::string maskname=intcopy->getDefaultMask();
     if(maskname != ""){
       Imager::copyMask(*highIm_p, *intcopy, maskname);
 
@@ -673,7 +674,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   } 
   
 	
-void Feather::saveFeatheredImage( const String& imagename ){
+void Feather::saveFeatheredImage( const std::string& imagename ){
     PagedImage<float> featherImage(highIm_p->shape(), highIm_p->coordinates(), imagename );
     saveFeatheredImage(imagename);
   }
@@ -713,18 +714,18 @@ void Feather::saveFeatheredImage( const String& imagename ){
     // write to output image
     StokesImageUtil::To(featherImage, cimagelow);
     ImageUtilities::copyMiscellaneous(featherImage, *highIm_p);
-    String maskofHigh=highIm_p->getDefaultMask();
-    String maskofLow=lowIm_p->getDefaultMask();
-    if(maskofHigh != String("")){
+    std::string maskofHigh=highIm_p->getDefaultMask();
+    std::string maskofLow=lowIm_p->getDefaultMask();
+    if(maskofHigh != std::string("")){
       //ImageUtilities::copyMask(featherImage, *highIm_p, "mask0", maskofHigh, AxesSpecifier());
       //featherImage.setDefaultMask("mask0");
       Imager::copyMask(featherImage, *highIm_p, maskofHigh);
-      if(maskofLow != String("")){
+      if(maskofLow != std::string("")){
 	featherImage.pixelMask().copyData(LatticeExpr<bool> (featherImage.pixelMask() && (lowIm_p->pixelMask())));
 	
       }
     }
-    else if(maskofLow != String("")){
+    else if(maskofLow != std::string("")){
       //ImageUtilities::copyMask(featherImage, *lowIm_p, "mask0", maskofLow, AxesSpecifier());
      Imager::copyMask(featherImage, *lowIm_p, maskofLow); 
     }
@@ -828,7 +829,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
 
 
    
- void Feather::feather(ImageInterface<float>& featherImage, const ImageInterface<float>& high, const ImageInterface<float>& low0, const float& sdScale, const String& lowPSF, const bool useDefaultPB, const String& vpTableStr, float effDiam, const bool doHiPassFilterOnSD){
+ void Feather::feather(ImageInterface<float>& featherImage, const ImageInterface<float>& high, const ImageInterface<float>& low0, const float& sdScale, const std::string& lowPSF, const bool useDefaultPB, const std::string& vpTableStr, float effDiam, const bool doHiPassFilterOnSD){
 
    Feather plume;
    plume.setINTImage(high);
@@ -862,7 +863,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
  }
   
 
-  void Feather::getLowBeam(const ImageInterface<float>& low0, const String& lowPSF, const bool useDefaultPB, const String& vpTableStr, GaussianBeam& lBeam){
+  void Feather::getLowBeam(const ImageInterface<float>& low0, const std::string& lowPSF, const bool useDefaultPB, const std::string& vpTableStr, GaussianBeam& lBeam){
     LogIO os(LogOrigin("Feather", "getLowBeam()", WHERE));
     PBMath * myPBp = 0;
     if((lowPSF=="") && lBeam.isNull()) {
@@ -871,7 +872,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
       if (useDefaultPB) {
 	// look up the telescope in ObsInfo
 	ObsInfo oi = low0.coordinates().obsInfo();
-	String myTelescope = oi.telescope();
+	std::string myTelescope = oi.telescope();
 	if (myTelescope == "") {
 	  os << LogIO::SEVERE << "No telescope imbedded in low res image" 
 	     << LogIO::POST;
@@ -883,9 +884,9 @@ void Feather::saveFeatheredImage( const String& imagename ){
 	  double freq  = worldFreq(low0.coordinates(), 0);
 	  qFreq = Quantity( freq, "Hz" );
 	}
-	String band;
+	std::string band;
 	PBMath::CommonPB whichPB;
-	String pbName;
+	std::string pbName;
 	// get freq from coordinates
 	PBMath::whichCommonPBtoUse (myTelescope, qFreq, band, whichPB, 
 				    pbName);
@@ -897,7 +898,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
       } else {
 	// get the PB from the vpTable
 	Table vpTable( vpTableStr );
-	ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
+	ScalarColumn<TableRecord> recCol(vpTable, (std::string)"pbdescription");
 	myPBp = new PBMath(recCol(0));
       }
       AlwaysAssert((myPBp != 0), AipsError);
@@ -980,7 +981,7 @@ void Feather::saveFeatheredImage( const String& imagename ){
     SpectralCoordinate
       spectralCoord=
       cs.spectralCoordinate(spectralIndex);
-    Vector<String> units(1); units = "Hz";
+    Vector<std::string> units(1); units = "Hz";
     spectralCoord.setWorldAxisUnits(units);	
     Vector<double> spectralWorld(1);
     Vector<double> spectralPixel(1);

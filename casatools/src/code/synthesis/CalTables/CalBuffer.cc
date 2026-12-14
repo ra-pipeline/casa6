@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalBuffer.h>
 
 using namespace casacore;
@@ -564,7 +565,7 @@ Vector<int>& CalBuffer::freqGrp()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::freqGrpName()
+Vector<std::string>& CalBuffer::freqGrpName()
 {
 // FREQ_GROUP_NAME data field accessor
 // Input from private data:
@@ -583,7 +584,7 @@ Vector<String>& CalBuffer::freqGrpName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::fieldName()
+Vector<std::string>& CalBuffer::fieldName()
 {
 // FIELD_NAME data field accessor
 // Input from private data:
@@ -602,7 +603,7 @@ Vector<String>& CalBuffer::fieldName()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::fieldCode()
+Vector<std::string>& CalBuffer::fieldCode()
 {
 // FIELD_CODE data field accessor
 // Input from private data:
@@ -621,7 +622,7 @@ Vector<String>& CalBuffer::fieldCode()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalBuffer::sourceCode()
+Vector<std::string>& CalBuffer::sourceCode()
 {
 // FIELD_CODE data field accessor
 // Input from private data:

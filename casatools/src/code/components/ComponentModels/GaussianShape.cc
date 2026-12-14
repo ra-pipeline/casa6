@@ -25,6 +25,7 @@
 //#
 //# $Id: GaussianShape.cc 21130 2011-10-18 07:39:05Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/GaussianShape.h>
 #include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -284,7 +285,7 @@ void GaussianShape::updateFT() {
   itsFT.setPA(itsShape.PA() + M_PI_2);
 }
 
-String GaussianShape::sizeToString() const {
+std::string GaussianShape::sizeToString() const {
 	return TwoSidedShape::sizeToString(
 		Quantity(itsShape.majorAxis(), "rad"),
 		Quantity(itsShape.minorAxis(), "rad"),

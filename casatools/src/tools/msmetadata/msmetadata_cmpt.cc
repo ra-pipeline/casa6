@@ -146,10 +146,10 @@ vector<long> msmetadata::almaspws(
     return vector<long>();
 }
 
-vector<String> msmetadata::_vectorStdStringToVectorString(
+vector<std::string> msmetadata::_vectorStdStringToVectorString(
     const vector<std::string>& inset
 ) {
-    vector<String> outset;
+    vector<std::string> outset;
     for(std::string el: inset) {
         outset.push_back(el);
     }
@@ -202,7 +202,7 @@ vector<long> msmetadata::antennaids(
 ) {
     _FUNC(
         _checkObsId(obsid, false);
-        vector<String> myNames;
+        vector<std::string> myNames;
         // because variants default to boolvecs even when we specify elsewise in the xml.
         casacore::Quantity mind = mindiameter.type() == variant::BOOLVEC ?
             casacore::Quantity(0, "m") : casaQuantity(mindiameter);
@@ -249,18 +249,18 @@ vector<long> msmetadata::antennaids(
                 "be either a string or string array"
             );
         }
-        vector<casacore::String> allNames COMMA foundNames;
-        set<casacore::String> foundSet;
+        vector<std::string> allNames COMMA foundNames;
+        set<std::string> foundSet;
         if (foundIDs.empty()) {
-            for(String name: myNames) {
+            for(std::string name: myNames) {
                 bool expand = name.find('*') != std::string::npos;
                 if (expand) {
                     if (allNames.empty()) {
-                        std::map<String COMMA unsigned int> namesToIDsMap;
+                        std::map<std::string COMMA unsigned int> namesToIDsMap;
                         allNames = _msmd->getAntennaNames(namesToIDsMap);
                     }
-                    vector<String> matches = _match(allNames, name);
-                    for(String match: matches) {
+                    vector<std::string> matches = _match(allNames, name);
+                    for(std::string match: matches) {
                         if (foundSet.find(match) == foundSet.end()) {
                             foundNames.push_back(match);
                             foundSet.insert(match);
@@ -303,7 +303,7 @@ vector<long> msmetadata::antennaids(
         casacore::Quantity minAntD(min(diams.getValue()), diams.getUnit());
         if (mind > minAntD || maxd < maxAntD) {
             vector<long> newList;
-            String unit = diams.getUnit();
+            std::string unit = diams.getUnit();
             Vector<double> v = diams.getValue();
             for(unsigned int id: foundIDs) {
                 casacore::Quantity d(v[id], unit);
@@ -359,7 +359,7 @@ vector<std::string> msmetadata::antennanames(const variant& antennaids) {
                 "Must be either an integer or integer array"
             );
         }
-        std::map<String COMMA unsigned int> namesToIDsMap;
+        std::map<std::string COMMA unsigned int> namesToIDsMap;
         return _vectorStringToStdVectorString(
             _msmd->getAntennaNames(namesToIDsMap COMMA myIDs)
         );
@@ -384,7 +384,7 @@ record* msmetadata::antennaoffset(const variant& which) {
             );
         }
         Vector<double> v = out.getValue();
-        String u = out.getUnit();
+        std::string u = out.getUnit();
         QuantumHolder longitude(casacore::Quantity(v[0], u));
         QuantumHolder latitude(casacore::Quantity(v[1], u));
         QuantumHolder elevation(casacore::Quantity(v[2], u));
@@ -421,7 +421,7 @@ record* msmetadata::antennaposition(const variant& which) {
         else {
             out = MeasureHolder(
                 *_msmd->getAntennaPositions(
-                    vector<String>(1, which.toString())
+                    vector<std::string>(1, which.toString())
                 )[0].rbegin()
             );
         }
@@ -502,7 +502,7 @@ vector<std::string> msmetadata::antennastations(const variant& ants, long obsid)
                 );
             }
             else {
-                vector<String> names(1, String(ants.toString()));
+                vector<std::string> names(1, std::string(ants.toString()));
                 return _vectorStringToStdVectorString(
                     *_msmd->getAntennaStations(names).rbegin()
                 );
@@ -712,7 +712,7 @@ variant* msmetadata::corrbit(const variant& spw) {
                 _checkSpwId(s, true);
             }
             auto mymap = _msmd->getCorrBits();
-            vector<String> res;
+            vector<std::string> res;
             for (const auto& s : vecSpw) {
                 res.push_back(mymap[s]);
             }
@@ -1113,7 +1113,7 @@ vector<std::string> msmetadata::intentsforscan(long scan, long obsid, long array
             throw AipsError("Scan number must be nonnegative.");
         }
         auto scanKeys = _getScanKeys(scan, obsid, arrayid);
-        std::set<String> intents;
+        std::set<std::string> intents;
         for (auto scanKey: scanKeys) {
             auto t = _msmd->getIntentsForScan(scanKey);
             intents.insert(t.begin(), t.end());
@@ -1212,8 +1212,8 @@ vector<std::string> msmetadata::namesforspws(const variant& spwids) {
                 "nonnegative integer or nonnegative integer array"
             );
         }
-        vector<String> allNames = _msmd->getSpwNames();
-        vector<String> names;
+        vector<std::string> allNames = _msmd->getSpwNames();
+        vector<std::string> names;
         for(auto i : spwIDs) {
             names.push_back(allNames[i]);
         }
@@ -1345,7 +1345,7 @@ record* msmetadata::observatoryposition(const long which) {
     _FUNC(
         MeasureHolder out(_msmd->getObservatoryPosition(which));
         Record outRec;
-        String error;
+        std::string error;
         if (!out.toRecord(error, outRec)) {
             error += "Failed to generate position.\n";
             *_log << LogIO::SEVERE << error << LogIO::POST;
@@ -1362,7 +1362,7 @@ record* msmetadata::observatoryposition(const long which) {
         std::unique_ptr<Record> ep(toRecord(epoch));
           Record outRec;
           MeasureHolder mh;
-          String err;
+          std::string err;
           if (ep->nfields() == 0) {
               mh = MeasureHolder (_msmd->phaseDirFromFieldIDAndTime(fieldid));
           }
@@ -1487,7 +1487,7 @@ record* msmetadata::refdir(
         unique_ptr<Record> ep(toRecord(epoch));
         Record outRec;
         MeasureHolder mh;
-        String err; 
+        std::string err;
         if (ep->nfields() == 0) { 
             mh = MeasureHolder(_msmd->getReferenceDirection(id));
         }
@@ -1842,7 +1842,7 @@ variant* msmetadata::spwfordatadesc(long ddid) {
 
 variant* msmetadata::spwsforbaseband(long bb, const std::string& sqldmode) {
     _FUNC(
-        String mode = sqldmode;
+        std::string mode = sqldmode;
         casacore::ToLowerCaseInPlace(mode);
         MSMetaData::SQLDSwitch sqld;
         if (mode.starts_with("i")) {
@@ -1889,7 +1889,7 @@ vector<long> msmetadata::spwsforintent(const std::string& intent) {
     _FUNC(
         bool expand = intent.find('*') != std::string::npos;
         if (expand) {
-            std::map<String COMMA std::set<unsigned int> > mymap = _msmd->getIntentToSpwsMap();
+            std::map<std::string COMMA std::set<unsigned int> > mymap = _msmd->getIntentToSpwsMap();
             std::set<int> ids = _idsFromExpansion(mymap, intent);
             return _setIntToVectorInt(ids);
         }
@@ -2289,7 +2289,7 @@ variant* msmetadata::transitions(long sourceid, long spw) {
             + casacore::ValueToString(sourceid) + " and SPECTRAL_WINDOW_ID="
             + casacore::ValueToString(spw)
         );
-        std::shared_ptr<vector<String> > ptr = mymap[key];
+        std::shared_ptr<vector<std::string> > ptr = mymap[key];
         if (ptr) {
             auto v = _vectorStringToStdVectorString(*ptr);
             return new variant(v);
@@ -2363,7 +2363,7 @@ std::vector<double> msmetadata::_setDoubleToVectorDouble(
 }
 
 std::vector<std::string> msmetadata::_setStringToVectorString(
-    const std::set<casacore::String>& inset
+    const std::set<std::string>& inset
 ) {
     vector<std::string> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
@@ -2388,7 +2388,7 @@ std::vector<long> msmetadata::_setIntToVectorInt(const std::set<int>& inset) {
     return output;
 }
 
-std::vector<std::string> msmetadata::_vectorStringToStdVectorString(const std::vector<casacore::String>& inset) {
+std::vector<std::string> msmetadata::_vectorStringToStdVectorString(const std::vector<std::string>& inset) {
     vector<std::string> output;
     std::copy(inset.begin(), inset.end(), std::back_inserter(output));
     return output;
@@ -2534,7 +2534,7 @@ std::set<ScanKey> msmetadata::_getScanKeys(
 
 template <class T>
 std::set<T> msmetadata::_idsFromExpansion(
-    const std::map<String, std::set<T> >& mymap, const String& matchString
+    const std::map<std::string, std::set<T> >& mymap, const std::string& matchString
 ) {
     std::set<T> ids;
     std::regex re;
@@ -2548,7 +2548,7 @@ std::set<T> msmetadata::_idsFromExpansion(
 }
 
 std::set<int> msmetadata::_idsFromExpansion(
-    const std::map<String, std::set<unsigned int> >& mymap, const String& matchString
+    const std::map<std::string, std::set<unsigned int> >& mymap, const std::string& matchString
 ) {
     std::set<int> ids;
     std::regex re;
@@ -2583,10 +2583,10 @@ template <class T> void msmetadata::_intersection(
     );
 }
 
-std::vector<casacore::String> msmetadata::_match(
-    const vector<casacore::String>& candidates, const casacore::String& matchString
+std::vector<std::string> msmetadata::_match(
+    const vector<std::string>& candidates, const std::string& matchString
 ) {
-    vector<casacore::String> matches;
+    vector<std::string> matches;
     std::regex re;
     re.assign(_escapeExpansion(matchString));
     for(auto candidate : candidates) {
@@ -2597,7 +2597,7 @@ std::vector<casacore::String> msmetadata::_match(
     return matches;
 }
 
-std::string msmetadata::_escapeExpansion(const casacore::String& stringToEscape) {
+std::string msmetadata::_escapeExpansion(const std::string& stringToEscape) {
     const std::regex esc("[\\^\\.\\$\\|\\(\\)\\[\\]\\+\\?\\/\\\\]");
     const std::string rep("\\\\\\1");
     std::string result = regex_replace(

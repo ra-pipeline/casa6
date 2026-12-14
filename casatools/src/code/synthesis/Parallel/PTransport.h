@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_PTRANSPORT_H
 #define SYNTHESIS_PTRANSPORT_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -121,7 +123,7 @@ class PTransport {
   virtual int put(const casacore::Complex &) = 0;
   virtual int put(const casacore::DComplex &) = 0;
   virtual int put(const int &) = 0;
-  virtual int put(const casacore::String &) = 0;
+  virtual int put(const std::string &) = 0;
   virtual int put(const bool &) = 0;
   virtual int put(const casacore::Record &) = 0;
 
@@ -135,7 +137,7 @@ class PTransport {
   virtual int get(casacore::Complex &) = 0;
   virtual int get(casacore::DComplex &) = 0;
   virtual int get(int &) = 0;
-  virtual int get(casacore::String &) = 0;
+  virtual int get(std::string &) = 0;
   virtual int get(bool &) = 0;
   virtual int get(casacore::Record &) = 0;
   //check if MPI layer has been finalized

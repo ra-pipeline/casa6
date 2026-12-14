@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFANEWMEDIANCLIP_H
 #define FLAGGING_RFANEWMEDIANCLIP_H
 
+#include <string>
+
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFDataMapper.h> 
 #include <flagging/Flagging/RFFlagCube.h> 
@@ -79,7 +81,7 @@ public:
   virtual IterMode endData  ();
   virtual IterMode endDry  ();
  
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
 protected:

@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_NEWCALTABLE_H
 #define CALIBRATION_NEWCALTABLE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/TaQL/ExprNode.h>
@@ -120,7 +122,7 @@ class NewCalTable : public casacore::Table
 
    // Construct from a specified table name, calibration table descriptor 
    // and table access option. Used for creating new tables.
-   NewCalTable (const casacore::String& tableName, CTDesc& ctableDesc,
+   NewCalTable (const std::string& tableName, CTDesc& ctableDesc,
 		casacore::Table::TableOption access = casacore::Table::New, 
 		casacore::Table::TableType ttype = casacore::Table::Plain);
 
@@ -128,26 +130,26 @@ class NewCalTable : public casacore::Table
    NewCalTable (casacore::SetupNewTable& newTab, unsigned int nrow = 0, bool initialize = false);
    
    // Create an empty NewCalTable conveniently
-   NewCalTable(casacore::String tableName,VisCalEnum::VCParType parType,
-	       casacore::String typeName,casacore::String msName,bool doSingleChan);
+   NewCalTable(std::string tableName,VisCalEnum::VCParType parType,
+	       std::string typeName,std::string msName,bool doSingleChan);
 
    // Construct from a specified table name, and access option. Used
    // for accessing existing tables.
-   NewCalTable (const casacore::String& tableName, 
+   NewCalTable (const std::string& tableName,
 		casacore::Table::TableOption access = casacore::Table::Old, 
 		casacore::Table::TableType ttype = casacore::Table::Memory);
    // control locking option
-   NewCalTable (const casacore::String& tableName, 
+   NewCalTable (const std::string& tableName,
         const casacore::TableLock& lockOptions,
 		casacore::Table::TableOption access = casacore::Table::Old,
 		casacore::Table::TableType ttype = casacore::Table::Memory);
 
-   static NewCalTable createCT(const casacore::String& tableName, 
+   static NewCalTable createCT(const std::string& tableName,
 			       casacore::Table::TableOption access, 
 			       casacore::Table::TableType ttype, 
 			       bool doBackCompat=true);
 
-   static NewCalTable* createCTptr(const casacore::String& tableName, 
+   static NewCalTable* createCTptr(const std::string& tableName,
 				   casacore::Table::TableOption access, 
 				   casacore::Table::TableType ttype, 
 				   bool doBackCompat=true);
@@ -162,7 +164,7 @@ class NewCalTable : public casacore::Table
 
    // Create a vanilla NewCalTable from shapes (for testing purposes)
    //  Default rTime is 2012/01/06/12:00:00
-   NewCalTable(casacore::String tableName,casacore::String CorF,
+   NewCalTable(std::string tableName,std::string CorF,
 	       int nObs=1, int nScanPerObs=1,int nTimePerScan=1,
 	       int nAnt=1, int nSpw=1, casacore::Vector<int> nChan=casacore::Vector<int>(1,1), 
 	       int nFld=1, 
@@ -171,7 +173,7 @@ class NewCalTable : public casacore::Table
 
    // Create an empty NewCalTable from a SimpleSimVi2Parameters object
    // NB: only for testing, for now
-   NewCalTable(casacore::String tableName, casacore::String CorF, casacore::String caltype,
+   NewCalTable(std::string tableName, std::string CorF, std::string caltype,
 	       const vi::SimpleSimVi2Parameters& ssp,
 	       bool disk=false,bool verbose=false);
 
@@ -179,7 +181,7 @@ class NewCalTable : public casacore::Table
    NewCalTable& operator= (const NewCalTable& other);
 
    // Handle backward compatibility
-   static bool CTBackCompat(const casacore::String& caltable);
+   static bool CTBackCompat(const std::string& caltable);
 
    // Set the casacore::TableInfo record
    void setTableInfo();
@@ -196,10 +198,10 @@ class NewCalTable : public casacore::Table
    bool isComplex();
 
    // Report the polarization basis (from header record)
-   casacore::String polBasis();
+   std::string polBasis();
 
    // Report the CASA version at which the NCT was created (from header)
-   casacore::String CASAvers();
+   std::string CASAvers();
 
    // Get a row from cal_main
    casacore::Record getRowMain (const int& jrow);
@@ -211,13 +213,13 @@ class NewCalTable : public casacore::Table
    //   void fillRowsMain ();
 
    // Set Meta data info from a parent casacore::MS 
-   void setMetaInfo (const casacore::String& msName);
+   void setMetaInfo (const std::string& msName);
 
    //validate input table desc. over required caltable desc
    static bool conformant(const casacore::TableDesc& tabDesc);
 
    // save to disk
-   void writeToDisk(const casacore::String& tableName); 
+   void writeToDisk(const std::string& tableName);
 
    CTObservation& observation() {return observation_p;}
    CTAntenna& antenna() {return antenna_p;}
@@ -266,7 +268,7 @@ class NewCalTable : public casacore::Table
    void mergeSpwMetaInfo(const NewCalTable& other);
 
    // Add a line to the HISTORY table
-   void addHistoryMessage(casacore::String app="",casacore::String message="none");
+   void addHistoryMessage(std::string app="",std::string message="none");
 
  private:
 
@@ -297,7 +299,7 @@ class NewCalTable : public casacore::Table
    void addPhoneyObs();
 
    // Handle Eph objects...
-   void handleEphObj(const casacore::MSField& msfldtab,const casacore::String& msName);
+   void handleEphObj(const casacore::MSField& msfldtab,const std::string& msName);
 
 
    // The subtables

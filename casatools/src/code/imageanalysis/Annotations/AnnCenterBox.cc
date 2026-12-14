@@ -15,6 +15,7 @@
 //#
 
 
+#include <string>
 #include <imageanalysis/Annotations/AnnCenterBox.h>
 
 using namespace casacore;
@@ -25,13 +26,13 @@ AnnCenterBox::AnnCenterBox(
 	const Quantity& ycenter,
 	const Quantity& xwidth,
 	const Quantity& ywidth,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrameString,
-	const String& dopplerString,
+	const std::string& freqRefFrameString,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,

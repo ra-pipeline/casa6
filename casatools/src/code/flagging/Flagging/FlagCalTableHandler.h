@@ -102,7 +102,7 @@ public:
     virtual bool isNewSpectralWindow () const {static bool dummy; return dummy;}
     virtual bool isWritable () const {static bool dummy; return dummy;}
     virtual int msId() const {static int dummy; return dummy;}
-    virtual casacore::String msName (bool /*stripPath*/ = false) const {casacore::String dummy; return dummy;}
+    virtual std::string msName (bool /*stripPath*/ = false) const {std::string dummy; return dummy;}
     virtual vi::Subchunk getSubchunk () const {vi::Subchunk dummy; return dummy;}
 
     virtual const casacore::Vector<int> & antenna1 () const {static casacore::Vector<int> dummy; return dummy;}
@@ -246,7 +246,7 @@ public:
 
 protected:
 
-    virtual void configureNewSubchunk (int /*msId*/, const casacore::String & /*msName*/, bool /*isNewMs*/,
+    virtual void configureNewSubchunk (int /*msId*/, const std::string & /*msName*/, bool /*isNewMs*/,
                                        bool /*isNewArrayId*/, bool /*isNewFieldId*/,
                                        bool /*isNewSpectralWindow*/, const vi::Subchunk & /*subchunk*/,
                                        const casacore::Vector<casacore::rownr_t>& nRowsPerShape,
@@ -473,10 +473,10 @@ public:
 	bool flushFlags();
 
 	// Provide table name (for flag version)
-	casacore::String getTableName();
+	std::string getTableName();
 
 	// Check if a given column is available in the cal table
-	bool checkIfColumnExists(casacore::String column);
+	bool checkIfColumnExists(std::string column);
 
 	// Signal true when a progress summary has to be printed
 	bool summarySignal();
@@ -487,7 +487,7 @@ private:
 	void generateScanStartStopMap();
 
 	// Convenient private methods for compatibility with casacore::MS-like interface
-	casacore::Block<casacore::String> getSortColumns(casacore::Block<int> intCols);
+	casacore::Block<std::string> getSortColumns(casacore::Block<int> intCols);
 
 	// CatTable selection objects
 	NewCalTable *selectedCalTable_p;

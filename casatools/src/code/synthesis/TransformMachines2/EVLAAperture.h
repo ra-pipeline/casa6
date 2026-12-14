@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_EVLAAPERTURE_H
 #define SYNTHESIS_TRANSFORM2_EVLAAPERTURE_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/images/Images/ImageInterface.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
@@ -55,7 +57,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Overload these functions.  They are pure virtual in the base class (ATerm).
     //
-    virtual casacore::String name() {return casacore::String("EVLA Aperture");};
+    virtual std::string name() {return std::string("EVLA Aperture");};
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage,
 			       const VisBuffer2& vb,
@@ -90,12 +92,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                                                  const double pa);
 
     // you have to call the following to set between VLA and EVLA (otherwise default is EVLA)
-    void cacheVBInfo(const casacore::String& telescopeName, const float& diameter);
+    void cacheVBInfo(const std::string& telescopeName, const float& diameter);
     void cacheVBInfo(const VisBuffer2& vb);
-    int getBandID(const double& freq, const casacore::String& telescopeName, const casacore::String& bandName);
+    int getBandID(const double& freq, const std::string& telescopeName, const std::string& bandName);
     //As this is a specialization for VLA or EVLA
-    static casacore::String getVLABandName(const double& freq, const casacore::String& tel="EVLA");
-    int getBandID(const double& freq, const casacore::String& bandname="");
+    static std::string getVLABandName(const double& freq, const std::string& tel="EVLA");
+    int getBandID(const double& freq, const std::string& bandname="");
     virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer2& vb, int& nUnique)
     {casacore::Vector<int> tmp; tmp.resize(vb.nRows()); tmp=0; nUnique=1; return tmp;}
 
@@ -110,7 +112,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   protected:
     int getVisParams(const VisBuffer2& vb,const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
     bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
-    int getVLABandID(double& freq,casacore::String&telescopeName, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
+    int getVLABandID(double& freq,std::string&telescopeName, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
     int makePBPolnCoords(const VisBuffer2&vb,
 			 const int& convSize,
 			 const int& convSampling,

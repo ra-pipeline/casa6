@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFAFLAGCUBEBASE_H
 #define FLAGGING_RFAFLAGCUBEBASE_H
 
+#include <string>
+
 #include <casacore/casa/Containers/RecordInterface.h>
 #include <flagging/Flagging/RFABase.h> 
 #include <flagging/Flagging/RFFlagCube.h>
@@ -76,11 +78,11 @@ public:
   virtual IterMode endData  ();
   virtual IterMode endDry   ();
 
-  virtual casacore::String getDesc ();
-  virtual casacore::String getStats ();
+  virtual std::string getDesc ();
+  virtual std::string getStats ();
   static const casacore::RecordInterface & getDefaults ();
 
-  virtual casacore::String getID() {return casacore::String("");};
+  virtual std::string getID() {return std::string("");};
   
 protected:
 // mask of active correlations. Must be setup somewhere before calling

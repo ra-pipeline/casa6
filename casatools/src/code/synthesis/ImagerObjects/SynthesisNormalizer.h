@@ -27,6 +27,8 @@
 #ifndef SYNTHESIS_SYNTHESISPARSYNC_H
 #define SYNTHESIS_SYNTHESISPARSYNC_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -103,10 +105,10 @@ protected:
   // Normalize. This can later change to be more general, i.e. used for PB-correction too...
   // Check if images exist on disk and are all the same shape
   bool setupImagesOnDisk();
-  bool doImagesExist( casacore::String imagename );
+  bool doImagesExist( std::string imagename );
 
-  std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename, const bool useweightimage=true);
-  std::shared_ptr<SIImageStore> makeImageStore( const casacore::String &imagename,
+  std::shared_ptr<SIImageStore> makeImageStore( const std::string &imagename, const bool useweightimage=true);
+  std::shared_ptr<SIImageStore> makeImageStore( const std::string &imagename,
                                            const casacore::PagedImage<float> &part,
                                            bool useweightimage );
 
@@ -122,17 +124,17 @@ protected:
 
   casacore::IPosition itsImageShape;
 
-  casacore::String itsImageName;
-  casacore::Vector<casacore::String> itsPartImageNames;
-  casacore::String itsStartingModelName;
+  std::string itsImageName;
+  casacore::Vector<std::string> itsPartImageNames;
+  std::string itsStartingModelName;
   float itsPBLimit;
 
-  casacore::String itsMapperType;
+  std::string itsMapperType;
   unsigned int itsNTaylorTerms, itsNFacets;
 
-  casacore::String itsNormType;
+  std::string itsNormType;
 
-  casacore::String itsUseBeam;
+  std::string itsUseBeam;
 
   float itsPsfcutoff;
 

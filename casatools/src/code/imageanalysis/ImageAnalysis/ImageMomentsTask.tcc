@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <imageanalysis/ImageAnalysis/ImageMomentsTask.h>
 
@@ -9,7 +10,7 @@ namespace casa {
 
 template<class T> ImageMomentsTask<T>::ImageMomentsTask(
 	const SPCIIT image,	const Record *const region,
-	const String& maskInp, const String& outname, bool overwrite
+	const std::string& maskInp, const std::string& outname, bool overwrite
 ) : ImageTask<T>(
 	image, "", region, "", "", "", maskInp, outname, overwrite
 ), _moments(), _axis(-1), _methods(), _kernels(), _smoothAxes(),
@@ -24,7 +25,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
     // Note that the user may give the strings (method & kernels)
     // as either vectors of strings or one string with separators.
     // Hence the code below that deals with it.
-    String tmpImageName;
+    std::string tmpImageName;
     Record r;
     SPIIT pIm;
     try {
@@ -73,7 +74,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
             const CoordinateSystem& csys = x->coordinates();
             if (csys.hasPolarizationCoordinate() && _axis == csys.polarizationAxisNumber()) {
                 LogOrigin logOrigin(getClass(), __func__);
-                String msg = "This image has multiple beams and you are determining moments ";
+                std::string msg = "This image has multiple beams and you are determining moments ";
                 msg += "along the polarization axis. Interpret your results carefully";
                 *this->_getLog() << logOrigin << LogIO::WARN << msg << LogIO::POST;
                 this->addHistory(logOrigin, msg);
@@ -81,7 +82,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
         }
         // Set moment methods
         if (! _methods.empty() && ! _methods[0].empty()) {
-            String tmp;
+            std::string tmp;
             for (const auto& m : _methods) {
                 tmp += m + " ";
             }
@@ -96,7 +97,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
             _kernels.size() >= 1 && _kernels[0] != "" && _smoothAxes.size() >= 1
             && _kernelWidths.size() >= 1
         ) {
-            auto intkernels = VectorKernel::toKernelTypes(Vector<String>(_kernels));
+            auto intkernels = VectorKernel::toKernelTypes(Vector<std::string>(_kernels));
             ThrowIf(
                 ! momentMaker.setSmoothMethod(
                     Vector<int>(_smoothAxes), intkernels,
@@ -154,7 +155,7 @@ template<class T> SPIIT ImageMomentsTask<T>::makeMoments() const {
 }
 
 template<class T> void ImageMomentsTask<T>::_deleteTempImage(
-    const String& tmpImage
+    const std::string& tmpImage
 ) const {
     if (! tmpImage.empty()) {
         Directory dir(tmpImage);
@@ -167,9 +168,9 @@ template<class T> void ImageMomentsTask<T>::_deleteTempImage(
 template<class T> void ImageMomentsTask<T>::setAxis(int axis) {
     ThrowIf(
         axis >= (int)this->_getImage()->ndim(),
-        "Axis " + casacore::String(casacore::ValueToString(axis)) + " doesn't exist."
+        "Axis " + std::string(casacore::ValueToString(axis)) + " doesn't exist."
         "Image has only "
-        + casacore::String(casacore::ValueToString(this->_getImage()->ndim())) + " dimensions"
+        + std::string(casacore::ValueToString(this->_getImage()->ndim())) + " dimensions"
     );
     _axis = axis;
 }
@@ -202,8 +203,8 @@ template<class T> void ImageMomentsTask<T>::setSmoothAxes(
     auto mymax = *max_element(axes.begin(), axes.end());
     ThrowIf(
         mymax >= this->_getImage()->ndim(),
-        "Axis " + casacore::String(casacore::ValueToString(mymax)) + " doesn't exist."
-        "Image has only " + casacore::String(casacore::ValueToString(this->_getImage()->ndim()))
+        "Axis " + std::string(casacore::ValueToString(mymax)) + " doesn't exist."
+        "Image has only " + std::string(casacore::ValueToString(this->_getImage()->ndim()))
         + " dimensions"
     );
     _smoothAxes = axes;

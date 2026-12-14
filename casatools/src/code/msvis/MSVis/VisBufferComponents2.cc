@@ -5,6 +5,7 @@
  *      Author: jjacobs
  */
 
+#include <string>
 #include <stdcasa/UtilJ.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
 #include <map>
@@ -121,13 +122,13 @@ VisBufferComponents2::initializeAll ()
 }
 
 
-String
+std::string
 VisBufferComponents2::name (VisBufferComponent2 id)
 {
    // This method is called only occasionally for debugging so at this time a
    // brute-force implmentation is acceptable.
 
-    map<VisBufferComponent2,String> names;
+    map<VisBufferComponent2,std::string> names;
 
     names [VisBufferComponent2::AllBeamOffsetsZero] = "AllBeamOffsetsZero";
     names [VisBufferComponent2::AntennaMounts] = "AntennaMounts";
@@ -231,10 +232,10 @@ VisBufferComponents2::these (std::initializer_list<VisBufferComponent2> componen
 }
 
 
-String
+std::string
 VisBufferComponents2::toString () const
 {
-    String result = "{";
+    std::string result = "{";
 
     for (const_iterator i = begin(); i != end(); i++){
         result += name (*i) + ",";

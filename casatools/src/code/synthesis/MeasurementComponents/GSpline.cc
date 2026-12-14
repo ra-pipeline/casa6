@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# GJonesPoly.cc: Implementation of GJonesPoly.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -314,7 +315,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   // Initialize time-series accumulation buffers for the
   // corrected and corrupted visibility data and associated
   // weights. 
-  std::map<String,int> timeValueMap;
+  std::map<std::string,int> timeValueMap;
   Vector<double> timeValues;
   Block<Matrix<Complex>* > visTimeSeries;
   Block<Matrix<double>* > weightTimeSeries;
@@ -348,7 +349,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     // and number for frequency channels
     int spwid = vi.spectralWindow();
     int nChan = vs.numberChan()(spwid);
-    String fieldName = vi.fieldName();
+    std::string fieldName = vi.fieldName();
 
     os << LogIO::NORMAL 
        << "Accumulating data for:  field= " << fieldName 
@@ -428,7 +429,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	  // a tenth of a second of each other will be accumulated
 	  // within the same bin.
 	  MVTime mvt(svb.time()(row) / C::day);
-	  String timeKey = mvt.string(MVTime::TIME, 7);
+	  std::string timeKey = mvt.string(MVTime::TIME, 7);
 	  int timeIndex = 0;
 	  // Check the time stamp index to this precision
       if (timeValueMap.find(timeKey) != timeValueMap.end( )) {
@@ -436,7 +437,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 	  } else {
 	    // Create a new time series entry
 	    timeIndex = nTimeSeries++;
-	    timeValueMap.insert(std::pair<casacore::String, int>(timeKey, timeIndex));
+	    timeValueMap.insert(std::pair<std::string, int>(timeKey, timeIndex));
 	    timeValues.resize(nTimeSeries, true);
 	    timeValues(timeIndex) = svb.time()(row);
 	    Complex czero(0,0);
@@ -623,7 +624,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     
       std::ostringstream o;
       o << calTableName() << ".AMP.pol" << ip << ".log";
-      String logfile=o.str();
+      std::string logfile=o.str();
       writeAsciiLog(logfile, polyCoeffAmp.xyPlane(ip), rmsfit, false);
       //    plotsolve(time, amp, weight, rmsfit, polyCoeffAmp, false);
 
@@ -734,7 +735,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
 
       std::ostringstream o;
       o << calTableName() << ".PHASE.pol" << ip << ".log";
-      String logfile=o.str();
+      std::string logfile=o.str();
       writeAsciiLog(logfile, polyCoeffPhase.xyPlane(ip), rmsfit, true);
 
       // TBD: make multi-pol plotsolve
@@ -750,9 +751,9 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
   Vector<int> antId(nAnt());
   indgen(antId);
   Vector<int> fieldIdKeys = fieldIdRange();
-  Vector<String> freqGrpName(nAnt(), "");
-  Vector<String> polyType(nAnt(), "SPLINE");
-  Vector<String> polyMode(nAnt(), apmode());
+  Vector<std::string> freqGrpName(nAnt(), "");
+  Vector<std::string> polyType(nAnt(), "SPLINE");
+  Vector<std::string> polyMode(nAnt(), apmode());
   if (apmode()=="AP")
     polyMode="PHASAMP";
   if (apmode()=="P")
@@ -761,7 +762,7 @@ void GJonesSpline::selfGatherAndSolve (VisSet& vs, VisEquation& ve)
     polyMode="AMP";
 
   Vector<Complex> scaleFactor(nAnt(), Complex(1,0));
-  Vector<String> phaseUnits(nAnt(), "RADIANS");
+  Vector<std::string> phaseUnits(nAnt(), "RADIANS");
   Vector<int> refAnt(nAnt(), refant());
   
   // Use mean frequency as the reference frequency
@@ -835,7 +836,7 @@ void GJonesSpline::calcPar() {
       Vector<double> ampVal(2,1.0);
       Vector<double> phaseVal(2,0.0);
       Complex gain(calBuffer_p->scaleFactor()(row));
-      String mode = calBuffer_p->polyMode()(row);
+      std::string mode = calBuffer_p->polyMode()(row);
 
       //      cout << "gain = " << gain << endl;
 
@@ -1028,13 +1029,13 @@ int GJonesSpline::getKnots (const Vector<double>& times, Vector<double>& knots)
 
 void GJonesSpline::updateCalTable (const Vector<int>& fieldIdKeys,
 				   const Vector<int>& antennaId,
-				   const Vector<String>& freqGrpName,
-				   const Vector<String>& polyType,
-				   const Vector<String>& polyMode,
+				   const Vector<std::string>& freqGrpName,
+				   const Vector<std::string>& polyType,
+				   const Vector<std::string>& polyMode,
 				   const Vector<Complex>& scaleFactor,
 				   const Matrix<double>& polyCoeffAmp,
 				   const Matrix<double>& polyCoeffPhase,
-				   const Vector<String>& phaseUnits,
+				   const Vector<std::string>& phaseUnits,
 				   const Vector<double>& splineKnotsAmp,
 				   const Vector<double>& splineKnotsPhase,
 				   const Vector<MFrequency>& refFreq,
@@ -1164,7 +1165,7 @@ void GJonesSpline::plotsolve(const Vector<double>& x,
 
   LogIO os (LogOrigin("GJonesSpline", "plotsolve()", WHERE));
 
-  String device;
+  std::string device;
   device = calTableName();
   if (phasesoln){
     device = device + ".PHASE.ps/cps";
@@ -1507,7 +1508,7 @@ Double GJonesSpline::getRawPhase(Int ant1, Int ant2, Double time){
 
 */
 
-void GJonesSpline::writeAsciiLog(const String& filename, const Matrix<double>& coeff, const Vector<double>& rmsFit, bool phasesoln){
+void GJonesSpline::writeAsciiLog(const std::string& filename, const Matrix<double>& coeff, const Vector<double>& rmsFit, bool phasesoln){
 
   int numAnt=coeff.shape().asVector()(0);
   const char* fil=filename.c_str();

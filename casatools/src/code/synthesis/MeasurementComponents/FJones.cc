@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/FJones.h>
 //#include <synthesis/MeasurementComponents/CalCorruptor.h>
 
@@ -84,7 +85,7 @@ FJones::FJones(VisSet& vs) :
 
 }
 
-FJones::FJones(String msname,int MSnAnt,int MSnSpw) :
+FJones::FJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   SolvableVisJones(msname,MSnAnt,MSnSpw),
@@ -178,7 +179,7 @@ void FJones::setApply(const Record& apply) {
 }
 
 
-String FJones::applyinfo() {
+std::string FJones::applyinfo() {
 
   std::ostringstream o;
   o << typeName();

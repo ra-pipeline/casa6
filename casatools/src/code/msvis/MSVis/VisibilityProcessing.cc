@@ -5,6 +5,7 @@
  *      Author: jjacobs
  */
 
+#include <string>
 #include "VisibilityProcessing.h"
 #include "VisBufferAsync.h"
 #include "VisibilityIteratorImplAsync.h"
@@ -56,10 +57,10 @@ namespace vpf {
 //}
 
 
-SplitterVp::SplitterVp (const String & name,
-                        const String & inputName,
-                        const vector<String> & outputNames)
-: VisibilityProcessor (name, vector<String> (1, inputName), outputNames)
+SplitterVp::SplitterVp (const std::string & name,
+                        const std::string & inputName,
+                        const vector<std::string> & outputNames)
+: VisibilityProcessor (name, vector<std::string> (1, inputName), outputNames)
 {
     ThrowIf (inputName.size() != 1, "Exactly one input is required.");
     ThrowIf (outputNames.size () < 1, "At least one output is required.");
@@ -143,7 +144,7 @@ SubchunkIndex::getSubchunkNumber () const
     return subChunkNumber_p;
 }
 
-String
+std::string
 SubchunkIndex::toString() const
 {
     return casacore::FormatString ("(%d,%d,%d)", chunkNumber_p, subChunkNumber_p, iteration_p);
@@ -189,9 +190,9 @@ VisibilityProcessor::VisibilityProcessor ()
 {}
 
 
-VisibilityProcessor::VisibilityProcessor (const String & name,
-                                          const vector<String> & inputNames,
-                                          const vector<String> & outputNames,
+VisibilityProcessor::VisibilityProcessor (const std::string & name,
+                                          const vector<std::string> & inputNames,
+                                          const vector<std::string> & outputNames,
                                           bool makeIoPorts)
 : container_p (NULL),
   name_p (name),
@@ -207,7 +208,7 @@ VisibilityProcessor::VisibilityProcessor (const String & name,
 }
 
 void
-VisibilityProcessor::throwIfAnyInputsUnconnected (const vector<String> & exceptThese) const
+VisibilityProcessor::throwIfAnyInputsUnconnected (const vector<std::string> & exceptThese) const
 {
     VpPorts inputs = getInputs ();
 
@@ -220,14 +221,14 @@ VisibilityProcessor::throwIfAnyInputsUnconnected (const vector<String> & exceptT
 }
 
 void
-VisibilityProcessor::throwIfAnyInputsUnconnectedExcept (const String & name) const
+VisibilityProcessor::throwIfAnyInputsUnconnectedExcept (const std::string & name) const
 {
-    throwIfAnyInputsUnconnected (vector<String> (1, name));
+    throwIfAnyInputsUnconnected (vector<std::string> (1, name));
 }
 
 
 void
-VisibilityProcessor::throwIfAnyOutputsUnconnected (const vector<String> & exceptThese) const
+VisibilityProcessor::throwIfAnyOutputsUnconnected (const vector<std::string> & exceptThese) const
 {
     VpPorts outputs = getOutputs ();
 
@@ -240,9 +241,9 @@ VisibilityProcessor::throwIfAnyOutputsUnconnected (const vector<String> & except
 }
 
 void
-VisibilityProcessor::throwIfAnyOutputsUnconnectedExcept (const String & name) const
+VisibilityProcessor::throwIfAnyOutputsUnconnectedExcept (const std::string & name) const
 {
-    throwIfAnyOutputsUnconnected (vector<String> (1, name));
+    throwIfAnyOutputsUnconnected (vector<std::string> (1, name));
 }
 
 
@@ -259,7 +260,7 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
     if (! unconnectedInputs.empty () || ! unconnectedOutputs.empty()){
 
-        String message = casacore::FormatString ("Vp '%s' has");
+        std::string message = casacore::FormatString ("Vp '%s' has");
 
 
         if (! unconnectedInputs.empty()){
@@ -294,7 +295,7 @@ VisibilityProcessor::throwIfAnyPortsUnconnected () const
 
 VpPorts
 VisibilityProcessor::portsUnconnected (const VpPorts & ports, bool (VpPort::* isConnected) () const,
-                                       const vector<String> & except) const
+                                       const vector<std::string> & except) const
 {
     VpPorts unconnectedPorts;
 
@@ -324,12 +325,12 @@ VisibilityProcessor::chunkStart (const SubchunkIndex & sci)
 
 
 VpPorts
-VisibilityProcessor::definePorts (const vector<String> & portNames, VpPort::Type type, const String & typeName)
+VisibilityProcessor::definePorts (const vector<std::string> & portNames, VpPort::Type type, const std::string & typeName)
 {
 
     VpPorts vpPorts;
 
-    for (vector<String>::const_iterator portName = portNames.begin();
+    for (vector<std::string>::const_iterator portName = portNames.begin();
          portName != portNames.end();
          portName ++){
 
@@ -386,11 +387,11 @@ VisibilityProcessor::doProcessing (ProcessingType processingType,
 }
 
 
-String
+std::string
 VisibilityProcessor::getFullName () const
 {
 
-    list<String> names;
+    list<std::string> names;
     names.push_front (getName());
 
     const VisibilityProcessor * parent = getContainer();
@@ -401,7 +402,7 @@ VisibilityProcessor::getFullName () const
         parent = parent->getContainer();
     }
 
-    String fullName = utilj::join (names, ".");
+    std::string fullName = utilj::join (names, ".");
 
     return fullName;
 }
@@ -427,7 +428,7 @@ VisibilityProcessor::getInputs (bool connectedOnly) const
 }
 
 VpPort
-VisibilityProcessor::getInput (const String & name) const
+VisibilityProcessor::getInput (const std::string & name) const
 {
     ThrowIf (! vpInputs_p.contains (name),
              casacore::FormatString ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
@@ -436,7 +437,7 @@ VisibilityProcessor::getInput (const String & name) const
 }
 
 VpPort &
-VisibilityProcessor::getInputRef (const String & name)
+VisibilityProcessor::getInputRef (const std::string & name)
 {
     ThrowIf (! vpInputs_p.contains (name),
              casacore::FormatString ("Vp '%s' has no input port '%s'", getName().c_str(), name.c_str()));
@@ -444,7 +445,7 @@ VisibilityProcessor::getInputRef (const String & name)
     return vpInputs_p.getRef (name);
 }
 
-String
+std::string
 VisibilityProcessor::getName () const
 {
     return name_p;
@@ -464,7 +465,7 @@ VisibilityProcessor::getNSubchunksUniqueProcessed () const
 
 
 VpPort
-VisibilityProcessor::getOutput (const String & name) const
+VisibilityProcessor::getOutput (const std::string & name) const
 {
     ThrowIf (! vpOutputs_p.contains (name),
              casacore::FormatString ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
@@ -473,7 +474,7 @@ VisibilityProcessor::getOutput (const String & name) const
 }
 
 VpPort &
-VisibilityProcessor::getOutputRef (const String & name)
+VisibilityProcessor::getOutputRef (const std::string & name)
 {
     ThrowIf (! vpOutputs_p.contains (name),
              casacore::FormatString ("Vp '%s' has no output port '%s'", getName().c_str(), name.c_str()));
@@ -542,7 +543,7 @@ VisibilityProcessor::setContainer (const VpContainer * container)
     container_p = container;
 }
 
-String
+std::string
 toString (VisibilityProcessor::ProcessingType p)
 {
     static const char * names [] = {"Subchunk", "EndOfChunk", "EndOfData"};
@@ -556,7 +557,7 @@ VisibilityProcessor::validate ()
     validateImpl ();
 }
 
-VpContainer::VpContainer (const String & name, const vector<String> & inputs, const vector<String> & outputs)
+VpContainer::VpContainer (const std::string & name, const vector<std::string> & inputs, const vector<std::string> & outputs)
 : VisibilityProcessor (name, inputs, outputs, true)
 {}
 
@@ -587,24 +588,24 @@ VpContainer::chunkStart (const SubchunkIndex & sci)
 }
 
 void
-VpContainer::connect (const String &  sourcePortName,
-                      VisibilityProcessor * sinkVp, const String &  sinkPortName)
+VpContainer::connect (const std::string &  sourcePortName,
+                      VisibilityProcessor * sinkVp, const std::string &  sinkPortName)
 {
     connect (this, sourcePortName, sinkVp, sinkPortName);
 }
 
 void
-VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePortName,
-                      const String &  sinkPortName)
+VpContainer::connect (VisibilityProcessor * sourceVp, const std::string &  sourcePortName,
+                      const std::string &  sinkPortName)
 {
     connect (sourceVp, sourcePortName, this, sinkPortName);
 }
 
 pair<VpPort, VpPort>
 VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
-                                      const String &  sourcePortName,
+                                      const std::string &  sourcePortName,
                                       VisibilityProcessor * sinkVp,
-                                      const String &  sinkPortName)
+                                      const std::string &  sinkPortName)
 {
     // Does the owning VP really support these ports?
 
@@ -647,8 +648,8 @@ VpContainer::validateConnectionPorts (VisibilityProcessor * sourceVp,
 }
 
 void
-VpContainer::connect (VisibilityProcessor * sourceVp, const String &  sourcePortName,
-                      VisibilityProcessor * sinkVp, const String &  sinkPortName)
+VpContainer::connect (VisibilityProcessor * sourceVp, const std::string &  sourcePortName,
+                      VisibilityProcessor * sinkVp, const std::string &  sinkPortName)
 {
     // Validate the requested connection
     // =================================
@@ -1120,10 +1121,10 @@ VpContainer::validateImpl()
     orderContents(); // put vps_p into dependency order
 }
 
-String
+std::string
 VpContainer::VpSet::getNames () const
 {
-    String nameList = utilj::join (begin(), end(), mem_fn (& VisibilityProcessor::getName), ",");
+    std::string nameList = utilj::join (begin(), end(), mem_fn (& VisibilityProcessor::getName), ",");
 
     return nameList;
 }
@@ -1145,7 +1146,7 @@ VpData::add (const VpPort & port, VbPtr vb)
     (* this) [port] = vb;
 }
 
-String
+std::string
 VpData::getNames () const
 {
     std::string names = join (begin(), end(),
@@ -1206,7 +1207,7 @@ VpEngine::initializeLogging()
     return true;
 }
 
-String
+std::string
 VpEngine::getAipsRcBase ()
 {
     return "VpFramework";
@@ -1225,7 +1226,7 @@ VpEngine::getVi ()
 }
 
 void
-VpEngine::log (const String & formatString, ...)
+VpEngine::log (const std::string & formatString, ...)
 {
     if (! loggingInitialized_p){
         initializeLogging ();
@@ -1235,7 +1236,7 @@ VpEngine::log (const String & formatString, ...)
 
     va_start (vaList, formatString);
 
-    String result = formatV (formatString.c_str(), vaList);
+    std::string result = formatV (formatString.c_str(), vaList);
 
     va_end (vaList);
 
@@ -1245,7 +1246,7 @@ VpEngine::log (const String & formatString, ...)
 void
 VpEngine::process (VisibilityProcessor & processor,
                    ROVisibilityIterator & vi,
-                   const String & inputPortName)
+                   const std::string & inputPortName)
 {
     ThrowIf (! processor.getInputs ().contains (inputPortName),
              casacore::FormatString ("VisibilityProcessor %s does not have an input port '%s'",
@@ -1359,7 +1360,7 @@ VpPort::VpPort()
 {}
 
 
-VpPort::VpPort (VisibilityProcessor * vp, const String & name, VpPort::Type type)
+VpPort::VpPort (VisibilityProcessor * vp, const std::string & name, VpPort::Type type)
 : connectedInput_p (false),
   connectedOutput_p (false),
   name_p (name),
@@ -1391,10 +1392,10 @@ VpPort::empty () const
     return visibilityProcessor_p == NULL;
 }
 
-String
+std::string
 VpPort::getFullName () const
 {
-    String vpName = "*NULL*";
+    std::string vpName = "*NULL*";
     if (getVp() != NULL){
         vpName = getVp()->getFullName();
     }
@@ -1402,7 +1403,7 @@ VpPort::getFullName () const
     return casacore::FormatString ("%s:%s", vpName.c_str(), getName().c_str());
 }
 
-String
+std::string
 VpPort::getName () const
 {
     return name_p;
@@ -1461,7 +1462,7 @@ VpPort::setConnectedOutput ()
 }
 
 bool
-VpPorts::contains (const String & name) const
+VpPorts::contains (const std::string & name) const
 {
     bool foundIt = find (name, begin(), end()) != end();
 
@@ -1477,7 +1478,7 @@ VpPorts::contains (const VpPort & port) const
 }
 
 VpPort
-VpPorts::get (const String & name) const
+VpPorts::get (const std::string & name) const
 {
     const_iterator i = find (name, begin(), end());
     ThrowIf (i == end(), "No such port '" + name + "'");
@@ -1486,7 +1487,7 @@ VpPorts::get (const String & name) const
 }
 
 VpPort &
-VpPorts::getRef (const String & name)
+VpPorts::getRef (const std::string & name)
 {
     iterator i = find (name, begin(), end());
     ThrowIf (i == end(), "No such port '" + name + "'");
@@ -1494,11 +1495,11 @@ VpPorts::getRef (const String & name)
     return * i;
 }
 
-String
+std::string
 VpPorts::toString () const
 {
 
-    String result;
+    std::string result;
 
     result = utilj::containerToString (begin(), end(), & VpPort::getName);
 
@@ -1506,12 +1507,12 @@ VpPorts::toString () const
 }
 
 
-WriterVp::WriterVp (const String & name,
+WriterVp::WriterVp (const std::string & name,
                     VisibilityIterator * vi,
                     bool advanceVi,
-                    const String & input,
-                    const String & output)
-: VisibilityProcessor (name, vector<String> (1, input), vector<String> (1, output)),
+                    const std::string & input,
+                    const std::string & output)
+: VisibilityProcessor (name, vector<std::string> (1, input), vector<std::string> (1, output)),
   advanceVi_p (advanceVi),
   disableOutput_p (false),
   vi_p (vi)

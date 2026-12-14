@@ -1,11 +1,12 @@
 #ifndef IMAGEANALYSIS_IMAGEEXPRCALCULATOR_H
 #define IMAGEANALYSIS_IMAGEEXPRCALCULATOR_H
 
+#include <string>
+
 #include <casacore/casa/namespace.h>
 
 namespace casacore{
 
-class String;
 }
 
 namespace casa {
@@ -34,26 +35,26 @@ public:
 
     // expression is the lattice expression to compute
 	ImageExprCalculator(
-		const casacore::String& expression, const casacore::String& outname, bool overwrite
+		const std::string& expression, const std::string& outname, bool overwrite
 	);
 
 	~ImageExprCalculator() {}
 
 	// the image from which to copy metadata, including the coordinate system,
 	// imageInfo() and miscInfo()
-	void setCopyMetaDataFromImage(const casacore::String& name) { _copyMetaDataFromImage = name; }
+	void setCopyMetaDataFromImage(const std::string& name) { _copyMetaDataFromImage = name; }
 
-	casacore::String getClass() const { const static casacore::String s = "ImageExprCalculator"; return s; }
+	std::string getClass() const { const static std::string s = "ImageExprCalculator"; return s; }
 
 	// Compute the expression and return the image.
 	SPIIT compute() const;
 
 
 	// modify image in place
-    static void compute2(SPIIT image, const casacore::String& expr, bool verbose);
+    static void compute2(SPIIT image, const std::string& expr, bool verbose);
 
 private:
-    casacore::String _expr, _copyMetaDataFromImage, _outname;
+    std::string _expr, _copyMetaDataFromImage, _outname;
     bool _overwrite;
     mutable casacore::LogIO _log;
 

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/TransformMachines/MosaicFTNew.h>
 
 
@@ -90,7 +91,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   FTMachine* MosaicFTNew::cloneFTM(){
     Record rec;
-    String err;
+    std::string err;
     if(!(this->toRecord(err, rec)))
        throw(AipsError("Error in copying FTMachine"));
     MosaicFTNew *clone=new MosaicFTNew(rec);

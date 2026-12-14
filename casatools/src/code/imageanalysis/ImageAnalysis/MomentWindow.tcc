@@ -25,6 +25,7 @@
 //#
 //# $Id: MomentCalculator.tcc 19940 2007-02-27 05:35:22Z Malte.Marquarding $
 //
+#include <string>
 #include <imageanalysis/ImageAnalysis/MomentWindow.h>
 
 #include <casacore/casa/aips.h>
@@ -170,14 +171,14 @@ void MomentWindow<T>::multiProcess(casacore::Vector<T>& moments,
    abcissa_p.resize(pProfileSelect_p->size());
    indgen(abcissa_p);
    //this->makeAbcissa (abcissa_p, pProfileSelect_p->nelements());
-   casacore::String xLabel;
+   std::string xLabel;
    if (momAxisType_p.empty()) {
       xLabel = "x (pixels)";
    } else {
       xLabel = momAxisType_p + " (pixels)";
    }
-   const casacore::String yLabel("Intensity");
-   casacore::String title;
+   const std::string yLabel("Intensity");
+   std::string title;
    setPosLabel(title, inPos);
 
 

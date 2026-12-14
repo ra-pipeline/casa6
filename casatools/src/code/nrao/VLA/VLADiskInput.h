@@ -28,6 +28,8 @@
 #ifndef NRAO_VLADISKINPUT_H
 #define NRAO_VLADISKINPUT_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/IO/RegularFileIO.h>
 #include <nrao/VLA/VLAArchiveInput.h>
@@ -172,7 +174,7 @@ public:
   // onlineFlag will typically be "online", but could be "online:-1"
   // for previous day's file.  The VLA online data repository typically
   // holds 14 days
-  VLADiskInput(const casacore::String &onlineFlag);
+  VLADiskInput(const std::string &onlineFlag);
     
   // The destructor closes the file.
   virtual ~VLADiskInput();
@@ -210,11 +212,11 @@ private:
   // The following privates are used for accessing the VLA online repository
   // casacore::Directory containing the visibility data
   bool   onlineFill;
-  casacore::String visDir; 
+  std::string visDir;
   int oldDay;
   int previousDay;
 
-  casacore::String getTodaysFile(int relDay=0);
+  std::string getTodaysFile(int relDay=0);
   int whatsToday();
   void reattachCurrent();
 };

@@ -27,6 +27,8 @@
 #ifndef CALLIB_CALLIBRARYTOOLS_H
 #define CALLIB_CALLIBRARYTOOLS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Containers/Record.h>
@@ -54,10 +56,10 @@ namespace casa {
 // </synopsis>
 
 // The casacore::Record for the specified file is filled in by the parser.
-casacore::Record callibSetParams(const casacore::String& calLibrary);
+casacore::Record callibSetParams(const std::string& calLibrary);
 
 // Declare the bison parser (is implemented by bison command).
-casacore::Record calLibraryGramParseCommand(CalLibraryParse* parser, const casacore::String& calLibrary);
+casacore::Record calLibraryGramParseCommand(CalLibraryParse* parser, const std::string& calLibrary);
 
 // The yyerror function for the parser.
 // It throws an exception with the current token.

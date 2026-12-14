@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <algorithm>
 #include <synthesis/CalTables/CalSet.h>
 
@@ -137,8 +138,8 @@ template<class T> CalSet<T>::CalSet(const int& nSpw,
 
 
 // From existing CalTable name, this is apply context
-template<class T> CalSet<T>::CalSet(const casacore::String& calTableName,
-				    const casacore::String& select,
+template<class T> CalSet<T>::CalSet(const std::string& calTableName,
+				    const std::string& select,
 				    const int& nSpw,
 				    const int& nPar,
 				    const int& nElem) : 
@@ -219,8 +220,8 @@ template<class T> void CalSet<T>::inflate() {
       MJDStart_[ispw]     = new casacore::Vector<double>(ntime,0.0);
       MJDStop_[ispw]      = new casacore::Vector<double>(ntime,0.0);
       MJDTimeStamp_[ispw] = new casacore::Vector<double>(ntime,0.0);
-      fieldName_[ispw]    = new casacore::Vector<casacore::String>(ntime,"");
-      sourceName_[ispw]   = new casacore::Vector<casacore::String>(ntime,"");
+      fieldName_[ispw]    = new casacore::Vector<std::string>(ntime,"");
+      sourceName_[ispw]   = new casacore::Vector<std::string>(ntime,"");
       fieldId_[ispw]      = new casacore::Vector<int>(ntime,-1);
 
       casacore::IPosition parshape(4,nPar_,nChan_(ispw),nElem_,ntime);
@@ -285,8 +286,8 @@ template<class T> void CalSet<T>::deflate() {
 
 
 
-template<class T> void CalSet<T>::load (const casacore::String& file, 
-					const casacore::String& select)
+template<class T> void CalSet<T>::load (const std::string& file,
+					const std::string& select)
 {
   // Load data from a calibration table
   // casacore::Input:
@@ -348,7 +349,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
     //  we cannot identify spws that do not occur in the MS.)
     if (spwlist(0)>nSpw_-1)
       throw(casacore::AipsError("Caltable '"+file+"' contains spw = "+
-		      casacore::String(casacore::ValueToString(spwlist(0)))+
+		      std::string(casacore::ValueToString(spwlist(0)))+
 		      " which does not occur in the MS.  Cannot proceed."));
 
     // In next few steps, need to watch for repeat spws in new cal descs!!
@@ -405,13 +406,13 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
     // isolate this caldesc:
     std::ostringstream selectstr;
     selectstr << "CAL_DESC_ID == " << idesc;
-    casacore::String caldescsel; caldescsel = selectstr.str();
+    std::string caldescsel; caldescsel = selectstr.str();
     svjtabspw.select2(caldescsel);
 
     //    cout << " CDIsel: " << timer.all_usec()/1.0e6 << flush;
 
     //    cout << "Sorting..." << endl;
-    casacore::Block<casacore::String> scol(1);
+    casacore::Block<std::string> scol(1);
     scol[0]="TIME";
     svjtabspw.sort2(scol);
 
@@ -426,7 +427,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
       solfillok=true;
 
       // Ensure sorted on time
-      casacore::Block <casacore::String> sortCol(1,"TIME");
+      casacore::Block <std::string> sortCol(1,"TIME");
       svjtabspw.sort2(sortCol);
       
       // Extract the gain table columns
@@ -441,8 +442,8 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
       //      cout << "antennas = " << antenna1 << endl;
       casacore::Vector<int>    fieldId;    (*svjmcol).fieldId().getColumn(fieldId);
       //      cout << "fieldId = " << fieldId << endl;
-      casacore::Vector<casacore::String> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
-      casacore::Vector<casacore::String> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
+      casacore::Vector<std::string> fieldName;  (*svjmcol).fieldName().getColumn(fieldName);
+      casacore::Vector<std::string> sourceName; (*svjmcol).sourceName().getColumn(sourceName);
       casacore::Vector<bool>   totalSolOk; (*svjmcol).totalSolnOk().getColumn(totalSolOk);
       casacore::Vector<float>  totalFit;   (*svjmcol).totalFit().getColumn(totalFit);
       casacore::Vector<float>  totalFitWt; (*svjmcol).totalFitWgt().getColumn(totalFitWt);
@@ -524,7 +525,7 @@ template<class T> void CalSet<T>::load (const casacore::String& file,
 
 };
 
-template<class T> void CalSet<T>::initCalTableDesc(const casacore::String& type, const int& parType)
+template<class T> void CalSet<T>::initCalTableDesc(const std::string& type, const int& parType)
 {
   if (calTabDesc_) {delete calTabDesc_;calTabDesc_=NULL;}
   calTabDesc_=new CalTableDesc2(type,parType);
@@ -535,10 +536,10 @@ template<class T> void CalSet<T>::attach()
 }
 
 
-template<class T> void CalSet<T>::store (const casacore::String& file, 
-					 const casacore::String& type,
+template<class T> void CalSet<T>::store (const std::string& file,
+					 const std::string& type,
 					 const bool& append,
-					 const casacore::String& msname)
+					 const std::string& msname)
 {
   // Write the solutions to an output calibration table
   // casacore::Input:
@@ -638,7 +639,7 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
 	casacore::Vector <int> spwId(1,iSpw);
 	casacore::Matrix <double> chanFreq(ip, dzero); 
 	casacore::Matrix <double> chanWidth(ip, dzero);
-	casacore::Array <casacore::String> polznType(ip, casacore::String(""));
+	casacore::Array <std::string> polznType(ip, std::string(""));
 	casacore::Cube <int> chanRange(casacore::IPosition(3,2,1,maxNumChan), 0);
 	casacore::Vector <int> numChan(1,nChan_(iSpw));
 	for (int ichan=0; ichan<nChan_(iSpw); ichan++) {
@@ -691,8 +692,8 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
       casacore::Vector<double>  thisMJDStart;     thisMJDStart.reference(*(MJDStart_[iSpw]));
       casacore::Vector<double>  thisMJDStop;      thisMJDStop.reference(*(MJDStop_[iSpw]));
       casacore::Vector<int>     thisFieldId;      thisFieldId.reference(*(fieldId_[iSpw]));
-      casacore::Vector<casacore::String>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
-      casacore::Vector<casacore::String>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
+      casacore::Vector<std::string>  thisFieldName;    thisFieldName.reference(*(fieldName_[iSpw]));
+      casacore::Vector<std::string>  thisSourceName;   thisSourceName.reference(*(sourceName_[iSpw]));
       casacore::Vector<float>   thisFit;          thisFit.reference(*(fit_[iSpw]));
       casacore::Vector<float>   thisFitwt;        thisFitwt.reference(*(fitwt_[iSpw]));
       //      casacore::Array<casacore::Complex>  thisAntGain;      thisAntGain.reference(*(par_[iSpw]));
@@ -728,8 +729,8 @@ template<class T> void CalSet<T>::store (const casacore::String& file,
 	casacore::Vector<double> time(thisnRow,0.0);
 	casacore::Vector<double> interval(thisnRow,0.0);
 	casacore::Vector<int>    fieldId(thisnRow,0);
-	casacore::Vector<casacore::String> fieldName(thisnRow,"");
-	casacore::Vector<casacore::String> sourceName(thisnRow,"");
+	casacore::Vector<std::string> fieldName(thisnRow,"");
+	casacore::Vector<std::string> sourceName(thisnRow,"");
 	casacore::Vector<bool>   totalSolOk(thisnRow,false);
 	casacore::Vector<float>  totalFit(thisnRow,0.0);
 	casacore::Vector<float>  totalFitWt(thisnRow,0.0);

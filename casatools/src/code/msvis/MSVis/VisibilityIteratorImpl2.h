@@ -30,6 +30,8 @@
 #ifndef MSVIS_VISIBILITYITERATORIMPL2_H
 #define MSVIS_VISIBILITYITERATORIMPL2_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/ms/MSOper/MSDerivedValues.h>
 #include <msvis/MSVis/ViImplementation2.h>
@@ -162,9 +164,9 @@ public:
 
 	// Report the the ViImplementation type
 	//  TBD:  indicate writable?
-	virtual casacore::String
+	virtual std::string
 	ViiType() const  override {
-		return casacore::String("DiskIO()");
+		return std::string("DiskIO()");
 	};
 
 	virtual bool
@@ -251,7 +253,7 @@ public:
 	ms() const override;
 
 	// Name of the MS in the interator
-	virtual casacore::String
+	virtual std::string
 	msName() const override;
 
 	// advance the iteration
@@ -263,7 +265,7 @@ public:
 	nextChunk() override;
 
 	// Report Name of slowest column that changes at end of current iteration
-	virtual casacore::String
+	virtual std::string
 	keyChange() const  override {
 		return msIter_p->keyChange();
 	};
@@ -298,7 +300,7 @@ public:
 	receptorAngles() const override;
 
 	// return a string mount identifier for each antenna
-	virtual const casacore::Vector<casacore::String> &
+	virtual const casacore::Vector<std::string> &
 	antennaMounts() const override;
 
 	// Return a cube containing pairs of coordinate offsets for each
@@ -349,11 +351,11 @@ public:
 	arrayIds(casacore::Vector<int>&) const override;
 
 	// Return the current Field Name
-	virtual casacore::String
+	virtual std::string
 	fieldName() const override;
 
 	// Return the current Source Name
-	virtual casacore::String
+	virtual std::string
 	sourceName() const override;
 
     // Return flag for each polarization, channel and row
@@ -1091,7 +1093,7 @@ protected:
 
 	bool
 	usesTiledDataManager(
-		const casacore::String & columnName,
+		const std::string & columnName,
 		const casacore::MeasurementSet & ms) const;
 
 

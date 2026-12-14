@@ -28,6 +28,7 @@
 //#
 //#
 
+#include <string>
 #include <synthesis/TransformMachines2/AWPLPG.h>
 #include <synthesis/TransformMachines2/AWConvFuncHolder.h>
 #include <synthesis/TransformMachines2/HetArrayConvFunc.h>
@@ -47,7 +48,7 @@ using namespace casa;
 using namespace casa::refim;
 
   
-  AWPLPG::AWPLPG(SkyJones* sj, const int nw,  bool dosquint, const double painc, MPosition mloc, String stokes,  const bool usezero, const bool useDoublePrec,  const bool usePointing): MosaicFTNew(sj, mloc, stokes, long(1000000), 16, usezero, true, false, usePointing), doSquint_p(dosquint), paInc_p(painc), nw_p(nw) {
+  AWPLPG::AWPLPG(SkyJones* sj, const int nw,  bool dosquint, const double painc, MPosition mloc, std::string stokes,  const bool usezero, const bool useDoublePrec,  const bool usePointing): MosaicFTNew(sj, mloc, stokes, long(1000000), 16, usezero, true, false, usePointing), doSquint_p(dosquint), paInc_p(painc), nw_p(nw) {
 
     useDoubleGrid_p=true; //We'll always use double prec for this grid
 
@@ -116,7 +117,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
       pbConvFunc_p.reset(new HetArrayConvFunc());
   awConvs_p=pbConvFunc_p->getAWConvFuncHolder();
   if(awConvs_p.use_count()==0){
-     String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
+     std::string observatory=(vb.subtableColumns().observation()).telescopeName()(0);
     awConvs_p=std::make_shared<AWConvFuncHolder>((*image).coordinates(), nx, ny, 
                    doSquint_p, paInc_p, observatory, convSampling);
     vi::VisibilityIterator2 *vi= const_cast<VisibilityIterator2 *>(vb.getVi());
@@ -170,7 +171,7 @@ void AWPLPG::init(const vi::VisBuffer2& vb){
 
     if(freqs.size()==0){
       cerr << "No matching frequency in data in freq range of image " +
-                  casacore::String(casacore::ValueToString(f1)) + " to " + casacore::String(casacore::ValueToString(f2))
+                  std::string(casacore::ValueToString(f1)) + " to " + std::string(casacore::ValueToString(f2))
            << endl;
            //Falling in a gap...channels in image does not match any data used
            //for now just calc pb for mid freq

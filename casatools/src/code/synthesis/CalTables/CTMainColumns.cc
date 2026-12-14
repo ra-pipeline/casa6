@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CTMainColumns.h>
 #include <synthesis/CalTables/RIorAParray.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -94,13 +95,13 @@ CTMainColumns::CTMainColumns(NewCalTable& calTable)
 
 // Some additional methods to extract into Array<Float> generically
 //   what can be: "","AP",...TBD
-Array<float> ROCTMainColumns::fparamArray(String what,const Vector<unsigned int>& rows) {
+Array<float> ROCTMainColumns::fparamArray(std::string what,const Vector<unsigned int>& rows) {
   // Delegate to in-place method
   Array<float> f;
   fparamArray(f,what,rows);
   return f;
 }
-void ROCTMainColumns::fparamArray(Array<float>& arr,String what,const Vector<unsigned int>& rows) {
+void ROCTMainColumns::fparamArray(Array<float>& arr,std::string what,const Vector<unsigned int>& rows) {
   bool byrow=(rows.nelements()>0);
   if (what=="") {
     // Get out Float values however possible
@@ -302,7 +303,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -331,7 +332,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -360,7 +361,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -389,7 +390,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -418,7 +419,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -446,7 +447,7 @@ void CTMainColumns::attach (NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -529,7 +530,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -558,7 +559,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -587,7 +588,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -616,7 +617,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -645,7 +646,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -673,7 +674,7 @@ void ROCTMainColumns::attach (const NewCalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = NCT::fieldName (colEnum);
+  std::string colName = NCT::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {

@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 // -*- C++ -*-
 //# Utils.cc: Implementation of global functions from Utils.h 
@@ -58,7 +59,7 @@ namespace casa{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  void storeImg(String fileName,ImageInterface<Complex>& theImg, bool writeReIm)
+  void storeImg(std::string fileName,ImageInterface<Complex>& theImg, bool writeReIm)
   {
     PagedImage<Complex> ctmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<Complex> le(theImg);
@@ -82,26 +83,26 @@ namespace casa{
       }
   }
   
-  void storeImg(String fileName,ImageInterface<float>& theImg)
+  void storeImg(std::string fileName,ImageInterface<float>& theImg)
   {
     PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<float> le(theImg);
     tmp.copyData(le);
   }
 
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
 			 const Array<Complex>& theImg)
   {
     PagedImage<Complex> ctmp(theImg.shape(), coord, fileName);
     ctmp.put(theImg);
   }
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
 			 const Array<DComplex>& theImg)
   {
     PagedImage<DComplex> ctmp(theImg.shape(), coord, fileName);
     ctmp.put(theImg);
   }
-  void storeArrayAsImage(String fileName, const CoordinateSystem& coord,
+  void storeArrayAsImage(std::string fileName, const CoordinateSystem& coord,
 			 const Array<float>& theImg)
   {
     PagedImage<float> ctmp(theImg.shape(), coord, fileName);
@@ -145,7 +146,7 @@ namespace casa{
     MEpoch epoch(Quantity(time,Second),MEpoch::TAI);
     MPosition pos;
     MSObservationColumns msoc(ms.observation());
-    String ObsName=msoc.telescopeName()(vb.arrayId()(0));
+    std::string ObsName=msoc.telescopeName()(vb.arrayId()(0));
     
     if (!MeasTable::Observatory(pos,ObsName))
       throw(AipsError("Observatory position for "+ ObsName + " not found"));
@@ -191,7 +192,7 @@ namespace casa{
   //
   // Make stokes axis, given the polarization types.
   //
-  void makeStokesAxis(int npol_p, Vector<String>& polType, Vector<int>& whichStokes)
+  void makeStokesAxis(int npol_p, Vector<std::string>& polType, Vector<int>& whichStokes)
   {
     //    Vector<String> polType=msc.feed().polarizationType()(0);
     StokesImageUtil::PolRep polRep_p;
@@ -261,7 +262,7 @@ namespace casa{
   //
   //--------------------------------------------------------------------------------------------
   //  
-  bool isVBNaN(const VisBuffer2 &vb,String& mesg)
+  bool isVBNaN(const VisBuffer2 &vb,std::string& mesg)
   {
     IPosition ndx(3,0);
     int N = vb.nRows();
@@ -542,7 +543,7 @@ namespace casa{
 					  CoordinateSystem& inCS,
 					  Array<Complex>& outArray,
 					  double dAngleRad,
-					  String interpMethod,
+					  std::string interpMethod,
 					  bool modifyInCS)
   {
 //     logio << LogOrigin("SynthesisUtils", "rotateComplexArray")
@@ -782,7 +783,7 @@ namespace casa{
       if (val==defaultVal)
 	{
 	  uint handle = Aipsrc::registerRC(name, defaultStr.str().c_str());    
-	  String strVal = Aipsrc::get(handle);
+	  std::string strVal = Aipsrc::get(handle);
 	  std::stringstream toT(strVal);
 	  toT >> val;
 	}
@@ -797,7 +798,7 @@ namespace casa{
     template 
     double SynthesisUtils::getenv(const char *name, const double defaultVal);
   template 
-    String SynthesisUtils::getenv(const char *name, const String defaultVal);
+    std::string SynthesisUtils::getenv(const char *name, const std::string defaultVal);
 
   float SynthesisUtils::libreSpheroidal(float nu) 
   {
@@ -1129,9 +1130,9 @@ namespace casa{
   //   return last;
   // }
 
-  String SynthesisUtils::mjdToString(casacore::Time& time)
+  std::string SynthesisUtils::mjdToString(casacore::Time& time)
   {
-    String tStr;
+    std::string tStr;
     tStr = casacore::ValueToString(time.year()) + "/" +
       casacore::ValueToString(time.month()) + "/" +
       casacore::ValueToString(time.dayOfMonth()) + "/" +
@@ -1139,7 +1140,7 @@ namespace casa{
       casacore::ValueToString(time.minutes()) + ":";
     std::ostringstream fsec;
     fsec << setprecision(2) << time.dseconds();
-    tStr = tStr + String(fsec.str());
+    tStr = tStr + std::string(fsec.str());
     //      casacore::ValueToString(time.dseconds());
     return tStr;
   }
@@ -1157,18 +1158,18 @@ namespace casa{
     return last;
   }
 
-  void SynthesisUtils::showCS(const CoordinateSystem& cs, std::ostream &os, const String& msg)
+  void SynthesisUtils::showCS(const CoordinateSystem& cs, std::ostream &os, const std::string& msg)
   {
     LogIO log_l(LogOrigin("SynthesisUtils","showCS"));
     IPosition dummy;
-    Vector<String> csList;
+    Vector<std::string> csList;
     if (msg!="")
       os << "CoordSys: ";
     csList = cs.list(log_l,MDoppler::RADIO,dummy,dummy);
     os << csList << std::endl;
   }
- const casacore::Array<Complex> SynthesisUtils::getCFPixels(const casacore::String& Dir,
-							    const casacore::String& fileName)
+ const casacore::Array<Complex> SynthesisUtils::getCFPixels(const std::string& Dir,
+							    const std::string& fileName)
   {
     try
       {
@@ -1183,8 +1184,8 @@ namespace casa{
     return casacore::Array<Complex>(); // Just to keep the complier happy.  Program control should never get here.
   }
   
- void SynthesisUtils::putCFPixels(const casacore::String& Dir,
-				  const casacore::String& fileName,
+ void SynthesisUtils::putCFPixels(const std::string& Dir,
+				  const std::string& fileName,
 				  const casacore::Array<Complex>& srcpix)
   {
     try
@@ -1199,8 +1200,8 @@ namespace casa{
       }
   }
   
- const casacore::IPosition SynthesisUtils::getCFShape(const casacore::String& Dir,
-						      const casacore::String& fileName)
+ const casacore::IPosition SynthesisUtils::getCFShape(const std::string& Dir,
+						      const std::string& fileName)
   {
     try
       {
@@ -1215,8 +1216,8 @@ namespace casa{
     return casacore::IPosition(); // Just to keep the complier happy.  Program control should never get here.
   }
   
-  casacore::TableRecord SynthesisUtils::getCFParams(const casacore::String& Dir,
-						    const casacore::String& fileName,
+  casacore::TableRecord SynthesisUtils::getCFParams(const std::string& Dir,
+						    const std::string& fileName,
 						    casacore::IPosition& cfShape,
 						    casacore::Array<Complex>& pixelBuffer,
 						    casacore::CoordinateSystem& coordSys, 
@@ -1256,7 +1257,7 @@ namespace casa{
       }
     catch(AipsError& x)
       {
-	throw(AipsError(String("Error in SynthesisUtils::getCFParams(): ")
+	throw(AipsError(std::string("Error in SynthesisUtils::getCFParams(): ")
 				      +x.getMesg()));
       }
   };
@@ -1306,9 +1307,9 @@ namespace casa{
     // Returns a vector of string containing tokens separated by "#"
     // in the supplied band name string.
     //
-    casacore::Vector<casacore::String> SynthesisUtils::parseBandName(const casacore::String& bandName)
+    casacore::Vector<std::string> SynthesisUtils::parseBandName(const std::string& bandName)
     {
-      casacore::Vector<casacore::String> tokens;
+      casacore::Vector<std::string> tokens;
 
       // Allow a blank band name for older MSes where this is sometimes left blank.
       if (bandName == "")

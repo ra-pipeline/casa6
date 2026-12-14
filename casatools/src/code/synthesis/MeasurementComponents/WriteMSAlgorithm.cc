@@ -1,3 +1,4 @@
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -57,7 +58,7 @@ void WriteMSAlgorithm::put(){
 
 };
 
-String& WriteMSAlgorithm::name(){
+std::string& WriteMSAlgorithm::name(){
 
 return myName;
 };

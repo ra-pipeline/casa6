@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -58,13 +59,13 @@ template <class T> void BeamManipulator<T>::rotate(const casacore::Quantity& ang
 }
 
 template <class T> void BeamManipulator<T>::rotate(
-    const casacore::Quantity& angle, const vector<String>& prependMsgs
+    const casacore::Quantity& angle, const vector<std::string>& prependMsgs
 ) {
    	ImageInfo ii = _image->imageInfo();
     ImageBeamSet oBeams = ii.getBeamSet();
     rotate(angle);
     ImageBeamSet beams = _image->imageInfo().getBeamSet();
-    vector<String> msgs;
+    vector<std::string> msgs;
     std::ostringstream oss;
     auto name = _image->name();
     if (ii.hasSingleBeam()) {
@@ -75,7 +76,7 @@ template <class T> void BeamManipulator<T>::rotate(
         msgs.push_back(oss.str());
     }
     else {
-        String s = "This image has multiple beams. Reporting the rotation of the minimum and maximum area beams:";
+        std::string s = "This image has multiple beams. Reporting the rotation of the minimum and maximum area beams:";
         msgs.push_back(s);
         oss << "Original " << name << " minimum area restoring beam: " << oBeams.getMinAreaBeam();
         msgs.push_back(oss.str());
@@ -244,7 +245,7 @@ template <class T> void BeamManipulator<T>::set(
 }
     
 template <class T> void BeamManipulator<T>::_setUnitIfNecessary(
-    casacore::Quantity& q, const casacore::String& label,
+    casacore::Quantity& q, const std::string& label,
     const casacore::ImageInfo& info, int channel, int polarization
 ) {
     if (q.getFullUnit() == casacore::Unit()) {

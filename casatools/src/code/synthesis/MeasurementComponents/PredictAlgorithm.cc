@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Utilities/Assert.h>
 #include <msvis/MSVis/VisSet.h>
 #include <msvis/MSVis/VisSetUtil.h>
@@ -73,7 +74,7 @@ void PredictAlgorithm::get(){
  
   // Receiving image parameters 
   Record container_image;
-  String errorString;
+  std::string errorString;
   applicator.get(container_image);
   cImage_p= new TempImage<Complex>();
   cImage_p->fromRecord(errorString, container_image);
@@ -90,7 +91,7 @@ void PredictAlgorithm::put(){
   applicator.put(model_p);
 
   // Sending FT machine parameters
-  String errorString;
+  std::string errorString;
   Record container_ft;
   ft_p->toRecord(errorString, container_ft);
   applicator.put(container_ft);
@@ -99,7 +100,7 @@ void PredictAlgorithm::put(){
 
 };
 
-String& PredictAlgorithm::name(){
+std::string& PredictAlgorithm::name(){
 
   // Return the algorithm name
   return myName_p;

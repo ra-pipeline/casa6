@@ -20,6 +20,8 @@
 #ifndef MIRIAD_IMPORTMIRIAD_H
 #define MIRIAD_IMPORTMIRIAD_H
 
+#include <string>
+
 //#Includes
 
 #include <casacore/casa/Inputs/Input.h>
@@ -170,7 +172,7 @@ class Importmiriad
   // during the filling process.
 public:
   // Create from a miriad dataset (a directory)
-  Importmiriad(casacore::String& infile, int debug=0, 
+  Importmiriad(std::string& infile, int debug=0,
               bool Qtsys=false,
               bool Qarrays=false,
               bool Qlinecal=false);
@@ -187,7 +189,7 @@ public:
   // Set up the casacore::MeasurementSet, including StorageManagers and fixed columns.
   // If useTSM is true, the Tiled Storage Manager will be used to store
   // DATA, FLAG and WEIGHT_SPECTRUM
-  void setupMeasurementSet(const casacore::String& MSFileName, bool useTSM=true);
+  void setupMeasurementSet(const std::string& MSFileName, bool useTSM=true);
 
   // Fill the main table by reading in all the visibilities
   void fillMSMainTable();
@@ -199,7 +201,7 @@ public:
   void fillSyscalTable();
 
   // fill Spectralwindow table 
-  void fillSpectralWindowTable(casacore::String vel);
+  void fillSpectralWindowTable(std::string vel);
 
   // fill Field table 
   void fillFieldTable();
@@ -226,12 +228,12 @@ public:
   void close();
 
 private:
-  casacore::String                 infile_p;     // filename
+  std::string                 infile_p;     // filename
   int                    uv_handle_p;  // miriad handle 
   casacore::MeasurementSet         ms_p;         // the casacore::MS itself
   casacore::MSColumns             *msc_p;        // handy pointer to the columns in an casacore::MS  
   int                    debug_p;      // debug level
-  casacore::String                 array_p, 
+  std::string                 array_p,
                          project_p, 
                          object_p, 
                          telescope_p, 
@@ -247,7 +249,7 @@ private:
   casacore::Block<casacore::Vector<double> > receptorAngle_p;
   casacore::Vector<double>         arrayXYZ_p;    // needs to be made with 3 elements
   casacore::Vector<double>         ras_p, decs_p; // ra/dec for source list (source_p)
-  casacore::Vector<casacore::String>         source_p,      // list of source names (?? object_p ??)
+  casacore::Vector<std::string>         source_p,      // list of source names (?? object_p ??)
                          purpose_p;     // purpose of this source 
   casacore::LogIO                  os_p;          // logger
   casacore::Vector<bool>   keep_p; // keep this window for output to MS

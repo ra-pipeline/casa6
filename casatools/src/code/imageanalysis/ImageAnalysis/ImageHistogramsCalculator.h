@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGEHISTOGRAMSCALCULATOR_H
 #define IMAGEANALYSIS_IMAGEHISTOGRAMSCALCULATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/aips.h>
@@ -68,13 +70,13 @@ namespace casa {
 template <class T> class ImageHistogramsCalculator : public ImageTask<T> {
 public:
 
-	const static casacore::String CLASS_NAME;
+	const static std::string CLASS_NAME;
 
 	ImageHistogramsCalculator() = delete;
 
 	ImageHistogramsCalculator(
 		const SPCIIT image, const casacore::Record *const &regionPtr,
-	    const casacore::String& mask
+	    const std::string& mask
 	);
 	
 	ImageHistogramsCalculator(const ImageHistogramsCalculator &other) = delete;
@@ -87,7 +89,7 @@ public:
 
 	casacore::Record compute() const;
 
-	casacore::String getClass() const { return CLASS_NAME; }
+	std::string getClass() const { return CLASS_NAME; }
 
 	// set cursor axes
 	void setAxes(const std::vector<unsigned int>& axes) { _axes = axes; };

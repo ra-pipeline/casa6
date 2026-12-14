@@ -27,6 +27,8 @@
 #ifndef CALLIB_CALLIBRARYPARSE_H
 #define CALLIB_CALLIBRARYPARSE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Containers/Record.h>
@@ -80,9 +82,9 @@ class CalLibraryParse
         const casacore::Record* record();
 
         void reset();
-        void addStringParam(casacore::String key, casacore::String val);
-        void addBoolParam(casacore::String key, bool val);
-        void addMapParam(casacore::String mapname, int val);
+        void addStringParam(std::string key, std::string val);
+        void addBoolParam(std::string key, bool val);
+        void addMapParam(std::string mapname, int val);
         void addMapParam(int val);
         void addMap();
         void addCaltable();
@@ -90,13 +92,13 @@ class CalLibraryParse
     private:
         void resetCaltable();
         void resetParamRecord();
-        void addDefaultMap(casacore::String key);
-        void issueKeywordWarning(casacore::String key);
+        void addDefaultMap(std::string key);
+        void issueKeywordWarning(std::string key);
 
         casacore::Record* callibRec_;     // holds (entire) cal library parsing results
         casacore::Record paramRec_;
-        casacore::String caltableName_;
-        casacore::String mapName_;
+        std::string caltableName_;
+        std::string mapName_;
         casacore::Vector<int> mapList_;
         bool calwt_;
 };

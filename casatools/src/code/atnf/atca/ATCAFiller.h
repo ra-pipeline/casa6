@@ -28,6 +28,8 @@
 #ifndef ATNF_ATCAFILLER_H
 #define ATNF_ATCAFILLER_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -53,7 +55,7 @@ public:
   static casacore::TableDesc atcaTableDesc(bool compress);
 
   // make the ATCA specific MeasurementSet
-  static casacore::MeasurementSet makeTable(const casacore::String& tableName, bool compress,
+  static casacore::MeasurementSet makeTable(const std::string& tableName, bool compress,
     bool cabb);
 
   // make the subtables with ATCA specific additions
@@ -62,14 +64,14 @@ public:
   // Open the measurement set and one or more RPFits files.
   // Opacity correction is not yet implemented - could go
   // in gencal or here, if gencal scheme doesn't improve
-  bool open(const casacore::String& msName, const casacore::Vector<casacore::String>& rpfitsFiles,
-	          const casacore::Vector<casacore::String> & options, int opcor=2);
+  bool open(const std::string& msName, const casacore::Vector<std::string>& rpfitsFiles,
+	          const casacore::Vector<std::string> & options, int opcor=2);
 
  // Fill the measurement set
   bool fill();
  
   // Select a number of fields by name.
-  ATCAFiller & fields(const casacore::Vector<casacore::String> & fieldList);
+  ATCAFiller & fields(const casacore::Vector<std::string> & fieldList);
 
   // Select a range of frequencies, lowFreq=0 => everything below higFreq,
   //  highFreq=0 => everything above lowFreq.
@@ -137,7 +139,7 @@ private:
   void storeSysCal();
 
   // fill a single input file
-  bool fill1(const casacore::String & rpfitsname);
+  bool fill1(const std::string & rpfitsname);
 
   // casacore::List the file on cout
   void list();
@@ -158,11 +160,11 @@ private:
   void fillMeasureReferences();
   bool selected(int ifNum);
   void listScan(double & mjd, int scan, double ut);
-  bool checkCABB(const casacore::String & rpfitsname);
+  bool checkCABB(const std::string & rpfitsname);
   void rfiFlag(casacore::Matrix<bool> & flags);
   
 
-  casacore::String atcaPosToStation(casacore::Vector<double>& xyz);
+  std::string atcaPosToStation(casacore::Vector<double>& xyz);
   void flush();
   void unlock();
 
@@ -176,9 +178,9 @@ private:
   casacore::MSColumns *msc_p;
 
   // Filenames
-  casacore::Vector<casacore::String> rpfitsFiles_p;
+  casacore::Vector<std::string> rpfitsFiles_p;
   int opcor_p;
-  casacore::String currentFile_p;
+  std::string currentFile_p;
 
   // The following should be constant throughout the rpfits file
   int nAnt_p; 
@@ -234,7 +236,7 @@ private:
        colScanInfoCacal;
   casacore::ArrayColumn<int> colScanInfoFine, colScanInfoCoarse, colScanInfommAtt;
   casacore::ArrayColumn<float> colScanInfoSubreflector;
-  casacore::ScalarColumn<casacore::String> colScanInfoCorrConfig, colScanInfoScanType,
+  casacore::ScalarColumn<std::string> colScanInfoCorrConfig, colScanInfoScanType,
       colScanInfoCoordType,colScanInfoPointInfo;
   casacore::ScalarColumn<bool> colScanInfoLineMode;
   casacore::Table msScanInfo_p;
@@ -253,7 +255,7 @@ private:
   int errCount_p;
 
   // Selection parameters
-  casacore::Vector<casacore::String> fieldSelection_p;
+  casacore::Vector<std::string> fieldSelection_p;
   double lowFreq_p, highFreq_p;
   casacore::Vector<double> freqs_p;
   double windowWidth_p;
@@ -265,7 +267,7 @@ private:
   casacore::Vector<int> baselines_p, antennas_p;
 
   // Track sources
-  casacore::String sources_p;
+  std::string sources_p;
   int nsources_p;
   
   // Polarization order

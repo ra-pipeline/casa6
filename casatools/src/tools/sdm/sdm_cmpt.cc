@@ -5246,7 +5246,7 @@ namespace casac {
             } else {
                 oss << casacore::RODataManAccessor(*ms_p, "FLOAT_DATA", true).dataManagerSeqNr();
             }
-            bdf2AsdmStManIndexU.init(bdfNamesUncorrected_v, isBigEndian, ms_p->tableName() + "/table.f" + casacore::String(oss.str()));
+            bdf2AsdmStManIndexU.init(bdfNamesUncorrected_v, isBigEndian, ms_p->tableName() + "/table.f" + std::string(oss.str()));
         }
   
         if ( bdfNamesCorrected_v.size() and produceCorrected ) {
@@ -5257,7 +5257,7 @@ namespace casac {
             } else {
                 oss << casacore::RODataManAccessor(*ms_p, "FLOAT_DATA", true).dataManagerSeqNr();
             }
-            bdf2AsdmStManIndexC.init(bdfNamesCorrected_v, isBigEndian, ms_p->tableName() + "/table.f" + casacore::String(oss.str()));
+            bdf2AsdmStManIndexC.init(bdfNamesCorrected_v, isBigEndian, ms_p->tableName() + "/table.f" + std::string(oss.str()));
         } 
 
         // Initialize an UVW coordinates engine.

@@ -25,6 +25,7 @@
 //#
 //# $Id: ImageConvolver.tcc 20615 2009-06-09 02:16:01Z Malte.Marquarding $
 //   
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageConvolver.h>
 //
 #include <casacore/casa/aips.h>
@@ -188,7 +189,7 @@ void ImageConvolver<T>::makeMask(casacore::ImageInterface<T>& out, casacore::Log
     
 // Generate mask name 
       
-      casacore::String maskName = out.makeUniqueRegionName(casacore::String("mask"), 0);
+      std::string maskName = out.makeUniqueRegionName(std::string("mask"), 0);
     
 // Make the mask if it does not exist
       
@@ -221,8 +222,8 @@ void ImageConvolver<T>::checkCoordinates (casacore::LogIO& os, const casacore::C
 //
    const casacore::Vector<double>& incrI = cSysImage.increment();
    const casacore::Vector<double>& incrK = cSysKernel.increment();
-   const casacore::Vector<casacore::String>& unitI = cSysImage.worldAxisUnits();
-   const casacore::Vector<casacore::String>& unitK = cSysKernel.worldAxisUnits();
+   const casacore::Vector<std::string>& unitI = cSysImage.worldAxisUnits();
+   const casacore::Vector<std::string>& unitK = cSysKernel.worldAxisUnits();
 //
    for (unsigned int i=0; i<nWorldAxesK; i++) {
 

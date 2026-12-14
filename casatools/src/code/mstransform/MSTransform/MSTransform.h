@@ -27,6 +27,8 @@
 #ifndef MSTRANSFORM_H
 #define MSTRANSFORM_H
 
+#include <string>
+
 #include <iostream>
 #include <vector>
 
@@ -100,24 +102,24 @@ protected:
 	casacore::LogIO log_p;
 
 	// variables used to initialize the MSTransformManager
-	casacore::String msname_p;
-	casacore::String outputms_p;
+	std::string msname_p;
+	std::string outputms_p;
 
 
 	// members to parse to selectData
-	casacore::String spw_p;
-	casacore::String scan_p;
-	casacore::String field_p;
-	casacore::String antenna_p;
-	casacore::String timerange_p;
-	casacore::String correlation_p;
-	casacore::String intent_p;
-	casacore::String feed_p;
-	casacore::String array_p;
-	casacore::String uvrange_p;
-	casacore::String observation_p;
+	std::string spw_p;
+	std::string scan_p;
+	std::string field_p;
+	std::string antenna_p;
+	std::string timerange_p;
+	std::string correlation_p;
+	std::string intent_p;
+	std::string feed_p;
+	std::string array_p;
+	std::string uvrange_p;
+	std::string observation_p;
 	casacore::Record config_p;
-	casacore::String datacolumn_p;
+	std::string datacolumn_p;
 
 	// Tells if tool is already configured at least once
 	bool isconfigured_p;

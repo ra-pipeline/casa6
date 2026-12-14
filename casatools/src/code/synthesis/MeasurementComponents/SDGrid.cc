@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -208,7 +209,7 @@ using namespace sdgrid_perfs;
 #endif
 
 SDGrid::SDGrid(SkyJones& sj, int icachesize, int itilesize,
-	       String iconvType, int userSupport, bool useImagingWeight)
+	       std::string iconvType, int userSupport, bool useImagingWeight)
   : FTMachine(), sj_p(&sj), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -224,7 +225,7 @@ SDGrid::SDGrid(SkyJones& sj, int icachesize, int itilesize,
 }
 
 SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, int icachesize, int itilesize,
-	       String iconvType, int userSupport, float minweight, bool clipminmax, bool useImagingWeight)
+	       std::string iconvType, int userSupport, float minweight, bool clipminmax, bool useImagingWeight)
   : FTMachine(),  sj_p(&sj), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -241,7 +242,7 @@ SDGrid::SDGrid(MPosition& mLocation, SkyJones& sj, int icachesize, int itilesize
 }
 
 SDGrid::SDGrid(int icachesize, int itilesize,
-	       String iconvType, int userSupport, bool useImagingWeight)
+	       std::string iconvType, int userSupport, bool useImagingWeight)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -257,7 +258,7 @@ SDGrid::SDGrid(int icachesize, int itilesize,
 }
 
 SDGrid::SDGrid(MPosition &mLocation, int icachesize, int itilesize,
-	       String iconvType, int userSupport, float minweight, bool clipminmax, bool useImagingWeight)
+	       std::string iconvType, int userSupport, float minweight, bool clipminmax, bool useImagingWeight)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
     isTiled(false), wImage(0), arrayLattice(0),  wArrayLattice(0), lattice(0), wLattice(0), convType(iconvType),
@@ -275,7 +276,7 @@ SDGrid::SDGrid(MPosition &mLocation, int icachesize, int itilesize,
 }
 
 SDGrid::SDGrid(MPosition &mLocation, int icachesize, int itilesize,
-	       String iconvType, float truncate, float gwidth, float jwidth,
+	       std::string iconvType, float truncate, float gwidth, float jwidth,
 	       float minweight, bool clipminmax, bool useImagingWeight)
   : FTMachine(), sj_p(0), imageCache(0), wImageCache(0),
     cachesize(icachesize), tilesize(itilesize),
@@ -360,8 +361,8 @@ SDGrid& SDGrid::operator=(const SDGrid& other)
   return *this;
 };
 
-String SDGrid::name() const{
-    return String("SDGrid");
+std::string SDGrid::name() const{
+    return std::string("SDGrid");
 }
 
 void
@@ -397,7 +398,7 @@ extern "C" {
    void grdjinc1(double*, double*, int*, double*);
 }
 
-void SDGrid::dumpConvolutionFunction(const casacore::String &outfile,
+void SDGrid::dumpConvolutionFunction(const std::string &outfile,
         const casacore::Vector<float> &f) const {
 
     ofstream ofs(outfile.c_str());
@@ -1435,7 +1436,7 @@ void getParamsForFTMachineType(const ROVisibilityIterator& vi, FTMachine::Type i
     }
 }
 
-void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const String & refMsName, ROVisibilityIterator &vi) {
+void abortOnPolFrameChange(const StokesImageUtil::PolRep refPolRep, const std::string & refMsName, ROVisibilityIterator &vi) {
     auto vb = vi.getVisBuffer();
     const auto polRep = (vb->polFrame() == MSIter::Linear) ?
             StokesImageUtil::LINEAR : StokesImageUtil::CIRCULAR;
@@ -2289,8 +2290,8 @@ SDGrid::Cache::Cache(SDGrid &parent)
       outputPixel {sdgrid.rowPixel}
 {}
 
-const casacore::String& SDGrid::Cache::className() {
-    static casacore::String className_ = "SDGrid::Cache";
+const std::string& SDGrid::Cache::className() {
+    static std::string className_ = "SDGrid::Cache";
     return className_;
 }
 
@@ -2387,7 +2388,7 @@ SDGrid::Cache::clear()  {
     msCaches.clear();
 }
 
-SDGrid::Cache::MsCache::MsCache(const String& msPathIn, const String& msTableNameIn, rownr_t nRowsIn)
+SDGrid::Cache::MsCache::MsCache(const std::string& msPathIn, const std::string& msTableNameIn, rownr_t nRowsIn)
     : msPath {msPathIn},
       msTableName {msTableNameIn},
       nRows {nRowsIn}
@@ -2481,8 +2482,8 @@ SDGrid::CacheWriter::~CacheWriter()
     }
 }
 
-const String & SDGrid::toString(const ConvertFirst convertFirst) {
-    static const std::array<String,3> name {
+const std::string & SDGrid::toString(const ConvertFirst convertFirst) {
+    static const std::array<std::string,3> name {
         "NEVER",
         "ALWAYS",
         "AUTO"
@@ -2493,7 +2494,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
     case ConvertFirst::AUTO:
         return name[static_cast<size_t>(convertFirst)];
     default:
-        String errMsg {"Illegal ConvertFirst enum: "};
+        std::string errMsg {"Illegal ConvertFirst enum: "};
         errMsg += casacore::ValueToString(static_cast<int>(convertFirst));
         throw AipsError(
             errMsg,
@@ -2506,7 +2507,7 @@ const String & SDGrid::toString(const ConvertFirst convertFirst) {
     }
 }
 
-SDGrid::ConvertFirst SDGrid::fromString(const String & name) {
+SDGrid::ConvertFirst SDGrid::fromString(const std::string & name) {
     static const std::array<ConvertFirst,3> schemes {
         ConvertFirst::NEVER,
         ConvertFirst::ALWAYS,
@@ -2515,7 +2516,7 @@ SDGrid::ConvertFirst SDGrid::fromString(const String & name) {
     for ( const auto scheme : schemes ) {
         if (name == toString(scheme)) return scheme;
     }
-    String errMsg {"Illegal ConvertFirst name: "};
+    std::string errMsg {"Illegal ConvertFirst name: "};
     errMsg += name;
     throw AipsError(
         errMsg,
@@ -2527,7 +2528,7 @@ SDGrid::ConvertFirst SDGrid::fromString(const String & name) {
     return ConvertFirst::NEVER;
 }
 
- void SDGrid::setConvertFirst(const casacore::String &name) {
+ void SDGrid::setConvertFirst(const std::string &name) {
     processingScheme = fromString(name);
  }
 
@@ -2548,7 +2549,7 @@ bool SDGrid::mustConvertPointingColumn(
             return nSelectedDataRows > nPointings ? true : false;
         }
     default:
-        String errMsg {"Unexpected invalid state: "};
+        std::string errMsg {"Unexpected invalid state: "};
         errMsg += "ConvertFirst processingScheme=";
         errMsg += casacore::ValueToString(static_cast<int>(static_cast<int>(processingScheme)));
         errMsg += " ms=" + ms.tableName();

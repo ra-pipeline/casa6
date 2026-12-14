@@ -27,6 +27,8 @@
 #ifndef FLAGGING_DDMAPPER_H
 #define FLAGGING_DDMAPPER_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Vector.h> 
 #include <casacore/casa/Arrays/Cube.h> 
 #include <casacore/casa/Exceptions/Error.h>
@@ -118,7 +120,7 @@ class DDFunc : public DDMapper
 public:
   typedef float (*FuncSignature)(const casacore::Complex &);
   
-  DDFunc ( FuncSignature fsig,const casacore::String &corr );
+  DDFunc ( FuncSignature fsig,const std::string &corr );
   ~DDFunc() {};
   
   virtual bool  reset ( const casacore::Vector<int> &corr );
@@ -131,7 +133,7 @@ public:
 
 // Static function to map a function name into a function pointer
 // Functions currently recognized: ABS ARG NORM RE IM 
-  static FuncSignature getFunction( const casacore::String &name );
+  static FuncSignature getFunction( const std::string &name );
 
 // Static function to map string expression into a DDMapper
 // Possible syntax is:
@@ -140,7 +142,7 @@ public:
 //   DIFF <FUNC> <CC> <CC>
 //   <FUNC> SUM <CC> <CC>
 //   <FUNC> DIFF <CC> <CC>
-  static DDMapper * getMapper ( casacore::String &desc,const casacore::Vector<casacore::String> &expr,bool throw_excp=false );
+  static DDMapper * getMapper ( std::string &desc,const casacore::Vector<std::string> &expr,bool throw_excp=false );
   
 protected:
   int icorr;
@@ -155,7 +157,7 @@ protected:
 class DDSumFunc : public DDFunc
 {
 public:
-  DDSumFunc ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
+  DDSumFunc ( FuncSignature fsig,const std::string &corr1,const std::string &corr2 );
   virtual ~DDSumFunc() {};
   
   virtual bool  reset ( const casacore::Vector<int> &corr );
@@ -173,7 +175,7 @@ protected:
 class DDFuncSum : public DDSumFunc
 {
 public:
-  DDFuncSum ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
+  DDFuncSum ( FuncSignature fsig,const std::string &corr1,const std::string &corr2 );
   virtual ~DDFuncSum() {};
   
   virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
@@ -186,7 +188,7 @@ public:
 class DDFuncDiff : public DDSumFunc
 {
 public:
-  DDFuncDiff ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
+  DDFuncDiff ( FuncSignature fsig,const std::string &corr1,const std::string &corr2 );
   virtual ~DDFuncDiff() {};
   
   virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
@@ -199,14 +201,14 @@ public:
 class DDDiffFunc : public DDSumFunc
 {
 public:
-  DDDiffFunc ( FuncSignature fsig,const casacore::String &corr1,const casacore::String &corr2 );
+  DDDiffFunc ( FuncSignature fsig,const std::string &corr1,const std::string &corr2 );
   virtual ~DDDiffFunc() {};
   
   virtual float map   ( const casacore::Cube<casacore::Complex> &vis,unsigned int ich,unsigned int irow ) const;
 };
 
 // helper function to split an expression into elements
-casacore::Vector<casacore::String> splitExpression( const casacore::Vector<casacore::String> &expr0 );
+casacore::Vector<std::string> splitExpression( const casacore::Vector<std::string> &expr0 );
 
 
 } //# NAMESPACE CASA - END

@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalMainColumns.h>
 
 using namespace casacore;
@@ -145,7 +146,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -174,7 +175,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -203,7 +204,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -232,7 +233,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -261,7 +262,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -289,7 +290,7 @@ void ROCalMainColumns::attach (const CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -416,7 +417,7 @@ void CalMainColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -445,7 +446,7 @@ void CalMainColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -474,7 +475,7 @@ void CalMainColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -503,7 +504,7 @@ void CalMainColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -532,7 +533,7 @@ void CalMainColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {
@@ -560,7 +561,7 @@ void CalMainColumns::attach (CalTable& calTable,
 // Output to private data:
 //
   // Convert to column name
-  String colName = MSC::fieldName (colEnum);
+  std::string colName = MSC::fieldName (colEnum);
 
   // Check if an optional column
   if (optional) {

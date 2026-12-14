@@ -25,6 +25,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/images/Images/SubImage.h>
 
@@ -49,7 +50,7 @@ namespace casa {
     SpectralCoordinate
       spectralCoord=
       cs.spectralCoordinate(spectralIndex);
-    Vector<String> units(1); units = "Hz";
+    Vector<std::string> units(1); units = "Hz";
     spectralCoord.setWorldAxisUnits(units);	
     Vector<double> spectralWorld(1);
     Vector<double> spectralPixel(1);

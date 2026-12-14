@@ -27,6 +27,8 @@
 #ifndef PLOTSHAPE_H_
 #define PLOTSHAPE_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/PlotItem.h>
 
 #include <vector>
@@ -92,7 +94,7 @@ public:
         if(l != nullptr) setLine(*l);
         else          setLineShown(false);
     }
-    virtual void setLine(const casacore::String& color,
+    virtual void setLine(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0) {
         PlotLinePtr l = line();
         l->setColor(color);
@@ -108,7 +110,7 @@ public:
         if(f != nullptr) setAreaFill(*f);
         else          setAreaFilled(false);
     }
-    virtual void setAreaFill(const casacore::String& color,
+    virtual void setAreaFill(const std::string& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL) {
         PlotAreaFillPtr f = areaFill();
         f->setColor(color);

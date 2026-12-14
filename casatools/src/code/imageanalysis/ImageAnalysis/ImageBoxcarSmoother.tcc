@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageBoxcarSmoother.h>
 
 namespace casa {
@@ -5,8 +6,8 @@ namespace casa {
 template<class T> ImageBoxcarSmoother<T>::ImageBoxcarSmoother(
     const SPCIIT image,
     const casacore::Record *const region,
-    const casacore::String& mask,
-    const casacore::String& outname, bool overwrite
+    const std::string& mask,
+    const std::string& outname, bool overwrite
 ) : Image1DSmoother<T>(
         image, region, mask, outname, overwrite
     ), _width(2) {
@@ -31,7 +32,7 @@ template<class T> SPIIT ImageBoxcarSmoother<T>::_smooth(
     casacore::RO_MaskedLatticeIterator<T> inIter(image, inNav);
     casacore::IPosition sliceShape(image.ndim(), 1);
     sliceShape[axis] = shape[axis];
-    casacore::String empty;
+    std::string empty;
     casacore::Record emptyRecord;
     casacore::IPosition blc(image.ndim(), 0);
     auto trc = shape - 1;
@@ -66,7 +67,7 @@ template<class T> SPIIT ImageBoxcarSmoother<T>::_smooth(
     if (this->_getDecimate() && out->shape()[axis] > 1) {
         ImageDecimator<T> decimator(
             SPIIT(out->cloneII()), 0,
-            casacore::String(""), casacore::String(""), false
+            std::string(""), std::string(""), false
         );
         decimator.setFunction(this->_getDecimationFunction());
         decimator.setAxis(axis);

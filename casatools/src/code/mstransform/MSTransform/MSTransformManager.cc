@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# MSTransformManager.cc: This file contains the implementation of the MSTransformManager class.
 //#
@@ -49,7 +50,7 @@ namespace MSTransformations
 		return sigma > FLT_MIN ? 1.0 / std::pow (sigma,2) : 0.0;
 	}
 
-	Unit Hz(String("Hz"));
+	Unit Hz(std::string("Hz"));
 }
 
 /////////////////////////////////////////////
@@ -106,9 +107,9 @@ MSTransformManager::~MSTransformManager()
 void MSTransformManager::initialize()
 {
 	// MS specification parameters
-	inpMsName_p = String("");
-	outMsName_p = String("");
-	datacolumn_p = String("CORRECTED");
+	inpMsName_p = std::string("");
+	outMsName_p = std::string("");
+	datacolumn_p = std::string("CORRECTED");
 	makeVirtualModelColReal_p = false; // MODEL_DATA should always be made real via the datacol param.
 	makeVirtualCorrectedColReal_p = true; // TODO: CORRECTED_DATA should be made real on request
 	tileShape_p.resize(1,false);
@@ -119,18 +120,18 @@ void MSTransformManager::initialize()
 	tileShape_p(0) = 0;
 
 	// Data selection parameters
-	arraySelection_p = String("");
-	fieldSelection_p = String("");
-	scanSelection_p = String("");
-	timeSelection_p = String("");
-	spwSelection_p = String("");
-	baselineSelection_p = String("");
-	uvwSelection_p = String("");
-	polarizationSelection_p = String("");
-	scanIntentSelection_p = String("");
-	observationSelection_p = String("");
-	taqlSelection_p = String("");
-	feedSelection_p = String("");
+	arraySelection_p = std::string("");
+	fieldSelection_p = std::string("");
+	scanSelection_p = std::string("");
+	timeSelection_p = std::string("");
+	spwSelection_p = std::string("");
+	baselineSelection_p = std::string("");
+	uvwSelection_p = std::string("");
+	polarizationSelection_p = std::string("");
+	scanIntentSelection_p = std::string("");
+	observationSelection_p = std::string("");
+	taqlSelection_p = std::string("");
+	feedSelection_p = std::string("");
 
 	// Input-Output index maps
 	inputOutputObservationIndexMap_p.clear();
@@ -151,11 +152,11 @@ void MSTransformManager::initialize()
 	smoothCoeff_p(2) = 0.25;
 
 	// Frequency specification parameters
-	mode_p = String("channel"); 					// Options are: channel, frequency, velocity
-	start_p = String("0");
-	width_p = String("1");
+	mode_p = std::string("channel"); 					// Options are: channel, frequency, velocity
+	start_p = std::string("0");
+	width_p = std::string("1");
 	nChan_p = -1;									// -1 means use all the input channels
-	velocityType_p = String("radio");				// When mode is velocity options are: optical, radio
+	velocityType_p = std::string("radio");				// When mode is velocity options are: optical, radio
 
 	// Phase shifting parameters
 	// CAS-12706 To run phase shift via a TVI which has
@@ -169,7 +170,7 @@ void MSTransformManager::initialize()
 	scalarAverage_p = false;
 	timeAverage_p = false;
 	timeBin_p = 0.0;
-	timespan_p = String("");
+	timespan_p = std::string("");
 	timeAvgOptions_p = vi::AveragingOptions(vi::AveragingOptions::Nothing);
 	maxuvwdistance_p = 0;
 	// minbaselines_p = 0;
@@ -844,7 +845,7 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
         }
         else
         {
-        	String phaseCenter("");
+                std::string phaseCenter("");
     		configuration.get (exists, phaseCenter);
     		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
     				<< "Phase center is " << phaseCenter << LogIO::POST;
@@ -965,8 +966,8 @@ void MSTransformManager::parseFreqSpecParams(Record &configuration)
 
 		if ((mode_p == "frequency") or (mode_p == "velocity"))
 		{
-			start_p = String("");
-			width_p = String("");
+			start_p = std::string("");
+			width_p = std::string("");
 		}
 	}
 
@@ -1092,7 +1093,7 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 		exists = configuration.fieldNumber ("timebin");
 		if (exists >= 0)
 		{
-			String timebin;
+			std::string timebin;
 			configuration.get (exists, timebin);
 			timeBin_p=casaQuantity(timebin).get("s").getValue();
 
@@ -1116,7 +1117,7 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 
 			if (!casacore::StringContains(timespan_p, "scan") and !casacore::StringContains(timespan_p, "state") and !casacore::StringContains(timespan_p, "field"))
 			{
-				timespan_p = String("");
+				timespan_p = std::string("");
 			}
 			else
 			{
@@ -1131,14 +1132,14 @@ void MSTransformManager::parseTimeAvgParams(Record &configuration)
 			MeasurementSet tmpMs(inpMsName_p,Table::Old);
 			MSObservation observationTable = tmpMs.observation();
 			MSObservationColumns observationCols(observationTable);
-			String telescopeName = observationCols.telescopeName()(0);
+			std::string telescopeName = observationCols.telescopeName()(0);
 
 			if (casacore::StringContains(telescopeName, "ALMA"))
 			{
 			        logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 						<< "Operating with ALMA data, automatically adding state to timespan "<< endl
 						<< "In order to remove sub-scan boundaries which limit time average to 30s "<< LogIO::POST;
-				timespan_p += String(",state");
+				timespan_p += std::string(",state");
 			}
 		}
 
@@ -1282,7 +1283,7 @@ void MSTransformManager::setSpwAvg(Record &configuration)
 // -----------------------------------------------------------------------
 void MSTransformManager::parsePolAvgParams(Record &configuration)
 {
-  String key("polaverage");
+  std::string key("polaverage");
   bool exists = configuration.isDefined(key);
   if (exists) {
     polAverage_p = configuration.asBool(key);
@@ -1299,7 +1300,7 @@ void MSTransformManager::parsePolAvgParams(Record &configuration)
 }
 
 void MSTransformManager::parsePointingsInterpolationParams(casacore::Record &configuration){
-	String key("pointingsinterpolation");
+	std::string key("pointingsinterpolation");
 	bool exists = configuration.isDefined(key);
 	if (exists) {
 		pointingsInterpolation_p = configuration.asBool(key);
@@ -1307,7 +1308,7 @@ void MSTransformManager::parsePointingsInterpolationParams(casacore::Record &con
 }
 
 void MSTransformManager::parseAtmCorrectionParams(casacore::Record &configuration) {
-    String key("atmCor");
+    std::string key("atmCor");
     if (configuration.isDefined(key)) {
         doAtmCor_p = configuration.asBool(key);
         atmCorConfig_p = configuration;
@@ -1374,20 +1375,20 @@ void MSTransformManager::open()
 	}
 
 	// Set-up splitter object
-	const String dummyExpr = String("");
+	const std::string dummyExpr = std::string("");
 	logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__) << "Select data" << LogIO::POST;
-	dataHandler_p->setmsselect((const String)spwSelection_p,
-							(const String)fieldSelection_p,
-							(const String)baselineSelection_p,
-							(const String)scanSelection_p,
-							(const String)uvwSelection_p,
-							(const String)taqlSelection_p,
+	dataHandler_p->setmsselect((const std::string)spwSelection_p,
+							(const std::string)fieldSelection_p,
+							(const std::string)baselineSelection_p,
+							(const std::string)scanSelection_p,
+							(const std::string)uvwSelection_p,
+							(const std::string)taqlSelection_p,
 							chanSpec,
-							(const String)arraySelection_p,
-							(const String)polarizationSelection_p,
-							(const String)scanIntentSelection_p,
-							(const String)observationSelection_p,
-							(const String)feedSelection_p);
+							(const std::string)arraySelection_p,
+							(const std::string)polarizationSelection_p,
+							(const std::string)scanIntentSelection_p,
+							(const std::string)observationSelection_p,
+							(const std::string)feedSelection_p);
 
 	dataHandler_p->selectTime(timeBin_p,timeSelection_p);
 
@@ -2466,7 +2467,7 @@ void MSTransformManager::initRefFrameTransParams()
     observationTable = outputMs_p->observation();
   }
   MSObservationColumns observationCols(observationTable);
-  String observatoryName = observationCols.telescopeName()(0);
+  std::string observatoryName = observationCols.telescopeName()(0);
   MeasTable::Observatory(observatoryPosition_p,observatoryName);
 
   // jagonzal: This conversion is needed only for cosmetic reasons
@@ -2541,7 +2542,7 @@ casacore::MDirection MSTransformManager::determinePhaseCenter() {
       }
     }
   } else {
-    String phaseCenter = phaseCenterPar_p->toString(true);
+    std::string phaseCenter = phaseCenterPar_p->toString(true);
 
     // Determine phase center from the first row in the FIELD sub-table of the output
     // (selected) MS
@@ -3093,7 +3094,7 @@ void MSTransformManager::separateSpwSubtable()
                     if (spwTable.tableDesc().isColumn("SDM_WINDOW_FUNCTION") &&
                         spwTable.tableDesc().columnDescSet().isDefined("SDM_WINDOW_FUNCTION"))
                     {
-                        ScalarColumn<String> swfCol(spwTable, "SDM_WINDOW_FUNCTION");
+                        ScalarColumn<std::string> swfCol(spwTable, "SDM_WINDOW_FUNCTION");
                         swfCol.put(rowIndex, swfCol(0));
                     }
 
@@ -3107,7 +3108,7 @@ void MSTransformManager::separateSpwSubtable()
                     if (spwTable.tableDesc().isColumn("SDM_CORR_BIT") &&
                         spwTable.tableDesc().columnDescSet().isDefined("SDM_CORR_BIT"))
                     {
-                        ScalarColumn<String> corrBitCol(spwTable, "SDM_CORR_BIT");
+                        ScalarColumn<std::string> corrBitCol(spwTable, "SDM_CORR_BIT");
                         corrBitCol.put(rowIndex, corrBitCol(0));
                     }
 
@@ -3186,7 +3187,7 @@ void MSTransformManager::separateFeedSubtable()
 		    // Get original content from columns
 			Array<double> position = feedCols.position().getColumn();
 			Array<double> beamOffset = feedCols.beamOffset().getColumn();
-			Array<String> polarizationType = feedCols.polarizationType().getColumn();
+			Array<std::string> polarizationType = feedCols.polarizationType().getColumn();
 			Array<Complex> polResponse = feedCols.polResponse().getColumn();
 			Array<double> receptorAngle = feedCols.receptorAngle().getColumn();
 			Array<int> antennaId = feedCols.antennaId().getColumn();
@@ -3289,9 +3290,9 @@ void MSTransformManager::separateSourceSubtable()
 			Array<double> direction = sourceCols.direction().getColumn();
 			Array<double> properMotion = sourceCols.properMotion().getColumn();
 			Array<int> calibrationGroup = sourceCols.calibrationGroup().getColumn();
-			Array<String> code = sourceCols.code().getColumn();
+			Array<std::string> code = sourceCols.code().getColumn();
 			Array<double> interval = sourceCols.interval().getColumn();
-			Array<String> name = sourceCols.name().getColumn();
+			Array<std::string> name = sourceCols.name().getColumn();
 			Array<int> numLines = sourceCols.numLines().getColumn();
 			Array<int> sourceId = sourceCols.sourceId().getColumn();
 			Array<int> spectralWindowId = sourceCols.spectralWindowId().getColumn();
@@ -3304,7 +3305,7 @@ void MSTransformManager::separateSourceSubtable()
 				position = sourceCols.position().getColumn();
 			}
 
-			Array<String> transition;
+			Array<std::string> transition;
 			if (MSTransformDataHandler::columnOk(sourceCols.transition()))
 			{
 				transition = sourceCols.transition().getColumn();
@@ -3791,7 +3792,7 @@ void MSTransformManager::separateCalDeviceSubtable()
 			ScalarColumn<double> timeCol(subtable, "TIME");
 			ScalarColumn<double> intervalCol(subtable, "INTERVAL");
 			ScalarColumn<int> numCalLoadCol(subtable, "NUM_CAL_LOAD");
-			ArrayColumn<String> calLoadNamesCol(subtable, "CAL_LOAD_NAMES");
+			ArrayColumn<std::string> calLoadNamesCol(subtable, "CAL_LOAD_NAMES");
 			ScalarColumn<int> numReceptorCol(subtable, "NUM_RECEPTOR");
 			ArrayColumn<float> noiseCalCol(subtable, "NOISE_CAL");
 			ArrayColumn<float> calEffCol(subtable, "CAL_EFF");
@@ -3817,7 +3818,7 @@ void MSTransformManager::separateCalDeviceSubtable()
 			Array<int> numCalLoad;
 			if (MSTransformDataHandler::columnOk(numCalLoadCol))
 				numCalLoad = numCalLoadCol.getColumn();
-			Array<String> calLoadNames;
+			Array<std::string> calLoadNames;
 			if (MSTransformDataHandler::columnOk(calLoadNamesCol))
 				calLoadNames = calLoadNamesCol.getColumn();
 			Array<int> numReceptor;
@@ -4082,8 +4083,8 @@ void MSTransformManager::checkAndPreaverageChannelsIfNeeded(int spwId,
 					inputReferenceFrame_p,
 					referenceTime_p,
 					observatoryPosition_p,
-					String("channel"), -1,
-					String("0"), String("1"),
+					std::string("channel"), -1,
+					std::string("0"), std::string("1"),
 					restFrequency_p,
 					outputReferenceFramePar_p,
 					velocityType_p, false // verbose
@@ -4575,7 +4576,7 @@ void MSTransformManager::reindexFreqOffsetSubTable()
 // -----------------------------------------------------------------------
 // Method to re-index Spectral Window column in a generic sub-table (with feedId, antennaId and time columns)
 // -----------------------------------------------------------------------
-void MSTransformManager::reindexGenericTimeDependentSubTable(const String& subtabname)
+void MSTransformManager::reindexGenericTimeDependentSubTable(const std::string& subtabname)
 {
 	if (Table::isReadable(outputMs_p->tableName() + "/" + subtabname))
 	{
@@ -4627,7 +4628,7 @@ void MSTransformManager::reindexGenericTimeDependentSubTable(const String& subta
 		}
 		else
 		{
-			if (subtabname == casacore::String("FEED"))
+			if (subtabname == std::string("FEED"))
 			{
 		    	logger_p << LogIO::SEVERE << LogOrigin("MSTransformManager", __FUNCTION__)
 		    			<< subtabname << " sub-table found but has no valid content" << LogIO::POST;
@@ -4641,7 +4642,7 @@ void MSTransformManager::reindexGenericTimeDependentSubTable(const String& subta
 	}
 	else
 	{
-		if (subtabname == casacore::String("FEED"))
+		if (subtabname == std::string("FEED"))
 		{
 	    	logger_p << LogIO::SEVERE << LogOrigin("MSTransformManager", __FUNCTION__)
 	    			<< subtabname << " sub-table not found" << LogIO::POST;
@@ -4993,7 +4994,7 @@ void MSTransformManager::checkCorrelatorPreaveraging()
       auto nrows = spwColumns.nrow();
       auto effBWCol = spwColumns.effectiveBW();
       auto chanWidthCol = spwColumns.chanWidth();
-      ScalarColumn<String> windowFunctionCol(spwTable, "SDM_WINDOW_FUNCTION");
+      ScalarColumn<std::string> windowFunctionCol(spwTable, "SDM_WINDOW_FUNCTION");
       ScalarColumn<int> numBinCol(spwTable, "SDM_NUM_BIN");
       for (size_t spwIdx = 0; spwIdx < nrows; spwIdx++)
       {
@@ -5498,7 +5499,7 @@ void MSTransformManager::checkDataColumnsToFill()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformManager::colCheckInfo(const String& inputColName, const String& outputColName)
+void MSTransformManager::colCheckInfo(const std::string& inputColName, const std::string& outputColName)
 {
 	if (inputMs_p->tableDesc().isColumn(inputColName))
 	{

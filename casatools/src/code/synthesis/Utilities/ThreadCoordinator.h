@@ -63,10 +63,11 @@
 #ifndef SYNTHESIS_THREADCOORDINATOR_H
 #define SYNTHESIS_THREADCOORDINATOR_H
 
+#include <string>
+
 namespace casacore{
 
   class Mutex;
-class String;
 }
 
 namespace casa {
@@ -115,7 +116,7 @@ private:
   volatile bool workCompleted_p;
   volatile bool workToBeDone_p;
 
-  void logState (const casacore::String & tag) const;
+  void logState (const std::string & tag) const;
 
 };
 

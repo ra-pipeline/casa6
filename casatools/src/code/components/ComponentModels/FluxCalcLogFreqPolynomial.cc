@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <string>
 #include <components/ComponentModels/FluxCalcLogFreqPolynomial.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MFrequency.h>
@@ -86,7 +87,7 @@ bool FluxCalcLogFreqPolynomial::operator()(Flux<double>& value,
   return true;
 }
 
-bool FluxCalcLogFreqPolynomial::setSource(const String& sourceName, const MDirection& sourceDir)
+bool FluxCalcLogFreqPolynomial::setSource(const std::string& sourceName, const MDirection& sourceDir)
 {
   bool success = FluxCalcVQS::setSource(sourceName, sourceDir);
 
@@ -95,7 +96,7 @@ bool FluxCalcLogFreqPolynomial::setSource(const String& sourceName, const MDirec
   return success;
 }
 
-void FluxCalcLogFreqPolynomial::setFreqUnit(const String& freqUnit)
+void FluxCalcLogFreqPolynomial::setFreqUnit(const std::string& freqUnit)
 {
   freqUnit_p = freqUnit;
 }
@@ -168,7 +169,7 @@ bool FluxCalcLogFreqPolynomialSH :: operator()( Flux<double>& value,
 
   return true;
 }
-bool FluxCalcLogFreqPolynomialSH::setSource(const String& sourceName, const MDirection& sourceDir)
+bool FluxCalcLogFreqPolynomialSH::setSource(const std::string& sourceName, const MDirection& sourceDir)
 {
   bool success = FluxCalcVQS::setSource(sourceName, sourceDir);
 
@@ -177,7 +178,7 @@ bool FluxCalcLogFreqPolynomialSH::setSource(const String& sourceName, const MDir
   return success;
 }
 
-void FluxCalcLogFreqPolynomialSH::setFreqUnit(const String& freqUnit)
+void FluxCalcLogFreqPolynomialSH::setFreqUnit(const std::string& freqUnit)
 {
   freqUnit_p = freqUnit;
 }

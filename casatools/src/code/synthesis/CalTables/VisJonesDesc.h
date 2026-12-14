@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_VISJONESDESC_H
 #define CALIBRATION_VISJONESDESC_H
 
+#include <string>
+
 #include <synthesis/CalTables/CalTableDesc.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -78,7 +80,7 @@ class VisJonesDesc : public CalTableDesc
    virtual ~VisJonesDesc() {};
 
    // Construct from the Jones table type
-   VisJonesDesc (const casacore::String& type);
+   VisJonesDesc (const std::string& type);
 
 };
 

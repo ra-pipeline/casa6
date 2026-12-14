@@ -25,6 +25,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <casacore/casa/Utilities/Sort.h>
 #include <casacore/measures/Measures/MeasTable.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -72,7 +73,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Get the epoch mesasures of the first row
     MEpoch ep;
     timeCol.get(0, ep);
-    String observatory;
+    std::string observatory;
     MPosition obsPos;
     /////observatory position
     MSColumns msc(ms);
@@ -136,7 +137,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					 const double freqStart,
 					 const double freqEnd,
 					 const double freqStep,
-					 const String& ephemtab,
+					 const std::string& ephemtab,
 					 const int fieldId)
   {
     spw.resize();
@@ -163,7 +164,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Get the epoch mesasures of the first row
     MEpoch ep;
     timeCol.get(0, ep);
-    String observatory;
+    std::string observatory;
     MPosition obsPos;
     /////observatory position
     MSColumns msc(ms);
@@ -226,8 +227,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
  
   }
-  void MSUtil:: setupSourceObsVelSystem(const String& ephemTable, const MeasurementSet& ms,   const int& fieldid, MDoppler& toSource, MDoppler& toObs, MeasFrame& mFrame){
-    String ephemtab("");
+  void MSUtil:: setupSourceObsVelSystem(const std::string& ephemTable, const MeasurementSet& ms,   const int& fieldid, MDoppler& toSource, MDoppler& toObs, MeasFrame& mFrame){
+    std::string ephemtab("");
     const MSColumns mscol(ms);
     if(Table::isReadable(ephemTable)){
       ephemtab=ephemTable;
@@ -421,7 +422,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //Get the epoch mesasures of the first row
     MEpoch ep;
     timeCol.get(0, ep);
-    String observatory;
+    std::string observatory;
     MPosition obsPos;
     /////observatory position
     MSColumns msc(ms);
@@ -556,7 +557,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MFrequency::Types obsMFreqType= (MFrequency::Types) (spwCol.measFreqRef()(0));
     MEpoch ep;
     timeCol.get(0, ep);
-    String observatory;
+    std::string observatory;
     MPosition obsPos;
     /////observatory position
     MSColumns msc(ms);
@@ -626,7 +627,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					    double& freqEnd, Quantity& sysvel, const MEpoch& refEp, const Vector<int>& spw, const Vector<int>& start,
 				  const Vector<int>& nchan,
 				  const MeasurementSet& ms, 
-				  const String& ephemPath,   const MDirection& trackDir, 
+				  const std::string& ephemPath,   const MDirection& trackDir,
 				  const bool fromEdge){
 
     casacore::MDirection::Types planetType=MDirection::castType(trackDir.getRef().getType());
@@ -723,7 +724,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     MSDataDescIndex mddin(ms.dataDescription());
     MEpoch ep;
     timeCol.get(0, ep);
-    String observatory;
+    std::string observatory;
     MPosition obsPos;
     /////observatory position
     MSColumns msc(ms);
@@ -857,9 +858,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   }
 
-  Vector<String> MSUtil::getSpectralFrames(Vector<MFrequency::Types>& types, const MeasurementSet& ms)
+  Vector<std::string> MSUtil::getSpectralFrames(Vector<MFrequency::Types>& types, const MeasurementSet& ms)
   {
-	  Vector<String> retval;
+	  Vector<std::string> retval;
 	  Vector<int> typesAsInt=MSSpWindowColumns(ms.spectralWindow()).measFreqRef().getColumn();
 	  if(ms.nrow()==Table(ms.getPartNames()).nrow()){
 		  types.resize(typesAsInt.nelements());

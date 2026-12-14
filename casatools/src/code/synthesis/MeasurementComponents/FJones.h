@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_FJONES_H
 #define SYNTHESIS_FJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -44,7 +46,7 @@ public:
 
   // Constructor
   FJones(VisSet& vs);
-  FJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  FJones(std::string msname,int MSnAnt,int MSnSpw);
   FJones(const MSMetaInfoForCal& msmc);
 
   virtual ~FJones();
@@ -53,8 +55,8 @@ public:
   virtual Type type() { return VisCal::F; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "F Jones"; };
-  virtual casacore::String longTypeName() { return "F Jones (Ionosphere)"; };
+  virtual std::string typeName()     { return "F Jones"; };
+  virtual std::string longTypeName() { return "F Jones (Ionosphere)"; };
 
   // Report current Jones type (circ=diag, lin=general)
   Jones::JonesType jonesType() { return pjonestype_; };
@@ -71,7 +73,7 @@ public:
   using SolvableVisJones::setApply;
 
   // Report apply-related info
-  casacore::String applyinfo();
+  std::string applyinfo();
 
   // Local specializations for TEC generation
   virtual void setSpecify(const casacore::Record& specify);
@@ -101,7 +103,7 @@ protected:
 private:
 
   // TEC specify/retrieval mode
-  casacore::String tectype_;
+  std::string tectype_;
 
   // Field calculation components
   casacore::MeasFrame mframe_;
@@ -111,7 +113,7 @@ private:
   casacore::Quantity ionhgt_;
 
   // TEC image filename
-  casacore::String tecimname_;
+  std::string tecimname_;
 
   // zenith angle per antenna
   casacore::Vector<double> za_;

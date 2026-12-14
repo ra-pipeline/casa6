@@ -17,6 +17,8 @@
 #ifndef ANNOTATIONS_ANNCIRCLE_H
 #define ANNOTATIONS_ANNCIRCLE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnRegion.h>
 
@@ -55,13 +57,13 @@ public:
 		const casacore::Quantity& xcenter,
 		const casacore::Quantity& ycneter,
 		const casacore::Quantity& radius,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,

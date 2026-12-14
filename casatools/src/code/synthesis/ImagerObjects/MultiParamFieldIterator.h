@@ -27,6 +27,8 @@
 #ifndef MULTI_PARAM_FIELD_ITERATOR_H_
 #define MULTI_PARAM_FIELD_ITERATOR_H_
 
+#include <string>
+
 #include <synthesis/ImagerObjects/ParamFieldIterator.h>
 #include <casacore/casa/Containers/Record.h>
 #include <iterator>
@@ -37,7 +39,7 @@ namespace casa {
 template<size_t N>
 class MultiParamFieldIterator {
 	std::array<casacore::Record *,N> records;
-	casacore::String prefix;
+	std::string prefix;
 	unsigned int field_index;
 
 public:
@@ -49,13 +51,13 @@ public:
 
 	MultiParamFieldIterator()
 		: records(std::array<casacore::Record *,N> {})
-		, prefix(casacore::String(""))
+		, prefix(std::string(""))
 		, field_index(0) {};
 
 	MultiParamFieldIterator(
 		std::array<casacore::Record *,N> &recs, const string prefix = "")
 		: records(recs)
-		, prefix(casacore::String(prefix))
+		, prefix(std::string(prefix))
 		, field_index(0) {};
 
 	MultiParamFieldIterator(const MultiParamFieldIterator &fit)
@@ -86,7 +88,7 @@ public:
 
 	std::array<casacore::Record *,N> operator*() {
 		std::array<casacore::Record *,N> result;
-		casacore::String field_name = prefix + casacore::String(casacore::ValueToString(field_index));
+		std::string field_name = prefix + std::string(casacore::ValueToString(field_index));
 		for (size_t i = 0; i < N; ++i)
 			result[i] = &records[i]->rwSubRecord(field_name);
 		return result;

@@ -19,6 +19,7 @@
 //#  Foundation, Inc., 59 Temple Place, Suite 330, Boston,
 //#  MA 02111-1307  USA
 
+#include <string>
 #include <cstdint>
 #include <mstransform/MSTransform/StatWt.h>
 
@@ -54,7 +55,7 @@ StatWt::StatWt(
 
 StatWt::~StatWt() {}
 
-void StatWt::setOutputMS(const casacore::String& outname) {
+void StatWt::setOutputMS(const std::string& outname) {
     _outname = outname;
 }
 
@@ -67,7 +68,7 @@ void StatWt::setTimeBinWidth(double binWidth) {
     _timeBinWidth = binWidth;
 }
 
-void StatWt::setCombine(const String& combine) {
+void StatWt::setCombine(const std::string& combine) {
     _combine = downcase(combine);
 }
 

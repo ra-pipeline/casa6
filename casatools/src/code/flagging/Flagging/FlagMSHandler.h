@@ -71,11 +71,11 @@ public:
 	bool flushFlags();
 
 	// Provide table name (for flag version)
-	casacore::String getTableName();
+	std::string getTableName();
 
 	// Check if a given column is available in the MS
 	// (typically for checking existence of CORRECTED_DATA
-	bool checkIfColumnExists(casacore::String column);
+	bool checkIfColumnExists(std::string column);
 
 	// Whether the per-chunk progress log line should be produced
 	bool checkDoChunkLine(double progress);

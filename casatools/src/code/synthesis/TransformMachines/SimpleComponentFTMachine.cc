@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/TransformMachines/SimpleComponentFTMachine.h>
 #include <casacore/scimath/Mathematics/RigidVector.h>
 #include <components/ComponentModels/ComponentShape.h>
@@ -127,7 +128,7 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, SkyComponent& component,
   nRowp(npart-1) += nRow%npart;
   int sumrow=0;
   Record lala;
-  String err;
+  std::string err;
   component.toRecord(err, lala);
   for (unsigned int k=0; k < npart; ++k){
     dVisp[k].resize(4, nChan, nRowp(k));
@@ -309,7 +310,7 @@ void SimpleComponentFTMachine::get(VisBuffer& vb, const ComponentList& compList,
 
   //UNUSED: Int sumrow=0;
   Record lala;
-  String err;
+  std::string err;
   compList.toRecord(err, lala);
   for (unsigned int k=0; k < npart; ++k){
     compp[k].fromRecord(err, lala);

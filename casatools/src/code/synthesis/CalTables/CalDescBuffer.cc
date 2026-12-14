@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalDescBuffer.h>
 
 using namespace casacore;
@@ -358,7 +359,7 @@ Array<int>& CalDescBuffer::chanRange()
 
 //----------------------------------------------------------------------------
 
-Matrix<String>& CalDescBuffer::polznType()
+Matrix<std::string>& CalDescBuffer::polznType()
 {
 // POLARIZATION_TYPE data field accessor
 // Input from private data:
@@ -377,7 +378,7 @@ Matrix<String>& CalDescBuffer::polznType()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalDescBuffer::jonesType()
+Vector<std::string>& CalDescBuffer::jonesType()
 {
 // JONES_TYPE data field accessor
 // Input from private data:
@@ -396,7 +397,7 @@ Vector<String>& CalDescBuffer::jonesType()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalDescBuffer::msName()
+Vector<std::string>& CalDescBuffer::msName()
 {
 // MS_NAME data field accessor
 // Input from private data:

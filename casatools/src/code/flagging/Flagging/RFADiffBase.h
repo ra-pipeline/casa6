@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFADIFFBASE_H
 #define FLAGGING_RFADIFFBASE_H
 
+#include <string>
+
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFDataMapper.h> 
 #include <flagging/Flagging/RFFloatLattice.h>
@@ -92,7 +94,7 @@ public:
   virtual IterMode endData  ();
   virtual IterMode endDry   ();
 
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
 protected:
@@ -162,7 +164,7 @@ public:
 
   virtual IterMode iterTime (unsigned int it);
   
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   
 // returns a casacore::Record of all available parameters and their default values
   static const casacore::RecordInterface & getDefaults ();

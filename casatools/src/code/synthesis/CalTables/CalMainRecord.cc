@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalMainRecord.h>
 #include <msvis/MSVis/MSCalEnums.h>
 #include <casacore/casa/Arrays.h>
@@ -323,7 +324,7 @@ void CalMainRecord::defineFreqGrp (const int& freqGrp)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineFreqGrpName (const String& freqGrpName)
+void CalMainRecord::defineFreqGrpName (const std::string& freqGrpName)
 {
 // Define the FREQ_GROUP_NAME field value
 // Input:
@@ -338,7 +339,7 @@ void CalMainRecord::defineFreqGrpName (const String& freqGrpName)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineFieldName (const String& fieldName)
+void CalMainRecord::defineFieldName (const std::string& fieldName)
 {
 // Define the FIELD_NAME field value
 // Input:
@@ -353,7 +354,7 @@ void CalMainRecord::defineFieldName (const String& fieldName)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineFieldCode (const String& fieldCode)
+void CalMainRecord::defineFieldCode (const std::string& fieldCode)
 {
 // Define the FIELD_CODE field value
 // Input:
@@ -368,7 +369,7 @@ void CalMainRecord::defineFieldCode (const String& fieldCode)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineSourceName (const String& sourceName)
+void CalMainRecord::defineSourceName (const std::string& sourceName)
 {
 // Define the SOURCE_NAME field value
 // Input:
@@ -383,7 +384,7 @@ void CalMainRecord::defineSourceName (const String& sourceName)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::defineSourceCode (const String& sourceCode)
+void CalMainRecord::defineSourceCode (const std::string& sourceCode)
 {
 // Define the SOURCE_CODE field value
 // Input:
@@ -758,7 +759,7 @@ void CalMainRecord::getFreqGrp (int& freqGrp)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getFreqGrpName (String& freqGrpName)
+void CalMainRecord::getFreqGrpName (std::string& freqGrpName)
 {
 // Get the FREQ_GROUP_NAME field value
 // Output:
@@ -771,7 +772,7 @@ void CalMainRecord::getFreqGrpName (String& freqGrpName)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getFieldName (String& fieldName)
+void CalMainRecord::getFieldName (std::string& fieldName)
 {
 // Get the FIELD_NAME field value
 // Output:
@@ -784,7 +785,7 @@ void CalMainRecord::getFieldName (String& fieldName)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getFieldCode (String& fieldCode)
+void CalMainRecord::getFieldCode (std::string& fieldCode)
 {
 // Get the FIELD_CODE field value
 // Output:
@@ -797,7 +798,7 @@ void CalMainRecord::getFieldCode (String& fieldCode)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getSourceName (String& sourceName)
+void CalMainRecord::getSourceName (std::string& sourceName)
 {
 // Get the SOURCE_NAME field value
 // Output:
@@ -810,7 +811,7 @@ void CalMainRecord::getSourceName (String& sourceName)
 
 //----------------------------------------------------------------------------
 
-void CalMainRecord::getSourceCode (String& sourceCode)
+void CalMainRecord::getSourceCode (std::string& sourceCode)
 {
 // Get the SOURCE_CODE field value
 // Output:

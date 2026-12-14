@@ -27,6 +27,8 @@
 #ifndef PLOTOPTIONS_H_
 #define PLOTOPTIONS_H_
 
+#include <string>
+
 #include <utility>
 #include <cctype>
 #include <vector>
@@ -134,17 +136,17 @@ public:
     // ABSTRACT METHODS //
     
     // Returns this color's value in a hexadecimal form, i.e. "000000".
-    virtual casacore::String asHexadecimal() const = 0;
+    virtual std::string asHexadecimal() const = 0;
     
     // Returns this color's value as a human-readable name if applicable, or an
     // empty casacore::String if inapplicable.
-    virtual casacore::String asName() const = 0;
+    virtual std::string asName() const = 0;
     
     // If the given casacore::String is a hexadecimal value, sets the color to it.
     // Otherwise tries to set the color as a name.  If the given name is
     // invalid, the behavior is undefined but should probably default to a
     // sensible value.
-    virtual void setAsHexadecimalOrName(const casacore::String& str) = 0;
+    virtual void setAsHexadecimalOrName(const std::string& str) = 0;
     
     // Returns this color's alpha as a value between 0 (transparent) and 1
     // (opaque).
@@ -158,10 +160,10 @@ public:
     // CONVENIENCE METHODS //
     
     // Sets this color's value as a hexadecimal value.
-    virtual void setAsHexadecimal(const casacore::String& hex);
+    virtual void setAsHexadecimal(const std::string& hex);
     
     // Set's this color's value to the given named color.
-    virtual void setAsName(const casacore::String& name);
+    virtual void setAsName(const std::string& name);
     
     
     // RECORD METHODS //
@@ -188,8 +190,8 @@ public:
 protected:
     // casacore::Record key names.
     // <group>
-    static const casacore::String REC_HEXADECIMAL; // String
-    static const casacore::String REC_ALPHA;       // double
+    static const std::string REC_HEXADECIMAL; // String
+    static const std::string REC_ALPHA;       // double
     // </group>
 };
 typedef std::shared_ptr<PlotColor> PlotColorPtr;
@@ -223,10 +225,10 @@ public:
     virtual void setPixelSize(int size) = 0;
     
     // Returns the font family.
-    virtual casacore::String fontFamily() const = 0;
+    virtual std::string fontFamily() const = 0;
     
     // Sets the font family to the given.
-    virtual void setFontFamily(const casacore::String& font) = 0;
+    virtual void setFontFamily(const std::string& font) = 0;
     
     // Returns a copy of the color for this font.
     virtual PlotColorPtr color() const = 0;
@@ -251,7 +253,7 @@ public:
     // Convenience methods for setting color.
     // <group>
     virtual void setColor(const PlotColorPtr c);
-    virtual void setColor(const casacore::String& col);
+    virtual void setColor(const std::string& col);
     // </group>
     
     
@@ -279,13 +281,13 @@ public:
 protected:
     // casacore::Record key names.
     // <group>
-    static const casacore::String REC_POINTSIZE; // double
-    static const casacore::String REC_PIXELSIZE; // int
-    static const casacore::String REC_FAMILY;    // String
-    static const casacore::String REC_COLOR;     // Record
-    static const casacore::String REC_ITALICS;   // bool
-    static const casacore::String REC_BOLD;      // bool
-    static const casacore::String REC_UNDERLINE; // bool
+    static const std::string REC_POINTSIZE; // double
+    static const std::string REC_PIXELSIZE; // int
+    static const std::string REC_FAMILY;    // String
+    static const std::string REC_COLOR;     // Record
+    static const std::string REC_ITALICS;   // bool
+    static const std::string REC_BOLD;      // bool
+    static const std::string REC_UNDERLINE; // bool
     // </group>
 };
 typedef std::shared_ptr<PlotFont> PlotFontPtr;
@@ -321,14 +323,14 @@ public:
     
     // Sets the pattern for this area fill to the given.
     virtual void setPattern(Pattern pattern) = 0;
-    virtual void setPattern( const casacore::String& descriptor );
+    virtual void setPattern( const std::string& descriptor );
     
     // CONVENIENCE METHODS //
     
     // Convenience methods for setting color.
     // <group>
     virtual void setColor(const PlotColorPtr c);
-    virtual void setColor(const casacore::String& co);
+    virtual void setColor(const std::string& co);
     // </group>
     
     
@@ -357,8 +359,8 @@ public:
 protected:
     // casacore::Record key names.
     // <group>
-    static const casacore::String REC_COLOR;   // Record
-    static const casacore::String REC_PATTERN; // int
+    static const std::string REC_COLOR;   // Record
+    static const std::string REC_PATTERN; // int
     // </group>
 };
 typedef std::shared_ptr<PlotAreaFill> PlotAreaFillPtr;
@@ -410,7 +412,7 @@ public:
     // Convenience methods for setting color.
     // <group>
     virtual void setColor(const PlotColorPtr c);
-    virtual void setColor(const casacore::String& col);
+    virtual void setColor(const std::string& col);
     // </group>
     
     
@@ -438,9 +440,9 @@ public:
 protected:
     // casacore::Record key names.
     // <group>
-    static const casacore::String REC_WIDTH; // double
-    static const casacore::String REC_STYLE; // int
-    static const casacore::String REC_COLOR; // Record
+    static const std::string REC_WIDTH; // double
+    static const std::string REC_STYLE; // int
+    static const std::string REC_COLOR; // Record
     // </group>
 };
 typedef std::shared_ptr<PlotLine> PlotLinePtr;
@@ -506,7 +508,7 @@ public:
     
     // Sets the symbol style to the given.
     virtual void setSymbol(Symbol symbol) = 0;
-    virtual void setSymbol( const casacore::String& descriptor );
+    virtual void setSymbol( const std::string& descriptor );
     
     // Sets the symbol character to the given.  Implies setSymbol(CHARACTER).
     virtual void setSymbol(char c) = 0;
@@ -543,7 +545,7 @@ public:
     // Convenience methods for setting the line.
     // <group>
     virtual void setLine(const PlotLinePtr l);
-    virtual void setLine(const casacore::String& color,
+    virtual void setLine(const std::string& color,
                          PlotLine::Style style = PlotLine::SOLID,
                          double width = 1.0);
     // </group>
@@ -551,7 +553,7 @@ public:
     // Convenience methods for setting area fill.
     // <group>
     virtual void setAreaFill(const PlotAreaFillPtr a);
-    virtual void setAreaFill(const casacore::String& color,
+    virtual void setAreaFill(const std::string& color,
                  PlotAreaFill::Pattern pattern = PlotAreaFill::FILL);
     // </group>
     
@@ -559,8 +561,8 @@ public:
     // <group>
     virtual void setColor(const PlotColor& color);
     virtual void setColor(const PlotColorPtr color);
-    virtual void setColor(const casacore::String& color);
-    casacore::String getColor() const;
+    virtual void setColor(const std::string& color);
+    std::string getColor() const;
     // </group>
     
     
@@ -587,19 +589,19 @@ public:
 protected:
     // casacore::Record key names.
     // <group>
-    static const casacore::String REC_WIDTH;         // double
-    static const casacore::String REC_HEIGHT;        // double
-    static const casacore::String REC_HEIGHTISPIXEL; // bool
-    static const casacore::String REC_SYMBOL;        // int
-    static const casacore::String REC_UCHAR;         // int (no ushort in Records)
-    static const casacore::String REC_LINE;          // Record
-    static const casacore::String REC_AREAFILL;      // Record
-    static const casacore::String REC_COLOR;			//String
+    static const std::string REC_WIDTH;         // double
+    static const std::string REC_HEIGHT;        // double
+    static const std::string REC_HEIGHTISPIXEL; // bool
+    static const std::string REC_SYMBOL;        // int
+    static const std::string REC_UCHAR;         // int (no ushort in Records)
+    static const std::string REC_LINE;          // Record
+    static const std::string REC_AREAFILL;      // Record
+    static const std::string REC_COLOR;			//String
     // </group>
 
 private:
-    const casacore::String DEFAULT_COLOR;
-    casacore::String currentColor;
+    const std::string DEFAULT_COLOR;
+    std::string currentColor;
 };
 typedef std::shared_ptr<PlotSymbol> PlotSymbolPtr;
 
@@ -832,26 +834,26 @@ public:
     
     // Converts to/from a Type and its casacore::String representation.
     // <group>
-    static casacore::String exportFormat(Type t);
-    static Type exportFormat(casacore::String t, bool* ok = NULL);
+    static std::string exportFormat(Type t);
+    static Type exportFormat(std::string t, bool* ok = NULL);
     // </group>
     
     // Gives/converts the standard extension for export types.
     // <group>
-    static casacore::String extensionFor(Type t);   
-    static Type typeForExtension(casacore::String file, bool* ok = NULL);
+    static std::string extensionFor(Type t);
+    static Type typeForExtension(std::string file, bool* ok = NULL);
     // </group>
     
     // Returns all supported export formats.
     // <group>
     static std::vector<Type> supportedFormats();  
-    static std::vector<casacore::String> supportedFormatStrings();
+    static std::vector<std::string> supportedFormatStrings();
     // </group>
     
     // Returns all supported image formats.
     // <group>
     static std::vector<Type> supportedImageFormats();
-    static std::vector<casacore::String> supportedImageFormatStrings();
+    static std::vector<std::string> supportedImageFormatStrings();
     // </group>
     
     
@@ -861,7 +863,7 @@ public:
     // is SCREEN; default dpi is -1 (unspecified); default width and height
     // are -1 (unspecified).  Unspecified values are left up to the plotting
     // implementation.
-    PlotExportFormat(Type t, const casacore::String& file);
+    PlotExportFormat(Type t, const std::string& file);
     
     // Destructor.
     ~PlotExportFormat();
@@ -870,7 +872,7 @@ public:
     // <group>
     Type type;             // export type
 	bool verbose;          // verbose text export
-    casacore::String location;       // export location
+    std::string location;       // export location
     Resolution resolution; // export resolution
     int dpi;               // export dpi (if applicable)
     int width;             // export width (if applicable)

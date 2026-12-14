@@ -26,6 +26,7 @@
 //# $Id$
 
 
+#include <string>
 #include <cstdint>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/MVTime.h>
@@ -144,7 +145,7 @@ WProjectFT::WProjectFT(const RecordInterface& stateRec)
   : FTMachine(),machineName_p("WProjectFT"), timemass_p(0.0), timegrid_p(0.0), timedegrid_p(0.0)
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create WProjectFT: " + error));
   };
@@ -1670,8 +1671,8 @@ void WProjectFT::getWeightImage(ImageInterface<float>& weightImage,
   }
 }
 
-bool WProjectFT::toRecord(String& error,
-			  RecordInterface& outRec, bool withImage, const String diskimage)
+bool WProjectFT::toRecord(std::string& error,
+			  RecordInterface& outRec, bool withImage, const std::string diskimage)
 {  
 
   /*
@@ -1726,7 +1727,7 @@ bool WProjectFT::toRecord(String& error,
   return retval;
 }
 
-bool WProjectFT::fromRecord(String& error,
+bool WProjectFT::fromRecord(std::string& error,
 			    const RecordInterface& inRec)
 {
   if(!FTMachine::fromRecord(error, inRec))
@@ -1855,7 +1856,7 @@ void WProjectFT::makeImage(FTMachine::Type type,
 }
 
 
-String WProjectFT::name() const {
+std::string WProjectFT::name() const {
 
   return machineName_p;
 

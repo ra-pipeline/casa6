@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_POINTSHAPE_H
 #define COMPONENTS_POINTSHAPE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -40,7 +42,6 @@ namespace casacore{
 class MVAngle;
 class MDirection;
 class RecordInterface;
-class String;
 
 }
 
@@ -249,15 +250,15 @@ public:
   // the synopsis above.  They return false if the supplied casacore::Record is malformed
   // and append an error message to the supplied casacore::String giving the reason.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const casacore::RecordInterface& record);
-  virtual bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  virtual bool toRecord(std::string& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the component to the specified units. As a point
   // component has no parameters this function does nothing and always returns
   // true.
-  virtual bool convertUnit(casacore::String&, const casacore::RecordInterface&);
+  virtual bool convertUnit(std::string&, const casacore::RecordInterface&);
 
 
 
@@ -268,7 +269,7 @@ public:
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const; 
 
-  virtual casacore::String sizeToString() const;
+  virtual std::string sizeToString() const;
 
 private:
 

@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMaskedPixelReplacer.h>
 
 #include <imageanalysis/ImageAnalysis/SubImageFactory.h>
@@ -32,13 +33,13 @@
 namespace casa {
 
 template <class T>
-const casacore::String ImageMaskedPixelReplacer<T>::_class = "ImageMaskedPixelReplacer";
+const std::string ImageMaskedPixelReplacer<T>::_class = "ImageMaskedPixelReplacer";
 
 template <class T>
 ImageMaskedPixelReplacer<T>::ImageMaskedPixelReplacer(
 	const SPIIT image,
 	const casacore::Record *const &region,
-	const casacore::String& mask
+	const std::string& mask
 ) : ImageTask<T>(
 		image, "", region, "", "", "", mask, "", false
 	),
@@ -48,7 +49,7 @@ ImageMaskedPixelReplacer<T>::ImageMaskedPixelReplacer(
 
 template <class T>
 void ImageMaskedPixelReplacer<T>::replace(
-	const casacore::String& expr, bool updateMask, bool verbose
+	const std::string& expr, bool updateMask, bool verbose
 ) {
 	casacore::LogOrigin lor(_class, __func__);
 	*this->_getLog() << lor;
@@ -125,7 +126,7 @@ template <class T>void ImageMaskedPixelReplacer<T>::_makeRegionBlock(
 }
 
 template <class T>
-String ImageMaskedPixelReplacer<T>::getClass() const {
+std::string ImageMaskedPixelReplacer<T>::getClass() const {
 	return _class;
 }
 

@@ -25,6 +25,7 @@
 //#
 //# $Id: SpectralElement.cc 21024 2011-03-01 11:46:18Z gervandiepen $
 
+#include <string>
 #include <components/SpectralComponents/SpectralElement.h>
 
 #include <casacore/casa/BasicSL/Constants.h>
@@ -99,17 +100,17 @@ bool SpectralElement::operator==(
 	);
 }
 
-const String* SpectralElement::allTypes(
+const std::string* SpectralElement::allTypes(
 	int &nall, const SpectralElement::Types *&typ
 ) {
-	static const String tname[SpectralElement::N_Types] = {
-		String("GAUSSIAN"),
-		String("POLYNOMIAL"),
-		String("COMPILED"),
-		String("GAUSSIAN MULTIPLET"),
-		String("LORENTZIAN"),
-		String("POWER LOGARITHMIC POLYNOMIAL"),
-		String("LOGARITHMIC TRANSFORMED POLYNOMIAL")
+	static const std::string tname[SpectralElement::N_Types] = {
+		std::string("GAUSSIAN"),
+		std::string("POLYNOMIAL"),
+		std::string("COMPILED"),
+		std::string("GAUSSIAN MULTIPLET"),
+		std::string("LORENTZIAN"),
+		std::string("POWER LOGARITHMIC POLYNOMIAL"),
+		std::string("LOGARITHMIC TRANSFORMED POLYNOMIAL")
 
 	};
 
@@ -140,19 +141,19 @@ void SpectralElement::_setType(const SpectralElement::Types type) {
 	_type = type;
 }
 
-const String &SpectralElement::fromType(SpectralElement::Types tp) {
+const std::string &SpectralElement::fromType(SpectralElement::Types tp) {
 	int nall;
 	const SpectralElement::Types *typ;
-	const String *const tname = SpectralElement::allTypes(nall, typ);
+	const std::string *const tname = SpectralElement::allTypes(nall, typ);
 	return tname[tp];
 }
 
 bool SpectralElement::toType(
-	SpectralElement::Types &tp, const String &typname
+	SpectralElement::Types &tp, const std::string &typname
 ) {
 	int nall;
 	const SpectralElement::Types *typ;
-	const String *const tname = SpectralElement::allTypes(nall, typ);
+	const std::string *const tname = SpectralElement::allTypes(nall, typ);
 
 	// Make sure a value returned
 	tp = typ[0];

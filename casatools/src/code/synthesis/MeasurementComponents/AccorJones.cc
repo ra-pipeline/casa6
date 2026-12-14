@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/AccorJones.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -57,7 +58,7 @@ AccorJones::AccorJones(VisSet& vs) :
   if (prtlev()>2) cout << "Accor::Accor(vs)" << endl;
 }
 
-AccorJones::AccorJones(String msname,int MSnAnt,int MSnSpw) :
+AccorJones::AccorJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent

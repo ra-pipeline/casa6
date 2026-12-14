@@ -139,7 +139,7 @@ protected:
 				si->selectData(selection_pars);
 			}
 			for (unsigned int i = 0; i < initial.image.nfields(); ++i) {
-				casacore::String i_name = initial.image.name(i);
+				std::string i_name = initial.image.name(i);
 				if (initial.grid.isDefined(i_name)) {
 					SynthesisParamsImage image_pars;
 					image_pars.fromRecord(initial.image.subRecord(i_name));
@@ -174,7 +174,7 @@ protected:
 			for (unsigned int i = 0; i < data_image_partition.nfields(); ++i) {
 				casacore::Record &di = data_image_partition.rwSubRecord(i);
 				for (unsigned int f = 0; f < di.nfields(); ++f) {
-					casacore::String name = di.name(f);
+					std::string name = di.name(f);
 					if (name.find("ms") == 0) {
 						casacore::Record &ms = di.rwSubRecord(f);
 						if (ms.isDefined("spw") && ms.asString("spw") == "-1")
@@ -193,13 +193,13 @@ protected:
 			result.image = initial.image;
 			for (unsigned int i = 0; i < data_image_partition.nfields(); ++i) {
 				const casacore::Record &di = data_image_partition.subRecord(i);
-				casacore::String i_name = data_image_partition.name(i);
+				std::string i_name = data_image_partition.name(i);
 				casacore::Record &i_image = result.image.rwSubRecord(i_name);
 				i_image.define("csys", di.asString("coordsys"));
 				i_image.define("nchan", di.asString("nchan"));
 				i_image.define(
 					"imagename",
-					i_image.asString("imagename") + casacore::String(my_worker_suffix));
+					i_image.asString("imagename") + std::string(my_worker_suffix));
 			}
 		} else {
 			result.image = empty_fields(initial.image, "imagename");

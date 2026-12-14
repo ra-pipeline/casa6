@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_ZENITHDELAYCAL_H
 #define SYNTHESIS_ZENITHDELAYCAL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -50,7 +52,7 @@ public:
 
   // Constructor
   ZenithDelayJones(VisSet& vs); // Legacy
-  ZenithDelayJones(casacore::String msname,int MSnAnt,int MSnSpw); // For testing, rarely used
+  ZenithDelayJones(std::string msname,int MSnAnt,int MSnSpw); // For testing, rarely used
   ZenithDelayJones(const MSMetaInfoForCal& msmc);
 
   virtual ~ZenithDelayJones();
@@ -61,8 +63,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "ZenithDelayJones"; };
-  virtual casacore::String longTypeName() { return "ZenithDelayJones (DELZN corrections)";};
+  virtual std::string typeName()     { return "ZenithDelayJones"; };
+  virtual std::string longTypeName() { return "ZenithDelayJones (DELZN corrections)";};
   
 
   // Type of Jones matrix according to nPar()
@@ -82,7 +84,7 @@ public:
   //void setApply();
 
   // Report apply-related info
-  casacore::String applyinfo();
+  std::string applyinfo();
 
 protected:
 

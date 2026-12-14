@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_AWVISRESAMPLERHPG_H
 #define SYNTHESIS_TRANSFORM2_AWVISRESAMPLERHPG_H
 
+#include <string>
+
 #ifdef USE_HPG
 #include <synthesis/TransformMachines2/CFStore.h>
 #include <synthesis/TransformMachines2/VBStore.h>
@@ -73,7 +75,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //      vbsList_p.resize(maxVBList_p);
       hpgVBList_p.reserve(maxVBList_p);
 
-      String hpgDevice="cuda";
+      std::string hpgDevice="cuda";
       std::tie(hpgDevice, HPGDevice_p) = getHPGDevice();
       LogIO log_l(LogOrigin("AWVRHPG", "AWVRHPG()"));
       log_l << "Using HPG device " << hpgDevice << LogIO::POST;
@@ -88,9 +90,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       //hpg::finalize();
     };
 
-    std::tuple<String, hpg::Device> getHPGDevice();
+    std::tuple<std::string, hpg::Device> getHPGDevice();
 
-    virtual String name(){return String("HPGResampler");};
+    virtual std::string name(){return std::string("HPGResampler");};
     virtual bool needCFPhaseScreen() {return false;};
     // virtual VisibilityResamplerBase* clone()
     // {

@@ -17,6 +17,8 @@
 #ifndef ANNOTATIONS_ANNELLIPSE_H
 #define ANNOTATIONS_ANNELLIPSE_H
 
+#include <string>
+
 #include <imageanalysis/Annotations/AnnRegion.h>
 
 
@@ -60,13 +62,13 @@ public:
 		const casacore::Quantity& xcenter, const casacore::Quantity& ycenter,
 		const casacore::Quantity& semiMajorAxis,
 		const casacore::Quantity& semiMinorAxis, const casacore::Quantity& positionAngle,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,

@@ -23,6 +23,8 @@
 #ifndef CalibratingVi2FactoryI_H_
 #define CalibratingVi2FactoryI_H_
 
+#include <string>
+
 // Where ViFactory interface is defined
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/IteratingParameters.h>
@@ -62,7 +64,7 @@ public:
 			  const casacore::Record& calrec,
 			  const IteratingParameters& iterpar=IteratingParameters())=0;
   virtual void initialize(casacore::MeasurementSet* ms,
-			  const casacore::String& callib,
+			  const std::string& callib,
 			  const IteratingParameters& iterpar=IteratingParameters())=0;
 
 protected:

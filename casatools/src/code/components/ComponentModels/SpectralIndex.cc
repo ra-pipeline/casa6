@@ -25,6 +25,7 @@
 //#
 //# $Id: SpectralIndex.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/SpectralIndex.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -296,10 +297,10 @@ Vector<double> SpectralIndex::errors() const {
   return Vector<double>(1, itsError);
 }
 
-bool SpectralIndex::fromRecord(String& errorMessage, 
+bool SpectralIndex::fromRecord(std::string& errorMessage,
  			       const RecordInterface& record) {
   if (!SpectralModel::fromRecord(errorMessage, record)) return false;
-  if (!record.isDefined(String("index"))) {
+  if (!record.isDefined(std::string("index"))) {
     errorMessage += "The 'spectrum' record must have an 'index' field\n";
     return false;
   }
@@ -362,7 +363,7 @@ bool SpectralIndex::fromRecord(String& errorMessage,
   return true;
 }
 
-bool SpectralIndex::toRecord(String& errorMessage,
+bool SpectralIndex::toRecord(std::string& errorMessage,
  			     RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   if (!SpectralModel::toRecord(errorMessage, record)) return false;
@@ -373,9 +374,9 @@ bool SpectralIndex::toRecord(String& errorMessage,
   return true;
 }
 
-bool SpectralIndex::convertUnit(String& errorMessage,
+bool SpectralIndex::convertUnit(std::string& errorMessage,
 				const RecordInterface& record) {
-  const String fieldString("index");
+  const std::string fieldString("index");
   if (!record.isDefined(fieldString)) {
     return true;
   }

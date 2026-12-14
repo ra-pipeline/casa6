@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CTDESC_H
 #define CALIBRATION_CTDESC_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/Tables/TableDesc.h>
@@ -92,10 +94,10 @@ class CTDesc
    CTDesc(bool addObsId);
 
    // Construct from some external info
-   CTDesc (const casacore::String& partype,
-	   const casacore::String& msname="none",
-	   const casacore::String& viscal="unknown",
-	   const casacore::String& polbasis="circ");
+   CTDesc (const std::string& partype,
+	   const std::string& msname="none",
+	   const std::string& viscal="unknown",
+	   const std::string& polbasis="circ");
 
    // Return the table descriptors for the main calibration table
    // and the cal_history and cal_desc sub-tables
@@ -106,14 +108,14 @@ class CTDesc
  protected:
    // a specified column name.
    casacore::TableDesc insertDesc (const casacore::TableDesc& tableDesc, const casacore::TableDesc& insert,
-			 const casacore::String& insertAfter);
+			 const std::string& insertAfter);
 
  private:
    // Generate the default sub-table descriptors
-   casacore::TableDesc defaultCalMain (const casacore::String& partype="",
-			     const casacore::String& msname="none",
-			     const casacore::String& viscal="unknown",
-			     const casacore::String& polbasis="circ");
+   casacore::TableDesc defaultCalMain (const std::string& partype="",
+			     const std::string& msname="none",
+			     const std::string& viscal="unknown",
+			     const std::string& polbasis="circ");
    //casacore::TableDesc defaultCalHistory();
 
 
@@ -123,8 +125,8 @@ class CTDesc
    // casacore::Table descriptors
    casacore::TableDesc itsCalMainDesc;
    //casacore::TableDesc itsCalHistoryDesc;
-   casacore::String MSName_p;
-   casacore::String PolBasis_p;
+   std::string MSName_p;
+   std::string PolBasis_p;
 
 
  };

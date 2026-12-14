@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 /*
  * MSUVBin.cc implementation of gridding MSs to a gridded MS
@@ -118,10 +119,10 @@ MSUVBin::~MSUVBin(){
     *(const_cast<MeasurementSet *>(mss_p[k]))=MeasurementSet();
   }
 }
-bool MSUVBin::selectData(const String& msname, const String& spw, const String& field,
-		const String& baseline, const String& scan,
-		const String& uvrange, const String& taql,
-		const String& subarray, const String& correlation,const String& intent, const String& obs){
+bool MSUVBin::selectData(const std::string& msname, const std::string& spw, const std::string& field,
+		const std::string& baseline, const std::string& scan,
+		const std::string& uvrange, const std::string& taql,
+		const std::string& subarray, const std::string& correlation,const std::string& intent, const std::string& obs){
 
 	Vector<int> fakestep = Vector<int> (1, 1);
 
@@ -143,7 +144,7 @@ bool MSUVBin::selectData(const String& msname, const String& spw, const String& 
 	return true;
 }
 
-void MSUVBin::setOutputMS(const String& msname){
+void MSUVBin::setOutputMS(const std::string& msname){
 	outMSName_p=msname;
         checkOutputGridParams();
 }
@@ -265,18 +266,18 @@ bool MSUVBin::checkOutputGridParams(){
       std::ostringstream oss;
       oss << "stored is " << phcen.toString();
       oss << " user requested " <<phaseCenter_p.toString();
-      throw(AipsError("phasecentre requested is not the same as stored in "+outMSName_p+ "  " +String(oss.str())));
+      throw(AipsError("phasecentre requested is not the same as stored in "+outMSName_p+ "  " +std::string(oss.str())));
     }
   if(!doFlag_p){
     //check pixel size
     DirectionCoordinate dc=tempCoordsys->directionCoordinate(0);
-    dc.setWorldAxisUnits(Vector<String>(2, "rad"));
+    dc.setWorldAxisUnits(Vector<std::string>(2, "rad"));
     Vector<double> incr=dc.increment();
     if(deltas_p[0] != incr[0] || deltas_p[1] != incr[1]){
        std::ostringstream oss;
        oss << "stored is [" << incr[0] << ", "<< incr[1]<< "] radians" ;
        oss << " user requested [" <<  deltas_p[0] << ", "<< deltas_p[1]<< "] radians" ;
-      throw(AipsError("increment in image domain requested is not the same as stored in "+outMSName_p+ "  " +String(oss.str())));
+      throw(AipsError("increment in image domain requested is not the same as stored in "+outMSName_p+ "  " +std::string(oss.str())));
     }
 
   }
@@ -296,7 +297,7 @@ bool MSUVBin::checkOutputGridParams(){
   return true;
 
 }
-int MSUVBin::recoverGridInfo(const String& msname){
+int MSUVBin::recoverGridInfo(const std::string& msname){
 	outMsPtr_p=std::make_shared<MeasurementSet>(msname, Table::Update);
 	if(!outMsPtr_p->keywordSet().isDefined("MSUVBIN")){
 		throw(AipsError("The ms "+msname+" was not made with the UV binner"));
@@ -352,7 +353,7 @@ void MSUVBin::setTileCache()
 
 	//uInt startrow = 0;
 
-	Vector<String> columns (6);
+	Vector<std::string> columns (6);
 	columns (0) = MS::columnName (MS::DATA);            // complex
 	columns (1) = MS::columnName (MS::FLAG);            // boolean
 	columns (2) = MS::columnName (MS::WEIGHT_SPECTRUM); // float
@@ -376,7 +377,7 @@ void MSUVBin::setTileCache()
 
 			{
 				bool usesTiles=false;
-				String dataManType = RODataManAccessor (*outMsPtr_p, columns[k], true).dataManagerType ();
+				std::string dataManType = RODataManAccessor (*outMsPtr_p, columns[k], true).dataManagerType ();
 				//cerr << "column " << columns[k] << " dataman "<< dataManType << endl;
 				usesTiles = casacore::StringContains(dataManType, "Tiled");
 				if(usesTiles){
@@ -2283,10 +2284,10 @@ void MSUVBin::fillDDTables(){
 
 
 }
-void MSUVBin::copySubtable(const String& tabName, const Table& inTab,const bool norows)
+void MSUVBin::copySubtable(const std::string& tabName, const Table& inTab,const bool norows)
 {
 	//outMsPtr_p->closeSubTables();
-	String outName(outMsPtr_p->tableName() + '/' + tabName);
+	std::string outName(outMsPtr_p->tableName() + '/' + tabName);
 
 	if (PlainTable::tableCache()(outName)){
 	  //cerr << "cpy subtable "<< outName << endl;
@@ -2324,7 +2325,7 @@ void MSUVBin::fillFieldTable() {
 
     msField.sourceId().put(0, 0);
     msField.code().put(0, "");
-    String sourceName="MSUVBIN";
+    std::string sourceName="MSUVBIN";
     int fieldId=MSColumns(*mss_p[0]).fieldId()(0);
 
     sourceName=MSFieldColumns((mss_p[0])->field()).name()(fieldId);
@@ -2345,8 +2346,8 @@ void MSUVBin::fillFieldTable() {
     MSColumns(*outMsPtr_p).fieldId().fillColumn(0);
 }
 
-bool MSUVBin::String2MDirection(const String& theString,
-		    MDirection& theMeas, const String msname){
+bool MSUVBin::String2MDirection(const std::string& theString,
+		    MDirection& theMeas, const std::string msname){
 
   std::istringstream istr(theString);
   int fieldid;
@@ -2360,9 +2361,9 @@ bool MSUVBin::String2MDirection(const String& theString,
 
 
   QuantumHolder qh;
-  String error;
+  std::string error;
 
-  Vector<String> str;
+  Vector<std::string> str;
   //In case of compound strings with commas or empty space
   sepCommaEmptyToVectorStrings(str, theString);
 
@@ -2398,7 +2399,7 @@ bool MSUVBin::String2MDirection(const String& theString,
       int numAll;
       int numExtra;
       const unsigned int *dum;
-      const String *allTypes=MDirection::allMyTypes(numAll, numExtra, dum);
+      const std::string *allTypes=MDirection::allMyTypes(numAll, numExtra, dum);
       //if it is SUN moon etc
       if(MDirection::getType(ref,str[0])){
 
@@ -2409,7 +2410,7 @@ bool MSUVBin::String2MDirection(const String& theString,
     	  return true;
       }
       if(!MDirection::getType(ref, str[0])){
-    	  Vector<String> all(numExtra);
+          Vector<std::string> all(numExtra);
     	  for(int k =0; k < numExtra; ++k){
     		  all[k]=*(allTypes+numAll-k-1);
     	  }
@@ -2892,13 +2893,13 @@ void MSUVBin::makeWConv(vi::VisibilityIterator2& iter, Cube<Complex>& convFunc, 
   
 }
 
-int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
-				 const String& str){
+int MSUVBin::sepCommaEmptyToVectorStrings(Vector<std::string>& lesStrings,
+				 const std::string& str){
 
-    String oneStr=str;
+    std::string oneStr=str;
     int nsep=0;
     // decide if its comma seperated or empty space seperated
-    casacore::String sep;
+    std::string sep;
     if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
       sep=",";
     }
@@ -2912,13 +2913,13 @@ int MSUVBin::sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
       nsep=1;
     }
     else{
-      String *splitstrings = new String[nsep+1];
+      std::string *splitstrings = new std::string[nsep+1];
       nsep=split(oneStr, splitstrings, nsep+1, sep);
       lesStrings.resize(nsep);
       int index=0;
       for (int k=0; k < nsep; ++k){
-	if((String(splitstrings[k]) == String(""))
-	   || (String(splitstrings[k]) == String(" "))){
+	if((std::string(splitstrings[k]) == std::string(""))
+	   || (std::string(splitstrings[k]) == std::string(" "))){
 	  lesStrings.resize(lesStrings.nelements()-1, true);
 	}
 	else{

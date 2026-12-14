@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SYNTHESISERROR_H
 #define SYNTHESIS_SYNTHESISERROR_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -64,9 +66,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // The default constructor generates the message "casacore::Table error".
     SynthesisError (Category c=GENERAL);
     // Construct with given message.
-    void changeMessage(casacore::String& message);
-    void addMessage(casacore::String& message);
-    SynthesisError (const casacore::String& message,Category c=GENERAL);
+    void changeMessage(std::string& message);
+    void addMessage(std::string& message);
+    SynthesisError (const std::string& message,Category c=GENERAL);
     ~SynthesisError () throw();
   };
   
@@ -83,25 +85,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   class SynthesisFTMachineError : public SynthesisError {
   public:
-    SynthesisFTMachineError (const casacore::String& message,Category c=GENERAL);
+    SynthesisFTMachineError (const std::string& message,Category c=GENERAL);
     ~SynthesisFTMachineError () throw();
   };
 
   class PSFZero: public SynthesisFTMachineError {
   public:
-    PSFZero (const casacore::String& message,Category c=GENERAL);
+    PSFZero (const std::string& message,Category c=GENERAL);
     ~PSFZero () throw();
   };
 
   class NoSenPattern: public SynthesisFTMachineError {
   public:
-    NoSenPattern(const casacore::String& message, Category c=GENERAL);
+    NoSenPattern(const std::string& message, Category c=GENERAL);
     ~NoSenPattern() throw();
   };
 
   class CFNotCached: public SynthesisError{
   public:
-    CFNotCached(const casacore::String& message, Category c=GENERAL);
+    CFNotCached(const std::string& message, Category c=GENERAL);
     ~CFNotCached() throw();
   };
 } //# NAMESPACE CASA - END

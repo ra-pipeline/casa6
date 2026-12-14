@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/TsysGainCal.h>
 
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -72,7 +73,7 @@ StandardTsys::StandardTsys(VisSet& vs) :
   
 }
 
-StandardTsys::StandardTsys(String msname,int MSnAnt,int MSnSpw) :
+StandardTsys::StandardTsys(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   BJones(msname,MSnAnt,MSnSpw),              // immediate parent
@@ -203,7 +204,7 @@ void StandardTsys::specify(const Record& specify) {
   Matrix<int> tsyscount(nSpw(),nAnt(),0);
   Matrix<int> negTsys(nSpw(),nAnt(),0);
 
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "TIME";
   columns[1] = "SPECTRAL_WINDOW_ID";
   Table sysCalTab(sysCalTabName_,Table::Old);

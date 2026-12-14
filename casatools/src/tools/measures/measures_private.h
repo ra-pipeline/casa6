@@ -3,21 +3,21 @@
 // Do a frame fill with a measure
 bool doframe(const casacore::MeasureHolder &in);
 // Do a frame fill with a table name (e.g. comet)
-bool doframe(const casacore::String &in);
+bool doframe(const std::string &in);
 
 // Convert measure
-bool measure(casacore::String &error, casacore::MeasureHolder &out,
+bool measure(std::string &error, casacore::MeasureHolder &out,
 		       const casacore::MeasureHolder &in,
-		       const casacore::String &outref,
+		       const std::string &outref,
 		       const casacore::Record &off);
 
 casacore::Quantity
 posangle (const casacore::MDirection& md1, const casacore::MDirection& md2);
 
 casacore::MeasureHolder
-doptorv(const casacore::String &rf, const casacore::MeasureHolder &v);
+doptorv(const std::string &rf, const casacore::MeasureHolder &v);
 casacore::MeasureHolder
-doptofreq(const casacore::String &rf, const casacore::MeasureHolder &v,
+doptofreq(const std::string &rf, const casacore::MeasureHolder &v,
 		    const casacore::Quantity &rfq);
 
 //# Data

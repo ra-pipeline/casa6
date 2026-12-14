@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include "ImageExprCalculator.h"
 
@@ -16,13 +17,13 @@
 namespace casa {
 
 template<class T> ImageExprCalculator<T>::ImageExprCalculator(
-    const casacore::String& expression, const casacore::String& outname, bool overwrite
+    const std::string& expression, const std::string& outname, bool overwrite
 ) : _expr(expression), _outname(outname),
     _overwrite(overwrite), _log() {
     ThrowIf(_expr.empty(), "You must specify an expression");
     if (! outname.empty() && ! overwrite) {
         //casacore::NewFile validfile;
-        casacore::String errmsg;
+        std::string errmsg;
         ThrowIf(
             ! casacore::NewFile().valueOK(outname, errmsg), errmsg
         );
@@ -39,7 +40,7 @@ template<class T> SPIIT ImageExprCalculator<T>::compute() const {
     // regions to a casacore::PtrBlock<const casacore::ImageRegion*>.
 
     casacore::Block<casacore::LatticeExprNode> temps;
-    casacore::String exprName;
+    std::string exprName;
     casacore::Block<const casacore::ImageRegion*> tempRegs;
     _makeRegionBlock(tempRegs, regions);
     casacore::LatticeExprNode node = casacore::ImageExprParse::command(_expr, temps, tempRegs);
@@ -70,7 +71,7 @@ template<class T> SPIIT ImageExprCalculator<T>::compute() const {
 }
 
 template<class T> void ImageExprCalculator<T>::compute2(
-    SPIIT image, const casacore::String& expr, bool verbose
+    SPIIT image, const std::string& expr, bool verbose
 ) {
     casacore::LogIO log;
     log << casacore::LogOrigin("ImageExprCalculator", __func__);
@@ -158,7 +159,7 @@ template<class T> void ImageExprCalculator<T>::_calc(
     if (exprIsMasked) {
         if (! image->isMasked()) {
             // The image does not have a default mask set.  So try and make it one.
-            casacore::String maskName = "";
+            std::string maskName = "";
             ImageMaskAttacher::makeMask(*image, maskName, true, true, mylog, true);
         }
     }
@@ -207,7 +208,7 @@ template<class T> SPIIT ImageExprCalculator<T>::_imagecalc(
     // Create casacore::LatticeExpr create mask if needed
     casacore::LatticeExpr<T> latEx(node);
     SPIIT image;
-    casacore::String exprName;
+    std::string exprName;
     // Construct output image - an casacore::ImageExpr or a PagedImage
     if (_outname.empty()) {
         image.reset(new casacore::ImageExpr<T> (latEx, exprName));
@@ -232,7 +233,7 @@ template<class T> SPIIT ImageExprCalculator<T>::_imagecalc(
 
         // Make mask if needed, and copy data and mask
         if (latEx.isMasked()) {
-            casacore::String maskName("");
+            std::string maskName("");
             ImageMaskAttacher::makeMask(*image, maskName, false, true, _log, true);
         }
         casacore::LatticeUtilities::copyDataAndMask(_log, *image, latEx);
@@ -315,9 +316,9 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
     if (images.size() <= 1) {
         return;
     }
-    unique_ptr<casacore::String> unit;
+    unique_ptr<std::string> unit;
     unique_ptr<casacore::ImageBeamSet> beamSet;
-    unique_ptr<casacore::Vector<casacore::String>> axisNames;
+    unique_ptr<casacore::Vector<std::string>> axisNames;
     for (auto& image: images) {
         if (casacore::File(image).exists()) {
             try {
@@ -338,14 +339,14 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
                         }
                     }
                     else {
-                        unit.reset(new casacore::String(myUnit));
+                        unit.reset(new std::string(myUnit));
                     }
                     casacore::ImageBeamSet mybs = myImage.imageInfoObject().getBeamSet();
                     if (beamSet) {
                         if (mybs != *beamSet) {
                             std::ostringstream oss;
                             if (mybs.shape() == beamSet->shape()) {
-                                String s0, s1;
+                                std::string s0, s1;
                                 // figure out precision to present unequal beams, CAS-13081
                                 unsigned int i = 5;
                                 for (; i<100; i += 5) {
@@ -391,7 +392,7 @@ template<class T> void ImageExprCalculator<T>::_checkImages() const {
                         }
                     }
                     else {
-                        axisNames.reset(new casacore::Vector<casacore::String>(myAxes));
+                        axisNames.reset(new casacore::Vector<std::string>(myAxes));
                     }
 
                 }

@@ -23,38 +23,39 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMetaDataBase.h>
 
 namespace casa {
 
-const String ImageMetaDataConstants::_BEAMMAJOR = "beammajor";
-const String ImageMetaDataConstants::_BEAMMINOR = "beamminor";
-const String ImageMetaDataConstants::_BEAMPA = "beampa";
-const String ImageMetaDataConstants::_BMAJ = "bmaj";
-const String ImageMetaDataConstants::_BMIN = "bmin";
-const String ImageMetaDataConstants::_BPA = "bpa";
-const String ImageMetaDataConstants::_BUNIT = "bunit";
-const String ImageMetaDataConstants::_CDELT = "cdelt";
-const String ImageMetaDataConstants::_CRPIX = "crpix";
-const String ImageMetaDataConstants::_CRVAL = "crval";
-const String ImageMetaDataConstants::_CTYPE = "ctype";
-const String ImageMetaDataConstants::_CUNIT = "cunit";
-const String ImageMetaDataConstants::_DATAMAX = "datamax";
-const String ImageMetaDataConstants::_DATAMIN = "datamin";
-const String ImageMetaDataConstants::_EPOCH = "epoch";
-const String ImageMetaDataConstants::_EQUINOX = "equinox";
-const String ImageMetaDataConstants::_IMTYPE = "imtype";
-const String ImageMetaDataConstants::MASKS = "masks";
-const String ImageMetaDataConstants::_MAXPIXPOS = "maxpixpos";
-const String ImageMetaDataConstants::_MAXPOS = "maxpos";
-const String ImageMetaDataConstants::_MINPIXPOS = "minpixpos";
-const String ImageMetaDataConstants::_MINPOS = "minpos";
-const String ImageMetaDataConstants::_OBJECT = "object";
-const String ImageMetaDataConstants::_OBSDATE = "date-obs";
-const String ImageMetaDataConstants::_OBSERVER = "observer";
-const String ImageMetaDataConstants::_PROJECTION = "projection";
-const String ImageMetaDataConstants::_RESTFREQ = "restfreq";
-const String ImageMetaDataConstants::_REFFREQTYPE = "reffreqtype";
-const String ImageMetaDataConstants::_SHAPE = "shape";
-const String ImageMetaDataConstants::_TELESCOPE = "telescope";
+const std::string ImageMetaDataConstants::_BEAMMAJOR = "beammajor";
+const std::string ImageMetaDataConstants::_BEAMMINOR = "beamminor";
+const std::string ImageMetaDataConstants::_BEAMPA = "beampa";
+const std::string ImageMetaDataConstants::_BMAJ = "bmaj";
+const std::string ImageMetaDataConstants::_BMIN = "bmin";
+const std::string ImageMetaDataConstants::_BPA = "bpa";
+const std::string ImageMetaDataConstants::_BUNIT = "bunit";
+const std::string ImageMetaDataConstants::_CDELT = "cdelt";
+const std::string ImageMetaDataConstants::_CRPIX = "crpix";
+const std::string ImageMetaDataConstants::_CRVAL = "crval";
+const std::string ImageMetaDataConstants::_CTYPE = "ctype";
+const std::string ImageMetaDataConstants::_CUNIT = "cunit";
+const std::string ImageMetaDataConstants::_DATAMAX = "datamax";
+const std::string ImageMetaDataConstants::_DATAMIN = "datamin";
+const std::string ImageMetaDataConstants::_EPOCH = "epoch";
+const std::string ImageMetaDataConstants::_EQUINOX = "equinox";
+const std::string ImageMetaDataConstants::_IMTYPE = "imtype";
+const std::string ImageMetaDataConstants::MASKS = "masks";
+const std::string ImageMetaDataConstants::_MAXPIXPOS = "maxpixpos";
+const std::string ImageMetaDataConstants::_MAXPOS = "maxpos";
+const std::string ImageMetaDataConstants::_MINPIXPOS = "minpixpos";
+const std::string ImageMetaDataConstants::_MINPOS = "minpos";
+const std::string ImageMetaDataConstants::_OBJECT = "object";
+const std::string ImageMetaDataConstants::_OBSDATE = "date-obs";
+const std::string ImageMetaDataConstants::_OBSERVER = "observer";
+const std::string ImageMetaDataConstants::_PROJECTION = "projection";
+const std::string ImageMetaDataConstants::_RESTFREQ = "restfreq";
+const std::string ImageMetaDataConstants::_REFFREQTYPE = "reffreqtype";
+const std::string ImageMetaDataConstants::_SHAPE = "shape";
+const std::string ImageMetaDataConstants::_TELESCOPE = "telescope";
 }

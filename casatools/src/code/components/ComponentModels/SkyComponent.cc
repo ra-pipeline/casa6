@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SkyComponent.cc:  this defines SkyComponent
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2003
@@ -119,11 +120,11 @@ void SkyComponent::setSpectrum(const SpectralModel& newSpectrum) {
   itsCompPtr->setSpectrum(newSpectrum);
 }
 
-String& SkyComponent::label() {
+std::string& SkyComponent::label() {
   return itsCompPtr->label();
 }
 
-const String& SkyComponent::label() const {
+const std::string& SkyComponent::label() const {
   return itsCompPtr->label();
 }
 
@@ -170,12 +171,12 @@ void SkyComponent::visibility(Cube<DComplex>& visibilities,
   itsCompPtr->visibility(visibilities, uvws, frequencies);
 }
 
-bool SkyComponent::fromRecord(String& errorMessage, 
+bool SkyComponent::fromRecord(std::string& errorMessage,
  			      const RecordInterface& record) {
   return itsCompPtr->fromRecord(errorMessage, record);
 }
 
-bool SkyComponent::toRecord(String& errorMessage,
+bool SkyComponent::toRecord(std::string& errorMessage,
  			    RecordInterface& record) const {
   return itsCompPtr->toRecord(errorMessage, record);
 }
@@ -226,7 +227,7 @@ bool SkyComponent::ok() const {
   return true;
 }
 
-String SkyComponent::summarize(
+std::string SkyComponent::summarize(
 	const DirectionCoordinate *const &dc, bool longErrOnGreatCircle
 ) const {
 	std::ostringstream ldpar;
@@ -247,7 +248,7 @@ String SkyComponent::summarize(
 	return summary.str();
 }
 
-String SkyComponent::positionToString(
+std::string SkyComponent::positionToString(
     std::shared_ptr<casacore::Vector<double>>& pixelCoords,
 	const DirectionCoordinate *const &dc ,bool longErrOnGreatCircle
 ) const {
@@ -257,10 +258,10 @@ String SkyComponent::positionToString(
 	MDirection mdir = shape().refDirection();
 
 	Quantity lat = mdir.getValue().getLat("rad");
-	String latString = MVAngle(lat).string(MVAngle::ANGLE_CLEAN, 8);
+	std::string latString = MVAngle(lat).string(MVAngle::ANGLE_CLEAN, 8);
 
 	Quantity longitude = mdir.getValue().getLong("rad");
-	String longString = MVTime(longitude).string(MVTime::TIME, 9);
+	std::string longString = MVTime(longitude).string(MVTime::TIME, 9);
 
 	Quantity dLat = shape().refDirectionErrorLat();
 	dLat.convert("rad");
@@ -283,7 +284,7 @@ String SkyComponent::positionToString(
 		longString = MVTime(longitude).string(MVTime::TIME, 6+precision);
 		latString =  MVAngle(lat).string(MVAngle::ANGLE, 6+precision);
 	}
-	std::pair<String, String> labels = _axisLabels(dc);
+	std::pair<std::string, std::string> labels = _axisLabels(dc);
 	position << "Position ---" << endl;
 	position << "       --- " << labels.first << "   " << longString;
 	if (dLong.getValue() == 0) {
@@ -305,7 +306,7 @@ String SkyComponent::positionToString(
 		position << " +/- " << dLat << endl;
 	}
 	if (dc) {
-		const Vector<String> units = dc->worldAxisUnits();
+		const Vector<std::string> units = dc->worldAxisUnits();
 		Vector<double> world(dc->nWorldAxes(), 0);
 		world[0] = longitude.getValue(units[0]);
 		world[1] = lat.getValue(units[1]);
@@ -344,14 +345,14 @@ String SkyComponent::positionToString(
 	return position.str();
 }
 
-std::pair<String, String> SkyComponent::_axisLabels(
+std::pair<std::string, std::string> SkyComponent::_axisLabels(
 	const DirectionCoordinate *const &dc
 ) {
-	std::pair<String, String> labels;
+	std::pair<std::string, std::string> labels;
 	if (dc) {
-		Vector<String> names = dc->worldAxisNames();
+		Vector<std::string> names = dc->worldAxisNames();
 		for (unsigned int i=0; i<2; i++) {
-			String label;
+			std::string label;
 			casacore::ToLowerCaseInPlace(names[i]);
 			if (names[i] == "right ascension") {
 				label = "ra:";

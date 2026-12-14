@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# CalLibraryTools.cc: access to cal library file parser
 //# Copyright (C) 2015
@@ -50,7 +51,7 @@ namespace casa {
 static int callib_linenum = 0;
 static const char* strpCalLibraryGram = 0;
 
-Record callibSetParams(const String& calLibrary) {
+Record callibSetParams(const std::string& calLibrary) {
     Record callibRec;
     CalLibraryParse* calParser = new CalLibraryParse();
     try {
@@ -63,14 +64,14 @@ Record callibSetParams(const String& calLibrary) {
     return callibRec; 
 }
 
-Record calLibraryGramParseCommand(CalLibraryParse* parser, const String& calLibrary) {
+Record calLibraryGramParseCommand(CalLibraryParse* parser, const std::string& calLibrary) {
     ifstream myfile;
     try {
         if (casacore::StringContains(calLibrary, "=")) {
             //calLibrary is a String
             CalLibraryGramrestart(CalLibraryGramin);
             yy_start = 1;
-            String inputstr = calLibrary + "\n"; // caltable terminator
+            std::string inputstr = calLibrary + "\n"; // caltable terminator
             strpCalLibraryGram = inputstr.c_str();
             callib_linenum = 1;
             CalLibraryParse::thisCalLibParser = parser;

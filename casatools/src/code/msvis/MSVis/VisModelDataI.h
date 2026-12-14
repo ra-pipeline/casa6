@@ -1,4 +1,5 @@
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <casacore/casa/aips.h>
 #include <vector>
@@ -9,7 +10,6 @@ namespace casacore{
 
   class MeasurementSet;
   class RecordInterface;
-  class String;
   class TableRecord;
 
 }
@@ -76,12 +76,12 @@ class VisModelDataI {
   // static void clearModel(const casacore::MeasurementSet& thems, const casacore::String field, const casacore::String spws=casacore::String(""));
 
   // //Functions to see if model is defined in the casacore::MS either in the SOURCE table or else in the MAIN
-  virtual bool isModelDefinedI(const int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, int& sourceRow) = 0;
+  virtual bool isModelDefinedI(const int fieldId, const casacore::MeasurementSet& thems, std::string& key, int& sourceRow) = 0;
   // static casacore::Bool isModelDefined(const casacore::String& elkey, const casacore::MeasurementSet& thems);
 
   // //Get a given model that is defined by key
   // //Forcing user to use a casacore::TableRecord rather than Generic casacore::RecordInterface ...just so as to avoid a copy.
-  virtual bool getModelRecordI(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs) = 0;
+  virtual bool getModelRecordI(const std::string& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs) = 0;
 
   // // casacore::List the fields
   // static void listModel(const casacore::MeasurementSet& thems);

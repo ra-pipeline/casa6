@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFAMEDIANCLIP_H
 #define FLAGGING_RFAMEDIANCLIP_H
 
+#include <string>
+
 #include <flagging/Flagging/RFADiffBase.h> 
 #include <casacore/scimath/Mathematics/MedianSlider.h> 
 
@@ -70,7 +72,7 @@ public:
   virtual IterMode iterTime (unsigned int itime);
   virtual IterMode iterRow  (unsigned int irow);
   virtual IterMode endData  ();
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
 protected:
@@ -124,7 +126,7 @@ public:
 
   virtual bool newChunk (int &maxmem);
   virtual RFA::IterMode iterRow (unsigned int irow);
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
 protected:

@@ -23,6 +23,8 @@
 #ifndef SPWCombinationTVI_H_
 #define SPWCombinationTVI_H_
 
+#include <string>
+
 // Base class
 #include <mstransform/TVI/FreqAxisTVI.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
@@ -45,7 +47,7 @@ public:
     SPWCombinationTVI(ViImplementation2 * inputVii);
 
     // Report the the ViImplementation type
-    virtual casacore::String ViiType() const override { return casacore::String("SPWCombination( ")+getVii()->ViiType()+" )"; };
+    virtual std::string ViiType() const override { return std::string("SPWCombination( ")+getVii()->ViiType()+" )"; };
 
     void origin() override;
 

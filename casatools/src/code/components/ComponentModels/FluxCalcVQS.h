@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_FLUXCALCVQS_H
 #define COMPONENTS_FLUXCALCVQS_H
 
+#include <string>
+
 #include <components/ComponentModels/FluxStandard.h>
 #include <components/ComponentModels/FluxStdSrcs.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -94,8 +96,8 @@ class FluxCalcVQS: public FluxStdSrcs
 public:
 
   typedef FluxCalcVQS FCVQS;
-  typedef casacore::RigidVector<casacore::String, 4> RVS4;
-  typedef casacore::RigidVector<casacore::String, 5> RVS5;
+  typedef casacore::RigidVector<std::string, 4> RVS4;
+  typedef casacore::RigidVector<std::string, 5> RVS5;
 
   // Source identifiers.
   /****
@@ -126,7 +128,7 @@ public:
                   casacore::Vector<Flux<double> >& errors,
                   const casacore::Vector<casacore::MFrequency>& mfreqs, 
                   const casacore::MEpoch& mtime,
-                  const casacore::String& interpmethod);
+                  const std::string& interpmethod);
 
   // If a FS::Source enum matches srcName, returns the enum.
   // Otherwise, FCQS::UNKNOWN_SOURCE.
@@ -134,7 +136,7 @@ public:
 
   // Sets srcEnum_p = srcNameToEnum(sourceName), and returns
   // srcEnum_p != FCQS::UNKNOWN_SOURCE
-  virtual bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
+  virtual bool setSource(const std::string& sourceName, const casacore::MDirection& sourceDir);
 
   FCVQS::Source getSrcEnum();
 
@@ -144,7 +146,7 @@ public:
   // Read the coefficient data table
   void readQSCoeffsTable(const casacore::Path& fileName);
   // Interpolate for time variable source
-  void interpolate(const casacore::String& interpmethod);
+  void interpolate(const std::string& interpmethod);
   // Set the coefficients from one epoch where i is row number in the original data table  
   void setSourceCoeffsfromVec(unsigned int& i);
   // Get currently set coefficients
@@ -168,7 +170,7 @@ private:
   //std::map<FCQS::Source, casacore::MDirection> directions_p;
 
   // get interpolate method enum
-  casacore::Interpolate1D<double,float>::Method getInterpMethod_p(const casacore::String& interpmethod);
+  casacore::Interpolate1D<double,float>::Method getInterpMethod_p(const std::string& interpmethod);
 
   //convert epochs in year.frac to mjds
   void convertYearFracToMjd(const casacore::Vector<double>& yearfrac, casacore::Vector<double>& mjds);

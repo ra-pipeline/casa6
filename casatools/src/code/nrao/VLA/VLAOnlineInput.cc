@@ -25,6 +25,7 @@
 //#
 //# $Id: VLAOnlineInput.cc,v 19.1.20.4 2006/02/17 23:46:40 wyoung Exp $
 
+#include <string>
 #include <nrao/VLA/VLAOnlineInput.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -37,7 +38,7 @@
 // this is an expediant, we should get it from the IERS table
 #define LEAP_SECONDS 33
 
-String VLAOnlineInput::getTodaysFile(int relDay){
+std::string VLAOnlineInput::getTodaysFile(int relDay){
   int LeapSeconds = LEAP_SECONDS;
   time_t curTime, holdTime;          /* time vars */
   struct tm *tmTime;                 /* time structure */
@@ -54,7 +55,7 @@ String VLAOnlineInput::getTodaysFile(int relDay){
   aDate << tmTime->tm_year+1900 << "-";
   aDate.width(2);
   aDate << tmTime->tm_mon+1 << "-" << tmTime->tm_mday << ".dat";
-  return(String(aDate.str()));
+  return(std::string(aDate.str()));
 }
 
 // simple function see what today is
@@ -70,7 +71,7 @@ int VLAOnlineInput::whatsToday(){
 
 // Here's the online version to read data from the VLA online data repository
 
-VLAOnlineInput::VLAOnlineInput(String &onlineFlag, int afiles)
+VLAOnlineInput::VLAOnlineInput(std::string &onlineFlag, int afiles)
   :VLAArchiveInput()
 {
    // Need to check for :-x to set the relative day.
@@ -80,7 +81,7 @@ VLAOnlineInput::VLAOnlineInput(String &onlineFlag, int afiles)
       if(!dataDir){
           dataDir = strdup("/home/vis-serv-mirror/vladata");
       }
-      visDir = String(dataDir);
+      visDir = std::string(dataDir);
       int dum(-99);
       std::cerr << getTodaysFile() << std::endl;
       //olopen_(&dum, (char *)getTodaysFile().data(), 1);

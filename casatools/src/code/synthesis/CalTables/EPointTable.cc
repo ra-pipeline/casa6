@@ -26,12 +26,13 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/EPointTable.h>
 #include <synthesis/CalTables/EPointDesc.h>
 //----------------------------------------------------------------------------
 using namespace casacore;
 namespace casa {
-EPointTable::EPointTable (const String& tableName, 
+EPointTable::EPointTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsEPointDesc()
 {
@@ -58,8 +59,8 @@ EPointTable::EPointTable (const String& tableName,
     }
 };
 
-EPointTable::EPointTable (const String& tableName, 
-					      const String& type,
+EPointTable::EPointTable (const std::string& tableName,
+					      const std::string& type,
 					      Table::TableOption access) :
   itsEPointDesc(type)
 {

@@ -152,20 +152,20 @@ FlagAgentBase::initialize()
    originalFlagRow_p = NULL;
 
    // Initialize selection ranges
-   timeSelection_p = String("");
-   baselineSelection_p = String("");
-   fieldSelection_p = String("");
+   timeSelection_p = std::string("");
+   baselineSelection_p = std::string("");
+   fieldSelection_p = std::string("");
    // NOTE (first implementation): According to MS selection syntax, spw must be at least *
    // but since we are parsing it only if it was provided it should not be a problem
    // NOTE (after Dec 2011 testing): As far as I know spw selection does not have to be *
    // (can be empty) and in fact applying a spw selection slows down the MSSelection class
-   spwSelection_p = String("");
-   uvwSelection_p = String("");
-   polarizationSelection_p = String("");
-   scanSelection_p = String("");
-   arraySelection_p = String("");
-   observationSelection_p = String("");
-   scanIntentSelection_p = String("");
+   spwSelection_p = std::string("");
+   uvwSelection_p = std::string("");
+   polarizationSelection_p = std::string("");
+   scanSelection_p = std::string("");
+   arraySelection_p = std::string("");
+   observationSelection_p = std::string("");
+   scanIntentSelection_p = std::string("");
 
    // Clear up indexes
    rowsIndex_p.clear();
@@ -209,8 +209,8 @@ FlagAgentBase::initialize()
    nThreads_p = 0;
    threadId_p = 0;
 
-   agentName_p = String("");
-   summaryName_p = String("");
+   agentName_p = std::string("");
+   summaryName_p = std::string("");
    /// Flag/Unflag config
    writePrivateFlagCube_p = false;
    flag_p = true;
@@ -230,7 +230,7 @@ FlagAgentBase::initialize()
 FlagAgentBase *
 FlagAgentBase::create (FlagDataHandler *dh,Record config)
 {
-	String mode;
+	std::string mode;
 	FlagAgentBase *ret = NULL;
 
 	// Retrieve mode
@@ -747,13 +747,13 @@ FlagAgentBase::setDataSelection(Record config)
 		{
 
 			// Remove antenna negation operator (!) and set antenna negation flag
-			size_t pos = baselineSelection_p.find(String("!"));
-			while (pos != String::npos)
+			size_t pos = baselineSelection_p.find(std::string("!"));
+			while (pos != std::string::npos)
 			{
 				antennaNegation_p = true;
-				baselineSelection_p.replace(pos,1,String(""));
+				baselineSelection_p.replace(pos,1,std::string(""));
 				*logger_p << LogIO::DEBUG1 << " antenna selection is the negation of " << baselineSelection_p << LogIO::POST;
-				pos = baselineSelection_p.find(String("!"));
+				pos = baselineSelection_p.find(std::string("!"));
 			}
 
 			parser.setAntennaExpr(baselineSelection_p);
@@ -834,7 +834,7 @@ FlagAgentBase::setDataSelection(Record config)
 		else if (flagDataHandler_p->tableTye_p == FlagDataHandler::CALIBRATION_TABLE and
 			 mode_p != "clip" and mode_p != "tfcrop" and mode_p != "rflag") {
 
-			AipsError corrSelExc(String("With calibration tables, correlation selection is not supported for modes other than 'clip', 'tfcrop', or 'rflag'. 'correlation' given: " + polarizationSelection_p));
+			AipsError corrSelExc(std::string("With calibration tables, correlation selection is not supported for modes other than 'clip', 'tfcrop', or 'rflag'. 'correlation' given: " + polarizationSelection_p));
 		  throw(corrSelExc);
 
 		}
@@ -846,7 +846,7 @@ FlagAgentBase::setDataSelection(Record config)
 				(polarizationSelection_p.find("NORM") == std::string::npos))
 		{
 			// jagonzal (CAS-4234): Sanitize correlation expressions
-			String sanitizedExpression;
+			std::string sanitizedExpression;
 			if (flagDataHandler_p->tableTye_p == FlagDataHandler::MEASUREMENT_SET)
 			{
 				sanitizedExpression = sanitizeCorrExpression(polarizationSelection_p,flagDataHandler_p->corrProducts_p);
@@ -886,7 +886,7 @@ FlagAgentBase::setDataSelection(Record config)
 			}
 			else
 			{
-				AipsError exception(String("None of the requested correlation products (" + polarizationSelection_p + ") is available"));
+				AipsError exception(std::string("None of the requested correlation products (" + polarizationSelection_p + ") is available"));
 				throw (exception);
 			}
 		}
@@ -962,25 +962,25 @@ FlagAgentBase::setDataSelection(Record config)
 // -----------------------------------------------------------------------
 // Sanitize correlation expression
 // -----------------------------------------------------------------------
-String
-FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String> *corrProducts)
+std::string
+FlagAgentBase::sanitizeCorrExpression(std::string corrExpression, std::vector<std::string> *corrProducts)
 {
 	logger_p->origin(LogOrigin(agentName_p,__FUNCTION__,WHERE));
 
-	String sanitizedExpression = String("");
+	std::string sanitizedExpression = std::string("");
 	bool didSanitize = false;
 
 	if (corrExpression.find("RR") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("RR")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("RR")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("RR");
+				sanitizedExpression += std::string("RR");
 			}
 			else
 			{
-				sanitizedExpression += String(",RR");
+				sanitizedExpression += std::string(",RR");
 			}
 		}
 		else
@@ -992,15 +992,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("LL") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("LL")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("LL")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("LL");
+				sanitizedExpression += std::string("LL");
 			}
 			else
 			{
-				sanitizedExpression += String(",LL");
+				sanitizedExpression += std::string(",LL");
 			}
 		}
 		else
@@ -1012,15 +1012,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("RL") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("RL")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("RL")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("RL");
+				sanitizedExpression += std::string("RL");
 			}
 			else
 			{
-				sanitizedExpression += String(",RL");
+				sanitizedExpression += std::string(",RL");
 			}
 		}
 		else
@@ -1032,15 +1032,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("LR") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("LR")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("LR")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("LR");
+				sanitizedExpression += std::string("LR");
 			}
 			else
 			{
-				sanitizedExpression += String(",LR");
+				sanitizedExpression += std::string(",LR");
 			}
 		}
 		else
@@ -1052,15 +1052,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("XX") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("XX")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("XX")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("XX");
+				sanitizedExpression += std::string("XX");
 			}
 			else
 			{
-				sanitizedExpression += String(",XX");
+				sanitizedExpression += std::string(",XX");
 			}
 		}
 		else
@@ -1072,15 +1072,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("YY") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("YY")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("YY")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("YY");
+				sanitizedExpression += std::string("YY");
 			}
 			else
 			{
-				sanitizedExpression += String(",YY");
+				sanitizedExpression += std::string(",YY");
 			}
 		}
 		else
@@ -1092,15 +1092,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("XY") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("XY")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("XY")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("XY");
+				sanitizedExpression += std::string("XY");
 			}
 			else
 			{
-				sanitizedExpression += String(",XY");
+				sanitizedExpression += std::string(",XY");
 			}
 		}
 		else
@@ -1112,15 +1112,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("YX") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("YX")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("YX")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("YX");
+				sanitizedExpression += std::string("YX");
 			}
 			else
 			{
-				sanitizedExpression += String(",YX");
+				sanitizedExpression += std::string(",YX");
 			}
 		}
 		else
@@ -1132,15 +1132,15 @@ FlagAgentBase::sanitizeCorrExpression(String corrExpression, std::vector<String>
 
 	if (corrExpression.find("I") != std::string::npos)
 	{
-		if (std::find(corrProducts->begin(),corrProducts->end(),String("I")) != corrProducts->end())
+		if (std::find(corrProducts->begin(),corrProducts->end(),std::string("I")) != corrProducts->end())
 		{
 			if (sanitizedExpression.size() == 0)
 			{
-				sanitizedExpression += String("I");
+				sanitizedExpression += std::string("I");
 			}
 			else
 			{
-				sanitizedExpression += String(",I");
+				sanitizedExpression += std::string(",I");
 			}
 		}
 		else
@@ -1403,7 +1403,7 @@ FlagAgentBase::setAgentParameters(Record config)
 							<< " Complex operators are not supported for FLOAT_DATA/FPARAM/SNR/WEIGHT_SPECTRUM/WEIGHT"
 							<< LogIO::POST;
 
-				String new_expression;
+				std::string new_expression;
 				if (expression_p.find("_") != std::string::npos)
 					new_expression = std::string(casacore::GetStringAfter(expression_p, "_"));
 				else
@@ -1442,23 +1442,23 @@ FlagAgentBase::setAgentParameters(Record config)
 		{
 			if (expression_p.find("REAL") != std::string::npos)
 			{
-				expression_p = String("REAL ");
+				expression_p = std::string("REAL ");
 			}
 			else if (expression_p.find("IMAG") != std::string::npos)
 			{
-				expression_p = String("IMAG ");
+				expression_p = std::string("IMAG ");
 			}
 			else if (expression_p.find("ARG") != std::string::npos)
 			{
-				expression_p = String("ARG ");
+				expression_p = std::string("ARG ");
 			}
 			else if (expression_p.find("ABS") != std::string::npos)
 			{
-				expression_p = String("ABS ");
+				expression_p = std::string("ABS ");
 			}
 			else if (expression_p.find("NORM") != std::string::npos)
 			{
-				expression_p = String("NORM ");
+				expression_p = std::string("NORM ");
 			}
 
 			bool expressionInitialized = false;
@@ -1471,7 +1471,7 @@ FlagAgentBase::setAgentParameters(Record config)
 				{
 					if (expressionInitialized)
 					{
-						expression_p += String(",") + flagDataHandler_p->corrProducts_p->at(corr_i);
+						expression_p += std::string(",") + flagDataHandler_p->corrProducts_p->at(corr_i);
 					}
 					else
 					{
@@ -1571,7 +1571,7 @@ FlagAgentBase::setAgentParameters(Record config)
         exists = config.fieldNumber ("timebin");
         if (exists >= 0)
         {
-            String timebin;
+            std::string timebin;
             config.get(exists, timebin);
             timebin_p = casaQuantity(timebin).get("s").getValue();
         }
@@ -2987,7 +2987,7 @@ FlagReport
 FlagAgentBase::getReport()
 {
 	// TODO: This method must be re-implemented in the derived classes
-	return FlagReport(String("none"),agentName_p);
+	return FlagReport(std::string("none"),agentName_p);
 }
 
 

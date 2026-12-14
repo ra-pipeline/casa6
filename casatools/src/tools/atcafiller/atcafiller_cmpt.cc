@@ -13,6 +13,7 @@
 
 //#include <iostream>
 
+#include <string>
 #include <atnf/atca/ATCAFiller.h>
 #include <atcafiller_cmpt.h>
 #include <stdcasa/StdCasa/CasacSupport.h>
@@ -42,8 +43,8 @@ bool atcafiller::open(const std::string& msName,
 		 const std::vector<std::string>& rpfitsFiles,
 		 const std::vector<std::string>& options)
 {
-    Vector<String> const rpfitsFilesV(rpfitsFiles);
-    Vector<String> const optionsV(options);
+    Vector<std::string> const rpfitsFilesV(rpfitsFiles);
+    Vector<std::string> const optionsV(options);
     itsATCAFiller->open(msName,rpfitsFilesV,optionsV,0);
     return true;
 }
@@ -63,7 +64,7 @@ bool atcafiller::select(long firstScan, long lastScan,
     itsATCAFiller->freqSel(spwV);
     itsATCAFiller->freqRange(casaQuantity(lowFreq).getValue("Hz"),
 			    casaQuantity(highFreq).getValue("Hz"));
-    Vector<String> const fieldListV(fieldList);
+    Vector<std::string> const fieldListV(fieldList);
     itsATCAFiller->fields(fieldListV);
     itsATCAFiller->edge(edge);
     return true;

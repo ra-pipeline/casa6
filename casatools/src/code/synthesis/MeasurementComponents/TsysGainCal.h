@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_TSYSGAINCAL_H
 #define SYNTHESIS_TSYSGAINCAL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -52,7 +54,7 @@ public:
 
   // Constructor
   StandardTsys(VisSet& vs);
-  StandardTsys(casacore::String msname,int MSnAnt,int MSnSpw);
+  StandardTsys(std::string msname,int MSnAnt,int MSnSpw);
   StandardTsys(const MSMetaInfoForCal& msmc);
   StandardTsys(const int& nAnt);
 
@@ -62,8 +64,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string (ditto)
-  virtual casacore::String typeName()     { return "B TSYS"; };
-  virtual casacore::String longTypeName() { return "B TSYS (freq-dep Tsys)"; };
+  virtual std::string typeName()     { return "B TSYS"; };
+  virtual std::string longTypeName() { return "B TSYS (freq-dep Tsys)"; };
 
   // Tsys are casacore::Float parameters
   virtual VisCalEnum::VCParType parType() { return VisCalEnum::REAL; };
@@ -110,7 +112,7 @@ protected:
 private:
 
   // The name of the SYSCAL table
-  casacore::String sysCalTabName_;
+  std::string sysCalTabName_;
 
   // Signal formation of channelized weight calibration
   bool freqDepCalWt_;

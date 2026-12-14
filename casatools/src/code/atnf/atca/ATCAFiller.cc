@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# ATCAFiller.cc: ATCA filler - reads rpfits, creates MeasurementSet
 //# Copyright (C) 2004
@@ -40,17 +41,17 @@
 using namespace casacore;
 namespace casa {
 namespace {
-String withoutTrailingSpaces(String value) {
+std::string withoutTrailingSpaces(std::string value) {
   casacore::RTrimInPlace(value, ' ');
   return value;
 }
 
-String afterLastDot(const String& value) {
+std::string afterLastDot(const std::string& value) {
   // Keep the original regex search and its empty/no-match behavior.
   const Regex suffix(".*\\.");
   int matchLength = 0;
   const auto position = suffix.search(value.c_str(), value.size(), matchLength);
-  return position == std::string::npos ? String() : value.substr(position + matchLength);
+  return position == std::string::npos ? std::string() : value.substr(position + matchLength);
 }
 } // namespace
 
@@ -83,8 +84,8 @@ flagCount_p(NFLAG,0)
 ATCAFiller::~ATCAFiller() 
 {}
 
-bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
-                      const Vector<String>& options, int opcor)
+bool ATCAFiller::open(const std::string& msName, const Vector<std::string>& rpfitsFiles,
+                      const Vector<std::string>& options, int opcor)
 
 {
   int opt;
@@ -92,7 +93,7 @@ bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
   LogOrigin orig("ATCAFiller", "open()", WHERE);
   os_p = LogIO(orig);  
   rpfitsFiles_p = Directory::shellExpand(rpfitsFiles, false);
-  GenSort<String>::sort(rpfitsFiles_p);
+  GenSort<std::string>::sort(rpfitsFiles_p);
   if (rpfitsFiles_p.nelements() > 0) {
      os_p << LogIO::NORMAL << "Expanded file names are : " << endl;
      for (unsigned int i=0; i<rpfitsFiles_p.nelements(); i++) {
@@ -104,7 +105,7 @@ bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
   } else {
      os_p << "Input file names vector is empty" << LogIO::EXCEPTION;
   }
-  Vector<String> opts;
+  Vector<std::string> opts;
   if (options.nelements()==1) {
     opts=stringToVector(options(0),std::regex(" |,"));
   } else {
@@ -148,7 +149,7 @@ bool ATCAFiller::open(const String& msName, const Vector<String>& rpfitsFiles,
   msc_p = new MSColumns(atms_p);
   msScanInfo_p = atms_p.keywordSet().asTable("ATCA_SCAN_INFO");
 
-  String comp;
+  std::string comp;
   if (compress) comp="Comp";
   dataAccessor_p = TiledDataStManAccessor(atms_p,"TiledData"+comp);
   sigmaAccessor_p = TiledDataStManAccessor(atms_p,"TiledSigma");
@@ -172,7 +173,7 @@ TableDesc ATCAFiller::atcaTableDesc(bool compress)
   // and its unit
   td.rwColumnDesc(MS::columnName(MS::DATA)).rwKeywordSet().define("UNIT","Jy");
   if (compress) {
-    String col = MS::columnName(MS::DATA);
+    std::string col = MS::columnName(MS::DATA);
     td.addColumn(ArrayColumnDesc<int>(col+"_COMPRESSED",
           "observed data compressed",2));
     td.addColumn(ScalarColumnDesc<float>(col+"_SCALE"));
@@ -199,18 +200,18 @@ TableDesc ATCAFiller::atcaTableDesc(bool compress)
   return td;
 }
 
-MeasurementSet ATCAFiller::makeTable(const String& tableName, bool compress, 
+MeasurementSet ATCAFiller::makeTable(const std::string& tableName, bool compress,
     bool cabb)
 {
   // make the MeasurementSet Table
   TableDesc atDesc = atcaTableDesc(compress);
 
-  String colData = MS::columnName(MS::DATA);
-  String comp1,comp2;
+  std::string colData = MS::columnName(MS::DATA);
+  std::string comp1,comp2;
   if (compress) { comp1="Comp"; comp2="_COMPRESSED";}
   
   // define tiled hypercube for the data 
-  Vector<String> coordColNames(0); //# don't use coord columns
+  Vector<std::string> coordColNames(0); //# don't use coord columns
   atDesc.defineHypercolumn("TiledData"+comp1,3,
                            stringToVector(colData+comp2),
                            coordColNames,
@@ -385,7 +386,7 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, bool cabb)
 
   // SysCal
   TableDesc sysCalTD=MSSysCal::requiredTableDesc();
-  Vector<String> cols(4);
+  Vector<std::string> cols(4);
   if (!cabb) {
     sysCalTD.addColumn(ArrayColumnDesc<float>
                        ("ATCA_SAMP_STATS_NEG",
@@ -514,13 +515,13 @@ void ATCAFiller::makeSubTables(MS& ms, Table::TableOption option, bool cabb)
                                          IPosition(1,2),ColumnDesc::Direct));
   TableQuantumDesc tqd3(atsiTD,"SUBREFLECTOR",Unit("m"));
   tqd3.write(atsiTD);
-  atsiTD.addColumn(ScalarColumnDesc<String>("CORR_CONFIG",
+  atsiTD.addColumn(ScalarColumnDesc<std::string>("CORR_CONFIG",
                                             "Correlator configuration"));
-  atsiTD.addColumn(ScalarColumnDesc<String>("SCAN_TYPE",
+  atsiTD.addColumn(ScalarColumnDesc<std::string>("SCAN_TYPE",
                                             "Scan type"));
-  atsiTD.addColumn(ScalarColumnDesc<String>("COORD_TYPE",
+  atsiTD.addColumn(ScalarColumnDesc<std::string>("COORD_TYPE",
                                             "CAOBS Coordinate type"));
-  atsiTD.addColumn(ScalarColumnDesc<String>("POINTING_INFO",
+  atsiTD.addColumn(ScalarColumnDesc<std::string>("POINTING_INFO",
                                             "Pointing info - details of last point scan"));
   atsiTD.addColumn(ScalarColumnDesc<bool>("LINE_MODE",
                                          "Line Mode: true=spectrum, false=mfs"));
@@ -545,7 +546,7 @@ void ATCAFiller::init()
   //Initialize selection
   scanRange(0, 0);
   freqRange(0.0,1.e30);
-  Vector<String> fieldNames(0);
+  Vector<std::string> fieldNames(0);
   fields(fieldNames);
   
   // extra ID columns in main table
@@ -606,7 +607,7 @@ void ATCAFiller::listScan(double & mjd, int scan, double ut)
     mjd=mjd_date.second();
     mjd_date=MVTime((mjd_date.second()+ut)/C::day);
     os_p << LogIO::NORMAL << "Scan #   : "<< scan << endl;
-    os_p << LogIO::NORMAL << "Object   : "<< String(names_.object,16) << endl;
+    os_p << LogIO::NORMAL << "Object   : "<< std::string(names_.object,16) << endl;
     os_p << LogIO::NORMAL << "Date     : "<< mjd_date.string(MVTime::YMD) 
          << LogIO::POST;
 }
@@ -659,8 +660,8 @@ bool ATCAFiller::fill() {
         
         os_p << LogIO::NORMAL << "Look for next file ..." << LogIO::POST;
         
-        Vector<String> elts=stringToVector(currentFile_p,std::regex("/"));
-        String rpfitsDir_p = "";
+        Vector<std::string> elts=stringToVector(currentFile_p,std::regex("/"));
+        std::string rpfitsDir_p = "";
         if (elts.nelements()>1) {
           int m = elts.nelements() - 1;
           for (int n=0; n < m; n++) {
@@ -674,7 +675,7 @@ bool ATCAFiller::fill() {
         
         DirectoryIterator dirIter(dir, regexp);
         
-        String entry;
+        std::string entry;
         bool found = false;
         while (!dirIter.pastEnd()) {
           entry = rpfitsDir_p+dirIter.name();
@@ -689,9 +690,9 @@ bool ATCAFiller::fill() {
         if (entry == currentFile_p) {
           os_p << LogIO::NORMAL << " No new file..."<< LogIO::POST;
         } else {
-          String oldstr = currentFile_p.substr(std::min<std::string::size_type>(1, currentFile_p.size()), currentFile_p.length());
+          std::string oldstr = currentFile_p.substr(std::min<std::string::size_type>(1, currentFile_p.size()), currentFile_p.length());
           os_p << LogIO::DEBUGGING << " oldstr... "<< oldstr << LogIO::POST;
-          String newstr = entry.substr(std::min<std::string::size_type>(1, entry.size()), entry.length());
+          std::string newstr = entry.substr(std::min<std::string::size_type>(1, entry.size()), entry.length());
           os_p << LogIO::DEBUGGING << " newstr... "<< newstr << LogIO::POST;
           
           if (afterLastDot(oldstr) != afterLastDot(newstr)) {
@@ -717,12 +718,12 @@ bool ATCAFiller::fill() {
   return true;
 }
 
-bool ATCAFiller::checkCABB(const String& rpfitsFile)
+bool ATCAFiller::checkCABB(const std::string& rpfitsFile)
 { 
   int jstat;  
 
 
-  String file = rpfitsFile;
+  std::string file = rpfitsFile;
   os_p << LogIO::NORMAL <<"Checking header of file "<<file<< LogIO::POST;
   strcpy(names_.file,file.c_str());
   jstat=-2; // open rpfits file and read first header
@@ -735,7 +736,7 @@ bool ATCAFiller::checkCABB(const String& rpfitsFile)
     return false;
   }
   // read INSTRUMENT keyword
-  String instrument = withoutTrailingSpaces(String(names_.instrument,16));
+  std::string instrument = withoutTrailingSpaces(std::string(names_.instrument,16));
   // close the file
   jstat=1;
   rpfitsin_(&jstat, vis, weight, &baseline, &ut, &u, &v, &w, &flg, &bin,
@@ -747,12 +748,12 @@ bool ATCAFiller::checkCABB(const String& rpfitsFile)
   else return false;  
 }
 
-bool ATCAFiller::fill1(const String& rpfitsFile)
+bool ATCAFiller::fill1(const std::string& rpfitsFile)
 { 
   int jstat;  
 
 
-  String file = rpfitsFile;
+  std::string file = rpfitsFile;
   if (listHeader_p == true) {
     os_p << LogIO::NORMAL <<"Reading file "<<file<< LogIO::POST;
     strcpy(names_.file,file.c_str());
@@ -806,7 +807,7 @@ bool ATCAFiller::fill1(const String& rpfitsFile)
         } else {
           // check if we want this field
           if (lastUT!=ut) {
-            String field=withoutTrailingSpaces(String(names_.object,16));
+            std::string field=withoutTrailingSpaces(std::string(names_.object,16));
             if (fieldSelection_p.nelements()>0 && fieldSelection_p(0).length()>0 &&
                 !(anyEQ(fieldSelection_p,field))) {
                 //cerr<< "Field:"<<field<<"-"<<fieldSelection_p.nelements()<<endl;
@@ -961,7 +962,7 @@ bool ATCAFiller::fill1(const String& rpfitsFile)
 
 void ATCAFiller::fillMeasureReferences() 
 {
-  String key("MEASURE_REFERENCE");
+  std::string key("MEASURE_REFERENCE");
   msc_p->time().rwKeywordSet().define(key,"UTC");
   msc_p->uvw().rwKeywordSet().define(key,"J2000");
   msc_p->antenna().position().rwKeywordSet().define(key,"ITRF");
@@ -1006,7 +1007,7 @@ ATCAFiller & ATCAFiller::freqSel(const Vector<int>& spws)
   return *this;
 }
 
-ATCAFiller & ATCAFiller::fields(const Vector<String>& fieldList)
+ATCAFiller & ATCAFiller::fields(const Vector<std::string>& fieldList)
 {
   fieldSelection_p=fieldList;
   return *this;
@@ -1070,17 +1071,17 @@ void ATCAFiller::storeHeader(bool last) {
         atms_p.antenna().addRow();
         int n=atms_p.antenna().nrow()-1;
 
-        String instrument = withoutTrailingSpaces(String(names_.instrument,16));
-        String station(&names_.sta[i*8],8);
+        std::string instrument = withoutTrailingSpaces(std::string(names_.instrument,16));
+        std::string station(&names_.sta[i*8],8);
         os_p << LogIO::NORMAL <<"Antenna  : "<< station << " ";
         Vector<double> xyz(3); 
         xyz(0)=doubles_.x[i];xyz(1)=doubles_.y[i];xyz(2)=doubles_.z[i];
         os_p << " position:"<<xyz << endl;
         if (instrument=="ATCA" || cabb_p) {
-          String antName;
+          std::string antName;
           // construct antenna name
           std::ostringstream ostr; ostr << "CA0" <<i+1;
-          String str = ostr.str();
+          std::string str = ostr.str();
           msc_p->antenna().name().put(n,str);
             msc_p->antenna().station().put(n,atcaPosToStation(xyz));         
         } else {
@@ -1138,9 +1139,9 @@ void ATCAFiller::storeHeader(bool last) {
 void ATCAFiller::storeATCAHeader(bool last) {
   unsigned int ncard = abs(param_.ncard);
   //cout<<" #cards = "<<ncard<<endl;
-  String cards = String(names_.card,ncard*80);
+  std::string cards = std::string(names_.card,ncard*80);
   const int nTypes = 10;
-  Block<String> types(nTypes);
+  Block<std::string> types(nTypes);
   types[0]=  "OBSLOG";
   types[1] = "ATTEN";
   types[2] = "SUBREFL";
@@ -1151,8 +1152,8 @@ void ATCAFiller::storeATCAHeader(bool last) {
   types[7] = "CACALCNT";
   types[8] = "POINTCOR";
   types[9] = "POINTINF";
-  String obsLog = "";
-  String config = "none";
+  std::string obsLog = "";
+  std::string config = "none";
   const int nIF = if_.n_if;
   const int nAnt = anten_.nant;
   Cube<int> fine(2,nIF,nAnt,0),coarse(2,nIF,6,0);
@@ -1161,23 +1162,23 @@ void ATCAFiller::storeATCAHeader(bool last) {
   Matrix<float> pointCorr(2,nAnt,0);
   newPointingCorr_p=false;
   flagScanType_p=false;
-  String scanType,coordType,pointInfo;
+  std::string scanType,coordType,pointInfo;
   Vector<bool> lineMode(nIF);
   int cacalCnt=0;
 
   bool foundAny = false;
-  String::size_type pos=cards.find("EPHEM12"); // last 'standard' card
+  std::string::size_type pos=cards.find("EPHEM12"); // last 'standard' card
   //cout << "pos="<<pos<<" String::npos=="<<String::npos<<endl;
-  if (pos==String::npos) return;
+  if (pos==std::string::npos) return;
   unsigned int iFirst=pos/80+1;
   for (unsigned int i=iFirst; i<ncard; i++) {
     // extract card
-    String card = cards.substr(i*80,80);
+    std::string card = cards.substr(i*80,80);
     //cout << "card = "<< card<<endl;
     // read antenna number (if present)
     int ant = 0;
     pos=card.find("CA0");
-    if (pos!=String::npos) std::istringstream(card.substr(pos+2,2))>> ant;
+    if (pos!=std::string::npos) std::istringstream(card.substr(pos+2,2))>> ant;
     ant-=1; // zero based indexing
     if (ant>=nAnt) ant = -1;
     for (int j=0; j<nTypes; j++) {
@@ -1193,49 +1194,49 @@ void ATCAFiller::storeATCAHeader(bool last) {
                 obsLog+="\n";
                 break;
         case 1: { //ATTEN
-                  String::size_type pos=card.find("FINE=");
-                  if (pos!=String::npos && ant>=0) {
+                  std::string::size_type pos=card.find("FINE=");
+                  if (pos!=std::string::npos && ant>=0) {
                     for (int k=0; k<nIF; k++) {
                       std::istringstream(card.substr(pos+5+k*2,1))>>fine(0,k,ant);
                       std::istringstream(card.substr(pos+6+k*2,1))>>fine(1,k,ant);
                     }
                   }
                   pos=card.find("COARSE=");
-                  if (pos!=String::npos && ant>=0) {
+                  if (pos!=std::string::npos && ant>=0) {
                     for (int k=0; k<nIF; k++) {
                      std::istringstream(card.substr(pos+7+k*2,1))>>coarse(0,k,ant);
                       std::istringstream(card.substr(pos+8+k*2,1))>>coarse(1,k,ant);
                     }
                   }
                   pos=card.find("MM=");
-                  if (pos!=String::npos && ant>=0) {
+                  if (pos!=std::string::npos && ant>=0) {
                     std::istringstream(card.substr(pos+3,2))>>mmAtt(0,ant);
                     std::istringstream(card.substr(pos+6,2))>>mmAtt(1,ant);
                   }
                 }
                 break;
         case 2: { //SUBREFL
-                  String::size_type pos=card.find("POS=");
-                  if (pos!=String::npos && ant>=0) {
+                  std::string::size_type pos=card.find("POS=");
+                  if (pos!=std::string::npos && ant>=0) {
                     std::istringstream(card.substr(pos+4,6))>>subrPos(ant);
                   }
                   pos=card.find("TILT=");
-                  if (pos!=String::npos && ant>=0) {
+                  if (pos!=std::string::npos && ant>=0) {
                     std::istringstream(card.substr(pos+5,6))>>subrTilt(ant);
                   }
                 }
                 break;
         case 3: {// CORR_CFG
-                  String::size_type pos=card.find("=");
-                  if (pos!=String::npos) {
+                  std::string::size_type pos=card.find("=");
+                  if (pos!=std::string::npos) {
                     config = card.substr(pos+3,80-pos-3);
                     RTrimInPlace(config, ' ');
                   }
                 }
                 break;
         case 4: {// SCANTYPE
-                   String::size_type pos=card.find("=");
-                   if (pos!=String::npos) {
+                   std::string::size_type pos=card.find("=");
+                   if (pos!=std::string::npos) {
                      scanType = card.substr(pos+2,80-pos-3);
                      RTrimInPlace(scanType, ' ');
                    }
@@ -1246,36 +1247,36 @@ void ATCAFiller::storeATCAHeader(bool last) {
                 }
                 break;
         case 5: {// COORDTYP
-                  String::size_type pos=card.find("=");
-                  if (pos!=String::npos) {
+                  std::string::size_type pos=card.find("=");
+                  if (pos!=std::string::npos) {
                     coordType = card.substr(pos+2,80-pos-3);
                     RTrimInPlace(coordType, ' ');
                   }
                 }
                 break;
         case 6: {// LINEMODE
-                  String::size_type pos=card.find("=");
-                  if (pos!=String::npos) {
+                  std::string::size_type pos=card.find("=");
+                  if (pos!=std::string::npos) {
                     lineMode(0)=(card[pos+2]=='T');
                     if (nIF>1) lineMode(1)=(card[pos+4]=='T');
                   }
                 }
                 break;
         case 7: {// CACALCNT
-                  String::size_type pos=card.find("=");
-                  if (pos!=String::npos) {
+                  std::string::size_type pos=card.find("=");
+                  if (pos!=std::string::npos) {
                     std::istringstream(card.substr(pos+1,7))>>cacalCnt;
                   }
                 }
                 break;
         case 8: {// POINTCOR
-                  String::size_type pos=card.find("Az=");
-                  if (pos!=String::npos && ant>=0) {
+                  std::string::size_type pos=card.find("Az=");
+                  if (pos!=std::string::npos && ant>=0) {
                     std::istringstream(card.substr(pos+3,6))>>pointCorr(0,ant);
                     newPointingCorr_p=true;
                   }
                   pos=card.find("El=");
-                  if (pos!=String::npos && ant>=0) {
+                  if (pos!=std::string::npos && ant>=0) {
                     std::istringstream(card.substr(pos+3,6))>>pointCorr(1,ant);
                     newPointingCorr_p=true;
                   }
@@ -1294,7 +1295,7 @@ void ATCAFiller::storeATCAHeader(bool last) {
     }
   }
   if (!foundAny) return;
-  Vector<String> tmp;
+  Vector<std::string> tmp;
   if (msc_p->observation().log().isDefined(obsId_p)) {
     tmp=msc_p->observation().log()(obsId_p);
   }
@@ -1353,8 +1354,8 @@ void ATCAFiller::storeATCAHeader(bool last) {
   }
 }
 
-String ATCAFiller::atcaPosToStation(Vector<double>& xyz) {
-  String station("NONE");
+std::string ATCAFiller::atcaPosToStation(Vector<double>& xyz) {
+  std::string station("NONE");
   // determine station from xyz position
   // Use W106 as reference
   double x106 = -4751615.0l;
@@ -1459,7 +1460,7 @@ int ATCAFiller::checkSpW(int ifNumber,bool log) {
       if (log) os_p << LogIO::NORMAL << "         : Polarizations ";
       for (int i=0; i<npol; i++) {
           corrType(i) = Stokes::type
-            (withoutTrailingSpaces(String(&names_.if_cstok[2*(i+ifNumber*MaxNPol)],2)));
+            (withoutTrailingSpaces(std::string(&names_.if_cstok[2*(i+ifNumber*MaxNPol)],2)));
       }
       Vector<int> tmp(npol); tmp=corrType;
       // Sort the polarizations to standard order
@@ -1556,11 +1557,11 @@ int ATCAFiller::checkSpW(int ifNumber,bool log) {
 void ATCAFiller::checkObservation() {
 
   // Check if current observer already in OBSERVATION table
-  String observer;
+  std::string observer;
   obsId_p=-1;
   for (unsigned int i=0; i<atms_p.observation().nrow(); i++) {
     msc_p->observation().observer().get(i,observer);
-    if (withoutTrailingSpaces(String(names_.rp_observer,16))==observer) {
+    if (withoutTrailingSpaces(std::string(names_.rp_observer,16))==observer) {
       obsId_p=i;
       break;
     }
@@ -1570,9 +1571,9 @@ void ATCAFiller::checkObservation() {
     atms_p.observation().addRow();
     obsId_p=atms_p.observation().nrow()-1;
     msc_p->observation().observer().put(obsId_p,
-                                     withoutTrailingSpaces(String(names_.rp_observer,16)));
+                                     withoutTrailingSpaces(std::string(names_.rp_observer,16)));
     // decode project from rpfits file name..
-    String project=afterLastDot(rpfitsFiles_p(0));
+    std::string project=afterLastDot(rpfitsFiles_p(0));
     if (casacore::StringContains(project, ";")) project=std::string(casacore::GetStringUpToExcluding(project, ";"));
     msc_p->observation().project().put(obsId_p,project);
   }
@@ -1591,8 +1592,8 @@ void ATCAFiller::checkField() {
     fieldId_p=-1;
     bool seenSource = false;
     int numPol;
-    String name;
-    String su_name=withoutTrailingSpaces(String(&names_.su_name[sourceno*16],16));
+    std::string name;
+    std::string su_name=withoutTrailingSpaces(std::string(&names_.su_name[sourceno*16],16));
     for (int i=0; i<nField_p; i++) {
       msc_p->field().name().get(i,name);
       msc_p->field().numPoly().get(i,numPol);
@@ -1616,7 +1617,7 @@ void ATCAFiller::checkField() {
     }
         
     if (fieldId_p<0 || !seenSource) { // i.e. not found, or not at this spwid
-      String src = String(&names_.su_name[sourceno*16],16);
+      std::string src = std::string(&names_.su_name[sourceno*16],16);
 
       nsources_p++;
       sources_p = src;
@@ -1652,7 +1653,7 @@ void ATCAFiller::checkField() {
         msc_p->field().referenceDir().put(nf, dir);
         msc_p->field().numPoly().put(nf, numPol);
         msc_p->field().time().put(nf,epoch);
-        msc_p->field().code().put(nf,withoutTrailingSpaces(String(&names_.su_cal[sourceno*16],
+        msc_p->field().code().put(nf,withoutTrailingSpaces(std::string(&names_.su_cal[sourceno*16],
                                       16)));
       }
       dir(0, 0)=doubles_.su_pra[sourceno]; 
@@ -1681,7 +1682,7 @@ void ATCAFiller::checkField() {
       
       msc_p->source().spectralWindowId().put(ns,spWId_p);
       Vector<double> sysv(1),restFreq(1);
-      Vector<String> transition(1);
+      Vector<std::string> transition(1);
       sysv = double(doubles_.vel1);
       msc_p->source().sysvel().put(ns, sysv);
       msc_p->source().numLines().put(ns,1);
@@ -1744,7 +1745,7 @@ void ATCAFiller::checkField() {
 void ATCAFiller::storeSysCal() 
 {
   // Conversion factor for atmospheric pressure
-  Vector<String> const pressure_unit = msc_p->weather().pressure().keywordSet().asArrayString("QuantumUnits");
+  Vector<std::string> const pressure_unit = msc_p->weather().pressure().keywordSet().asArrayString("QuantumUnits");
   auto const pressure_conversion = Quantum<double>(1.0, Unit("mbar")).getValue(Unit(pressure_unit[0]));
 
   // RPFITS SysCal table layout:
@@ -1943,7 +1944,7 @@ void ATCAFiller::storeData()
   int npol =if_.if_nstok[if_no];
   int nfreq=if_.if_nfreq[if_no];
 
-  String instrument = withoutTrailingSpaces(String(names_.instrument,16));
+  std::string instrument = withoutTrailingSpaces(std::string(names_.instrument,16));
   bool atca = (instrument=="ATCA");
   bool atlba = (instrument=="ATLBA");
   
@@ -2055,7 +2056,7 @@ void ATCAFiller::storeData()
   // flags and data
   const int nCat = 3; // three initial categories
   // define the categories
-  Vector<String> cat(nCat);
+  Vector<std::string> cat(nCat);
   cat(0)="FLAG_CMD";
   cat(1)="ORIGINAL"; 
   cat(2)="USER"; 
@@ -2256,7 +2257,7 @@ void ATCAFiller::fillFeedTable() {
   int nAnt=atms_p.antenna().nrow();
   //  Int nSpW=atms_p.spectralWindow().nrow();
   // Only X and Y receptors available
-  Vector<String> rec_type(2); rec_type(0)="X"; rec_type(1)="Y";
+  Vector<std::string> rec_type(2); rec_type(0)="X"; rec_type(1)="Y";
   Matrix<Complex> polResponse(2,2); 
   polResponse=0.; polResponse(0,0)=polResponse(1,1)=1.;
   Matrix<double> offset(2,2); offset=0.;

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_GRIDBOTH_H
 #define SYNTHESIS_GRIDBOTH_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/GridFT.h>
 #include <synthesis/MeasurementComponents/SDGrid.h>
 
@@ -120,22 +122,22 @@ public:
   // that location iso the image center.
   // <group>
   GridBoth(SkyJones& sj, long cachesize, int tilesize,
-	   casacore::String sdConvType="BOX",
-	   casacore::String synConvType="SF",
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
 	   float padding=1.0,
 	   float sdScale=1.0,
 	   float sdWeight=1.0);
   GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   casacore::MPosition mLocation,
-	   casacore::String sdConvType="BOX",
-	   casacore::String synConvType="SF",
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
 	   float padding=1.0,
 	   float sdScale=1.0,
 	   float sdWeight=1.0);
   GridBoth(SkyJones& sj, long cachesize, int tilesize,
 	   casacore::MPosition mLocation, casacore::MDirection mTangent,
-	   casacore::String sdConvType="BOX",
-	   casacore::String synConvType="SF",
+	   std::string sdConvType="BOX",
+	   std::string synConvType="SF",
 	   float padding=1.0,
 	   float sdScale=1.0,
 	   float sdWeight=1.0);
@@ -190,15 +192,15 @@ public:
   void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-			bool withImage=false, const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec,
+			bool withImage=false, const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
 
   // Has this operator changed since the last application?
   virtual bool changed(const VisBuffer& vb);
   virtual void setMiscInfo(const int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer&/*vb*/, bool /*useCorrected*/) {};
-  virtual casacore::String name() const { return "GridBoth";};
+  virtual std::string name() const { return "GridBoth";};
 
 private:
 

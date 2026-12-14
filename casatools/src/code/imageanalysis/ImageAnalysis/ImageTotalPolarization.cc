@@ -23,15 +23,16 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageTotalPolarization.h>
 
 using namespace casacore;
 namespace casa {
 
-const String ImageTotalPolarization::CLASS_NAME = "ImageTotalPolarization";
+const std::string ImageTotalPolarization::CLASS_NAME = "ImageTotalPolarization";
 
 ImageTotalPolarization::ImageTotalPolarization(
-    const SPCIIF image, const String& outname, bool overwrite
+    const SPCIIF image, const std::string& outname, bool overwrite
 ) : ImagePolTask(image, outname, overwrite) {}
 
 ImageTotalPolarization::~ImageTotalPolarization() {}
@@ -46,7 +47,7 @@ SPIIF ImageTotalPolarization::compute() {
     return out;
 }
 
-String ImageTotalPolarization::getClass() const {
+std::string ImageTotalPolarization::getClass() const {
     return CLASS_NAME;
 }
 

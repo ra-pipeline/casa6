@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# ALMAAperture.cc: Implementation of the ALMAAperture class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -61,7 +62,7 @@ namespace casa{
 
       cout << "Initialising antenna responses ..." << endl;
 
-      String antRespPath;
+      std::string antRespPath;
       if(!MeasTable::AntennaResponsesPath(antRespPath, "ALMA")) {
 	// unknown observatory
 	logIO() << LogOrigin("ALMAAperture", "ctor")
@@ -73,7 +74,7 @@ namespace casa{
       }
       else if(!aR_p->init(antRespPath)){
 	// init failed
-	String mesg="Initialisation of antenna responses for observatory ALMA failed using path "+antRespPath;
+	std::string mesg="Initialisation of antenna responses for observatory ALMA failed using path "+antRespPath;
 	SynthesisError err(mesg);
 	throw(err);
       }
@@ -106,7 +107,7 @@ namespace casa{
       }
     return *this;
   }
-  void ALMAAperture::cacheVBInfo(const String& telescopeName, 
+  void ALMAAperture::cacheVBInfo(const std::string& telescopeName,
 				 const float& diameter)
   {
     telescopeName_p=telescopeName;
@@ -114,12 +115,12 @@ namespace casa{
   }
   void ALMAAperture::cacheVBInfo(const VisBuffer& vb)
   {
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(unsigned int nt=0;nt<telescopeNames.nelements();nt++){
       if ((telescopeNames(nt) != "ALMA") && 
 	  (telescopeNames(nt) != "ACA") && 
 	  (telescopeNames(nt) != "OSF")){
-	String mesg="Can handle only ALMA, ACA, and OSF antennas.\n";
+	std::string mesg="Can handle only ALMA, ACA, and OSF antennas.\n";
 	mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	SynthesisError err(mesg);
 	throw(err);
@@ -128,11 +129,11 @@ namespace casa{
     telescopeName_p=telescopeNames[0];
   }
 
-  int ALMAAperture::getBandID(const double& freq, const String& /*telescopeName*/)
+  int ALMAAperture::getBandID(const double& freq, const std::string& /*telescopeName*/)
   {
     int bandID = -1;
     if(haveCannedResponses_p){
-      String bandName;
+      std::string bandName;
       if(aR_p->getBandName(bandName, "ALMA", freq)){
 	bandID = atoi(bandName.substr(bandName.find("and")+3).c_str()); // band names start with "band" 
       }
@@ -205,7 +206,7 @@ namespace casa{
       unsigned int nAntTypes = aTypes.nelements();
       int spwId = vb.spectralWindow();
 
-      Vector<String> respImageName(nAntTypes);
+      Vector<std::string> respImageName(nAntTypes);
       Vector<unsigned int> respImageChannel(nAntTypes);
       Vector<MFrequency> respImageNomFreq(nAntTypes);
       Vector<AntennaResponses::FuncTypes> respImageFType(nAntTypes);
@@ -244,7 +245,7 @@ namespace casa{
       // load all necessary images (max. two)
       for(unsigned int i=0; i<nAntTypes; i++){
 	if(respImageFType(i)!=AntennaResponses::EFP){
-	  throw(SynthesisError(String("Can only process antenna responses of type EFP.")));
+	  throw(SynthesisError(std::string("Can only process antenna responses of type EFP.")));
 	}
       }
       respImage_p.resize(nAntTypes);
@@ -476,7 +477,7 @@ namespace casa{
       Vector<double> pCenterOut(2);
       pCenterOut(0) = outImage.shape()(whichOutPixelAxes(0))/2.-0.5;
       pCenterOut(1) = outImage.shape()(whichOutPixelAxes(1))/2.-0.5;
-      Vector<String> wAU = outCS.directionCoordinate(0).worldAxisUnits();
+      Vector<std::string> wAU = outCS.directionCoordinate(0).worldAxisUnits();
       outCS.directionCoordinate(0).toWorld(wCenterOut, pCenterOut);
       //cout << "pixel center " << pCenterOut << " world center " << wCenterOut << " " << wAU(0) << endl;
 
@@ -486,7 +487,7 @@ namespace casa{
       if(dCoordFinal.directionCoordinate(dirCoordIndex).directionType() != MDirection::J2000){
 	Vector<double> incrV = dCoordFinal.directionCoordinate(dirCoordIndex).increment();
 	Vector<double> refPV = dCoordFinal.directionCoordinate(dirCoordIndex).referencePixel();
-	Vector<String> wAxUnitsV =  dCoordFinal.directionCoordinate(dirCoordIndex).worldAxisUnits();
+	Vector<std::string> wAxUnitsV =  dCoordFinal.directionCoordinate(dirCoordIndex).worldAxisUnits();
 	Projection pproj = dCoordFinal.directionCoordinate(dirCoordIndex).projection();
 	Matrix<double> xxform = dCoordFinal.directionCoordinate(dirCoordIndex).linearTransform();
 	Quantity incr0(incrV(0),wAxUnitsV(0)); 
@@ -517,7 +518,7 @@ namespace casa{
       dCoordFinalDir.setIncrement(newIncr * fScale);
 
       // and set the reference Value of inImage to the world center of the outImage
-      Vector<String> wAUI = dCoordFinalDir.worldAxisUnits();
+      Vector<std::string> wAUI = dCoordFinalDir.worldAxisUnits();
       if(!(wAU(0)==wAUI(0))){
 	Unit uIn(wAU(0));
 	Unit uOut(wAUI(0));
@@ -699,9 +700,9 @@ namespace casa{
     return map;
   }
 
-  ALMAAntennaType ALMAAperture::antTypeFromName(const String& name){
+  ALMAAntennaType ALMAAperture::antTypeFromName(const std::string& name){
     ALMAAntennaType rval = ALMA_INVALID;
-    String typeN = name.substr(0,2);
+    std::string typeN = name.substr(0,2);
     if(typeN=="DV") rval=ALMA_DV;
     else if(typeN=="DA") rval=ALMA_DA;
     else if(typeN=="PM") rval=ALMA_PM;
@@ -709,8 +710,8 @@ namespace casa{
     return rval;
   }
 
-  String ALMAAperture::antTypeStrFromType(const ALMAAntennaType& aType){
-    String tS;
+  std::string ALMAAperture::antTypeStrFromType(const ALMAAntennaType& aType){
+    std::string tS;
     switch(aType){
     case ALMA_DV:
       tS = "DV";

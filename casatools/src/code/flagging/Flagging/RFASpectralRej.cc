@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <flagging/Flagging/RFASpectralRej.h> 
 #include <casacore/scimath/Functionals/Polynomial.h>
 #include <msvis/MSVis/VisibilityIterator.h>
@@ -294,9 +295,9 @@ RFA::IterMode RFASpectralRej::endData ()
 // RFASpectralRej::getDesc
 // Returns description of parameters
 // -----------------------------------------------------------------------
-String RFASpectralRej::getDesc ()
+std::string RFASpectralRej::getDesc ()
 {
-  String desc( RFDataMapper::description()+";" );
+  std::string desc( RFDataMapper::description()+";" );
   char s[256];
 // build up description of spectral segments
   for( unsigned int i=0; i<segments.nelements(); i++)

@@ -28,6 +28,8 @@
 #ifndef SYN_FIXVIS_H
 #define SYN_FIXVIS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -106,7 +108,7 @@ class FixVis : public FTMachine
 {
 public:
 // Constructor
-  FixVis (casacore::MeasurementSet& ms, const casacore::String& dataColName=casacore::String("all"));
+  FixVis (casacore::MeasurementSet& ms, const std::string& dataColName=std::string("all"));
 
 // Assignment (only copies reference to casacore::MS, need to reset selection etc)
   FixVis& operator=(FixVis& other);
@@ -131,7 +133,7 @@ public:
   void setDistances(const casacore::Vector<double>& distances);
 
   // Calculate the (u, v, w)s and store them in ms_p.
-  bool calc_uvw(const casacore::String& refcode, const bool reuse=true);
+  bool calc_uvw(const std::string& refcode, const bool reuse=true);
 
   // Convert the UVW column to a new reference frame by rotating the old
   // baselines instead of calculating fresh ones.
@@ -140,15 +142,15 @@ public:
   // For things like rotation, differential aberration correction, etc., when
   // there already is a UVW column, using FTMachine.  Returns true if _any_
   // fields are modified.
-  bool fixvis(const casacore::String& refcode);
+  bool fixvis(const std::string& refcode);
   virtual void setMiscInfo(const int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer&, bool //useCorrected
                                 ) {}
-  virtual casacore::String name() const { return "FixVis";};
+  virtual std::string name() const { return "FixVis";};
 
 private:
   // Interpret field indices (casacore::MSSelection)
-  casacore::Vector<int> getFieldIdx(const casacore::String& fields);
+  casacore::Vector<int> getFieldIdx(const std::string& fields);
   
   // Makes sure msc_p is ready, and returns false if it fails.
   bool ready_msc_p();
@@ -233,7 +235,7 @@ private:
   //casacore::String           obsString_p;       // obsID selection
   casacore::Vector<int>      antennaId_p;         // casacore::MSSelection::indexExprStr() doesn't
                                         // work with casacore::Vector<casacore::uInt>.
-  casacore::Vector<casacore::String>   antennaSelStr_p;
+  casacore::Vector<std::string>   antennaSelStr_p;
   casacore::Vector<double>   distances_p;	        // new distances (m) for each selected
                                         // field
   casacore::Vector<casacore::MS::PredefinedColumns> dataCols_p;

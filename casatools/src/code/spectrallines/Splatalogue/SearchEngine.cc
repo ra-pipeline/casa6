@@ -26,6 +26,7 @@
 //# $Id$
 //#
 
+#include <string>
 #include <spectrallines/Splatalogue/SearchEngine.h>
 
 #include <casacore/casa/Containers/Record.h>
@@ -46,7 +47,7 @@ namespace casa {
 
 SearchEngine::SearchEngine(
 	const SplatalogueTable* const table, const bool list,
-	const String& logfile, const bool append
+	const std::string& logfile, const bool append
 ) : _log(new LogIO), _table(table), _logfile(logfile),
 	_list(list), _append(append){
 	if (!logfile.empty()) {
@@ -66,9 +67,9 @@ SearchEngine::~SearchEngine() {
 }
 
 SplatalogueTable* SearchEngine::search(
-	const String& resultsTableName, const double freqLow, const double freqHigh,
-	const Vector<String>& species, const bool recommendedOnly,
-	const Vector<String>& chemNames, const Vector<String>& qns,
+	const std::string& resultsTableName, const double freqLow, const double freqHigh,
+	const Vector<std::string>& species, const bool recommendedOnly,
+	const Vector<std::string>& chemNames, const Vector<std::string>& qns,
 	const double intensityLow, const double intensityHigh,
 	const double smu2Low, const double smu2High,
 	const double logaLow, const double logaHigh,
@@ -124,7 +125,7 @@ SplatalogueTable* SearchEngine::search(
 		}
 		query << "))";
 	}
-	String rrlPortion = (includeRRLs || onlyRRLs)
+	std::string rrlPortion = (includeRRLs || onlyRRLs)
 		? "LINELIST = 'Recomb'"
 		: "";
 	ostringstream nonRRLPortion;
@@ -179,15 +180,15 @@ SplatalogueTable* SearchEngine::search(
 	return resSplatTable.release();
 }
 
-Vector<String> SearchEngine::uniqueSpecies() const {
-	String query = "SELECT UNIQUE(" + SplatalogueTable::SPECIES
+Vector<std::string> SearchEngine::uniqueSpecies() const {
+	std::string query = "SELECT UNIQUE(" + SplatalogueTable::SPECIES
 		+ ") FROM " + _table->tableName() + " ORDER BY " + SplatalogueTable::SPECIES;
 	// Table resTable = tableCommand(query).table();
 	Table resTable = _runQuery(query);
 
-	String logString;
-	ScalarColumn<String> species(resTable, SplatalogueTable::SPECIES);
-	Vector<String> vSpecies(species.nrow());
+	std::string logString;
+	ScalarColumn<std::string> species(resTable, SplatalogueTable::SPECIES);
+	Vector<std::string> vSpecies(species.nrow());
 	for (unsigned int i=0; i<species.nrow(); i++) {
 		vSpecies[i] = species(i);
 		logString += species(i) + "\n";
@@ -196,15 +197,15 @@ Vector<String> SearchEngine::uniqueSpecies() const {
 	return vSpecies;
 }
 
-Vector<String> SearchEngine::uniqueChemicalNames() const {
-	String query = "SELECT UNIQUE(" + SplatalogueTable::CHEMICAL_NAME
+Vector<std::string> SearchEngine::uniqueChemicalNames() const {
+	std::string query = "SELECT UNIQUE(" + SplatalogueTable::CHEMICAL_NAME
 		+ ") FROM " + _table->tableName() + " ORDER BY " + SplatalogueTable::CHEMICAL_NAME;
 	// Table resTable = tableCommand(query).table();
 	Table resTable = _runQuery(query);
 
-	ScalarColumn<String> chemNames(resTable, SplatalogueTable::CHEMICAL_NAME);
-	Vector<String> vChemNames(chemNames.nrow());
-	String logString;
+	ScalarColumn<std::string> chemNames(resTable, SplatalogueTable::CHEMICAL_NAME);
+	Vector<std::string> vChemNames(chemNames.nrow());
+	std::string logString;
 	for (unsigned int i=0; i<chemNames.nrow(); i++) {
 		vChemNames[i] = chemNames(i);
 		logString += chemNames(i) + "\n";
@@ -213,19 +214,19 @@ Vector<String> SearchEngine::uniqueChemicalNames() const {
 	return vChemNames;
 }
 
-String SearchEngine::_getBetweenClause(
-	const String& col, const double low, const double high
+std::string SearchEngine::_getBetweenClause(
+	const std::string& col, const double low, const double high
 ) const {
 	ostringstream os;
 	os << col << " BETWEEN " << low << " AND " << high;
 	return os.str();
 }
 
-Table SearchEngine::_runQuery(const String& query) const {
-	String tablename = _table->tableName();
+Table SearchEngine::_runQuery(const std::string& query) const {
+	std::string tablename = _table->tableName();
 	File file(tablename);
 	bool dump = false;
-	String queryCopy = query;
+	std::string queryCopy = query;
 	if (! file.exists()) {
 		*_log << LogIO::NORMAL << "Flushing a copy of " << tablename << " to disk so it can be queried" << LogIO::POST;
 		Path newName = File::newUniqueName(".");
@@ -236,8 +237,8 @@ Table SearchEngine::_runQuery(const String& query) const {
 		dump = true;
 		cout << "query " << query << endl;
 		cout << "new table " << tablename << endl;
-		String begin = query.substr(0, pos);
-		String end = query.substr(pos+length, query.length());
+		std::string begin = query.substr(0, pos);
+		std::string end = query.substr(pos+length, query.length());
 		queryCopy = begin + tablename + end;
 		cout << "new query " << queryCopy << endl;
 
@@ -252,7 +253,7 @@ Table SearchEngine::_runQuery(const String& query) const {
 	return resTable;
 }
 
-void SearchEngine::_logIt(const String& logString) const {
+void SearchEngine::_logIt(const std::string& logString) const {
 	LogOrigin origin("SearchEngine", __FUNCTION__);
 	*_log << origin << logString << LogIO::POST;
 	if (! _list) {
@@ -274,7 +275,7 @@ void SearchEngine::_logIt(const String& logString) const {
     	case File::CREATABLE:
     		if (status == File::CREATABLE || ! _append) {
     			// can fall through from previous case block so status can be File::OVERWRITABLE
-    			String action = (status == File::OVERWRITABLE) ? "Overwrote" : "Created";
+                        std::string action = (status == File::OVERWRITABLE) ? "Overwrote" : "Created";
     			int fd = FiledesIO::create(_logfile.c_str());
     			FiledesIO fio (fd, _logfile.c_str());
     			fio.write(logString.length(), logString.c_str());

@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <synthesis/Utilities/FixVis.h>
 #include <msvis/MSVis/MSUVWGenerator.h>
@@ -25,7 +26,7 @@
 using namespace casacore;
 namespace casa {
 
-FixVis::FixVis(MeasurementSet& ms, const String& dataColName) :
+FixVis::FixVis(MeasurementSet& ms, const std::string& dataColName) :
   FTMachine(),
   ms_p(ms),
   msc_p(NULL),
@@ -65,7 +66,7 @@ FixVis::~FixVis()
 }
 
 // Interpret field indices (MSSelection)
-Vector<int> FixVis::getFieldIdx(const String& fields)
+Vector<int> FixVis::getFieldIdx(const std::string& fields)
 {
   MSSelection mssel;
 
@@ -284,7 +285,7 @@ void FixVis::setDistances(const Vector<double>& distances)
 }
 
 // Calculate the (u, v, w)s and store them in ms_p.
-bool FixVis::calc_uvw(const String& refcode, const bool reuse)
+bool FixVis::calc_uvw(const std::string& refcode, const bool reuse)
 {
   bool retval = false;
   
@@ -380,7 +381,7 @@ void FixVis::rotateUVW(const MDirection &indir, const MDirection::Ref& newref)
 }
 
 // Don't just calculate the (u, v, w)s, do everything and store them in ms_p.
-bool FixVis::fixvis(const String& refcode)
+bool FixVis::fixvis(const std::string& refcode)
 {
   logSink() << LogOrigin("FixVis", "fixvis");
 
@@ -392,7 +393,7 @@ bool FixVis::fixvis(const String& refcode)
   if(nsel_p > 0){
     if(phaseDirs_p.nelements() == static_cast<unsigned int>(nsel_p)){ 
 
-      String telescop = msc_p->observation().telescopeName()(0);
+      std::string telescop = msc_p->observation().telescopeName()(0);
       MPosition obsPosition;
       if(!(MeasTable::Observatory(obsPosition, telescop))){
 	logSink() << LogIO::WARN << "Did not get the position of " << telescop 

@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMOMENTSTASK_H
 #define IMAGEANALYSIS_IMAGEMOMENTSTASK_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/namespace.h>
@@ -36,13 +38,13 @@ public:
     // be removed if they exist.
 	ImageMomentsTask(
 		const SPCIIT image, const casacore::Record *const region,
-		const casacore::String& mask, const casacore::String& smoothImageName,
+		const std::string& mask, const std::string& smoothImageName,
 		bool overwrite
 	);
 
 	~ImageMomentsTask() {}
 
-	casacore::String getClass() const { const static casacore::String s = "ImageMomentsTask"; return s; }
+	std::string getClass() const { const static std::string s = "ImageMomentsTask"; return s; }
 
 	// the first requested moments image is returned.
 	SPIIT makeMoments() const;
@@ -57,7 +59,7 @@ public:
 	void setIncludeExcludeRange(const std::vector<T>& range, bool isInclude);
 
 	// Set smoothing kernels
-	void setKernels(const std::vector<casacore::String>& kernels) { _kernels = kernels; }
+	void setKernels(const std::vector<std::string>& kernels) { _kernels = kernels; }
 
 	// set smoothing kernel widths
 	void setKernelWidths(const std::vector<casacore::Quantity>& kernelWidths) {
@@ -65,7 +67,7 @@ public:
 	}
 
 	// set moment methods
-	void setMethods(const std::vector<casacore::String>& methods) { _methods = methods; }
+	void setMethods(const std::vector<std::string>& methods) { _methods = methods; }
 
 	// set moments to compute
 	void setMoments(const casacore::Vector<int>& moments);
@@ -75,7 +77,7 @@ public:
 	}
 
 	// set the base name for the moment images.
-	void setMomentImageName(const casacore::String& name) { _momentName = name; }
+	void setMomentImageName(const std::string& name) { _momentName = name; }
 
 	// Should the moment axis be removed. These rules will be followed:
 	// If the moment axis is associated with a coordinate with one axis only,
@@ -98,7 +100,7 @@ public:
 	void setStdDev(double stddev) { _stddev = stddev; }
 
 	// set the velocity type.
-	void setVelocityType(const casacore::String& type) { _velocityType = type; }
+	void setVelocityType(const std::string& type) { _velocityType = type; }
 
 protected:
 
@@ -117,16 +119,16 @@ protected:
 private:
     casacore::Vector<int> _moments;
     int _axis;
-    std::vector<casacore::String> _methods, _kernels;
+    std::vector<std::string> _methods, _kernels;
     std::vector<unsigned int> _smoothAxes;
     std::vector<casacore::Quantity> _kernelWidths;
     std::vector<T> _range;
     bool _isIncludeRange, _removeAxis;
     double _snr, _stddev;
-    casacore::String _velocityType, _momentName;
+    std::string _velocityType, _momentName;
     ImageMomentsProgressMonitor* _imageMomentsProgressMonitor;
 
-    void _deleteTempImage(const casacore::String& tmpImage) const;
+    void _deleteTempImage(const std::string& tmpImage) const;
 
 };
 }

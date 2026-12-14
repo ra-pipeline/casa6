@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 /*
  * VisibilityIterator2.cc
@@ -75,7 +76,7 @@ SortColumns::SortColumns (const std::vector<std::pair<casacore::MS::PredefinedCo
             std::make_pair(MS::columnName(pair.first), pair.second));
 }
 
-SortColumns::SortColumns (const std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition)
+SortColumns::SortColumns (const std::vector<std::pair<std::string, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition)
 : addDefaultColumns_p (false),
   sortingDefinition_p(sortingDefinition),
   usingDefaultSortingFunctions_p (false)
@@ -93,7 +94,7 @@ void SortColumns::addSortingColumn(casacore::MS::PredefinedColumns colId,
     usingDefaultSortingFunctions_p = false;
 }
 
-void SortColumns::addSortingColumn(casacore::String colName,
+void SortColumns::addSortingColumn(std::string colName,
     std::shared_ptr<casacore::BaseCompare> sortingFunction)
 {
     if (usingDefaultSortingFunctions_p)
@@ -122,7 +123,7 @@ SortColumns::getColumnIds () const
     return columnIds_p;
 }
 
-const std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> &
+const std::vector<std::pair<std::string, std::shared_ptr<casacore::BaseCompare>>> &
 SortColumns::sortingDefinition() const
 {
     return sortingDefinition_p;
@@ -225,7 +226,7 @@ VisibilityIterator2::~VisibilityIterator2 ()
 	delete impl_p;
 }
 
-String
+std::string
 VisibilityIterator2::ViiType() const
 {
   return impl_p->ViiType ();
@@ -347,7 +348,7 @@ VisibilityIterator2::result(casacore::Record& res) const
 }
 
 // Report Name of slowest column that changes at end of current iteration
-String VisibilityIterator2::keyChange() const
+std::string VisibilityIterator2::keyChange() const
 {
   return impl_p->keyChange();
 }

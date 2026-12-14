@@ -17,6 +17,8 @@
 #ifndef ANNOTATIONS_ANNRECTBOX_H
 #define ANNOTATIONS_ANNRECTBOX_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnPolygon.h>
 
@@ -54,13 +56,13 @@ public:
 		const casacore::Quantity& blcy,
 		const casacore::Quantity& trcx,
 		const casacore::Quantity& trcy,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,

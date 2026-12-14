@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_POWERLOGPOLY_H
 #define COMPONENTS_POWERLOGPOLY_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SpectralModel.h>
@@ -37,7 +39,6 @@ namespace casacore{
 
 class MFrequency;
 class RecordInterface;
-class String;
 
 }
 
@@ -206,15 +207,15 @@ public:
   // giving the reason.
   // <group>
   virtual bool fromRecord(
-    casacore::String& errorMessage, const casacore::RecordInterface& record
+    std::string& errorMessage, const casacore::RecordInterface& record
   );
   virtual bool toRecord(
-    casacore::String& errorMessage, casacore::RecordInterface& record
+    std::string& errorMessage, casacore::RecordInterface& record
   ) const;
   // </group>
 
   virtual bool convertUnit(
-    casacore::String& errorMessage, const casacore::RecordInterface& record
+    std::string& errorMessage, const casacore::RecordInterface& record
   );
 
   // casacore::Function which checks the internal data of this class for consistant

@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISIBILITYITERATOR2_H
 #define MSVIS_VISIBILITYITERATOR2_H
 
+#include <string>
+
 #include <memory>
 
 #include <casacore/casa/aips.h>
@@ -172,7 +174,7 @@ public:
        // first chunk (i.e., 0,0)
 
     int subchunk () const { return second;}
-    casacore::String toString () const;
+    std::string toString () const;
 
     static Subchunk noMoreData ();
 
@@ -244,7 +246,7 @@ public:
     // Constructor from a list of (column names, comparison function)
     // The column names could in principle be any column name which must
     // of course exist in the MS.
-    explicit SortColumns (const std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition);
+    explicit SortColumns (const std::vector<std::pair<std::string, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition);
 
     // Add a sorting column to the existing definitions.
     // It will be added at the end, i. e., it will be "running" faster
@@ -257,7 +259,7 @@ public:
     // It will be added at the end, i. e., it will be "running" faster
     // If sortingFunction = nullptr then a unique sorting function
     // for the type of the column will be used (ObjCompare<T>)
-    void addSortingColumn(casacore::String colName,
+    void addSortingColumn(std::string colName,
         std::shared_ptr<casacore::BaseCompare> sortingFunction = nullptr);
 
     bool usingDefaultSortingFunctions () const;
@@ -267,13 +269,13 @@ public:
     const casacore::Block<int> & getColumnIds () const;
 
     // Get the sorting definitions, including the comparison functions
-    const std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> & sortingDefinition() const;
+    const std::vector<std::pair<std::string, std::shared_ptr<casacore::BaseCompare>>> & sortingDefinition() const;
 
 private:
 
     bool addDefaultColumns_p;
     casacore::Block<int> columnIds_p;
-    std::vector<std::pair<casacore::String, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition_p;
+    std::vector<std::pair<std::string, std::shared_ptr<casacore::BaseCompare>>> sortingDefinition_p;
     bool usingDefaultSortingFunctions_p;
 };
 
@@ -498,7 +500,7 @@ public:
   virtual ~VisibilityIterator2();
 
   // Report the the ViImplementation type
-  casacore::String ViiType() const;
+  std::string ViiType() const;
 
   ///////////////////////////////////////////////////////////////////
   //
@@ -573,7 +575,7 @@ public:
   virtual void result(casacore::Record& res) const;
 
   // Report Name of slowest column that changes at end of current chunk iteration
-  virtual casacore::String keyChange() const;
+  virtual std::string keyChange() const;
 
   // Returns the pair (chunk,subchunk) for the current position of the VI.  Only
   // valid after origin has been called.
@@ -705,7 +707,7 @@ public:
 
   const vi::SubtableColumns & subtableColumns () const /*__attribute__((deprecated))*/;
 
-  static casacore::String getAipsRcBase () { return "VisibilityIterator2";}
+  static std::string getAipsRcBase () { return "VisibilityIterator2";}
 
   // The reporting frame of reference is the default frame of reference to be
   // used when the user requests the frequencies of the current data selection

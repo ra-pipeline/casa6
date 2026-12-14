@@ -19,6 +19,7 @@
 //#  Foundation, Inc., 59 Temple Place, Suite 330, Boston,
 //#  MA 02111-1307  USA
 //# $Id: $
+#include <string>
 #include <ctime>
 #include <mstransform/MSTransform/MSTransformIteratorFactory.h>
 #include <memory>
@@ -31,7 +32,7 @@ namespace casa
 // -----------------------------------------------------------------------
 MSTransformIteratorFactory::MSTransformIteratorFactory(Record &configuration)
 {
-	tmpMSFileName_p = String("");
+	tmpMSFileName_p = std::string("");
 	setConfiguration(configuration);
 	eligibleSubTables_p = MrsEligibility::defaultEligible();
 

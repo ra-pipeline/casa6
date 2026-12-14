@@ -106,7 +106,7 @@ bool componentlist::open(const std::string& filename, const bool nomodify,
   bool rstat(false);
   try {
     if(!(Table::isReadable(filename)) || !(Table(filename).tableDesc().isColumn("Shape_Parameters"))){
-      throw(AipsError(String(filename)+" is non existant or is not a componentlist table"));
+      throw(AipsError(std::string(filename)+" is non existant or is not a componentlist table"));
     }
     if(itsList !=0) 
       delete itsList;
@@ -166,7 +166,7 @@ bool componentlist::concatenate(const ::casac::variant& list,
       ComponentList toBeAdded;
       if(list.type() == ::casac::variant::STRING ||
          list.type() == ::casac::variant::STRINGVEC){
-        String filename(list.toString());
+        std::string filename(list.toString());
         if(!Table::isReadable(filename)){
           throw(AipsError("Cannot read componentlist "+filename));
         }
@@ -175,11 +175,11 @@ bool componentlist::concatenate(const ::casac::variant& list,
       else if(list.type()==::casac::variant::RECORD){
         ::casac::variant localvar(list);
         Record * ptrRec = toRecord(localvar.asRecord());
-        String error;
+        std::string error;
         if(!(toBeAdded.fromRecord(error, *ptrRec))){
           delete ptrRec;
-          throw(AipsError(String("Error ") + error +
-                          String(" in converting from record")));
+          throw(AipsError(std::string("Error ") + error +
+                          std::string(" in converting from record")));
         }
         delete ptrRec;
       }
@@ -593,7 +593,7 @@ bool componentlist::done()
 bool componentlist::haskeyword(const std::string& keyword) {
   itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
     try {
-        return itsList->hasKeyword(String(keyword));
+        return itsList->hasKeyword(std::string(keyword));
     }
     catch (const AipsError& x){
 	    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -605,7 +605,7 @@ bool componentlist::haskeyword(const std::string& keyword) {
 void componentlist::putkeyword(const std::string& keyword, const variant& value) {
   itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
     try {
-        itsList->putKeyword(String(keyword), value);
+        itsList->putKeyword(std::string(keyword), value);
     }
     catch (const AipsError& x){
 	    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -616,7 +616,7 @@ void componentlist::putkeyword(const std::string& keyword, const variant& value)
 ::casac::variant* componentlist::getkeyword(const std::string& keyword) {
   itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
     try {
-        return itsList->getKeyword(String(keyword));
+        return itsList->getKeyword(std::string(keyword));
     }
     catch (const AipsError& x){
 	    *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -856,7 +856,7 @@ bool componentlist::setflux(
 		newFlux.setUnit(fluxUnit);
 		//Deal with the value...complex for nothing for now
 		Vector<Complex> value;
-		if( String(varvalue.toString()) == String("[]") ||
+		if( std::string(varvalue.toString()) == std::string("[]") ||
 		    (varvalue.type()== ::casac::variant::INTVEC) ||
 		    (varvalue.type()==::casac::variant::INT) ||
 		    (varvalue.type()== ::casac::variant::DOUBLEVEC) ||
@@ -998,11 +998,11 @@ bool componentlist::convertfluxpol(const long which, const std::string& polariza
       *itsLog << LogIO::NORMAL3 << oss.str() << LogIO::POST;
       MeasureHolder dirhold(refdir);
       Record outRec;
-      String error;
+      std::string error;
       if (dirhold.toRecord(error, outRec)) {
         retval = fromRecord(outRec);
       } else {
-        error += String("....Failed coversion of direction to record.\n");
+        error += std::string("....Failed coversion of direction to record.\n");
         throw(AipsError(error));
       }
     }
@@ -1091,8 +1091,8 @@ bool componentlist::setrefdir(const long which, const ::casac::variant& ra,
   bool rstat(false);
   try {
         if(itsList && itsBin){
-	 String raval = ra.toString();
-	 String decval = dec.toString();
+	 std::string raval = ra.toString();
+	 std::string decval = dec.toString();
          Quantum<double> myra=casaQuantity(ra);
          Quantum<double> mydec=casaQuantity(dec);
  
@@ -1211,10 +1211,10 @@ bool componentlist::fromrecord(const ::casac::record& rec)
       itsBin= new ComponentList();
     }
     Record *elRec=toRecord(rec);
-    String error;
+    std::string error;
     if(!(itsList->fromRecord(error, *elRec))){
       delete elRec;
-      throw(AipsError(String("Error ")+error+ String(" in converting from record")));
+      throw(AipsError(std::string("Error ")+error+ std::string(" in converting from record")));
     }
     delete elRec;
     rstat=true;
@@ -1234,7 +1234,7 @@ bool componentlist::fromrecord(const ::casac::record& rec)
   try {
     if(itsList && (itsList->nelements() > 0)){
       Record theRec;
-      String error;
+      std::string error;
       if(!(itsList->toRecord(error, theRec))){
         throw(AipsError("converting componentlist to record failed with "+error));
       }
@@ -1262,7 +1262,7 @@ bool componentlist::fromrecord(const ::casac::record& rec)
     if(itsList && itsBin){
       const ComponentShape& shape = itsList->component(which).shape();
       Record rec;
-      String errorMessage;
+      std::string errorMessage;
       if (!shape.toRecord(errorMessage, rec)) {
         *itsLog << "Could not get the component shape because:" << endl
                 << errorMessage
@@ -1307,7 +1307,7 @@ bool componentlist::setshape(const long which, const std::string& type,
         for (unsigned int i = 0; i < ComponentType::NUMBER_SHAPES - 1; i++) {
           reqShape = (ComponentType::Shape) i;
           if (reqShape!=(ComponentType::Shape) 3)
-            *itsLog <<  ComponentType::name(reqShape) + String("\n");
+            *itsLog <<  ComponentType::name(reqShape) + std::string("\n");
         }
         *itsLog << "Shape not changed." << LogIO::POST;
         return false;
@@ -1323,7 +1323,7 @@ bool componentlist::setshape(const long which, const std::string& type,
       }
 
        
-      String errorMessage;
+      std::string errorMessage;
       Record rec;
       Record ma1;
       QuantumHolder(casaQuantity(majoraxis)).toRecord(errorMessage, ma1);
@@ -1335,9 +1335,9 @@ bool componentlist::setshape(const long which, const std::string& type,
       rec.defineRecord("minoraxis",ma2);
       rec.defineRecord("positionangle",ma3);
        
-      if( !(String(majoraxiserror.toString())==String("[]")) &&
-          !(String(minoraxiserror.toString())==String("[]")) &&
-          !(String(positionangleerror.toString())==String("[]"))){
+      if( !(std::string(majoraxiserror.toString())==std::string("[]")) &&
+          !(std::string(minoraxiserror.toString())==std::string("[]")) &&
+          !(std::string(positionangleerror.toString())==std::string("[]"))){
         Record ma4;
         QuantumHolder(casaQuantity(majoraxiserror)).toRecord(errorMessage, ma4);
         Record ma5;
@@ -1436,7 +1436,7 @@ std::string componentlist::spectrumtype(const long which)
   try{
     if(itsList && itsBin){
       const SpectralModel& spectrum = itsList->component(which).spectrum();
-      String errorMessage;
+      std::string errorMessage;
       Record rec;
       if (!spectrum.toRecord(errorMessage, rec)) {
         *itsLog << "Could not get the component spectrum because:" << endl
@@ -1468,7 +1468,7 @@ bool componentlist::setspectrum(
                 << "componentlist is not opened, please open first" << LogIO::POST;
             return false;
         }
-        String type(eltype);
+        std::string type(eltype);
         casacore::ToUpperCaseInPlace(type);
         unique_ptr<SpectralModel> spectrumPtr;
         if (type.starts_with("T")) {
@@ -1551,7 +1551,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
   bool rstat(false);
   try {
     if(itsList && itsBin){
-      String type(eltype);
+      std::string type(eltype);
       casacore::ToUpperCaseInPlace(type);
       if(casacore::StringContains(type, "TABU"))
 	 type="Tabular Spectrum";	 
@@ -1565,7 +1565,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
                 << "Known types are:" << endl;
          for(unsigned int i = 0; i < ComponentType::NUMBER_SPECTRAL_SHAPES - 1; ++i){
            reqSpectrum = static_cast<ComponentType::SpectralShape>(i);
-           *itsLog << "\t" << ComponentType::name(reqSpectrum) + String("\n");
+           *itsLog << "\t" << ComponentType::name(reqSpectrum) + std::string("\n");
          } 
          *itsLog << "Spectrum not changed." << LogIO::POST;
          return false;
@@ -1589,7 +1589,7 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
 	 }
 	 MFrequency::Types freqFrameType;
 	 if(!MFrequency::getType(freqFrameType, freqframe))
-	   throw(AipsError(String(freqframe) + String(" is not a frequency frame that is understood")));
+	   throw(AipsError(std::string(freqframe) + std::string(" is not a frequency frame that is understood")));
 	 MFrequency refreq(freqs[0], freqFrameType);
 	 delete spectrumPtr;
 	 spectrumPtr=new TabularSpectrum(refreq, freqs, fluxval, MFrequency::Ref(freqFrameType));
@@ -1597,14 +1597,14 @@ bool componentlist::setstokesspectrum(const long which, const std::string& eltyp
 
        }
        else{
-	 String errorMessage;
+	 std::string errorMessage;
 	 Record rec;
 	 Record freqRec;
 	 
-	 casacore::Quantity freqQ=String(reffreq.toString()) != String("[]") ? casaQuantity(reffreq) : casacore::Quantity(1.4, "GHz");
+	 casacore::Quantity freqQ=std::string(reffreq.toString()) != std::string("[]") ? casaQuantity(reffreq) : casacore::Quantity(1.4, "GHz");
 	 MFrequency::Types eltype;
 	 if(!MFrequency::getType(eltype, freqframe))
-	   throw(AipsError(String(freqframe) + String(" is not a frequency frame that is understood")));
+	   throw(AipsError(std::string(freqframe) + std::string(" is not a frequency frame that is understood")));
 	 MeasureHolder(MFrequency(freqQ, eltype)).toRecord(errorMessage,freqRec);
 	  setfreq(which, freqQ.get("GHz").getValue(), "GHz", true);
 	  setfreqframe(which, freqframe, true);
@@ -1817,10 +1817,10 @@ bool componentlist::convertfrequnit(const long which, const std::string& unit)
     if(itsList && itsBin){
       _checkIndex(which);
       const SkyComponent& listRef(itsList->component(which));
-      String error;
+      std::string error;
       Record leRec;
       if(!listRef.toRecord(error, leRec)){
-        throw(AipsError(String("Converting compenent torecord failed with error")
+        throw(AipsError(std::string("Converting compenent torecord failed with error")
                         + error));
       }
       rstat=fromRecord(leRec);
@@ -1847,9 +1847,9 @@ bool componentlist::add(const ::casac::record& thecomponent, const bool /*iknow*
     if(itsList && itsBin){
       Record *elRec=toRecord(thecomponent);
       SkyComponent elComp;
-      String err;
+      std::string err;
       if(!elComp.fromRecord(err, *elRec)){
-        throw(AipsError(String("Converting Component from record failed with error ")
+        throw(AipsError(std::string("Converting Component from record failed with error ")
                         + err));
       }
       itsList->add(elComp);
@@ -1942,8 +1942,8 @@ bool componentlist::iscomponentlist(const ::casac::variant& /*tool*/)
   return rstat;
 }
 
-vector<int> componentlist::_checkIndices(int which, const String& function,
-                                         const String& message) const
+vector<int> componentlist::_checkIndices(int which, const std::string& function,
+                                         const std::string& message) const
 {
   std::vector<int> whichVec(1, which);
   return _checkIndices(whichVec, function, message);
@@ -1951,8 +1951,8 @@ vector<int> componentlist::_checkIndices(int which, const String& function,
 //
 //
 vector<int> componentlist::_checkIndices(const vector<int>& which,
-                                        const String& function,
-                                        const String& message) const
+                                        const std::string& function,
+                                        const std::string& message) const
 {
   itsLog->origin(LogOrigin("componentlist", function));
   
@@ -1976,7 +1976,7 @@ vector<int> componentlist::_checkIndices(const vector<int>& which,
   return vector<int>(intVec.begin(),intVec.end());
 }
 
-int componentlist::_checkFluxPol(const String& polString)
+int componentlist::_checkFluxPol(const std::string& polString)
 {
   itsLog->origin(LogOrigin("componentlist", __FUNCTION__));
 

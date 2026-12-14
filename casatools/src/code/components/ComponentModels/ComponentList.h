@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_COMPONENTLIST_H
 #define COMPONENTS_COMPONENTLIST_H
 
+#include <string>
+
 
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/SkyComponent.h>
@@ -40,7 +42,6 @@
 
 namespace casacore{
 
-class String;
 class Path;
 class MVDirection;
 class MVFrequency;
@@ -290,7 +291,7 @@ public:
   //                  elements in the list or less than zero
   // </thrown>
   void setLabel(const casacore::Vector<int>& which,
-		const casacore::String& newLabel);
+		const std::string& newLabel);
 
   // get the the flux as a double
   // param: which - the component number (0 based)
@@ -300,7 +301,7 @@ public:
 
   // get the associated polarizations as a vector of strings for the
   // specified component. Returned vector always has 4 elements.
-  casacore::Vector<casacore::String> getStokes(const int& which) const;
+  casacore::Vector<std::string> getStokes(const int& which) const;
 
   // set the flux on the specified components to the specified flux
   // <thrown>
@@ -460,10 +461,10 @@ public:
   void sort(ComponentList::SortCriteria criteria); 
 
   // Convert the SortCriteria enumerator to a string
-  static casacore::String name(ComponentList::SortCriteria enumerator);
+  static std::string name(ComponentList::SortCriteria enumerator);
 
   // Convert a given casacore::String to a Type enumerator
-  static ComponentList::SortCriteria type(const casacore::String& criteria);
+  static ComponentList::SortCriteria type(const std::string& criteria);
 
   // casacore::Function which checks the internal data of this class for consistant
   // values. Returns true if everything is fine otherwise returns false.
@@ -471,11 +472,11 @@ public:
 
   // methods to store itself as a casacore::Record and recover from a casacore::Record its state
 
-  bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
-  bool toRecord(casacore::String& error, casacore::RecordInterface& outRec) const;
+  bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
+  bool toRecord(std::string& error, casacore::RecordInterface& outRec) const;
 
   // Summarize specified component as a formatted string.
-  casacore::String summarize(unsigned int index) const;
+  std::string summarize(unsigned int index) const;
 
   // get the underlying table. This method was added specifically for use by ComponenetListImage;
   // it is not advised that it be called outside that class.
@@ -488,19 +489,19 @@ public:
   // an attached table. an exception is thrown. This is a convenience method
   // to support String keywords and is not meant as a complete replacement
   // for the Table API.
-  bool hasKeyword(const casacore::String& keyword) const;
+  bool hasKeyword(const std::string& keyword) const;
 
   // Set the specified table keyword. If the there isn't an attached table,
   // an exception is thrown. This is a convenience method
   // to support String keywords and is not meant as a complete replacement
   // for the Table API.
-  void putKeyword(const casacore::String& keyword, const casac::variant& value);
+  void putKeyword(const std::string& keyword, const casac::variant& value);
 
   // Get the specified table keyword. If the there isn't an attached table,
   // an exception is thrown. If the specified table keyword doesn't exist,
   // an exception is thrown. This is a convenience method to support String
   // keywords and is not meant as a complete replacement for the Table API.
-  casac::variant* getKeyword(const casacore::String& keyword) const;
+  casac::variant* getKeyword(const std::string& keyword) const;
 
 private:
   // Privarte function to create the casacore::Table which will hold the components

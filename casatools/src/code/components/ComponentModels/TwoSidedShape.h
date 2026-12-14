@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_TWOSIDEDSHAPE_H
 #define COMPONENTS_TWOSIDEDSHAPE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -43,7 +45,6 @@ class DirectionCoordinate;
 class MDirection;
 class MVAngle;
 class RecordInterface;
-class String;
 
 }
 
@@ -288,9 +289,9 @@ public:
   // is malformed and append an error message to the supplied string giving the
   // reason.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const casacore::RecordInterface& record);
-  virtual bool toRecord(casacore::String& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			casacore::RecordInterface& record) const;
   // </group>
 
@@ -302,7 +303,7 @@ public:
   // will affect the format of the record returned by the toRecord function,
   // and the units used in the the Quanta returned by the majoraxis, minoraxis
   // & positionangle functions.
-  virtual bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const casacore::RecordInterface& record);
 
   // casacore::Function which checks the internal data of this class for correct
@@ -322,10 +323,10 @@ public:
                           const casacore::DirectionCoordinate& dirCoord);
 
   // Get the string containing the various size quantities of a component.
-  virtual casacore::String sizeToString() const = 0;
+  virtual std::string sizeToString() const = 0;
 
   // casacore::Format the string containing the various size quantities of a component.
-  static casacore::String sizeToString(
+  static std::string sizeToString(
     	casacore::Quantity major, casacore::Quantity minor, casacore::Quantity posangle,
     	bool includeUncertainties = true, casacore::Quantity majorErr = 0,
     	casacore::Quantity minorErr = 0, casacore::Quantity posanErr = 0);

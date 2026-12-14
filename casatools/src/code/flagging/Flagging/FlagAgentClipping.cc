@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <flagging/Flagging/FlagAgentClipping.h>
 
 using namespace casacore;
@@ -82,7 +83,7 @@ FlagAgentClipping::setAgentParameters(Record config)
 
 	*logger_p << logLevel_p << " clipoutside is " << clipoutside_p << LogIO::POST;
 
-	String datacol = "";
+	std::string datacol = "";
 	weightcol_p = false;
 	exists = config.fieldNumber ("datacolumn");
 	if (exists >= 0)

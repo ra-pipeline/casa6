@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SimplePBConvFunc.cc: implementation of SimplePBConvFunc
 //# Copyright (C) 2007-2020
@@ -105,7 +106,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       doneMainConv_p(0),
       calcFluxScale_p(calcfluxneeded), usePointingTable_p(false), actualConvIndex_p(-1), convSize_p(0), convSupport_p(0), pointingPix_p(), awConvs_p(nullptr)
     {
-      String err;
+      std::string err;
       fromRecord(err, rec, calcfluxneeded);
       ft_p = FFT2D(true);
       usePointingTable_p = false;
@@ -126,7 +127,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         directionIndex_p = coordIndex;
         dc_p = csys_p.directionCoordinate(directionIndex_p);
         ObsInfo imInfo = csys_p.obsInfo();
-        String tel = imInfo.telescope();
+        std::string tel = imInfo.telescope();
         MPosition pos;
         MSColumns mscol(vb.ms());
         if (vb.subtableColumns().observation().nrow() > 0) {
@@ -178,7 +179,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if (dc_p.directionType() != MDirection::castType(p1.getRef().getType())) {
         //pointToPix_p.setModel(theDir);
 
-        String tel = csys_p.obsInfo().telescope();
+        std::string tel = csys_p.obsInfo().telescope();
         if (!casacore::StringContains(tel, "VLA")) {
           //use first antenna as direction1_p is used to calculate pointing
           // as only VLA uses observatory pos for calculations
@@ -247,7 +248,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
     int SimplePBConvFunc::convIndex(const vi::VisBuffer2& vb, const unsigned int nchan) {
-      String elkey = casacore::ValueToString(vb.msId()) + "_" + casacore::ValueToString(vb.spectralWindows()[0]) + "_" + casacore::ValueToString(nchan);
+      std::string elkey = casacore::ValueToString(vb.msId()) + "_" + casacore::ValueToString(vb.spectralWindows()[0]) + "_" + casacore::ValueToString(nchan);
       if (vbConvIndex_p.count(elkey) > 0) {
         return vbConvIndex_p[elkey];
       }
@@ -264,7 +265,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       oss << vb.msId() << "_" << vb.antenna1()(0) << "_";
       oss.precision(13);
       oss << vb.time()(0);
-      String elkey = oss.str();
+      std::string elkey = oss.str();
       //  String elkey=casacore::String(casacore::ValueToString(vb.msId()))+String("_")+casacore::String(casacore::ValueToString(vb.antenna1()(0)))+String("_")
       //									  +casacore::String(casacore::ValueToString(vb.time()(0)));
 
@@ -1087,7 +1088,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     */
     bool SimplePBConvFunc::checkPBOfField(const vi::VisBuffer2& vb) {
       //Int fieldid=vb.fieldId();
-      String msid = vb.msName(true);
+      std::string msid = vb.msName(true);
       /*
        if(convFunctionMap_p.ndefined() > 0){
         if (((fluxScale_p.shape()[3] != nchan_p) || (fluxScale_p.shape()[2] != npol_p)) && calcFluxScale_p){
@@ -1188,12 +1189,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         rec.define("name", "SimplePBConvFunc");
         rec.define("numconv", numConv);
         //cerr << "num of conv " << numConv << "  " << convFunctionMap_p.ndefined() << "  " <<convFunctions_p.nelements() << endl;
-        std::map<String, int>::iterator it = vbConvIndex_p.begin();
+        std::map<std::string, int>::iterator it = vbConvIndex_p.begin();
         for (int k = 0; k < numConv; ++k) {
-          rec.define("convfunctions" + casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-          rec.define("convweights" + casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
-          rec.define("convsizes" + casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
-          rec.define("convsupportblock" + casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+          rec.define("convfunctions" + std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+          rec.define("convweights" + std::string(casacore::ValueToString(k)), *(convWeights_p[k]));
+          rec.define("convsizes" + std::string(casacore::ValueToString(k)), *(convSizes_p[k]));
+          rec.define("convsupportblock" + std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
           //cerr << "k " << k << " key " << convFunctionMap_p.getKey(k) << " val " << convFunctionMap_p.getVal(k) << endl;
           rec.define("key" + casacore::ValueToString(k), it->first);
           rec.define("val" + casacore::ValueToString(k), it->second);
@@ -1212,7 +1213,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return true;
     }
 
-    bool SimplePBConvFunc::fromRecord(String& err, const RecordInterface& rec, bool calcFluxneeded) {
+    bool SimplePBConvFunc::fromRecord(std::string& err, const RecordInterface& rec, bool calcFluxneeded) {
       int numConv = 0;
       //make sure storeImageParams is triggered
       nchan_p = 0;
@@ -1233,11 +1234,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           convWeights_p[k].reset(new Array<Complex>());
           convSizes_p[k].reset(new Vector<int>());
           convSupportBlock_p[k].reset(new Vector<int>());
-          rec.get("convfunctions" + casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-          rec.get("convsupportblock" + casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-          rec.get("convweights" + casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
-          rec.get("convsizes" + casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
-          String key;
+          rec.get("convfunctions" + std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+          rec.get("convsupportblock" + std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+          rec.get("convweights" + std::string(casacore::ValueToString(k)), *(convWeights_p[k]));
+          rec.get("convsizes" + std::string(casacore::ValueToString(k)), *(convSizes_p[k]));
+          std::string key;
           int val;
           rec.get("key" + casacore::ValueToString(k), key);
           rec.get("val" + casacore::ValueToString(k), val);

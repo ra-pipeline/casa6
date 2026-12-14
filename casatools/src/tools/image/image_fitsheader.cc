@@ -1,3 +1,4 @@
+#include <string>
 #include <string.h>
 #include <image_cmpt.h>
 #include <casacore/images/Images/ImageFITSConverter.h>
@@ -128,7 +129,7 @@ namespace casac {
             if ( ! _imageF ) {
                 ThrowCc("fitsheader only supports floating point images");   
             }
-            casacore::String error;
+            std::string error;
             casacore::ImageFITSHeaderInfo fhi;
             auto success = ImageFITSConverter::ImageHeaderToFITS( error, fhi, *_imageF );
             if ( success == false ) {

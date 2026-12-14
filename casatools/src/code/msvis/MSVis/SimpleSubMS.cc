@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <casacore/casa/System/AppInfo.h>
 #include <casacore/casa/Utilities/GenSort.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -41,7 +42,7 @@ namespace casa {
 
   }
 
-  MeasurementSet* SimpleSubMS::makeMemSubMS(const MS::PredefinedColumns& whichcol, const String& name){
+  MeasurementSet* SimpleSubMS::makeMemSubMS(const MS::PredefinedColumns& whichcol, const std::string& name){
     LogIO os(LogOrigin("SimpleSubMS", "makeMemSubMS()"));
     
     if(max(fieldid_p) >= int(ms_p.field().nrow())){
@@ -70,7 +71,7 @@ namespace casa {
       return 0;
     }
     //Make sure the damn ms is sorted the way we want ...to copy the meta-columns as is.
-    Block<String> sortcol(4);
+    Block<std::string> sortcol(4);
     sortcol[0]=MS::columnName(MS::ARRAY_ID);
     sortcol[1]=MS::columnName(MS::FIELD_ID);
     sortcol[2]=MS::columnName(MS::DATA_DESC_ID);
@@ -78,7 +79,7 @@ namespace casa {
     MeasurementSet msselsort(mssel_p.sort(sortcol, Sort::Ascending, Sort::QuickSort));
 
     mscIn_p=new MSColumns(msselsort);
-    String msname=name;
+    std::string msname=name;
     if(msname==""){
       msname=AppInfo::workFileName(100, "TempSubMS");
     }

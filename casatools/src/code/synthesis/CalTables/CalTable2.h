@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALTABLE2_H
 #define CALIBRATION_CALTABLE2_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/TaQL/ExprNode.h>
@@ -87,12 +89,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     // Construct from a specified table name, calibration table descriptor 
     // and table access option. Used for creating new tables.
-    CalTable2(const casacore::String& tableName, CalTableDesc2& ctableDesc,
+    CalTable2(const std::string& tableName, CalTableDesc2& ctableDesc,
 	      casacore::Table::TableOption access = casacore::Table::New);
     
     // Construct from a specified table name, and access option. Used
     // for accessing existing tables.
-    CalTable2(const casacore::String& tableName, casacore::Table::TableOption access = casacore::Table::Old);
+    CalTable2(const std::string& tableName, casacore::Table::TableOption access = casacore::Table::Old);
     
     // Construct from an existing table object
     CalTable2(const casacore::Table& table);
@@ -106,20 +108,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     CalTable2& operator= (const CalTable2& other);
     
     // casacore::Sort (cal_main)
-    CalTable2 sort (const casacore::Block <casacore::String>& columnNames, 
+    CalTable2 sort (const casacore::Block <std::string>& columnNames,
 		    casacore::Sort::Order order = casacore::Sort::Ascending,
 		    casacore::Sort::Option option = casacore::Sort::HeapSort); 
     
     // casacore::Sort (cal_main) IN PLACE
-    void sort2 (const casacore::Block <casacore::String>& columnNames, 
+    void sort2 (const casacore::Block <std::string>& columnNames,
 		casacore::Sort::Order order = casacore::Sort::Ascending,
 		casacore::Sort::Option option = casacore::Sort::HeapSort); 
     
     // Apply selection to the calibration table 
-    CalTable2 select (const casacore::String& calSelect);
+    CalTable2 select (const std::string& calSelect);
     
     // Apply selection to the calibration table  IN PLACE
-    void select2 (const casacore::String& calSelect);
+    void select2 (const std::string& calSelect);
     
     // Return number of rows in cal_main, cal_desc or cal_history
     int nRowMain() const;
@@ -151,11 +153,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     int numberTimeSlots (const double& fracError);
     
     // Create a new table
-    void createCalTable(const casacore::String& tableName, CalTableDesc2& ctableDesc,
+    void createCalTable(const std::string& tableName, CalTableDesc2& ctableDesc,
 			casacore::Table::TableOption access = casacore::Table::New);
     
     // Open an existing table
-    void openCalTable(const casacore::String& tableName, 
+    void openCalTable(const std::string& tableName,
 		      casacore::Table::TableOption access = casacore::Table::Old);
     
     // Return cal_main and sub-tables as casacore::Table references

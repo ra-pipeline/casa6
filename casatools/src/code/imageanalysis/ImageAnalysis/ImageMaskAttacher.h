@@ -1,6 +1,8 @@
 #ifndef IMAGESANALYSIS_IMAGEMASKATTACHER_H
 #define IMAGESANALYSIS_IMAGEMASKATTACHER_H
 
+#include <string>
+
 #include <casacore/images/Images/ImageInterface.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -34,7 +36,7 @@ public:
 	// Make a mask and define it in the image.
 	template <class T> static bool makeMask(
 		casacore::ImageInterface<T>& out,
-		casacore::String& maskName,
+		std::string& maskName,
 		bool init, bool makeDefault,
 		casacore::LogIO& os, bool list
 	);

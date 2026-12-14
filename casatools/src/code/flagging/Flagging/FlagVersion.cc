@@ -29,6 +29,7 @@
 
 //# Includes
 
+#include <string>
 #include <casacore/tables/Tables/ScaColDesc.h>
 #include <casacore/tables/Tables/ArrColDesc.h>
 #include <casacore/tables/Tables/SetupNewTab.h>
@@ -55,19 +56,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 #define LOG0 0
 
-String FlagVersion::clname = "FlagVersion";
+std::string FlagVersion::clname = "FlagVersion";
 /* Constructor */
-FlagVersion::FlagVersion(String intab, String dataflagcolname, 
-       String rowflagcolname)
+FlagVersion::FlagVersion(std::string intab, std::string dataflagcolname,
+       std::string rowflagcolname)
 {
 
-   String fnname= "constructor";
+   std::string fnname= "constructor";
    log = SLog::slog();
    tab_p = Table(intab, Table::Update);
    
    /* Check if intab is the root table */
    if( ! tab_p.isRootTable() ) 
-      log->out(String("Table: ") + tab_p.tableName() 
+      log->out(std::string("Table: ") + tab_p.tableName()
          + " is not the root Table. It is a sub-selection. " 
          + "Flag versions will be created, but will not be " 
          + "interchangeable across selections. ",
@@ -82,11 +83,11 @@ FlagVersion::FlagVersion(String intab, String dataflagcolname,
 
    if(!fcol_p && !frcol_p) 
    {
-      log->out(String("Table: ") + tab_p.tableName() 
+      log->out(std::string("Table: ") + tab_p.tableName()
          + " has no flag columns. Cannot save flag versions",
          fnname, clname, LogMessage::WARN); 
       FlagVersionError(
-    String("No Flag Columns exist for this table. Cannot save flag versions"));
+    std::string("No Flag Columns exist for this table. Cannot save flag versions"));
    }
    
    tabname_p = tab_p.tableName();
@@ -106,9 +107,9 @@ FlagVersion::FlagVersion(String intab, String dataflagcolname,
    nrows_p = tab_p.nrow();
 
    /* Make this a directory of flag tables */
-   String flagdir(".flagversions");
-   verlistfile_p = tabname_p + flagdir + String("/FLAG_VERSION_LIST");
-   flagtablename_p = tabname_p + flagdir + String("/flags.");
+   std::string flagdir(".flagversions");
+   verlistfile_p = tabname_p + flagdir + std::string("/FLAG_VERSION_LIST");
+   flagtablename_p = tabname_p + flagdir + std::string("/flags.");
 
    //cout << "Working with " << tabname_p + flagdir << endl;
 
@@ -122,7 +123,7 @@ FlagVersion::FlagVersion(String intab, String dataflagcolname,
              fnname, clname, LogMessage::WARN);
    }
    if( !dir.exists() )
-      FlagVersionError(String("Flag directory does not exist."));
+      FlagVersionError(std::string("Flag directory does not exist."));
    
    /* Make sure the version list file exists */
    RegularFile listfile(verlistfile_p);
@@ -134,7 +135,7 @@ FlagVersion::FlagVersion(String intab, String dataflagcolname,
               fnname, clname, LogMessage::WARN); 
    }
    if( !listfile.exists() )
-      FlagVersionError(String("flag version file does not exist "));
+      FlagVersionError(std::string("flag version file does not exist "));
    
    
    /* Read in the list of versions, and check that the 
@@ -156,7 +157,7 @@ FlagVersion::~FlagVersion()
 /*********************************************************************************/
 
 /*********************************************************************************/
-bool FlagVersion::doesVersionExist( String versionname )
+bool FlagVersion::doesVersionExist( std::string versionname )
 {
    /* check if this versionname exists. */
    bool exists = false;
@@ -168,13 +169,13 @@ bool FlagVersion::doesVersionExist( String versionname )
 /*********************************************************************************/
 
 /* Return a vector of strings, one for each line in the version-list file */
-Vector<String> FlagVersion::getVersionList()
+Vector<std::string> FlagVersion::getVersionList()
 {
    return commentlist_p;
 }
 
 /*********************************************************************************/
-bool FlagVersion::attachFlagColumns(String version, 
+bool FlagVersion::attachFlagColumns(std::string version,
                       ScalarColumn<bool> &rowflag, 
                       ArrayColumn<bool> &flag, Table &subtab)
 {
@@ -188,7 +189,7 @@ bool FlagVersion::attachFlagColumns(String version,
    
    if(exists && version != "main")
    {
-      String tabvername = flagtablename_p + version;
+      std::string tabvername = flagtablename_p + version;
       currentflagtable = Table(tabvername, Table::Update);
    }
    else /* If not found, or if main is asked for, then set to main... tab_p */
@@ -207,15 +208,15 @@ bool FlagVersion::attachFlagColumns(String version,
 }
 
 /*********************************************************************************/
-bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
+bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, std::string merge )
 {
-    String fnname= "saveFlagsInto";
+    std::string fnname= "saveFlagsInto";
 #if LOG0 
     log->FnEnter(fnname + "(fromFTAb, toFTab, merge)", clname);
 #endif 
 
 #if LOG0 
-    log->out(String("From table: ")+ fromFTab.tableName() +
+    log->out(std::string("From table: ")+ fromFTab.tableName() +
              "To table:   "+ toFTab.tableName() +
              "Merge type: "+ merge,
              fnname, clname, LogMessage::DEBUGGING);
@@ -223,7 +224,7 @@ bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
 
         if( merge != "replace" &&
             merge != "and" &&
-            merge != "or" ) merge = String("replace");
+            merge != "or" ) merge = std::string("replace");
         
    if(frcol_p)
    {
@@ -333,21 +334,21 @@ bool FlagVersion::saveFlagsInto( Table &fromFTab, Table &toFTab, String merge )
 
 /* If this flag version exists, save current flags into this version */
 /* If it doesnt exist, create a new flag version and save current flags there */
-bool FlagVersion::saveFlagVersion( String versionname , 
-             String comment , String merge)
+bool FlagVersion::saveFlagVersion( std::string versionname ,
+             std::string comment , std::string merge)
 {
    // Set Log origin to the log messages
    log->origin(LogOrigin("FlagVersion", __func__));
 
-   String fnname= "saveFlagVersion";
+   std::string fnname= "saveFlagVersion";
    bool exists = doesVersionExist(versionname);
-   String tabvername = flagtablename_p + versionname;
+   std::string tabvername = flagtablename_p + versionname;
 
    /* If doesn't exist, say so and make a new version. */
    /* Attach all current variables to this table */
    if(!exists)
    {
-      log->out(String("Creating new backup flag file called ") +
+      log->out(std::string("Creating new backup flag file called ") +
              versionname, fnname, clname, LogMessage::NORMAL); 
    
       ofstream listfile;
@@ -397,7 +398,7 @@ bool FlagVersion::saveFlagVersion( String versionname ,
 
       Table ftab(aNewTab, Table::Plain, nrows_p);
 
-      saveFlagsInto( tab_p, ftab, String("replace") );
+      saveFlagsInto( tab_p, ftab, std::string("replace") );
 
       readVersionList();
    }
@@ -407,7 +408,7 @@ bool FlagVersion::saveFlagVersion( String versionname ,
    {
       Table ftab(tabvername, Table::Update);
       if( ftab.nrow() != tab_p.nrow() ) 
-          log->out(String("nrows don't match !! "),
+          log->out(std::string("nrows don't match !! "),
                 fnname, clname, LogMessage::NORMAL);
 
       saveFlagsInto( tab_p, ftab, merge );
@@ -419,7 +420,7 @@ bool FlagVersion::saveFlagVersion( String versionname ,
          if( versionlist_p[i] != "main" )
          {
             if(casacore::EqualStringsAndNotEmpty(versionlist_p[i], versionname) && comment.length()>0)
-               commentlist_p[i] = versionname + String(" : ") + comment;
+               commentlist_p[i] = versionname + std::string(" : ") + comment;
             listfile << commentlist_p[i] << endl; 
          }
       }
@@ -430,11 +431,11 @@ bool FlagVersion::saveFlagVersion( String versionname ,
 }
 
 /*********************************************************************************/
-bool FlagVersion::restoreFlagVersion( String versionname, String merge )
+bool FlagVersion::restoreFlagVersion( std::string versionname, std::string merge )
 {
-   String fnname= "restoreFlagVersion";
+   std::string fnname= "restoreFlagVersion";
    bool exists = doesVersionExist(versionname);
-   String tabvername = flagtablename_p + versionname;
+   std::string tabvername = flagtablename_p + versionname;
    
    /* If doesn't exist, throw an exception. */
    if(!exists)
@@ -456,9 +457,9 @@ bool FlagVersion::restoreFlagVersion( String versionname, String merge )
 }
 
 /*********************************************************************************/
-bool FlagVersion::deleteFlagVersion( String versionname )
+bool FlagVersion::deleteFlagVersion( std::string versionname )
 {
-   String fnname= "deleteFlagVersion";
+   std::string fnname= "deleteFlagVersion";
    /* Check if this version exists */
    /* check if this versionname exists. */
    bool exists = false;
@@ -467,14 +468,14 @@ bool FlagVersion::deleteFlagVersion( String versionname )
 
    if(!exists)
    {
-      log->out(String("Flag version ") +  versionname + 
+      log->out(std::string("Flag version ") +  versionname +
           " does not exist", fnname, clname, LogMessage::WARN);
       return false;
    }
 
-   if(casacore::EqualStringsAndNotEmpty(versionname, String("main")))
+   if(casacore::EqualStringsAndNotEmpty(versionname, std::string("main")))
    {
-      log->out(String("The main flag table cannot be deleted. "), 
+      log->out(std::string("The main flag table cannot be deleted. "),
           fnname, clname, LogMessage::WARN);
       return false;
    }
@@ -490,10 +491,10 @@ bool FlagVersion::deleteFlagVersion( String versionname )
       {
          if(casacore::EqualStringsAndNotEmpty(versionlist_p[i], versionname))
          {
-            log->out(String("Deleting version: ") + versionname, 
+            log->out(std::string("Deleting version: ") + versionname,
                  fnname, clname, LogMessage::WARN);
 
-            String tabvername = flagtablename_p + versionname;
+            std::string tabvername = flagtablename_p + versionname;
             if(TableUtil::canDeleteTable(tabvername))
                TableUtil::deleteTable(tabvername);
          }
@@ -513,13 +514,13 @@ This function should be changed to not use get(i,...) and put(i, ...) instead
 */
 bool FlagVersion::clearAllFlags()
 {
-   String fnname= "clearAllFlags";
+   std::string fnname= "clearAllFlags";
 #if LOG0 
    log->FnEnter(fnname + "()", clname);
 #endif 
 
 #if LOG0 
-   log->out(String("Clearing All main-table Flags for : ")+tabname_p,
+   log->out(std::string("Clearing All main-table Flags for : ")+tabname_p,
             fnname, clname, LogMessage::DEBUGGING);
 #endif 
    
@@ -553,12 +554,12 @@ bool FlagVersion::clearAllFlags()
    number of rows as tab_p */
 bool FlagVersion::readVersionList()
 {
-   String fnname= "readVersionList";
+   std::string fnname= "readVersionList";
    versionlist_p.resize(1);
-   versionlist_p[0] = String("main");
+   versionlist_p[0] = std::string("main");
    
    commentlist_p.resize(1);
-   commentlist_p[0] = String("main : working copy in main table");
+   commentlist_p[0] = std::string("main : working copy in main table");
 
    /* Read the file and make a list of version names */
    ifstream listfile;
@@ -576,8 +577,8 @@ bool FlagVersion::readVersionList()
       {
          versionlist_p.resize(vcount+1,true);
          commentlist_p.resize(vcount+1,true);
-         versionlist_p[vcount] = std::string(casacore::GetStringUpToExcluding(String(vers), " : "));
-         commentlist_p[vcount] = String(vers);
+         versionlist_p[vcount] = std::string(casacore::GetStringUpToExcluding(std::string(vers), " : "));
+         commentlist_p[vcount] = std::string(vers);
          vcount++;
       }
    }
@@ -590,18 +591,18 @@ bool FlagVersion::readVersionList()
       for(int i=0;i<(int)versionlist_p.nelements();i++)
       {
          
-         String tabvername = flagtablename_p + versionlist_p[i];
+         std::string tabvername = flagtablename_p + versionlist_p[i];
          Table tab;
          if(versionlist_p[i] != "main" && ! tab.isReadable(tabvername))
-         log->out(String("Flag Table ") + tabvername + 
+         log->out(std::string("Flag Table ") + tabvername +
                  " does not exist. Please check your flag version file",
                  fnname, clname, LogMessage::WARN);
       }
    }
    catch (AipsError x)
    {
-      String err = x.getMesg();
-      log->out(String("Number of rows in the Flag Tables ") +
+      std::string err = x.getMesg();
+      log->out(std::string("Number of rows in the Flag Tables ") +
            "do not match the number of rows in the main table. " +
            "Please check your selection.\n" + err,
            fnname, clname, LogMessage::SEVERE);
@@ -609,7 +610,7 @@ bool FlagVersion::readVersionList()
    }
    return true;
 } /*********************************************************************************/
-void FlagVersion::FlagVersionError(String msg)
+void FlagVersion::FlagVersionError(std::string msg)
 {
    throw AipsError("FlagVersion: " + msg);
 }

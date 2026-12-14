@@ -11,6 +11,7 @@
 
 */
 
+#include <string>
 #include <stdexcept>
 #include "msutils.h"
 
@@ -113,11 +114,11 @@ namespace LibAIR2 {
   {
     mi.clear();
     casacore::MSState state(ms.state());
-    const casacore::ScalarColumn<casacore::String> modes(state,
+    const casacore::ScalarColumn<std::string> modes(state,
 						   casacore::MSState::columnName(casacore::MSState::OBS_MODE));
     for(size_t i=0; i<state.nrow(); ++i)
     {
-      casacore::String t;
+      std::string t;
       modes.get(i,t);
       mi.insert(std::pair<size_t, std::string>(i, t));
     }
@@ -150,7 +151,7 @@ namespace LibAIR2 {
     const size_t nfields=fieldT.nrow();
 
     casacore::MSFieldColumns fcols(fieldT);
-    const casacore::ScalarColumn<casacore::String> &names (fcols.name());
+    const casacore::ScalarColumn<std::string> &names (fcols.name());
     for(size_t i=0; i<nfields; ++i)
     {
       res.insert(field_t::value_type(i, std::string(names(i))));
@@ -165,7 +166,7 @@ namespace LibAIR2 {
     const size_t nsource=srcTab.nrow();
 
     casacore::MSSourceColumns scols(srcTab);
-    const casacore::ScalarColumn<casacore::String> &names (scols.name());
+    const casacore::ScalarColumn<std::string> &names (scols.name());
     const casacore::ScalarColumn<int> & ids (scols.sourceId());
     for(size_t i=0; i<nsource; ++i)
     {

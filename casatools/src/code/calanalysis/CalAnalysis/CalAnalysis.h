@@ -33,6 +33,8 @@ Modification history:
 #ifndef CAL_ANALYSIS_H
 #define CAL_ANALYSIS_H
 
+#include <string>
+
 // -----------------------------------------------------------------------------
 // Includes
 // -----------------------------------------------------------------------------
@@ -326,7 +328,7 @@ class CalAnalysis {
         casacore::Vector<unsigned int> oSPW;
         casacore::Vector<unsigned int> oNumChannel;
         casacore::Vector<casacore::Vector<double> > oFrequency;
-        SPW_INFO( const casacore::String& oTableName );
+        SPW_INFO( const std::string& oTableName );
         SPW_INFO( const SPW_INFO& oSPWInfoIn );
         SPW_INFO( void );
         ~SPW_INFO( void );
@@ -351,7 +353,7 @@ class CalAnalysis {
         casacore::Vector<double> oTime;
         casacore::Vector<unsigned int> oSPW;
         casacore::Vector<casacore::Vector<unsigned int> > oChannel;
-        casacore::Vector<casacore::String> oFeed;
+        casacore::Vector<std::string> oFeed;
         CalStats::AXIS eAxisIterUserID;
         RAP eRAP;
         bool bNorm;
@@ -375,17 +377,17 @@ class CalAnalysis {
     };
 
     // Generic constructor
-    CalAnalysis( const casacore::String& oTableName );
+    CalAnalysis( const std::string& oTableName );
 
     // Destructor
     virtual ~CalAnalysis( void );
 
     // Return the calibration table name and keyword private variables
-    casacore::String calName( void ) const;
-    casacore::String msName( void ) const;
-    casacore::String visCal( void ) const;
-    casacore::String parType( void ) const;
-    casacore::String polBasis( void ) const;
+    std::string calName( void ) const;
+    std::string msName( void ) const;
+    std::string visCal( void ) const;
+    std::string parType( void ) const;
+    std::string polBasis( void ) const;
 
     // Get the fields, antennas, times, and feeds
     // spectral windows
@@ -394,7 +396,7 @@ class CalAnalysis {
     casacore::Vector<unsigned int> antenna1( void ) const;
     casacore::Vector<int> antenna2( void ) const;
     casacore::Vector<double> time( void ) const;
-    casacore::Vector<casacore::String> feed( void ) const;
+    casacore::Vector<std::string> feed( void ) const;
 
     // Get the number of spectral windows, spectral windows, number of channels
     // for each spectral window, and frequencies for each spectral window
@@ -427,74 +429,74 @@ class CalAnalysis {
   private:
     
     // Get the calibration table name and set the private variable
-    casacore::String oCalName;
-    casacore::String calNameGet( const casacore::String& oTableName );
-    void calNameSet( const casacore::String& oCalNameIn );
+    std::string oCalName;
+    std::string calNameGet( const std::string& oTableName );
+    void calNameSet( const std::string& oCalNameIn );
 
     // Get the associated casacore::MS name and set the private variable
-    casacore::String oMSName;
-    casacore::String msNameGet( const casacore::String& oTableName );
-    void msNameSet( const casacore::String& oMSNameIn );
+    std::string oMSName;
+    std::string msNameGet( const std::string& oTableName );
+    void msNameSet( const std::string& oMSNameIn );
 
     // Get the visibility calibration type and set the private variable
-    casacore::String oVisCal;
-    casacore::String visCalGet( const casacore::String& oTableName );
-    void visCalSet( const casacore::String& oVisCalIn );
+    std::string oVisCal;
+    std::string visCalGet( const std::string& oTableName );
+    void visCalSet( const std::string& oVisCalIn );
 
     // Get the parameter column type and set the private variable
-    casacore::String oParType;
-    casacore::String parTypeGet( const casacore::String& oTableName );
-    void parTypeSet( const casacore::String& oParTypeIn );
+    std::string oParType;
+    std::string parTypeGet( const std::string& oTableName );
+    void parTypeSet( const std::string& oParTypeIn );
 
     // Get the polarization basis and set the private variable
-    casacore::String oPolBasis;
-    casacore::String polBasisGet( const casacore::String& oTableName );
-    void polBasisSet( const casacore::String& oPolBasisIn );
+    std::string oPolBasis;
+    std::string polBasisGet( const std::string& oTableName );
+    void polBasisSet( const std::string& oPolBasisIn );
 
     // Get the field numbers and set the private variables
     unsigned int uiNumField; casacore::Vector<unsigned int> oField;
-    casacore::Vector<unsigned int> fieldGet( const casacore::String& oTableName );
+    casacore::Vector<unsigned int> fieldGet( const std::string& oTableName );
     void fieldSet( const casacore::Vector<unsigned int>& oFieldIn );
     bool fieldCheck( const casacore::Vector<unsigned int>& oFieldIn,
         casacore::Vector<unsigned int>& oFieldOut ) const;
 
     // Get the antenna numbers and set the private variables
     unsigned int uiNumAntenna; casacore::Vector<unsigned int> oAntenna;
-    casacore::Vector<unsigned int> antennaGet( const casacore::String& oTableName );
+    casacore::Vector<unsigned int> antennaGet( const std::string& oTableName );
     void antennaSet( const casacore::Vector<unsigned int>& oAntennaIn );
 
     // Get the antenna 1 numbers and set the private variables
     unsigned int uiNumAntenna1; casacore::Vector<unsigned int> oAntenna1;
-    casacore::Vector<unsigned int> antenna1Get( const casacore::String& oTableName );
+    casacore::Vector<unsigned int> antenna1Get( const std::string& oTableName );
     void antenna1Set( const casacore::Vector<unsigned int>& oAntenna1In );
     bool antenna1Check( const casacore::Vector<unsigned int>& oAntenna1In,
         casacore::Vector<unsigned int>& oAntenna1Out ) const;
 
     // Get the antenna 2 numbers and set the private variables
     unsigned int uiNumAntenna2; casacore::Vector<int> oAntenna2;
-    casacore::Vector<int> antenna2Get( const casacore::String& oTableName );
+    casacore::Vector<int> antenna2Get( const std::string& oTableName );
     void antenna2Set( const casacore::Vector<int>& oAntenna2In );
     bool antenna2Check( const casacore::Vector<int>& oAntenna2In,
         casacore::Vector<int>& oAntenna2Out ) const;
 
     // Get the times and set the private variables
     unsigned int uiNumTime; casacore::Vector<double> oTime;
-    casacore::Vector<double> timeGet( const casacore::String& oTableName );
+    casacore::Vector<double> timeGet( const std::string& oTableName );
     void timeSet( const casacore::Vector<double>& oTimeIn );
     bool timeCheck( const double& dStartTimeIn, const double& dStopTimeIn,
         double& dStartTimeOut, double& dStopTimeOut,
         casacore::Vector<double>& oTimeOut ) const;
 
     // Get the feeds and set the private variables
-    unsigned int uiNumFeed; casacore::Vector<casacore::String> oFeed;
-    casacore::Vector<casacore::String> feedGet( const casacore::String& oTableName );
-    void feedSet( const casacore::Vector<casacore::String>& oFeedIn );
-    bool feedCheck( const casacore::Vector<casacore::String>& oFeedIn,
-        casacore::Vector<casacore::String>& oFeedOut ) const;
+    unsigned int uiNumFeed; casacore::Vector<std::string> oFeed;
+    casacore::Vector<std::string> feedGet( const std::string& oTableName );
+    void feedSet( const casacore::Vector<std::string>& oFeedIn );
+    bool feedCheck( const casacore::Vector<std::string>& oFeedIn,
+        casacore::Vector<std::string>& oFeedOut ) const;
 
     // Get the spectral window information and set the private variables
     SPW_INFO oSPWInfo;
-    SPW_INFO& spwInfoGet( const casacore::String& oTableName );
+    SPW_INFO& spwInfoGet( const std::string& oTableName );
     void spwInfoSet( const SPW_INFO& oSPWInfoIn );
 
     // Check and possibly fix the inputs to the stats<T>() member function

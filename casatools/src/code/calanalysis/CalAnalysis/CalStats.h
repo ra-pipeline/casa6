@@ -29,6 +29,8 @@ Modification history:
 #ifndef CAL_STATS_H
 #define CAL_STATS_H
 
+#include <string>
+
 // -----------------------------------------------------------------------------
 // Includes
 // -----------------------------------------------------------------------------
@@ -238,7 +240,7 @@ class CalStats {
         AXIS eAxisIterFeedID; // FEED iteration axis ID
         AXIS eAxisIterUserID; // User-defined iteration axis ID
         AXIS eAxisNonIterID;  // Non-iteration axis ID
-        casacore::String sFeed;         // FEED axis value
+        std::string sFeed;         // FEED axis value
         double dAxisIterUser; // User-defined iteration axis value
         AXES( void );
         AXES( const AXES& oAxes );
@@ -285,7 +287,7 @@ class CalStats {
 
     // Generic constructor
     CalStats( const casacore::Cube<double>& oValue, const casacore::Cube<double>& oValueErr,
-        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<std::string>& oFeed,
         const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
         const AXIS& eAxisIterUser );
 
@@ -301,7 +303,7 @@ class CalStats {
     AXIS axisNonIterID( void ) const;
 
     // Axis value states
-    casacore::Vector<casacore::String> axisIterFeed( void ) const;
+    casacore::Vector<std::string> axisIterFeed( void ) const;
     casacore::Vector<double> axisIterUser( void ) const;
     casacore::Vector<double> axisNonIter( void ) const;
 
@@ -314,7 +316,7 @@ class CalStats {
     casacore::Cube<bool>& flag( void ) const;
 
     // The axis names
-    static casacore::String axisName( const AXIS& eAxis );
+    static std::string axisName( const AXIS& eAxis );
 
     // Calculate statistics (allowed T: CalStats::NONE gets data without
     // calculating statistics, CalStatsFitter::FIT calculates fits, and
@@ -335,7 +337,7 @@ class CalStats {
     AXIS eAxisNonIterID;
 
     // Internal copies of the iteration and non-iteration axis values
-    casacore::Vector<casacore::String> oAxisIterFeed; // Feed axis iteration axis values
+    casacore::Vector<std::string> oAxisIterFeed; // Feed axis iteration axis values
     casacore::Vector<double> oAxisIterUser; // User-defined iteration axis values
     casacore::Vector<double> oAxisNonIter;  // Non-iteration axis values
 
@@ -499,7 +501,7 @@ casacore::Matrix<CalStats::OUT<T>> CalStats::stats( const CalStats::ARG<T>& oArg
     oOut.oAxes.eAxisIterFeedID = (CalStats::AXIS) oAxisIterID[0];
     oOut.oAxes.eAxisIterUserID = (CalStats::AXIS) oAxisIterID[1];
     oOut.oAxes.eAxisNonIterID = eAxisNonIterID;
-    oOut.oAxes.sFeed = casacore::String( oAxisIterFeed[oPos[0]] );
+    oOut.oAxes.sFeed = std::string( oAxisIterFeed[oPos[0]] );
     oOut.oAxes.dAxisIterUser = oAxisIterUser[oPos[oAxisIterID[1]]];
 
     oOut.oData.oAbs = casacore::Vector<double>( oAbs );

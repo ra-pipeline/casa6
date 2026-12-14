@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageCollapserData.h>
 
 #include <casacore/casa/BasicSL/String.h>
@@ -6,14 +7,14 @@
 using namespace casacore;
 namespace casa {
 
-std::shared_ptr<std::map<unsigned int, String>> ImageCollapserData::_funcNameMap = nullptr;
-std::shared_ptr<std::map<unsigned int, String>> ImageCollapserData::_minMatchMap = nullptr;
+std::shared_ptr<std::map<unsigned int, std::string>> ImageCollapserData::_funcNameMap = nullptr;
+std::shared_ptr<std::map<unsigned int, std::string>> ImageCollapserData::_minMatchMap = nullptr;
 std::shared_ptr<std::set<ImageCollapserData::AggregateType>>
 ImageCollapserData::_degenAxesSupported = nullptr;
 
-std::shared_ptr<const std::map<unsigned int, String>> ImageCollapserData::funcNameMap() {
+std::shared_ptr<const std::map<unsigned int, std::string>> ImageCollapserData::funcNameMap() {
 	if (! _funcNameMap) {
-		std::map<unsigned int, String> ref;
+		std::map<unsigned int, std::string> ref;
 		ref[(unsigned int)FLUX] = "flux";
 		ref[(unsigned int)MADM] = "madm";
 		ref[(unsigned int)MAX] = "max";
@@ -30,14 +31,14 @@ std::shared_ptr<const std::map<unsigned int, String>> ImageCollapserData::funcNa
 		ref[(unsigned int)VARIANCE] = "variance";
 		ref[(unsigned int)XMADM] = "xmadm";
 		ref[(unsigned int)ZERO] = "zero";
-		_funcNameMap.reset(new std::map<unsigned int, String>(ref));
+		_funcNameMap.reset(new std::map<unsigned int, std::string>(ref));
 	}
 	return _funcNameMap;
 }
 
-std::shared_ptr<const std::map<unsigned int, String>> ImageCollapserData::minMatchMap() {
+std::shared_ptr<const std::map<unsigned int, std::string>> ImageCollapserData::minMatchMap() {
 	if (! _minMatchMap) {
-		std::map<unsigned int, String> ref;
+		std::map<unsigned int, std::string> ref;
 		ref[(unsigned int)FLUX] = "f";
 		ref[(unsigned int)MADM] = "mad";
 		ref[(unsigned int)MAX] = "max";
@@ -54,19 +55,19 @@ std::shared_ptr<const std::map<unsigned int, String>> ImageCollapserData::minMat
 		ref[(unsigned int)VARIANCE] = "v";
 		ref[(unsigned int)XMADM] = "x";
 		ref[(unsigned int)ZERO] = "z";
-		_minMatchMap.reset(new std:: map<unsigned int, String>(ref));
+		_minMatchMap.reset(new std:: map<unsigned int, std::string>(ref));
 	}
 	return _minMatchMap;
 }
 
 ImageCollapserData::AggregateType ImageCollapserData::aggregateType(
-	const String& aggString
+	const std::string& aggString
 ) {
 	ThrowIf (
 		aggString.empty(),
 		"Aggregate function name is not specified and it must be."
 	);
-	String agg = aggString;
+	std::string agg = aggString;
 	casacore::ToLowerCaseInPlace(agg);
 	auto funcNamePtr = funcNameMap();
 	auto minMatch = minMatchMap();

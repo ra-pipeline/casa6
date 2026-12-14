@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_EPOINTDESC_H
 #define CALIBRATION_EPOINTDESC_H
 
+#include <string>
+
 #include <synthesis/CalTables/TimeVarVJDesc.h>
 #include <synthesis/CalTables/SolvableVJDesc.h>
 namespace casa {
@@ -77,7 +79,7 @@ public:
   // Default null constructor, and destructor
   EPointDesc();
   // Construct from the Jones table type
-  EPointDesc (const casacore::String& type);
+  EPointDesc (const std::string& type);
 
   virtual ~EPointDesc() {};
 

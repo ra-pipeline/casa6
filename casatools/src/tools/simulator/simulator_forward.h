@@ -9,7 +9,6 @@ namespace casacore{
   class MDirection;
   class MPosition;
   class MeasurementSet;
-  class String;
 }
 
 namespace casa 

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <iostream>
 #include <sstream>
@@ -62,7 +63,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       itsImages(std::shared_ptr<SIImageStore>()),
       itsPartImages(Vector<std::shared_ptr<SIImageStore> >()),
       itsImageName(""),
-      itsPartImageNames(Vector<String>(0)),
+      itsPartImageNames(Vector<std::string>(0)),
       itsPBLimit(0.2),
       itsMapperType("default"),
       itsNTaylorTerms(1),
@@ -131,7 +132,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
 
       if ( normpars.isDefined("deconvolver") ) { // A single string
-        String dec = normpars.asString( RecordFieldId("deconvolver"));
+        std::string dec = normpars.asString( RecordFieldId("deconvolver"));
         if (dec == "mtmfs") { itsMapperType="multiterm"; }
         else itsMapperType="default";
       } else {
@@ -265,12 +266,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//   }
 
 
-	Vector<String> modelNames( itsImages->getNTaylorTerms() );
+	Vector<std::string> modelNames( itsImages->getNTaylorTerms() );
 	if( itsImages->getType()=="default" ) modelNames[0] = itsImages->getName()+".model";
 	if( itsImages->getType()=="multiterm" ) 
 	  {
 	    for( unsigned int nt=0;nt<itsImages->getNTaylorTerms();nt++)
-	      modelNames[nt] = itsImages->getName()+".model.tt" + casacore::String(casacore::ValueToString(nt));
+	      modelNames[nt] = itsImages->getName()+".model.tt" + std::string(casacore::ValueToString(nt));
 	  }
 	
 	
@@ -564,7 +565,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
 
     bool needToGatherImages = false;
 
-    String err("");
+    std::string err("");
 
     // Check if full images exist, and open them if possible.
     bool foundFullImage = false;
@@ -574,7 +575,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
     }
     catch (AipsError &x) {
       //throw( AipsError("Error in constructing a Deconvolver : "+x.getMesg()) );
-      err = err += String(x.getMesg()) + "\n";
+      err = err += std::string(x.getMesg()) + "\n";
       foundFullImage = false;
     }
 
@@ -595,7 +596,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
         // throw AipsError(
         //        "Error in constructing a Deconvolver : " + x.getMesg()
         //       );
-        err = err += String(x.getMesg()) + "\n";
+        err = err += std::string(x.getMesg()) + "\n";
         foundPartImages = false;
       }
     }
@@ -613,7 +614,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
           << " Making partImStores for : " << itsPartImageNames
           << LogIO::POST;
 
-        String imopen = itsImages->getName() + ".residual"
+        std::string imopen = itsImages->getName() + ".residual"
           + ( (itsMapperType == "multiterm") ? ".tt0" : "" );
         Directory imdir( imopen );
         if ( not imdir.exists() ) {
@@ -685,7 +686,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
         AlwaysAssert( itsPartImages.nelements() > 0, AipsError );
 
         // Find an image to open and pick csys,shape from.
-        String imopen = itsPartImageNames[0] + ".residual"
+        std::string imopen = itsPartImageNames[0] + ".residual"
           + ( (itsMapperType == "multiterm") ? ".tt0" : "" );
         Directory imdir( imopen );
         if ( not imdir.exists() ) {
@@ -777,7 +778,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
 
 
   std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(
-    const String &imagename,
+    const std::string &imagename,
     const bool useweightimage)
   {
     // The constructors use ignoresumwt so use the !useweightimage
@@ -814,7 +815,7 @@ void SynthesisNormalizer::gatherWeightDensity(){
   *
   * @return A new SIImageStore object for the image name given.
   */
-  std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(const String &imagename,
+  std::shared_ptr<SIImageStore> SynthesisNormalizer::makeImageStore(const std::string &imagename,
                                                                const PagedImage<float> &part,
                                                                bool useweightimage)
   {
@@ -881,29 +882,29 @@ void SynthesisNormalizer::gatherWeightDensity(){
      if(!partinfo.isDefined("multimapsize"))
        return;
      partinfo.get("multimapsize", partsize);
-     std::vector<String> key2add;
+     std::vector<std::string> key2add;
      std::vector<int> val2add;
      for (unsigned int k = 0; k < partsize; ++k){
-      String key;
-      partinfo.get("key" + casacore::String(casacore::ValueToString(k)), key);
+      std::string key;
+      partinfo.get("key" + std::string(casacore::ValueToString(k)), key);
       bool hasKey = false;
       for (unsigned int j = 0; j < mapsize; ++j) {
-        String imkey;
-        outinfo.get("key" + casacore::String(casacore::ValueToString(j)), imkey);
+        std::string imkey;
+        outinfo.get("key" + std::string(casacore::ValueToString(j)), imkey);
         hasKey = hasKey || (imkey == key);
       }  
       if (!hasKey) {
           key2add.push_back(key);
           int val;
-          partinfo.get("val" + casacore::String(casacore::ValueToString(k)), val);
+          partinfo.get("val" + std::string(casacore::ValueToString(k)), val);
           val2add.push_back(val);
         }
        }
      if (key2add.size() > 0) {
        for (unsigned int k = mapsize; k < (mapsize + key2add.size()); ++k) {
-         String key = "key" + casacore::ValueToString(k);
+         std::string key = "key" + casacore::ValueToString(k);
         outinfo.define(key, key2add[k - mapsize]);
-        String val = "val" + casacore::ValueToString(k);
+        std::string val = "val" + casacore::ValueToString(k);
         outinfo.define(val, val2add[k - mapsize]);
       }
       mapsize += key2add.size();

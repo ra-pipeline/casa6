@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_NOOPATERM_H
 #define SYNTHESIS_NOOPATERM_H
 
+#include <string>
+
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -61,7 +63,7 @@ namespace casa{
     NoOpATerm (): ATerm() {};
     virtual ~NoOpATerm () {};
 
-    virtual casacore::String name() {return casacore::String("NoOpATerm");}
+    virtual std::string name() {return std::string("NoOpATerm");}
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>&,// pbImage,
 			       const VisBuffer&,// vb,
@@ -98,12 +100,12 @@ namespace casa{
     {};
 
     int getBandID(const double&, //freq 
-			    const casacore::String&, //telescopeName
-			    const casacore::String&  // bandName
+			    const std::string&, //telescopeName
+			    const std::string&  // bandName
 		  )
     {return 0;};
 
-    void cacheVBInfo(const casacore::String& /*telescopeName*/, const float& /*diameter*/) {};
+    void cacheVBInfo(const std::string& /*telescopeName*/, const float& /*diameter*/) {};
     void cacheVBInfo(const VisBuffer& )    {};
 
     virtual void normalizeImage(casacore::Lattice<casacore::Complex>& ,//skyImage,

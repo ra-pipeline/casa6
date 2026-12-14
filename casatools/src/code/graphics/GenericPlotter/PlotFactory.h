@@ -28,6 +28,8 @@
 #ifndef PLOTFACTORY_H_
 #define PLOTFACTORY_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/Plot.h>
 #include <graphics/GenericPlotter/PlotAnnotation.h>
 #include <graphics/GenericPlotter/PlotCanvas.h>
@@ -102,7 +104,7 @@ public:
     // canvas; otherwise it has no canvases.  If showGUI is true then the
     // plotter GUI will be shown after creation.  If log event flags are given
     // (bitwise or of PlotLogger::Event) they are passed to the plotter.
-    virtual PlotterPtr plotter(const casacore::String& windowTitle = "Plotter",
+    virtual PlotterPtr plotter(const std::string& windowTitle = "Plotter",
             bool showSingleCanvas = true, bool showGUI = true,
             int logEventFlags = PlotLogger::NO_EVENTS,
             bool smartDelete = true) const = 0;
@@ -113,7 +115,7 @@ public:
     // be shown after creation.  If log event flags are given (bitwise or of
     // PlotLogger::Event) they are passed to the plotter.
     virtual PlotterPtr plotter(unsigned int nrows, unsigned int ncols,
-            const casacore::String& windowTitle = "Plotter", bool showGUI = true,
+            const std::string& windowTitle = "Plotter", bool showGUI = true,
             int logEventFlags = PlotLogger::NO_EVENTS,
             bool smartDelete = true) const = 0;
     
@@ -123,7 +125,7 @@ public:
     // given (bitwise or of PlotLogger::Event) they are passed to the plotter.
     // DEFAULT IMPLEMENTATION.
     virtual PlotterPtr plotter(PlotCanvasPtr canvas,
-            const casacore::String& windowTitle = "Plotter", bool showGUI = true,
+            const std::string& windowTitle = "Plotter", bool showGUI = true,
             int logEventFlags = PlotLogger::NO_EVENTS,
             bool smartDelete = true);
     
@@ -137,12 +139,12 @@ public:
     // implementation.  If isText is true, the given string should be
     // displayed on the button as text; otherwise it is a path to an image
     // file.  If toggleable is true, then a toggleable button is returned.
-    virtual PlotButtonPtr button(const casacore::String& str, bool isText = true,
+    virtual PlotButtonPtr button(const std::string& str, bool isText = true,
             bool toggleable = false, bool smartDelete = true) const = 0;
     
     // Return a new instance of a PlotCheckbox with the given text for this
     // implementation.
-    virtual PlotCheckboxPtr checkbox(const casacore::String& str,
+    virtual PlotCheckboxPtr checkbox(const std::string& str,
             bool smartDelete = true) const = 0;
     
     
@@ -156,7 +158,7 @@ public:
     // ErrorPlot.  If the given data is both masked and error, the returned
     // plot should be able to handle both as well.
     virtual ScatterPlotPtr scatterPlot(PlotPointDataPtr data,
-            const casacore::String& title = "Scatter Plot",
+            const std::string& title = "Scatter Plot",
             bool smartDelete = true) const = 0;
     
     // Convenience methods for specialized scatter plot and data classes.
@@ -166,29 +168,29 @@ public:
     // DEFAULT IMPLEMENTATION.
     // <group>
     virtual MaskedScatterPlotPtr maskedPlot(PlotMaskedPointDataPtr data,
-            const casacore::String& title = "Masked Plot", bool smartDelete= true) const;
+            const std::string& title = "Masked Plot", bool smartDelete= true) const;
     virtual ErrorPlotPtr errorPlot(PlotErrorDataPtr data,
-            const casacore::String& title = "Error Plot", bool smartDelete= true) const;
+            const std::string& title = "Error Plot", bool smartDelete= true) const;
     virtual ColoredPlotPtr coloredPlot(PlotBinnedDataPtr data,
-            const casacore::String& title = "Colored Plot", bool smartDelete=true) const;
+            const std::string& title = "Colored Plot", bool smartDelete=true) const;
     // </group>
     
     // Returns a new instance of a BarPlot for this implementation with the
     // given PlotPointData and optional title.
     virtual BarPlotPtr barPlot(PlotPointDataPtr data,
-            const casacore::String& title = "Bar Plot", bool smartDelete= true) const= 0;
+            const std::string& title = "Bar Plot", bool smartDelete= true) const= 0;
     
     // Returns a new instance of a BarPlot set to use histogram data for this
     // implementation with the given PlotSinglePointData and number of bins.
     // DEFAULT IMPLEMENTATION.
     virtual BarPlotPtr histogramPlot(PlotSingleDataPtr data,
-            unsigned int numBins, const casacore::String& title = "Histogram Plot",
+            unsigned int numBins, const std::string& title = "Histogram Plot",
             bool smartDelete = true) const;
     
     // Returns a new instance of a RasterPlot for this implementation with the
     // given data and optional title and format.
     virtual RasterPlotPtr rasterPlot(PlotRasterDataPtr data,
-            const casacore::String& title = "Raster Plot",
+            const std::string& title = "Raster Plot",
             PlotRasterData::Format format = PlotRasterData::RGB32,
             bool smartDelete = true) const = 0;
     
@@ -197,7 +199,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     virtual RasterPlotPtr contourPlot(PlotRasterDataPtr data,
             const std::vector<double>& contours,
-            const casacore::String& title = "Contour Plot",
+            const std::string& title = "Contour Plot",
             PlotRasterData::Format format = PlotRasterData::RGB32,
             bool smartDelete = true) const;
     
@@ -205,7 +207,7 @@ public:
     // interpreted as a spectrogram with the given data and optional title.
     // DEFAULT IMPLEMENTATION.
     virtual RasterPlotPtr spectrogramPlot(PlotRasterDataPtr data,
-            const casacore::String& title = "Spectrogram", bool smartDelete= true) const;
+            const std::string& title = "Spectrogram", bool smartDelete= true) const;
     
     // Returns a new instance of a RasterPlot for this implementation
     // interpreted as a spectrogram with the given data and contour levels and
@@ -213,18 +215,18 @@ public:
     // DEFAULT IMPLEMENTATION.
     virtual RasterPlotPtr contouredSpectrogramPlot(PlotRasterDataPtr data,
             const std::vector<double>& cont,
-            const casacore::String& title = "Spectrogram Contours",
+            const std::string& title = "Spectrogram Contours",
             bool smartDelete = true) const;
     
     // Return a new instance of a PlotAnnotation for this implementation with
     // the given text and coordinates.
-    virtual PlotAnnotationPtr annotation(const casacore::String& text,
+    virtual PlotAnnotationPtr annotation(const std::string& text,
             const PlotCoordinate& coord, bool smartDelete = true) const = 0;
     
     // Convenience method for return an annotation with the given world
     // coordinates.
     // DEFAULT IMPLEMENTATION.
-    virtual PlotAnnotationPtr annotation(const casacore::String& text, double x,
+    virtual PlotAnnotationPtr annotation(const std::string& text, double x,
             double y, bool smartDelete = true) const;
     
     // Return a new instance of a PlotShapeRectangle for this implementation
@@ -325,7 +327,7 @@ public:
     // Customization Objects //
     
     // Color could be a name (i.e. "black") or a hex value (i.e. "000000").
-    virtual PlotColorPtr color(const casacore::String& color,
+    virtual PlotColorPtr color(const std::string& color,
             bool smartDelete = true) const = 0;
     
     // Make a copy of the given color for this implementation.
@@ -338,12 +340,12 @@ public:
             bool smartDelete = true) const;
     
     // Returns a list of all the named colors that the implementation supports.
-    virtual std::vector<casacore::String> allNamedColors() const = 0;
+    virtual std::vector<std::string> allNamedColors() const = 0;
     
     // Return a new font with the given characteristics.  Color can either be
     // in hexadecimal form or name form.
-    virtual PlotFontPtr font(const casacore::String& family = "Arial",
-            double pointSize = 12, const casacore::String& color = "000000",
+    virtual PlotFontPtr font(const std::string& family = "Arial",
+            double pointSize = 12, const std::string& color = "000000",
             bool bold = false, bool italics = false,
             bool underline = false, bool smartDelete = true) const = 0;
     
@@ -358,7 +360,7 @@ public:
     
     // Returns a new area fill with the given color and pattern.  Color can
     // either be in hexadecimal form or name form.
-    virtual PlotAreaFillPtr areaFill(const casacore::String& color,
+    virtual PlotAreaFillPtr areaFill(const std::string& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL,
             bool smartDelete = true) const = 0;
     
@@ -373,7 +375,7 @@ public:
     
     // Returns a new line with the given color, style, and width.  Color can
     // either be in hexadecimal form or name form.
-    virtual PlotLinePtr line(const casacore::String& color,
+    virtual PlotLinePtr line(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0,
             bool smartDelete = true) const = 0;
     
@@ -385,8 +387,8 @@ public:
     // DEFAULT IMPLEMENTATION.
     virtual PlotLinePtr line(const PlotLinePtr copy,
             bool smartDelete = true) const;
-    virtual PlotSymbolPtr createSymbol (const casacore::String& descriptor, int size, const casacore::String& color,
-    			const casacore::String& fillPattern, bool outline );
+    virtual PlotSymbolPtr createSymbol (const std::string& descriptor, int size, const std::string& color,
+                        const std::string& fillPattern, bool outline );
     // Returns a new symbol with the given style.
     virtual PlotSymbolPtr symbol(PlotSymbol::Symbol style,
             bool smartDelete = true) const = 0;

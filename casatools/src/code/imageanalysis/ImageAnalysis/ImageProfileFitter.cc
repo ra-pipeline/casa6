@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 
 //# Copyright (C) 1998,1999,2000,2001,2003
@@ -49,13 +50,13 @@
 using namespace casacore;
 namespace casa {
 
-const String ImageProfileFitter::_class = "ImageProfileFitter";
+const std::string ImageProfileFitter::_class = "ImageProfileFitter";
 
 ImageProfileFitter::ImageProfileFitter(
-    const SPCIIF image, const String& region,
-    const Record *const &regionPtr,    const String& box,
-    const String& chans, const String& stokes,
-    const String& mask, const int axis,
+    const SPCIIF image, const std::string& region,
+    const Record *const &regionPtr,    const std::string& box,
+    const std::string& chans, const std::string& stokes,
+    const std::string& mask, const int axis,
     const unsigned int ngauss, bool overwrite
 ) : ImageTask<float>(
         image, region, regionPtr, box, chans, stokes,
@@ -81,11 +82,11 @@ ImageProfileFitter::ImageProfileFitter(
 }
 
 ImageProfileFitter::ImageProfileFitter(
-    const SPCIIF image, const String& region,
-    const Record *const &regionPtr,    const String& box,
-    const String& chans, const String& stokes,
-    const String& mask, const int axis,
-    const String& estimatesFilename, bool overwrite
+    const SPCIIF image, const std::string& region,
+    const Record *const &regionPtr,    const std::string& box,
+    const std::string& chans, const std::string& stokes,
+    const std::string& mask, const int axis,
+    const std::string& estimatesFilename, bool overwrite
 ) : ImageTask<float>(
         image, region, regionPtr, box, chans, stokes,
         mask, "", false
@@ -117,10 +118,10 @@ ImageProfileFitter::ImageProfileFitter(
 }
 
 ImageProfileFitter::ImageProfileFitter(
-    const SPCIIF image, const String& region,
-    const Record *const &regionPtr,    const String& box,
-    const String& chans, const String& stokes,
-    const String& mask, const int axis,
+    const SPCIIF image, const std::string& region,
+    const Record *const &regionPtr,    const std::string& box,
+    const std::string& chans, const std::string& stokes,
+    const std::string& mask, const int axis,
     const SpectralList& spectralList, bool overwrite
 ) : ImageTask<float>(
         image, region, regionPtr, box, chans, stokes,
@@ -233,8 +234,8 @@ Record ImageProfileFitter::fit(bool doDetailedResults) {
         ThrowIf(
             nUnknowns >= _subImage->shape()[_fitAxis],
             "There are not enough points ("
-            + casacore::String(casacore::ValueToString(_subImage->shape()[_fitAxis]))
-            + ") along the fit axis to fit " + casacore::String(casacore::ValueToString(nUnknowns))
+            + std::string(casacore::ValueToString(_subImage->shape()[_fitAxis]))
+            + ") along the fit axis to fit " + std::string(casacore::ValueToString(nUnknowns))
             + " unknowns"
         );
         if (_sigma.get()) {
@@ -515,12 +516,12 @@ void ImageProfileFitter::setAbscissaDivisor(double d) {
             << "will have no effect in the fitting process." << LogIO::POST;
     }
     _abscissaDivisor = d;
-    _abscissaDivisorForDisplay = casacore::String(casacore::ValueToString(d))
+    _abscissaDivisorForDisplay = std::string(casacore::ValueToString(d))
         + _getImage()->coordinates().worldAxisUnits()[_fitAxis];
 }
 
 void ImageProfileFitter::setAbscissaDivisor(const Quantity& q) {
-    String fitAxisUnit = _getImage()->coordinates().worldAxisUnits()[_fitAxis];
+    std::string fitAxisUnit = _getImage()->coordinates().worldAxisUnits()[_fitAxis];
     ThrowIf(
         ! q.isConform(fitAxisUnit),
         "Abscissa divisor unit " + q.getUnit()
@@ -574,9 +575,9 @@ void ImageProfileFitter::_finishConstruction() {
     _isSpectralIndex = _nPLPCoeffs + _nLTPCoeffs > 0;
     ThrowIf(
         _fitAxis >= (int)_getImage()->ndim(),
-        "Specified fit axis " + casacore::String(casacore::ValueToString(_fitAxis))
+        "Specified fit axis " + std::string(casacore::ValueToString(_fitAxis))
         + " must be less than the number of image axes ("
-        + casacore::String(casacore::ValueToString(_getImage()->ndim())) + ")"
+        + std::string(casacore::ValueToString(_getImage()->ndim())) + ")"
     )
     if (_fitAxis < 0) {
         if (! _getImage()->coordinates().hasSpectralAxis()) {
@@ -601,7 +602,7 @@ Bool ImageProfileFitter::_inVelocitySpace() const {
 */
 
 double ImageProfileFitter::getWorldValue(
-    double pixelVal, const IPosition& imPos, const String& units,
+    double pixelVal, const IPosition& imPos, const std::string& units,
     bool velocity, bool wavelength, int tabularIndex, MFrequency::Types freqType ) const {
     Vector<double> pixel(imPos.size());
     for (unsigned int i=0; i<pixel.size(); i++) {
@@ -686,7 +687,7 @@ void ImageProfileFitter::_fitProfiles(bool showProgress) {
     sliceShape(_fitAxis) = inShape(_fitAxis);
     Array<float> resultData(sliceShape);
     Array<bool> resultMask(sliceShape);
-    String doppler = "";
+    std::string doppler = "";
     auto csys = _subImage->coordinates();
     _xUnit = csys.spectralCoordinate().worldAxisUnits()[0];
     if (
@@ -699,7 +700,7 @@ void ImageProfileFitter::_fitProfiles(bool showProgress) {
             specCoord.velocityDoppler()
         );
     }
-    String errMsg;
+    std::string errMsg;
     ImageFit1D<float>::AbcissaType abcissaType;
     auto abscissaUnits = _isSpectralIndex ? "native" : "pix";
     ThrowIf(

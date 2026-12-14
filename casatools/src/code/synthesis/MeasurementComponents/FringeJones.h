@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_FRINGEJONES_H
 #define SYNTHESIS_FRINGEJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/MeasurementComponents/DelayRateFFT.h>
@@ -44,7 +46,7 @@ public:
 
   // From NewCalTable
   CTRateAwareTimeInterp1(NewCalTable& ct,
-			 const casacore::String& timetype,
+			 const std::string& timetype,
 			 casacore::Array<float>& result,
 			 casacore::Array<bool>& rflag);
 
@@ -57,7 +59,7 @@ public:
   // static factory method to make CTRateAwareTimeInterp1
   // NB: returns pointer to a _generic_ CTTimeInterp1
   static CTTimeInterp1* factory(NewCalTable& ct,
-				const casacore::String& timetype,
+				const std::string& timetype,
 				casacore::Array<float>& result,
 				casacore::Array<bool>& rflag) {
     return new casa::CTRateAwareTimeInterp1(ct,timetype,result,rflag); }
@@ -79,7 +81,7 @@ public:
   // Constructor
   //  TBD:  MSMetaInfoForCal-aware version; deprecate older ones
   FringeJones(VisSet& vs);
-  FringeJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  FringeJones(std::string msname,int MSnAnt,int MSnSpw);
   FringeJones(const MSMetaInfoForCal& msmc);
   FringeJones(int nAnt);
 
@@ -92,8 +94,8 @@ public:
   virtual Type type() { return VisCal::K; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Fringe Jones"; };
-  virtual casacore::String longTypeName() { return "Fringe Jones (parametrized phase)"; };
+  virtual std::string typeName()     { return "Fringe Jones"; };
+  virtual std::string longTypeName() { return "Fringe Jones (parametrized phase)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -160,7 +162,7 @@ public:
   virtual bool& concatSPWs() { return concatspws_; }
   
   virtual void smooth(casacore::Vector<int>& fields,
-                      const casacore::String& smtype,
+                      const std::string& smtype,
                       const double& smtime,
                       const bool ratesmooth);
   
@@ -210,7 +212,7 @@ private:
 };
 
 void smoothCTFringe(NewCalTable ct,
-                    const casacore::String& smtype,
+                    const std::string& smtype,
                     const double& smtime,
                     casacore::Vector<int> selfields);
 

@@ -26,6 +26,8 @@
 #ifndef ANNOTATIONS_ANNOTATIONBASE_H
 #define ANNOTATIONS_ANNOTATIONBASE_H
 
+#include <string>
+
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/casa/Utilities/Regex.h>
 #include <casacore/measures/Measures/Stokes.h>
@@ -127,18 +129,18 @@ public:
     static const RGB WHITE;
     static const RGB YELLOW;
 
-	static const casacore::String DEFAULT_LABEL;
+	static const std::string DEFAULT_LABEL;
 	static const RGB DEFAULT_COLOR;
 	static const LineStyle DEFAULT_LINESTYLE;
 	static const unsigned int DEFAULT_LINEWIDTH;
 	static const unsigned int DEFAULT_SYMBOLSIZE;
 	static const unsigned int DEFAULT_SYMBOLTHICKNESS;
-	static const casacore::String DEFAULT_FONT;
+	static const std::string DEFAULT_FONT;
 	static const unsigned int DEFAULT_FONTSIZE;
 	static const FontStyle DEFAULT_FONTSTYLE;
 	static const bool DEFAULT_USETEX;
 	static const RGB DEFAULT_LABELCOLOR;
-	static const casacore::String DEFAULT_LABELPOS;
+	static const std::string DEFAULT_LABELPOS;
 	static const std::vector<int> DEFAULT_LABELOFF;
 
 	static const casacore::Regex rgbHexRegex;
@@ -147,38 +149,38 @@ public:
 
 	Type getType() const;
 
-	static LineStyle lineStyleFromString(const casacore::String& ls);
+	static LineStyle lineStyleFromString(const std::string& ls);
 
 	// Given a string, return the corresponding annotation type or throw
 	// an error if the string does not correspond to an allowed type.
-	static Type typeFromString(const casacore::String& type);
+	static Type typeFromString(const std::string& type);
 
-	static casacore::String typeToString(const Type type);
+	static std::string typeToString(const Type type);
 
-	static casacore::String keywordToString(const Keyword key);
+	static std::string keywordToString(const Keyword key);
 
-	static casacore::String lineStyleToString(const LineStyle linestyle);
+	static std::string lineStyleToString(const LineStyle linestyle);
 
-	static FontStyle fontStyleFromString(const casacore::String& fs);
+	static FontStyle fontStyleFromString(const std::string& fs);
 
-	static casacore::String fontStyleToString(const FontStyle fs);
+	static std::string fontStyleToString(const FontStyle fs);
 
-	void setLabel(const casacore::String& label);
+	void setLabel(const std::string& label);
 
-	casacore::String getLabel() const;
+	std::string getLabel() const;
 
     // <src>color</src> must either be a recognized color name or
     // a valid rgb hex string, else an expection is thrown
-	void setColor(const casacore::String& color);
+	void setColor(const std::string& color);
 	
     // color must have three elements all with values between 0 and 255 inclusive
     // or an exception is thrown.
     void setColor(const RGB& color);
 
     // returns the color name if it is recognized or its rgb hex string 
-	casacore::String getColorString() const;
+	std::string getColorString() const;
 
-	static casacore::String colorToString(const RGB& color);
+	static std::string colorToString(const RGB& color);
 
     // get the color associated with this object
     RGB getColor() const;
@@ -199,9 +201,9 @@ public:
 
 	unsigned int getSymbolThickness() const;
 
-	void setFont(const casacore::String& font);
+	void setFont(const std::string& font);
 
-	casacore::String getFont() const;
+	std::string getFont() const;
 
 	void setFontSize(const unsigned int fontsize);
 
@@ -228,7 +230,7 @@ public:
 
     // <src>color</src> must either be a recognized color name or
     // a valid rgb hex string, else an expection is thrown
-	void setLabelColor(const casacore::String& color);
+	void setLabelColor(const std::string& color);
 
     // color must have three elements all with values between 0 and 255 inclusive
     // or an exception is thrown.
@@ -236,17 +238,17 @@ public:
 
     // returns the color name if it is recognized or its rgb hex string
 
-	casacore::String getLabelColorString() const;
+	std::string getLabelColorString() const;
 
     // get the color associated with this object's label
     RGB getLabelColor() const;
 
     // returns one of top, bottom, left, or right.
-	casacore::String getLabelPosition() const;
+	std::string getLabelPosition() const;
 
 	// <src>position</src> must have a value in top, bottom, left, or right.
 	// case is ignored.
-	void setLabelPosition(const casacore::String& position);
+	void setLabelPosition(const std::string& position);
 
 	// <src>offset</src> must have two elements
 	void setLabelOffset(const std::vector<int>& offset);
@@ -263,7 +265,7 @@ public:
 
 	// print a set of keyword value pairs
 	static std::ostream& print(
-		std::ostream& os, const std::map<Keyword, casacore::String>& params
+		std::ostream& os, const std::map<Keyword, std::string>& params
 	);
 
 	// print a line style representation
@@ -312,8 +314,8 @@ public:
 	virtual bool setFrequencyLimits(
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq
 	);
 
@@ -331,11 +333,11 @@ protected:
     // The provided coordinate system should be that of the image to which
     // the region/annotation is being applied.
 	AnnotationBase(
-		const Type type, const casacore::String& dirRefFrameString,
+		const Type type, const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys, const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes
 	);
@@ -353,7 +355,7 @@ protected:
 	AnnotationBase& operator= (const AnnotationBase& other);
 
 	static void _checkMixed(
-		const casacore::String& origin,
+		const std::string& origin,
 		const Direction& dirs
 	);
 
@@ -362,7 +364,7 @@ protected:
 	);
 
 	void _checkAndConvertDirections(
-		const casacore::String& origin,
+		const std::string& origin,
 		const Direction& dirs
 	);
 
@@ -374,22 +376,22 @@ protected:
 
 	// direction to string, precision of 0.1 mas
 	// ra and dec in sexigesimal format, non-equatorial coords in degrees
-	casacore::String _printDirection(
+	std::string _printDirection(
 		const casacore::Quantity& longitude, const casacore::Quantity& latitude
 	) const;
 
 	// convert angle to arcsec, precision 0.1 mas
-	static casacore::String _toArcsec(const casacore::Quantity& angle);
+	static std::string _toArcsec(const casacore::Quantity& angle);
 
 	// convert angle to degrees, precision 0.1 mas
-	static casacore::String _toDeg(const casacore::Quantity& angle);
+	static std::string _toDeg(const casacore::Quantity& angle);
 
-	inline void _setParam(const Keyword k, const casacore::String& s) {
+	inline void _setParam(const Keyword k, const std::string& s) {
 		_params[k] = s;
 	}
 
 	// return a string representing a pixel value, precision 1.
-	static casacore::String _printPixel(const double& d);
+	static std::string _printPixel(const double& d);
 
 	casacore::MDirection::Types _getDirectionRefFrame() const { return _directionRefFrame; }
 
@@ -398,7 +400,7 @@ private:
 	casacore::MDirection::Types _directionRefFrame;
 	casacore::CoordinateSystem _csys;
 	casacore::IPosition _directionAxes;
-	casacore::String _label, _font, _labelPos;
+	std::string _label, _font, _labelPos;
     RGB _color, _labelColor;
 	FontStyle _fontstyle;
 	LineStyle _linestyle;
@@ -413,25 +415,25 @@ private:
 	casacore::MDoppler::Types _dopplerType;
 
 	std::map<Keyword, bool> _globals;
-	std::map<Keyword, casacore::String> _params;
+	std::map<Keyword, std::string> _params;
 	bool _printGlobals;
     std::vector<int> _labelOff;
 
 	static bool _doneUnitInit, _doneColorInit;
-	static std::map<casacore::String, LineStyle> _lineStyleMap;
-	static std::map<casacore::String, Type> _typeMap;
+	static std::map<std::string, LineStyle> _lineStyleMap;
+	static std::map<std::string, Type> _typeMap;
 	static std::map<std::string, RGB> _colors;
 	static std::map<RGB, std::string> _rgbNameMap;
 	static std::list<std::string> _colorNames;
 
-	const static casacore::String _class;
+	const static std::string _class;
 
 	void _init();
 	void _initParams();
 
 	static void _initColors();
 
-	static RGB _colorStringToRGB(const casacore::String& s);
+	static RGB _colorStringToRGB(const std::string& s);
 
 	static bool _isRGB(const RGB& rgb);
 
@@ -441,9 +443,9 @@ private:
 
 	void _checkAndConvertFrequencies();
 
-	casacore::String _printFreqRange() const;
+	std::string _printFreqRange() const;
 
-	static casacore::String _printFreq(const casacore::Quantity& freq);
+	static std::string _printFreq(const casacore::Quantity& freq);
 
 };
 
@@ -459,7 +461,7 @@ inline std::ostream &operator<<(std::ostream& os, const AnnotationBase::FontStyl
 	return AnnotationBase::print(os, fs);
 };
 
-inline std::ostream &operator<<(std::ostream& os, const std::map<AnnotationBase::Keyword, casacore::String>& x) {
+inline std::ostream &operator<<(std::ostream& os, const std::map<AnnotationBase::Keyword, std::string>& x) {
 	return AnnotationBase::print(os, x);
 };
 
@@ -470,7 +472,7 @@ inline std::ostream &operator<<(std::ostream& os, const AnnotationBase::Directio
 // Just need a identifiable exception class for exception handling.
 class WorldToPixelConversionError : public casacore::AipsError {
 public:
-	WorldToPixelConversionError(casacore::String msg) : casacore::AipsError(msg) {}
+	WorldToPixelConversionError(std::string msg) : casacore::AipsError(msg) {}
 };
 
 }

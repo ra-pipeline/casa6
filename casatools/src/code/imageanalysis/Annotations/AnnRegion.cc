@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 #include <imageanalysis/Annotations/AnnRegion.h>
@@ -17,16 +18,16 @@
 using namespace casacore;
 namespace casa {
 
-const String AnnRegion::_class = "AnnRegion";
+const std::string AnnRegion::_class = "AnnRegion";
 
 AnnRegion::AnnRegion(
-	const Type shape, const String& dirRefFrameString,
+	const Type shape, const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrame,
-	const String& dopplerString,
+	const std::string& freqRefFrame,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,
@@ -169,8 +170,8 @@ void AnnRegion::_init() {
 bool AnnRegion::setFrequencyLimits(
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrame,
-	const String& dopplerString,
+	const std::string& freqRefFrame,
+	const std::string& dopplerString,
 	const Quantity& restfreq
 ) {
 	if (
@@ -216,13 +217,13 @@ void AnnRegion::_extend() {
 
 		if (spectralAxis < 0) {
 			throw AipsError(
-				String(__FUNCTION__) + ": A spectral range was specified "
+				std::string(__FUNCTION__) + ": A spectral range was specified "
 				+ "but the spectral pixel axis in the supplied coordinate "
 				+ "system is not present."
 			);
 		}
 
-		String unit = spcoord.worldAxisUnits()[0];
+		std::string unit = spcoord.worldAxisUnits()[0];
 		_spectralPixelRange.resize(2);
 		spcoord.toPixel(_spectralPixelRange[0], freqLimits[0]);
 		spcoord.toPixel(_spectralPixelRange[1], freqLimits[1]);

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <flagging/Flagging/RFATimeFreqCrop.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -1520,7 +1521,7 @@ void RFATimeFreqCrop :: Plot_ds9(int dim, casacore::Vector<float> data1, casacor
   //static casacore::Bool firstentry=true;
   strcpy (xpa, "xpaset");
   
-  casacore::String cmd("");
+  std::string cmd("");
   
   {
     cmd = "xpaset -p ds9 plot flagger clear \n";
@@ -1532,7 +1533,7 @@ void RFATimeFreqCrop :: Plot_ds9(int dim, casacore::Vector<float> data1, casacor
   cmd = "echo '";
   for(i=0;i<dim;i++)
     {
-      cmd +=  casacore::String(casacore::ValueToString(i)) + " " + casacore::String(casacore::ValueToString(data2[i])) + " " ;
+      cmd +=  std::string(casacore::ValueToString(i)) + " " + std::string(casacore::ValueToString(data2[i])) + " " ;
     }
   cmd += "\n' | xpaset ds9 plot flagger data xy\n";
   cmd += "xpaset -p ds9 plot flagger color linear blue\n";
@@ -1542,7 +1543,7 @@ void RFATimeFreqCrop :: Plot_ds9(int dim, casacore::Vector<float> data1, casacor
   cmd = "echo '";
   for(i=0;i<dim;i++)
     {
-      cmd +=  casacore::String(casacore::ValueToString(i)) + " " + casacore::String(casacore::ValueToString(data1[i])) + " " ;
+      cmd +=  std::string(casacore::ValueToString(i)) + " " + std::string(casacore::ValueToString(data1[i])) + " " ;
     }
   cmd += "\n' | xpaset ds9 plot flagger data xy\n";
   cmd += "xpaset -p ds9 plot flagger color linear red\n";

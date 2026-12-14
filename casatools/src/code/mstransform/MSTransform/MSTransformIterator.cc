@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <mstransform/MSTransform/MSTransformIterator.h>
 #include <memory>
 
@@ -80,8 +81,8 @@ MSTransformIterator::~MSTransformIterator()
 	return;
 }
 
-String MSTransformIterator::ViiType() const {
-	return String("MSTransform( ") + getVii()->ViiType() + " )";
+std::string MSTransformIterator::ViiType() const {
+	return std::string("MSTransform( ") + getVii()->ViiType() + " )";
 }
 
 // -----------------------------------------------------------------------

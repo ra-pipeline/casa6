@@ -28,12 +28,13 @@
 #ifndef IMAGES_IMAGEPOL_H
 #define IMAGES_IMAGEPOL_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImagePolarimetry.h>
 
 namespace casacore{
 
 class LogIO;
-class String;
 class Record;
 class Normal;
 template<class T> class ImageInterface;
@@ -56,7 +57,7 @@ class ImagePol
   virtual ~ImagePol();
 
   // Make test image
-  bool imagepoltestimage(const casacore::String& outFile = "imagepol.iquv",
+  bool imagepoltestimage(const std::string& outFile = "imagepol.iquv",
 			 const casacore::Vector<double>& rm = casacore::Vector<double>(1, 0.0),
 			 bool rmDefault = true,
 			 double pa0 = 0.0, double sigma = 0.01,
@@ -64,18 +65,18 @@ class ImagePol
 			 double f0 = 1.4e9, double df = 128.0e6);
 
   bool open(casacore::ImageInterface<float>& im);
-  bool open(const casacore::String& infile);
+  bool open(const std::string& infile);
 
   // Depolarization ratio
   // The image containing the delpolratio is in the returnrec 
   // Can be recovered using casacore::ImageInterface::fromRecord
-  bool depolratio(casacore::ImageInterface<float>*& rtnim, const casacore::String& infile, 
+  bool depolratio(casacore::ImageInterface<float>*& rtnim, const std::string& infile,
 		  bool debias = false,
 		  double clip = 10.0, double sigma = -1, 
-		  const casacore::String& oufile="");  
+		  const std::string& oufile="");
 
   //casacore::Complex linear polarization image is stored in outfile
-  bool complexlinpol(const casacore::String& outfile);
+  bool complexlinpol(const std::string& outfile);
 
 
   // Summary
@@ -85,19 +86,19 @@ class ImagePol
   float sigma(float clip = 10.0) const;
 
   // casacore::Stokes I
-  bool stokesI(casacore::ImageInterface<float>*& rtnim, const casacore::String& outfile="");
+  bool stokesI(casacore::ImageInterface<float>*& rtnim, const std::string& outfile="");
   float sigmaStokesI(float clip = 10.0) const;
 
   // casacore::Stokes Q
-  bool stokesQ(casacore::ImageInterface<float>*& rtnim, const casacore::String& outfile="");
+  bool stokesQ(casacore::ImageInterface<float>*& rtnim, const std::string& outfile="");
   float sigmaStokesQ(float clip = 10.0) const;
 
   // casacore::Stokes U
-  bool stokesU(casacore::ImageInterface<float>*& rtnim, const casacore::String& outfile="");
+  bool stokesU(casacore::ImageInterface<float>*& rtnim, const std::string& outfile="");
   float sigmaStokesU(float clip = 10.0) const;
 
   // casacore::Stokes V
-  bool stokesV(casacore::ImageInterface<float>*& rtnim, const casacore::String& outfile="");
+  bool stokesV(casacore::ImageInterface<float>*& rtnim, const std::string& outfile="");
   float sigmaStokesV(float clip = 10.0) const;
   float sigmaLinPolInt(float clip = 10.0, float sigma = -1) const;
 
@@ -105,61 +106,61 @@ class ImagePol
   float sigmaTotPolInt(float clip = 10.0, float sigma = -1) const;
 
   // casacore::Complex linear polarization
-  void complexLinearPolarization (const casacore::String& outfile);
+  void complexLinearPolarization (const std::string& outfile);
 
   // casacore::Complex linear polarization
-  void complexFractionalLinearPolarization (const casacore::String& outfile);
+  void complexFractionalLinearPolarization (const std::string& outfile);
 
   // Linearly polarized position angle
   bool sigmaLinPolPosAng(casacore::ImageInterface<float>*& rtnim, float clip = 10.0,
-			 float sigma = -1, const casacore::String& outfile = "");
+			 float sigma = -1, const std::string& outfile = "");
 
   // Fractional linearly polarized intensity
   bool fracLinPol(casacore::ImageInterface<float>*& rtnim, bool debias = false,
 		  float clip = 10.0,
-		  float sigma = -1, const casacore::String& outfile = "");
+		  float sigma = -1, const std::string& outfile = "");
   bool sigmaFracLinPol(casacore::ImageInterface<float>*& rtnim, float clip = 10.0,
-		       float sigma = -1, const casacore::String& outfile = "");
+		       float sigma = -1, const std::string& outfile = "");
 
   // Fractional total polarized intensity
   bool fracTotPol(casacore::ImageInterface<float>*& rtnim, bool debias = false,
 		  float clip = 10.0,
-		  float sigma = -1, const casacore::String& outfile = "");
+		  float sigma = -1, const std::string& outfile = "");
   bool sigmaFracTotPol(casacore::ImageInterface<float>*& rtnim, float clip = 10.0,
-		       float sigma = -1, const casacore::String& outfile = "");
+		       float sigma = -1, const std::string& outfile = "");
 
   // Depolarization ratio
   bool depolarizationRatio (casacore::ImageInterface<float>*& rtnim, 
-			    const casacore::String& infile,
+			    const std::string& infile,
 			    bool debias = false, float clip = 10.0,
-			    float sigma = -1, const casacore::String& outfile = "");
+			    float sigma = -1, const std::string& outfile = "");
   bool sigmaDepolarizationRatio (casacore::ImageInterface<float>*& rtnim,
-				 const casacore::String& infile,
+				 const std::string& infile,
 				 bool debias = false, float clip = 10.0,
-				 float sigma = -1, const casacore::String& outfile = "");
+				 float sigma = -1, const std::string& outfile = "");
 
   // Find Rotation casacore::Measure from Fourier method
-  void fourierRotationMeasure(const casacore::String& outfile = "",
-			      const casacore::String& outfileAmp = "",
-			      const casacore::String& outfilePA = "",
-			      const casacore::String& outfileReal = "",
-			      const casacore::String& outfileImag = "",
+  void fourierRotationMeasure(const std::string& outfile = "",
+			      const std::string& outfileAmp = "",
+			      const std::string& outfilePA = "",
+			      const std::string& outfileReal = "",
+			      const std::string& outfileImag = "",
 			      bool zeroZeroLag = false);
 
   // Find Rotation casacore::Measure from traditional method
-  void rotationMeasure(const casacore::String& outRM = "", const casacore::String& outRMErr = "",
-		       const casacore::String& outPA0 = "", const casacore::String& outPA0Err = "",
-		       const casacore::String& outNTurns = "",
-		       const casacore::String& outChiSq = "",
+  void rotationMeasure(const std::string& outRM = "", const std::string& outRMErr = "",
+		       const std::string& outPA0 = "", const std::string& outPA0Err = "",
+		       const std::string& outNTurns = "",
+		       const std::string& outChiSq = "",
 		       int axis = -1, float varQU = -1, float rmFg = 0.0,
 		       float rmMax = 0.0, float maxPaErr = 1e30/*,
 		       const casacore::String& plotter = "",
 		       casacore::Int nx = 5, casacore::Int ny = 5*/);
 
   // Make a complex image
-  void makeComplex (const casacore::String& complex, const casacore::String& real = "",
-		    const casacore::String& imag = "", const casacore::String& amp = "",
-		    const casacore::String& phase = "");
+  void makeComplex (const std::string& complex, const std::string& real = "",
+		    const std::string& imag = "", const std::string& amp = "",
+		    const std::string& phase = "");
 
   SPCIIF getImage() const { return itsImPol->imageInterface(); }
 
@@ -168,7 +169,7 @@ class ImagePol
   ImagePolarimetry *itsImPol;
   
   bool copyImage(casacore::ImageInterface<float>*& out, const casacore::ImageInterface<float>&in, 
-	    const casacore::String& outfile="", bool overwrite=true);
+	    const std::string& outfile="", bool overwrite=true);
   // Copy miscellaneous (MiscInfo, casacore::ImageInfo, history, units)
   void copyMiscellaneous (casacore::ImageInterface<casacore::Complex>& out,
 			  const casacore::ImageInterface<float>& in);
@@ -181,7 +182,7 @@ class ImagePol
   // Make a casacore::PagedImage or casacore::TempImage output
 bool _makeImage (
     casacore::ImageInterface<casacore::Complex>*& out, 
-    const casacore::String& outfile, const casacore::CoordinateSystem& cSys,
+    const std::string& outfile, const casacore::CoordinateSystem& cSys,
     const casacore::IPosition& shape, bool isMasked=false,
     bool tempAllowed=true
 );
@@ -189,17 +190,17 @@ bool _makeImage (
 // This version of _makeImage should be preferred since it wraps the output
 // pointer in a smart pointer
 SPIIC _makeImage ( 
-    const casacore::String& outfile, const casacore::CoordinateSystem& cSys,
+    const std::string& outfile, const casacore::CoordinateSystem& cSys,
     const casacore::IPosition& shape, bool isMasked=false,
     bool tempAllowed=true
 );
 
   bool makeImage (casacore::ImageInterface<float>*& out, 
-		  const casacore::String& outfile, const casacore::CoordinateSystem& cSys,
+		  const std::string& outfile, const casacore::CoordinateSystem& cSys,
 		  const casacore::IPosition& shape, bool isMasked=false,
 		  bool tempAllowed=true);
   // Make an IQUV image with some dummy RM data
-  bool  makeIQUVImage (casacore::ImageInterface<float>*& pImOut, const casacore::String& outfile, 
+  bool  makeIQUVImage (casacore::ImageInterface<float>*& pImOut, const std::string& outfile,
 		       double sigma, 
                        double pa0, const casacore::Vector<float>& rm, 
 		       const casacore::IPosition& shape,

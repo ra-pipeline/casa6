@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 
@@ -65,10 +66,10 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmClarkClean2::SDAlgorithmClarkClean2(String clarktype):
+  SDAlgorithmClarkClean2::SDAlgorithmClarkClean2(std::string clarktype):
     SDAlgorithmBase()
  {
-   itsAlgorithmName=String(clarktype);
+   itsAlgorithmName=std::string(clarktype);
    itsMatDeltaModel.resize();
    itsMatModel.resize();
  }
@@ -142,7 +143,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       {//locate peak size
 	CoordinateSystem cs= itsImages->psf()->coordinates();
-	Vector<String> unitas=cs.worldAxisUnits();
+	Vector<std::string> unitas=cs.worldAxisUnits();
 	unitas(0)="arcsec";
 	unitas(1)="arcsec";
 	cs.setWorldAxisUnits(unitas);

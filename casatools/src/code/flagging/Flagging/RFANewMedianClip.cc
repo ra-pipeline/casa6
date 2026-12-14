@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <flagging/Flagging/RFANewMedianClip.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -336,9 +337,9 @@ RFA::IterMode RFANewMedianClip::endDry ()
 // -----------------------------------------------------------------------
 // getDesc
 // -----------------------------------------------------------------------
-String RFANewMedianClip::getDesc ()
+std::string RFANewMedianClip::getDesc ()
 {
-  String desc( RFDataMapper::description()+"; " );
+  std::string desc( RFDataMapper::description()+"; " );
   char s[256];
   sprintf(s," %s=%f",RF_THR, threshold);
   desc += s;

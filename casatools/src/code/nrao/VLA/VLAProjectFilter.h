@@ -29,6 +29,8 @@
 #ifndef NRAO_VLAPROJECTFILTER_H
 #define NRAO_VLAPROJECTFILTER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <nrao/VLA/VLAFilter.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -87,7 +89,7 @@ public:
 
   // Creates a filter that filters all records except those with an observing
   // id that matches (case insensitive) the specified project name.
-  VLAProjectFilter(const casacore::String& projectName);
+  VLAProjectFilter(const std::string& projectName);
 
   // The copy constructor uses copy semantics.
   VLAProjectFilter(const VLAProjectFilter& other);
@@ -114,7 +116,7 @@ public:
   virtual bool ok() const;
 
 private:
-  casacore::String itsProject;
+  std::string itsProject;
 };
 #endif
 

@@ -29,6 +29,8 @@
 #ifndef IMAGEANALYSIS_IMAGESTATSCALCULATOR_H
 #define IMAGEANALYSIS_IMAGESTATSCALCULATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageStatsBase.h>
 
 #include <casacore/casa/namespace.h>
@@ -62,7 +64,7 @@ public:
 
     ImageStatsCalculator(
         const SPCIIT image, const casacore::Record *const &regionPtr,
-        const casacore::String& maskInp,
+        const std::string& maskInp,
         bool beVerboseDuringConstruction=false
     );
 
@@ -72,7 +74,7 @@ public:
 
     void forceNewStorage() { this->_resetStats(); }
 
-    inline casacore::String getClass() const {return _class;}
+    inline std::string getClass() const {return _class;}
 
     inline void setAxes(const casacore::Vector<int>& axes) {
         _axes.assign(axes); casacore::GenSort<int>::sort(_axes);
@@ -104,10 +106,10 @@ public:
     // if messageStore != 0, log messages, stripped of time stampe and priority, will also
     // be placed in this parameter and returned to caller for eg logging to file.
     casacore::Record statistics(
-         std::vector<casacore::String> *const &messageStore=0
+         std::vector<std::string> *const &messageStore=0
     );
 
-    const static String SIGMA;
+    const static std::string SIGMA;
 
 protected:
 
@@ -138,7 +140,7 @@ private:
     bool _robust = false;
     bool _verbose = false;
     std::shared_ptr<const casacore::SubImage<T>> _subImage = nullptr;
-    static const casacore::String _class;
+    static const std::string _class;
 
     // moved from ImageAnalysis
     // See if the combination of the 'region' and
@@ -151,9 +153,9 @@ private:
     );
 
     void _logStartup(
-        std::vector<String> *const &messageStore, const String& alg,
+        std::vector<std::string> *const &messageStore, const std::string& alg,
         const casacore::IPosition& blc, const casacore::IPosition& trc,
-        const casacore::String& blcf, const casacore::String trcf
+        const std::string& blcf, const std::string trcf
     ) const;
 
     void _reportDetailedStats(

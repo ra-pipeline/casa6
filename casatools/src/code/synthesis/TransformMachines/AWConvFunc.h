@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_AWCONVFUNC_H
 #define SYNTHESIS_AWCONVFUNC_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/ConvolutionFunction.h>
 #include <synthesis/TransformMachines/PolOuterProduct.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -91,7 +93,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				    const VisBuffer& vb, const float& psScale,
 				    PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm, 
 				    bool isDryRun=false);
-    static void makeConvFunction2(const casacore::String& uvGridDiskimage,
+    static void makeConvFunction2(const std::string& uvGridDiskimage,
 				  const casacore::Vector<double>& uvScale,
 				  const casacore::Vector<double>& uvOffset,
 				  const casacore::Matrix<double>& vbFreqSelection,
@@ -134,7 +136,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     virtual casacore::Vector<double> makeFreqValList(double& freqScale,const VisBuffer& vb, 
 							       const casacore::ImageInterface<casacore::Complex>& uvGrid,
-							       casacore::Vector<String>& bandNames);
+							       casacore::Vector<std::string>& bandNames);
     virtual casacore::Vector<double> makeWValList(const double &dW, const int &nW);
 
     virtual void setMiscInfo(const casacore::RecordInterface& params);
@@ -157,7 +159,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				   int& ySupport, const int& supportBuffer, const float& sampling,
 				   const casacore::Complex& peak);
     static int getOversampling(PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm);
-    virtual std::shared_ptr<CFTerms> getTerm(const casacore::String& name)
+    virtual std::shared_ptr<CFTerms> getTerm(const std::string& name)
     {if (name=="ATerm") return aTerm_p; else return NULL;}
 
     

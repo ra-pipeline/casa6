@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_PBMATH_H
 #define SYNTHESIS_PBMATH_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <synthesis/TransformMachines/PBMath1DGauss.h>
@@ -156,7 +158,7 @@ public:
 
   //Make a PB from a telescopename and frequency
 
-  PBMath(casacore::String& telescopeName, bool useSymmetricBeam=false, 
+  PBMath(std::string& telescopeName, bool useSymmetricBeam=false,
 	 casacore::Quantity freq=casacore::Quantity(0.0, "Hz"));
 
   //Make a PB by dish diameter
@@ -368,15 +370,15 @@ public:
 
   // given the Telescope name and the frequency, guess the most approrpiate
   // CommonPB primary beam type and the band
-  static void whichCommonPBtoUse (casacore::String &telescope, casacore::Quantity &freq, 
-				  casacore::String &band, PBMath::CommonPB &whichPB, 
-				  casacore::String &pbName);
+  static void whichCommonPBtoUse (std::string &telescope, casacore::Quantity &freq,
+				  std::string &band, PBMath::CommonPB &whichPB,
+				  std::string &pbName);
 
   // converts the enumrated type into a string
-  static void nameCommonPB(const PBMath::CommonPB iPB, casacore::String & str);
+  static void nameCommonPB(const PBMath::CommonPB iPB, std::string & str);
   
   // converts the PB casacore::String into an enumrated type
-  static void enumerateCommonPB(const casacore::String & str, PBMath::CommonPB &ipb);
+  static void enumerateCommonPB(const std::string & str, PBMath::CommonPB &ipb);
 
 
   // return a PBMathInteface for a commonPB ; caller needs to delete pointer
@@ -385,7 +387,7 @@ public:
   // return a PBMathInteface from a Vpmanager record ; caller needs to delete pointer
   static PBMathInterface* pbMathInterfaceFromRecord(const casacore::RecordInterface& rec);
   // gives the name of the PB Class that has been used
-  void namePBClass(casacore::String & name) {  pb_pointer_p->namePBClass(name); }  
+  void namePBClass(std::string & name) {  pb_pointer_p->namePBClass(name); }
 
   
   // Gradient stuff: this needs more thought, as it is not
@@ -439,9 +441,9 @@ private:
   // These should probably move to casacore::RecordInterface when we are happy with their performance
   // <group>
 
-  static bool getQuantity(const casacore::RecordInterface& rec, const casacore::String& item, 
+  static bool getQuantity(const casacore::RecordInterface& rec, const std::string& item,
 		   casacore::Quantity& returnedQuantity) ;
-  static bool getMDirection(const casacore::RecordInterface& rec, const casacore::String& item, 
+  static bool getMDirection(const casacore::RecordInterface& rec, const std::string& item,
 		     casacore::MDirection& returnedMDirection);
   //casacore::Function to initialize the state of the tool
   void initByTelescope(PBMath::CommonPB myPBType, bool useSymmetricBeam=false, 

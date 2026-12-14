@@ -1,3 +1,4 @@
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -46,7 +47,7 @@ applicator.put(status);
 
 };
 
-String& ReadMSAlgorithm::name(){
+std::string& ReadMSAlgorithm::name(){
 
 return myName;
 };

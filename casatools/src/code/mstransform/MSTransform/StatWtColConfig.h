@@ -23,6 +23,8 @@
 #ifndef STATWTCOLCONFIG_H_
 #define STATWTCOLCONFIG_H_
 
+#include <string>
+
 #include <casacore/casa/Quanta/Quantum.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 
@@ -55,7 +57,7 @@ public:
     // The caller is responsible for pointer management.
 	StatWtColConfig(
 	    casacore::MeasurementSet* ms, casacore::MeasurementSet* selMS,
-	    bool preview, const casacore::String& dataColumn,
+	    bool preview, const std::string& dataColumn,
 	    const casac::variant& chanbin
 	);
 
@@ -77,7 +79,7 @@ private:
     bool _mustInitSigSp = false;
     bool _possiblyWriteSigma = false;
     bool _preview = false;
-    casacore::String _dataColumn = "";
+    std::string _dataColumn = "";
     bool _doChanBin = false;
 
     // determine if the MS has a WEIGHT/SIGMA_SPECTRUM column, if it must
@@ -85,8 +87,8 @@ private:
     void _dealWithSpectrumColumn(
         bool& hasSpec, bool& mustWriteSpec,
         bool& mustInitSpec, bool mustWriteNonSpec,
-        const casacore::String& colName, const casacore::String& descName,
-        bool specIsInitialized, const casacore::String& mgrName
+        const std::string& colName, const std::string& descName,
+        bool specIsInitialized, const std::string& mgrName
     );
 
     void _determineFlags();

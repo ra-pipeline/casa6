@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALHISTORYCOLUMNS_H
 #define CALIBRATION_CALHISTORYCOLUMNS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/tables/Tables/TableColumn.h>
@@ -82,10 +84,10 @@ class ROCalHistoryColumns
   virtual ~ROCalHistoryColumns() {};
 
   // Read-only column accessors
-  const casacore::ScalarColumn<casacore::String>& calParms() const {return calParms_p;};
-  const casacore::ScalarColumn<casacore::String>& calTables() const {return calTables_p;};
-  const casacore::ScalarColumn<casacore::String>& calSelect() const {return calSelect_p;};
-  const casacore::ScalarColumn<casacore::String>& calNotes() const {return calNotes_p;};
+  const casacore::ScalarColumn<std::string>& calParms() const {return calParms_p;};
+  const casacore::ScalarColumn<std::string>& calTables() const {return calTables_p;};
+  const casacore::ScalarColumn<std::string>& calSelect() const {return calSelect_p;};
+  const casacore::ScalarColumn<std::string>& calNotes() const {return calNotes_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -107,10 +109,10 @@ class ROCalHistoryColumns
   ROCalHistoryColumns& operator= (const ROCalHistoryColumns&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::String> calParms_p;
-  casacore::ScalarColumn<casacore::String> calTables_p;
-  casacore::ScalarColumn<casacore::String> calSelect_p;
-  casacore::ScalarColumn<casacore::String> calNotes_p;
+  casacore::ScalarColumn<std::string> calParms_p;
+  casacore::ScalarColumn<std::string> calTables_p;
+  casacore::ScalarColumn<std::string> calSelect_p;
+  casacore::ScalarColumn<std::string> calNotes_p;
 };
 
 // <summary> 
@@ -157,10 +159,10 @@ class CalHistoryColumns
   virtual ~CalHistoryColumns() {};
 
   // Read-write column accessors
-  casacore::ScalarColumn<casacore::String>& calParms() {return calParms_p;};
-  casacore::ScalarColumn<casacore::String>& calTables() {return calTables_p;};
-  casacore::ScalarColumn<casacore::String>& calSelect() {return calSelect_p;};
-  casacore::ScalarColumn<casacore::String>& calNotes() {return calNotes_p;};
+  casacore::ScalarColumn<std::string>& calParms() {return calParms_p;};
+  casacore::ScalarColumn<std::string>& calTables() {return calTables_p;};
+  casacore::ScalarColumn<std::string>& calSelect() {return calSelect_p;};
+  casacore::ScalarColumn<std::string>& calNotes() {return calNotes_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -182,10 +184,10 @@ class CalHistoryColumns
   CalHistoryColumns& operator= (const CalHistoryColumns&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::String> calParms_p;
-  casacore::ScalarColumn<casacore::String> calTables_p;
-  casacore::ScalarColumn<casacore::String> calSelect_p;
-  casacore::ScalarColumn<casacore::String> calNotes_p;
+  casacore::ScalarColumn<std::string> calParms_p;
+  casacore::ScalarColumn<std::string> calTables_p;
+  casacore::ScalarColumn<std::string> calSelect_p;
+  casacore::ScalarColumn<std::string> calNotes_p;
 
 };
 

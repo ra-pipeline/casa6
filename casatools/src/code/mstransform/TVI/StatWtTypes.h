@@ -20,6 +20,8 @@
 #ifndef STATWTTYPES_H_
 #define STATWTTYPES_H_
 
+#include <string>
+
 namespace casa {
 
 namespace vi {
@@ -60,7 +62,7 @@ public:
         RESIDUAL_DATA
     };
 
-    static casacore::String asString(Column col) {
+    static std::string asString(Column col) {
         switch (col) {
         case DATA:
             return "DATA";

@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 // -*- C++ -*-
 //# VLAIlluminationConvFunc.cc: Implementation for VLAIlluminationConvFunc
@@ -56,11 +57,11 @@ namespace casa{
   //
   //------------------------------------------------------------------------
   //
-  VLAIlluminationConvFunc::VLAIlluminationConvFunc(String fileName):
+  VLAIlluminationConvFunc::VLAIlluminationConvFunc(std::string fileName):
     IlluminationConvFunc(),convFunc_p(),resolution()
   {
     pbRead_p=false;
-    String parts="Re"+fileName;
+    std::string parts="Re"+fileName;
     PagedImage<float> reApp(parts);
     parts="Im"+fileName;
     PagedImage<float> imApp(parts);
@@ -68,7 +69,7 @@ namespace casa{
   //
   //------------------------------------------------------------------------
   //
-  void VLAIlluminationConvFunc::load(String& fileName,
+  void VLAIlluminationConvFunc::load(std::string& fileName,
 				     Vector<int>& whichStokes,
 				     float overSampling,
 				     bool putCoords)
@@ -192,7 +193,7 @@ namespace casa{
     // axis.
     //
     int nAxis = 2;
-    Vector<String> axisNames(nAxis), axisUnits(nAxis);
+    Vector<std::string> axisNames(nAxis), axisUnits(nAxis);
     Vector<double> refPixel(nAxis), increment(nAxis);
     Vector<double> refValue(nAxis);
     axisNames(0)="UU"; axisNames(1)="VV";
@@ -490,7 +491,7 @@ namespace casa{
 	}
   }
   
-  void VLAIlluminationConvFunc::ftAperture(String& fileName, 
+  void VLAIlluminationConvFunc::ftAperture(std::string& fileName,
 					   Vector<int>& whichStokes,
 					   float& overSampling,
 					   const CoordinateSystem& coordSys)
@@ -540,9 +541,9 @@ namespace casa{
     
   }
   
-  void VLAIlluminationConvFunc::store(String& fileName){storeImg(fileName,convFunc_p);}
+  void VLAIlluminationConvFunc::store(std::string& fileName){storeImg(fileName,convFunc_p);}
   
-  void VLAIlluminationConvFunc::storeImg(String& fileName,ImageInterface<Complex>& theImg)
+  void VLAIlluminationConvFunc::storeImg(std::string& fileName,ImageInterface<Complex>& theImg)
   {
     std::ostringstream reName,imName;
     reName << "re" << fileName;
@@ -559,14 +560,14 @@ namespace casa{
     }
   }
   
-  void VLAIlluminationConvFunc::storeImg(String& fileName,ImageInterface<float>& theImg)
+  void VLAIlluminationConvFunc::storeImg(std::string& fileName,ImageInterface<float>& theImg)
   {
     PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<float> le(theImg);
     tmp.copyData(le);
   }
   
-  void VLAIlluminationConvFunc::storePB(String& fileName)
+  void VLAIlluminationConvFunc::storePB(std::string& fileName)
   {
     {
       std::ostringstream Name;
@@ -590,5 +591,5 @@ namespace casa{
       tmp.copyData(le);
     }
   }
-  void VLAIlluminationConvFunc::loadFromImage(String& /*fileName*/) {};
+  void VLAIlluminationConvFunc::loadFromImage(std::string& /*fileName*/) {};
 };

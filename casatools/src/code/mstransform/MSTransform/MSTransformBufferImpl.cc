@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <mstransform/MSTransform/MSTransformBufferImpl.h>
 
 using namespace casacore;
@@ -44,7 +45,7 @@ MSTransformBufferImpl::MSTransformBufferImpl(MSTransformManager *manager)
 	// Store observatory position
 	MSObservation observationTable = manager_p->selectedInputMs_p->observation();
 	MSObservationColumns observationCols(observationTable);
-	String observatoryName = observationCols.telescopeName()(0);
+	std::string observatoryName = observationCols.telescopeName()(0);
 	MeasTable::Observatory(observatoryPosition_p,observatoryName);
 
 	if (not manager_p->reindex_p)

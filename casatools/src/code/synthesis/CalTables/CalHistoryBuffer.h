@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALHISTORYBUFFER_H
 #define CALIBRATION_CALHISTORYBUFFER_H
 
+#include <string>
+
 #include <synthesis/CalTables/CalIterBase.h>
 #include <synthesis/CalTables/CalTable.h>
 #include <synthesis/CalTables/CalHistoryColumns.h>
@@ -94,10 +96,10 @@ class CalHistoryBuffer
   virtual void append (CalTable& /*calTable*/) {};
 
   // casacore::Data field accessors
-  casacore::Vector<casacore::String>& calParms();
-  casacore::Vector<casacore::String>& calTables();
-  casacore::Vector<casacore::String>& calSelect();
-  casacore::Vector<casacore::String>& calNotes();
+  casacore::Vector<std::string>& calParms();
+  casacore::Vector<std::string>& calTables();
+  casacore::Vector<std::string>& calSelect();
+  casacore::Vector<std::string>& calNotes();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -118,10 +120,10 @@ class CalHistoryBuffer
   CalHistoryColumns* calHistCol_p;
 
   // Buffer fields
-  casacore::Vector<casacore::String> calParms_p;
-  casacore::Vector<casacore::String> calTables_p;
-  casacore::Vector<casacore::String> calSelect_p;
-  casacore::Vector<casacore::String> calNotes_p;
+  casacore::Vector<std::string> calParms_p;
+  casacore::Vector<std::string> calTables_p;
+  casacore::Vector<std::string> calSelect_p;
+  casacore::Vector<std::string> calNotes_p;
 
   // Buffer field status flags
   bool calParmsOK_p;

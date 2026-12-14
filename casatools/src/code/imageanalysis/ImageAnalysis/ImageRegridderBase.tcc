@@ -24,13 +24,14 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageRegridderBase.h>
 
 namespace casa {
 
 template <class T> ImageRegridderBase<T>::ImageRegridderBase(
 	const SPCIIT image, const casacore::Record *const regionRec,
-	const casacore::String& maskInp, const casacore::String& outname,
+	const std::string& maskInp, const std::string& outname,
 	bool overwrite, const casacore::CoordinateSystem& csys,
 	const casacore::IPosition& axes, const casacore::IPosition& shape
 ) : ImageTask<T>(
@@ -76,10 +77,10 @@ template <class T> void ImageRegridderBase<T>::setDecimate(int d) {
 				(int)_shape[axis] < 3*d
 				&& std::find(v.begin(), v.end(), axis) != v.end(),
 				"The output image has only "
-				+ casacore::String(casacore::ValueToString(_shape[axis]))
-				+ " pixels along axis " + casacore::String(casacore::ValueToString(axis))
+				+ std::string(casacore::ValueToString(_shape[axis]))
+				+ " pixels along axis " + std::string(casacore::ValueToString(axis))
 				+ ", so the maximum value of decimate should "
-				"be " + casacore::String(casacore::ValueToString(_shape[axis]/3))
+				"be " + std::string(casacore::ValueToString(_shape[axis]/3))
 			);
 		}
 	}
@@ -146,9 +147,9 @@ template <class T> void ImageRegridderBase<T>::_finishConstruction() {
 					    != _shape[inputPolAxisNumber]
 					),
 					"Specified output stokes axis length ("
-					+ casacore::String(casacore::ValueToString(_shape[inputPolAxisNumber]))
+					+ std::string(casacore::ValueToString(_shape[inputPolAxisNumber]))
 					+ ") does not match the number of common stokes ("
-					+ casacore::String(casacore::ValueToString(_outputStokes.size()))
+					+ std::string(casacore::ValueToString(_outputStokes.size()))
 					+ ") in the input image and template coordinate system."
 				);
 				// This is a kludge to fool the underlying casacore::ImageRegrid

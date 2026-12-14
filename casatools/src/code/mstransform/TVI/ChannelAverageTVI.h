@@ -23,6 +23,8 @@
 #ifndef ChannelAverageTVI_H_
 #define ChannelAverageTVI_H_
 
+#include <string>
+
 // Base class
 #include <mstransform/TVI/FreqAxisTVI.h>
 
@@ -43,7 +45,7 @@ public:
 
 	ChannelAverageTVI(ViImplementation2 * inputVii, const casacore::Record &configuration);
 	// Report the the ViImplementation type
-	virtual casacore::String ViiType() const override { return casacore::String("ChannelAverage( ")+getVii()->ViiType()+" )"; };
+	virtual std::string ViiType() const override { return std::string("ChannelAverage( ")+getVii()->ViiType()+" )"; };
 
 #ifdef _OPENMP
   virtual void originChunks(bool forceRewind) {  

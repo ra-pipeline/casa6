@@ -155,7 +155,7 @@ public:
 private:
 
     SemaphoreImpl * impl_p;
-    casacore::String name_p;
+    std::string name_p;
 
     Semaphore (const Semaphore & other); // illegal operation: do not define
     Semaphore operator= (const Semaphore & other); // illegal operation: do not define
@@ -218,7 +218,7 @@ public:
     Logger& operator=( const Logger& ) = delete;
 
     void log (const char * format, ...);
-    void registerName (const casacore::String & threadName);
+    void registerName (const std::string & threadName);
     void start (const char * logFilename);
 
     static Logger * get ();
@@ -232,7 +232,7 @@ protected:
         ~LoggerThread ();
 
         void log (const std::string & text);
-        void setLogFilename (const casacore::String & filename);
+        void setLogFilename (const std::string & filename);
         void terminate ();
 
     protected:
@@ -242,7 +242,7 @@ protected:
     private:
 
         bool      deleteStream_p;
-        casacore::String    logFilename_p;
+        std::string    logFilename_p;
         Condition loggerChanged_p;
         std::ostream * logStream_p;
         Mutex mutex_p;
@@ -256,7 +256,7 @@ protected:
 
 private:
 
-    typedef map <pthread_t, casacore::String>  ThreadNames;
+    typedef map <pthread_t, std::string>  ThreadNames;
 
     LoggerThread * loggerThread_p;
     bool loggingStarted_p;

@@ -18,6 +18,7 @@
 //#  Foundation, Inc., 59 Temple Place, Suite 330, Boston,
 //#  MA 02111-1307  USA
 
+#include <string>
 #include <mstransform/MSTransform/StatWtColConfig.h>
 
 #include <casacore/tables/DataMan/TiledShapeStMan.h>
@@ -35,7 +36,7 @@ namespace casa {
 
 StatWtColConfig::StatWtColConfig(
     casacore::MeasurementSet* ms, casacore::MeasurementSet* selMS, bool preview,
-    const String& dataColumn, const variant& chanbin
+    const std::string& dataColumn, const variant& chanbin
 ) : _ms(ms), _selMS(selMS), _preview(preview), _dataColumn(dataColumn) {
     ThrowIf(_dataColumn.empty(), "data column cannot be empty");
     casacore::ToLowerCaseInPlace(_dataColumn);
@@ -242,8 +243,8 @@ void StatWtColConfig::_hasSpectrumIsSpectrumInitialized(
 
 void StatWtColConfig::_dealWithSpectrumColumn(
     bool& hasSpec, bool& mustWriteSpec, bool& mustInitSpec,
-    bool mustWriteNonSpec, const String& colName, const String& descName,
-    bool specIsInitialized, const String& mgrName
+    bool mustWriteNonSpec, const std::string& colName, const std::string& descName,
+    bool specIsInitialized, const std::string& mgrName
 ) {
     // this conditional structure supports the
     // case of ! hasSpec && ! mustWriteSpec, in which case,
@@ -260,7 +261,7 @@ void StatWtColConfig::_dealWithSpectrumColumn(
             const auto dminfo = _ms->dataManagerInfo();
             for (unsigned int i=0; i<dminfo.nfields(); ++i) {
                 Record col = dminfo.asRecord(i);
-                if (anyEQ(col.asArrayString("COLUMNS"), String("DATA"))) {
+                if (anyEQ(col.asArrayString("COLUMNS"), std::string("DATA"))) {
                     dts = IPosition(
                         col.asRecord("SPEC").asArrayInt("DEFAULTTILESHAPE")
                     );
@@ -268,7 +269,7 @@ void StatWtColConfig::_dealWithSpectrumColumn(
                 }
             }
             // Add the column
-            String colWtSp = colName;
+            std::string colWtSp = colName;
             TableDesc tdWtSp;
             tdWtSp.addColumn(ArrayColumnDesc<float>(colWtSp, descName, 2));
             TiledShapeStMan wtSpStMan(mgrName, dts);

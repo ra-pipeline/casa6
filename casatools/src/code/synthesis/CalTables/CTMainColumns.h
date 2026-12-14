@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_NEWCALMAINCOLUMNS_H
 #define CALIBRATION_NEWCALMAINCOLUMNS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/MEpoch.h>
 #include <casacore/measures/Measures/MFrequency.h>
@@ -81,8 +83,8 @@ class ROCTMainColumns
 
   // Some additional methods to extract cparam into casacore::Array<casacore::Float>
   //   what can be: "","AP"
-  casacore::Array<float> fparamArray(casacore::String what="",const casacore::Vector<unsigned int>& rows=casacore::Vector<unsigned int>());
-  void fparamArray(casacore::Array<float>& arr,casacore::String what="",const casacore::Vector<unsigned int>& rows=casacore::Vector<unsigned int>());
+  casacore::Array<float> fparamArray(std::string what="",const casacore::Vector<unsigned int>& rows=casacore::Vector<unsigned int>());
+  void fparamArray(casacore::Array<float>& arr,std::string what="",const casacore::Vector<unsigned int>& rows=casacore::Vector<unsigned int>());
 
   // Some additional methods to extract phase-like info
   casacore::Array<float> phase();

@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_VISCALSOL2_H
 #define SYNTHESIS_VISCALSOL2_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -95,7 +97,7 @@ public:
 
   // Constructor
   VisCalSolver2();
-  VisCalSolver2(casacore::String solmode,
+  VisCalSolver2(std::string solmode,
 		casacore::Vector<float>& rmsthresh);
   
   // Destructor

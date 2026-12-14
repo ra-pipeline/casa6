@@ -28,6 +28,8 @@
 #ifndef IMAGES_PVGENERATOR_H
 #define IMAGES_PVGENERATOR_H
 
+#include <string>
+
 #include <cstdint>
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <casacore/casa/namespace.h>
@@ -83,9 +85,9 @@ public:
     // spectral channels and all polarization planes in the input image.
     PVGenerator(
         const SPCIIF image,
-        const casacore::Record *const &regionRec, const casacore::String& chanInp,
-        const casacore::String& stokes, const casacore::String& maskInp,
-        const casacore::String& outname, const bool overwrite
+        const casacore::Record *const &regionRec, const std::string& chanInp,
+        const std::string& stokes, const std::string& maskInp,
+        const std::string& outname, const bool overwrite
     );
 
     PVGenerator(const PVGenerator&) = delete;
@@ -140,11 +142,11 @@ public:
     // This will set the width by rounding <src>q</src> up so that the width is an odd number of pixels.
     void setWidth(const casacore::Quantity& q);
 
-    casacore::String getClass() const;
+    std::string getClass() const;
 
     // set the unit to be used for the offset axis in the resulting image (from calling
     // generate()). Must conform to angular units
-    void setOffsetUnit(const casacore::String& s);
+    void setOffsetUnit(const std::string& s);
 
 
 protected:
@@ -164,8 +166,8 @@ protected:
 private:
     std::unique_ptr<std::vector<double> > _start, _end;
     unsigned int _width;
-    casacore::String _unit;
-    static const casacore::String _class;
+    std::string _unit;
+    static const std::string _class;
 
     void _checkRotatedImageSanity(
         SPCIIF rotated, const Vector<double>& rotPixStart,
@@ -199,7 +201,7 @@ private:
         const std::vector<double>& end, double paInDeg, int xAxis, int yAxis
     ) const;
     
-    static casacore::String _pairToString(const std::pair<double, double>& p);
+    static std::string _pairToString(const std::pair<double, double>& p);
 
 };
 }

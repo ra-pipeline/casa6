@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_STANDARDVISCAL_H
 #define SYNTHESIS_STANDARDVISCAL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -51,7 +53,7 @@ public:
 
   // Constructor
   PJones(VisSet& vs);
-  PJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  PJones(std::string msname,int MSnAnt,int MSnSpw);
   PJones(const MSMetaInfoForCal& msmc);
 
   virtual ~PJones();
@@ -60,8 +62,8 @@ public:
   virtual Type type() { return VisCal::P; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "P Jones"; };
-  virtual casacore::String longTypeName() { return "P Jones (parallactic angle phase)"; };
+  virtual std::string typeName()     { return "P Jones"; };
+  virtual std::string longTypeName() { return "P Jones (parallactic angle phase)"; };
 
   // Type of Jones matrix according to nPar()
   Jones::JonesType jonesType() { return pjonestype_; };
@@ -114,7 +116,7 @@ public:
 
   // Constructor
   TJones(VisSet& vs);
-  TJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  TJones(std::string msname,int MSnAnt,int MSnSpw);
   TJones(const MSMetaInfoForCal& msmc);
   TJones(const int& nAnt);
 
@@ -125,8 +127,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "T Jones"; };
-  virtual casacore::String longTypeName() { return "T Jones (polarization-independent troposphere"; };
+  virtual std::string typeName()     { return "T Jones"; };
+  virtual std::string longTypeName() { return "T Jones (polarization-independent troposphere"; };
   
   // Local setSolve
   virtual void setSolve(const casacore::Record& solve);
@@ -187,7 +189,7 @@ public:
 
   // Constructor
   TfJones(VisSet& vs);
-  TfJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  TfJones(std::string msname,int MSnAnt,int MSnSpw);
   TfJones(const MSMetaInfoForCal& msmc);
   TfJones(const int& nAnt);
 
@@ -197,8 +199,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Tf Jones"; };
-  virtual casacore::String longTypeName() { return "Tf Jones (frequency-dependent atmospheric complex gain"; };
+  virtual std::string typeName()     { return "Tf Jones"; };
+  virtual std::string longTypeName() { return "Tf Jones (frequency-dependent atmospheric complex gain"; };
 
   // This is the freq-dep version of T
   //   (this is the ONLY fundamental difference from T)
@@ -227,7 +229,7 @@ public:
 
   // Constructor
   GJones(VisSet& vs);
-  GJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  GJones(std::string msname,int MSnAnt,int MSnSpw);
   GJones(const MSMetaInfoForCal& msmc);
   GJones(const int& nAnt);
 
@@ -237,8 +239,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "G Jones"; };
-  virtual casacore::String longTypeName() { return "G Jones (electronic Gain)"; };
+  virtual std::string typeName()     { return "G Jones"; };
+  virtual std::string longTypeName() { return "G Jones (electronic Gain)"; };
 
   // Local setSolve
   //  (parses solmode)
@@ -294,7 +296,7 @@ public:
 
   // Constructor
   BJones(VisSet& vs);
-  BJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  BJones(std::string msname,int MSnAnt,int MSnSpw);
   BJones(const MSMetaInfoForCal& msmc);
   BJones(const int& nAnt);
 
@@ -304,8 +306,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "B Jones"; };
-  virtual casacore::String longTypeName() { return "B Jones (bandpass)"; };
+  virtual std::string typeName()     { return "B Jones"; };
+  virtual std::string longTypeName() { return "B Jones (bandpass)"; };
 
   // Local setSolve
   using GJones::setSolve;
@@ -349,7 +351,7 @@ public:
 
   // Constructor
   JJones(VisSet& vs);
-  JJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  JJones(std::string msname,int MSnAnt,int MSnSpw);
   JJones(const MSMetaInfoForCal& msmc);
   JJones(const int& nAnt);
 
@@ -363,8 +365,8 @@ public:
   virtual Type type() { return VisCal::J; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "J Jones"; };
-  virtual casacore::String longTypeName() { return "J Jones (generic polarized gain)"; };
+  virtual std::string typeName()     { return "J Jones"; };
+  virtual std::string longTypeName() { return "J Jones (generic polarized gain)"; };
   
 
   // Type of Jones matrix according to nPar()
@@ -407,7 +409,7 @@ public:
 
   // Constructor
   JfJones(VisSet& vs);
-  JfJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  JfJones(std::string msname,int MSnAnt,int MSnSpw);
   JfJones(const MSMetaInfoForCal& msmc);
   JfJones(const int& nAnt);
 
@@ -417,8 +419,8 @@ public:
   virtual Type type() { return VisCal::J; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Jf Jones"; };
-  virtual casacore::String longTypeName() { return "Jf Jones (frequency-dependent generic polarized gain)"; };
+  virtual std::string typeName()     { return "Jf Jones"; };
+  virtual std::string longTypeName() { return "Jf Jones (frequency-dependent generic polarized gain)"; };
 
   // This is the freq-dep version of J
   //   (this is the ONLY fundamental difference from J)
@@ -546,7 +548,7 @@ public:
 
   // Constructor
   TOpac(VisSet& vs);
-  TOpac(casacore::String msname,int MSnAnt,int MSnSpw);
+  TOpac(std::string msname,int MSnAnt,int MSnSpw);
   TOpac(const MSMetaInfoForCal& msmc);
 
   virtual ~TOpac();
@@ -555,8 +557,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "TOpac"; };
-  virtual casacore::String longTypeName() { return "TOpac (Opacity corrections in amplitude)"; };
+  virtual std::string typeName()     { return "TOpac"; };
+  virtual std::string longTypeName() { return "TOpac (Opacity corrections in amplitude)"; };
   
 
   // Type of Jones matrix according to nPar()
@@ -569,7 +571,7 @@ public:
   void setApply(const casacore::Record& applypar);
 
   // Report apply-related info
-  casacore::String applyinfo();
+  std::string applyinfo();
 
 protected:
 
@@ -615,7 +617,7 @@ public:
 
   // Constructor
   TfOpac(VisSet& vs);
-  TfOpac(casacore::String msname,int MSnAnt,int MSnSpw);
+  TfOpac(std::string msname,int MSnAnt,int MSnSpw);
   TfOpac(const MSMetaInfoForCal& msmc);
 
   virtual ~TfOpac();
@@ -624,8 +626,8 @@ public:
   virtual Type type() { return VisCal::T; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "TfOpac"; };
-  virtual casacore::String longTypeName() { return "TfOpac (frequency-dependent opacity"; };
+  virtual std::string typeName()     { return "TfOpac"; };
+  virtual std::string longTypeName() { return "TfOpac (frequency-dependent opacity"; };
 
   // This is the freq-dep version of TOpac
   //   (this is the ONLY fundamental difference from TOpac)
@@ -653,7 +655,7 @@ public:
 
   // Constructor
   MMueller(VisSet& vs);
-  MMueller(casacore::String msname,int MSnAnt,int MSnSpw);
+  MMueller(std::string msname,int MSnAnt,int MSnSpw);
   MMueller(const MSMetaInfoForCal& msmc);
   MMueller(const int& nAnt);
 
@@ -663,8 +665,8 @@ public:
   virtual Type type() { return VisCal::M; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "M Mueller"; };
-  virtual casacore::String longTypeName() { return "M Mueller (baseline-based)"; };
+  virtual std::string typeName()     { return "M Mueller"; };
+  virtual std::string longTypeName() { return "M Mueller (baseline-based)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Mueller::MuellerType muellerType() { return Mueller::Diag2; };
@@ -722,7 +724,7 @@ public:
 
   // Constructor
   MfMueller(VisSet& vs);
-  MfMueller(casacore::String msname,int MSnAnt,int MSnSpw);
+  MfMueller(std::string msname,int MSnAnt,int MSnSpw);
   MfMueller(const MSMetaInfoForCal& msmc);
   MfMueller(const int& nAnt);
 
@@ -732,8 +734,8 @@ public:
   virtual Type type() { return VisCal::M; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Mf Mueller"; };
-  virtual casacore::String longTypeName() { return "Mf Mueller (closure bandpass)"; };
+  virtual std::string typeName()     { return "Mf Mueller"; };
+  virtual std::string longTypeName() { return "Mf Mueller (closure bandpass)"; };
 
   // This is the freq-dep version of M
   //   (this is the ONLY fundamental difference from M)

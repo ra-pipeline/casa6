@@ -363,7 +363,7 @@ namespace casac {
             try {
                 // this must be within the GIL lock otherwise a SEGV occurs
                 for ( auto name : _columnnames ) {
-                    if ( std::find( begin(column_names), end(column_names), casacore::String(name) ) == std::end(column_names) ) {
+                    if ( std::find( begin(column_names), end(column_names), std::string(name) ) == std::end(column_names) ) {
                         PyErr_Format( PyExc_RuntimeError, "column \"%s\" does not exist", name.c_str( ) );
                         PyGILState_Release(state);
                         return NULL;

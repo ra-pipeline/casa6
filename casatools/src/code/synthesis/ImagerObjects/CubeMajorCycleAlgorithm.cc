@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# CubeMajorCycleAlgorithm.cc: implementation of class to grid and degrid (and write model vis when necessary) in parallel/serial 
 //# Copyright (C) 2019
@@ -85,7 +86,7 @@ void CubeMajorCycleAlgorithm::get() {
 	polRep_p.resize(vecImParsRec.nfields());
 	polRep_p.set(-1);
 	startmodel_p.resize(vecImParsRec.nfields());
-	startmodel_p.set(Vector<String>(0));
+	startmodel_p.set(Vector<std::string>(0));
 	//TESTOO 
 	//Int CPUID;
 	//MPI_Comm_rank(MPI_COMM_WORLD, &CPUID);
@@ -104,7 +105,7 @@ void CubeMajorCycleAlgorithm::get() {
 		if(nmajorcycles==1)
 			imSelRec.get("startmodel", startmodel_p[k]);
 		//have to do that as fromRecord check does not like to have both model and startmodel on disk !
-		imSelRec.define("startmodel", Vector<String>(0));
+		imSelRec.define("startmodel", Vector<std::string>(0));
 		(imSel_p[k]).fromRecord(imSelRec);
 		Record recGridSel=vecGridParsRec.asRecord(casacore::ValueToString(k));
 		(gridSel_p[k]).fromRecord(recGridSel);
@@ -200,7 +201,7 @@ void CubeMajorCycleAlgorithm::task(){
           }
           else{
             if(controlRecord_p.isDefined("weightdensity")){
-              String densName=controlRecord_p.asString("weightdensity");
+              std::string densName=controlRecord_p.asString("weightdensity");
               //cerr << "Loading weightdensity " << densName << endl;
               if(Table::isReadable(densName))
                 subImgr.setWeightDensity(densName);
@@ -377,13 +378,13 @@ void CubeMajorCycleAlgorithm::task(){
           status_p=false;
         }
 }
-String&	CubeMajorCycleAlgorithm::name(){
+std::string&	CubeMajorCycleAlgorithm::name(){
 	return myName_p;
 }
 
   shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::subImageStore(const int imId){
 	//For some reason multiterm deconvolver is allowed with cubes !
-	String isMTdeconv="";
+	std::string isMTdeconv="";
         nterms_p.resize(imId+1, true);
         nterms_p[imId]=-1;
 	if(imId==0 && imSel_p[imId].deconvolver=="mtmfs"){
@@ -391,9 +392,9 @@ String&	CubeMajorCycleAlgorithm::name(){
           nterms_p[0]=1;
         }
         
-	String residname=imSel_p[imId].imageName+".residual"+isMTdeconv;
-	String psfname=imSel_p[imId].imageName+".psf"+isMTdeconv;
-	String sumwgtname=imSel_p[imId].imageName+".sumwt"+isMTdeconv;
+	std::string residname=imSel_p[imId].imageName+".residual"+isMTdeconv;
+	std::string psfname=imSel_p[imId].imageName+".psf"+isMTdeconv;
+	std::string sumwgtname=imSel_p[imId].imageName+".sumwt"+isMTdeconv;
 	if(imId > 0 && !Table::isReadable(sumwgtname)){
 		return multiTermImageStore(imId);
 	}
@@ -403,7 +404,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 	shared_ptr<ImageInterface<float> > subweight(nullptr);
         shared_ptr<ImageInterface<float> > subpb(nullptr);
 	//cerr << imId << " sumwt name " << sumwgtname << endl;
-	String workingdir="";
+	std::string workingdir="";
 	if(controlRecord_p.isDefined("workingdirectory"))
 		controlRecord_p.get("workingdirectory", workingdir);
 	//cerr <<"WORKINGDIR " << workingdir << endl;
@@ -455,8 +456,8 @@ String&	CubeMajorCycleAlgorithm::name(){
         //  retuning_p=False;
         //}
 	//cerr << "chanBeg " << chanBeg << " chanEnd " << chanEnd << " imId " << imId << endl;
-        Vector<String> weightnams(controlRecord_p.asArrayString("weightnames"));
-        Vector<String> pbnams(controlRecord_p.asArrayString("pbnames"));
+        Vector<std::string> weightnams(controlRecord_p.asArrayString("weightnames"));
+        Vector<std::string> pbnams(controlRecord_p.asArrayString("pbnames"));
         pbNames_p.resize();
         pbNames_p=pbnams;
 	weightNames_p.resize();
@@ -489,7 +490,7 @@ String&	CubeMajorCycleAlgorithm::name(){
           getSubImage(subresid, chanBeg, chanEnd, residname, false);
  
           if(controlRecord_p.isDefined("modelnames")){
-			Vector<String> modelnames(controlRecord_p.asArrayString("modelnames"));
+			Vector<std::string> modelnames(controlRecord_p.asArrayString("modelnames"));
 			if(imId >= int(modelnames.nelements()))
 				throw(AipsError("Number of model images does not match number of image fields defined"));
 			if(Table::isReadable(workingdir+modelnames[imId])){
@@ -552,10 +553,10 @@ String&	CubeMajorCycleAlgorithm::name(){
   
   std::shared_ptr<SIImageStore> CubeMajorCycleAlgorithm::multiTermImageStore(const int imId){
 	unsigned int nterms=0;
-	String sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+casacore::String(casacore::ValueToString(nterms));
+	std::string sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+std::string(casacore::ValueToString(nterms));
 	while (Table::isReadable(sumwgtname)){
 		++nterms;
-		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+casacore::String(casacore::ValueToString(nterms));
+		sumwgtname=imSel_p[imId].imageName+".sumwt.tt"+std::string(casacore::ValueToString(nterms));
 	}
 	if(nterms==0){
 		throw(AipsError("outlier "+casacore::ValueToString(imId)+" field weight image is not defined"));
@@ -569,7 +570,7 @@ String&	CubeMajorCycleAlgorithm::name(){
 	subimstor->setDataPolFrame(polrep);
 	return subimstor;
 }
-  void CubeMajorCycleAlgorithm::divideModelByWeight(casacore::String imageName, shared_ptr<ImageInterface<float> >&submodel, const int startchan, const int endchan, const String weightname){
+  void CubeMajorCycleAlgorithm::divideModelByWeight(std::string imageName, shared_ptr<ImageInterface<float> >&submodel, const int startchan, const int endchan, const std::string weightname){
     if(controlRecord_p.isDefined("dividebyweight") && controlRecord_p.asBool("dividebyweight")){
       if(controlRecord_p.isDefined("normpars")){
                         Record normpars=controlRecord_p.asRecord("normpars");
@@ -619,7 +620,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	
 }
 	
-  void CubeMajorCycleAlgorithm::getSubImage(std::shared_ptr<ImageInterface<float> >& subimptr, const int chanBeg, const int chanEnd, const String imagename, const bool copy){
+  void CubeMajorCycleAlgorithm::getSubImage(std::shared_ptr<ImageInterface<float> >& subimptr, const int chanBeg, const int chanEnd, const std::string imagename, const bool copy){
     LogIO os( LogOrigin("CubeMajorCycle","getSubImage",WHERE) );
     std::shared_ptr<PagedImage<float> > im(nullptr);
     {///work around
@@ -642,7 +643,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	}
 	catch(AipsError &x){
           im=nullptr;
-	  String mes=x.getMesg();
+	  std::string mes=x.getMesg();
 	  if(casacore::StringContains(mes, "FilebufIO::readBlock") ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;
@@ -662,7 +663,7 @@ void CubeMajorCycleAlgorithm::reset(){
 
   }
 
-  void CubeMajorCycleAlgorithm::writeBackToFullImage(const String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<ImageInterface<float> > subimptr){
+  void CubeMajorCycleAlgorithm::writeBackToFullImage(const std::string imagename, const int chanBeg, const int chanEnd, std::shared_ptr<ImageInterface<float> > subimptr){
     LogIO os( LogOrigin("CubeMajorCycle","writebacktofullimage",WHERE) );
     std::shared_ptr<PagedImage<float> > im(nullptr);
     {///work around
@@ -687,7 +688,7 @@ void CubeMajorCycleAlgorithm::reset(){
 	}
 	catch(AipsError &x){
           
-	  String mes=x.getMesg();
+	  std::string mes=x.getMesg();
 	  if(casacore::StringContains(mes, "FilebufIO::readBlock") ){
 	    std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	    os << LogIO::WARN << "#####CATCHING a sleep because "<< mes<< LogIO::POST;

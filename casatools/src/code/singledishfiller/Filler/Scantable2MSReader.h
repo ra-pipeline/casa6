@@ -43,7 +43,7 @@ public:
     if (!main_table_) {
       is_float = false;
     } else {
-      casacore::String pol_type = main_table_->keywordSet().asString("POLTYPE");
+      std::string pol_type = main_table_->keywordSet().asString("POLTYPE");
       casacore::ScalarColumn<unsigned int> polno_column(*main_table_, "POLNO");
       unsigned int max_pol = max(polno_column.getColumn());
 //      std::cout << "pol_type=" << pol_type << " max_pol=" << max_pol << std::endl;
@@ -59,7 +59,7 @@ public:
     return casacore::MDirection::J2000;
   }
 
-  casacore::String getDataUnit() const override {
+  std::string getDataUnit() const override {
 	  return main_table_->keywordSet().asString("FluxUnit");
   }
 
@@ -148,7 +148,7 @@ private:
   casacore::ArrayColumn<unsigned char> flag_column_;
   casacore::ArrayColumn<double> direction_column_;
   casacore::ArrayColumn<double> scanrate_column_;
-  casacore::ScalarColumn<casacore::String> fieldname_column_;
+  casacore::ScalarColumn<std::string> fieldname_column_;
   casacore::ArrayColumn<float> tsys_column_;
   casacore::ScalarColumn<unsigned int> tcal_id_column_;
   casacore::ScalarColumn<unsigned int> weather_id_column_;
@@ -163,7 +163,7 @@ private:
   ScantableFrequenciesIterator::Product num_chan_map_;
   std::map<unsigned int, unsigned int> tcal_id_map_;
   std::map<unsigned int, unsigned int> weather_id_map_;
-  casacore::String pol_type_;
+  std::string pol_type_;
 
   std::function<bool(sdfiller::AntennaRecord &)> get_antenna_row_;
   std::function<bool(sdfiller::FieldRecord &)> get_field_row_;

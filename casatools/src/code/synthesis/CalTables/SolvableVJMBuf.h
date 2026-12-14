@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_SOLVABLEVJMBUF_H
 #define CALIBRATION_SOLVABLEVJMBUF_H
 
+#include <string>
+
 #include <synthesis/CalTables/TimeVarVJMBuf.h>
 #include <synthesis/CalTables/SolvableVJMCol.h>
 #include <synthesis/CalTables/SolvableVJTable.h>
@@ -212,7 +214,7 @@ class GJonesMBuf : public SolvableVisJonesMBuf
 
   // Update the calibration solution in each of a set of buffer rows
   virtual bool fillMatchingRows (const casacore::Vector<int>& matchingRows,
-				 const casacore::String& sFreqGrpName,
+				 const std::string& sFreqGrpName,
 				 const casacore::Complex& sGain,
 				 const casacore::MFrequency& sRefFreq,
 				 const int& sRefAnt);

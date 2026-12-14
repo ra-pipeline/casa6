@@ -34,6 +34,8 @@
 
 #ifndef MSTRANSFORM_MSUVBIN_H
 #define MSTRANSFORM_MSUVBIN_H
+
+#include <string>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <msvis/MSVis/VisBuffer2.h>
@@ -53,28 +55,28 @@ public:
 	//Constructor to bin into an existing gridded ms
 	MSUVBin (casacore::MeasurementSet& ms);
 	//The following can be called multiple times to setup multiple input MS
-	virtual bool selectData(const casacore::String& msname, const casacore::String& spw = "", const casacore::String& field = "",
-			const casacore::String& baseline = "", const casacore::String& scan = "",
-			const casacore::String& uvrange = "", const casacore::String& taql = "",
-			const casacore::String& subarray = "", const casacore::String& correlation = "",
-			const casacore::String& intent = "", const casacore::String& obs = "");
+	virtual bool selectData(const std::string& msname, const std::string& spw = "", const std::string& field = "",
+			const std::string& baseline = "", const std::string& scan = "",
+			const std::string& uvrange = "", const std::string& taql = "",
+			const std::string& subarray = "", const std::string& correlation = "",
+			const std::string& intent = "", const std::string& obs = "");
 	//void setInputMS(const casacore::MeasurementSet& ms);
 	//void setInputMS(const casacore::Block<const casacore::MeasurementSet*> mssPtr);
-	void setOutputMS(const casacore::String& msname);
+	void setOutputMS(const std::string& msname);
 	//forceDiskUsage is to avoid using in memory gridding even if there is
 	bool fillOutputMS();
 	virtual ~MSUVBin();
 	//Helper function for creating casacore::MDirection from a string
-	static bool String2MDirection(const casacore::String& theString,
-					            casacore::MDirection& theMeas, const casacore::String msname="");
+	static bool String2MDirection(const std::string& theString,
+					            casacore::MDirection& theMeas, const std::string msname="");
 
 private:
-	static int sepCommaEmptyToVectorStrings(casacore::Vector<casacore::String>& retStr,
-			  const casacore::String& str);
+	static int sepCommaEmptyToVectorStrings(casacore::Vector<std::string>& retStr,
+			  const std::string& str);
 	bool fillSmallOutputMS();
 	bool fillNewBigOutputMS();
 	bool fillBigOutputMS();
-	int recoverGridInfo(const casacore::String& msname);
+	int recoverGridInfo(const std::string& msname);
 	void storeGridInfo();
 	void createOutputMS(const int nrrows);
 	int makeUVW(const double reffreq, casacore::Vector<double>& incr, casacore::Vector<int>& cent, casacore::Matrix<double>&uvw);
@@ -130,7 +132,7 @@ private:
 		      const casacore::Vector<int>& ant2, const casacore::Vector<double>& time, const int startchan, const int endchan, 	const casacore::Cube<float>& imagwghtSpec=casacore::Cube<float>());
 	void fillSubTables();
 	void fillFieldTable();
-	void copySubtable(const casacore::String& tabName, const casacore::Table& inTab,
+	void copySubtable(const std::string& tabName, const casacore::Table& inTab,
 	                    const bool noRows=false);
 	void fillDDTables();
 	void setTileCache();
@@ -151,7 +153,7 @@ private:
 	casacore::Vector<double> deltas_p;
 	casacore::Vector<int> whichStokes_p;
 	bool existOut_p;
-	casacore::String outMSName_p;
+	std::string outMSName_p;
 	std::shared_ptr<casacore::MeasurementSet> outMsPtr_p;
   //This has to be as it is because of vi2 constructor where this is used
 	casacore::Block<const casacore::MeasurementSet *> mss_p;

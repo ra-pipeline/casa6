@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_CALSOLVI2ORGANIZER_H
 #define SYNTHESIS_CALSOLVI2ORGANIZER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <iostream>
 #include <casacore/casa/BasicSL/String.h>
@@ -81,8 +83,8 @@ public:
   // Add time-averaging layer factory
   void addTimeAve(float timebin);
 
-  void addCorrCombine(casacore::String corrcombmode=
-		      casacore::String("default"));
+  void addCorrCombine(std::string corrcombmode=
+		      std::string("default"));
 
   
   // Add calibration specific data filter

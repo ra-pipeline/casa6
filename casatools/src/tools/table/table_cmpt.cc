@@ -76,10 +76,10 @@ table::table(const std::string &tablename, const record &lockoptions, bool nomod
          tlock = toRecord(lockoptions);
          if(nomodify){
             if(itsTable)close();
-            itsTable.reset( new TableHandle(String(tablename),*tlock,Table::Old) );
+            itsTable.reset( new TableHandle(std::string(tablename),*tlock,Table::Old) );
          } else {
             if(itsTable)close();
-            itsTable.reset( new TableHandle(String(tablename),*tlock,Table::Update) );
+            itsTable.reset( new TableHandle(std::string(tablename),*tlock,Table::Update) );
          }
       } catch (...) { }
       delete tlock;
@@ -108,10 +108,10 @@ table::open(const std::string& tablename, const ::casac::record& lockoptions, co
         remove_all_tablerows( );
         if(nomodify){
             if(itsTable)close();
-            itsTable.reset( new TableHandle(String(tablename),*tlock,Table::Old) );
+            itsTable.reset( new TableHandle(std::string(tablename),*tlock,Table::Old) );
         } else {
             if(itsTable)close();
-            itsTable.reset( new TableHandle(String(tablename),*tlock,Table::Update) );
+            itsTable.reset( new TableHandle(std::string(tablename),*tlock,Table::Update) );
         }
         delete tlock;
         rstat = true;
@@ -224,11 +224,11 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
   casac::table *rstat(0);
   try {
 
-    String inputFilename =String(fitsfile);
-    String outputFilename = String(tablename);
-    String storageManagerType = String(storage);
+    std::string inputFilename =std::string(fitsfile);
+    std::string outputFilename = std::string(tablename);
+    std::string storageManagerType = std::string(storage);
     int whichHDU = whichhdu;
-    String conv=String(convention);
+    std::string conv=std::string(convention);
     casacore::ToLowerCaseInPlace(conv);
     
     bool sdfits = casacore::StringContains(conv, "sdfi");
@@ -236,14 +236,14 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     casacore::ToLowerCaseInPlace(storageManagerType);
 
     bool useIncrSM;
-    if (storageManagerType == String("incremental")) {
+    if (storageManagerType == std::string("incremental")) {
       useIncrSM = true;
-    } else 	if ((storageManagerType == String("standard"))||(storageManagerType == String("memory"))) {
+    } else 	if ((storageManagerType == std::string("standard"))||(storageManagerType == std::string("memory"))) {
       useIncrSM = false;
 
 
     } else {
-      throw(AipsError(storageManagerType+String("  is not a valid storage manager")));  
+      throw(AipsError(storageManagerType+std::string("  is not a valid storage manager")));
     }
 
     if (whichHDU < 1) {
@@ -253,7 +253,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     File inputFile(inputFilename);
     if (! inputFile.isReadable()) {
       
-      throw(AipsError(inputFilename+String(" is not readable")));
+      throw(AipsError(inputFilename+std::string(" is not readable")));
     }
 
     // construct the FITS table of the appropriate type
@@ -273,7 +273,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
     // and if sdfits is true, that most likely means we don't want to see them
     
     if (sdfits) {
-      Vector<String> cols(td.columnNames());
+      Vector<std::string> cols(td.columnNames());
       for (unsigned int i=0;i<cols.nelements();i++) {
 	if (casacore::RegexMatches(cols(i), Regex("^TDIM.*"))) {
 	  td.removeColumn(cols(i));
@@ -286,7 +286,7 @@ table::fromfits(const std::string& tablename, const std::string& fitsfile, const
       IncrementalStMan stman("ISM");
       newtab.bindAll(stman);
     }
-    else if(storageManagerType == String("memory")){
+    else if(storageManagerType == std::string("memory")){
       MemoryStMan stman("MemSt");
       newtab.bindAll(stman);
     }
@@ -402,7 +402,7 @@ table::isopened(const std::string& tabname)
  *itsLog << LogOrigin(__func__, name());
  bool rstat(false);
  try {
-   rstat= casacore::Table::isOpened(casacore::String(tabname));
+   rstat= casacore::Table::isOpened(std::string(tabname));
 	 
  } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -555,7 +555,7 @@ table::browse()
 		 // otherwise we tell the browser to look at the current table
 	   *itsLog << LogIO::NORMAL << "Spawning table browser one moment..." << LogIO::POST;
            if(itsTable){
-	       String myName = itsTable->table().tableName();
+	       std::string myName = itsTable->table().tableName();
                execlp("casabrowser", "casabrowser", myName.c_str(), "--casapy", (char *)0);
 	   } else {
                execlp("casabrowser", "casabrowser", "--casapy", (char *)0);
@@ -584,8 +584,8 @@ table::createmultitable(const std::string &outputTableName,
   *itsLog << LogOrigin("tb", "createmultitable");
 
   try {
-    Block<String> tableNameVector(tableNames.size());
-    Block<String> subtableVector(0);
+    Block<std::string> tableNameVector(tableNames.size());
+    Block<std::string> subtableVector(0);
 
     /* Copy the input vectors into Block */
     for (unsigned int idx=0; idx<tableNameVector.nelements(); idx++)
@@ -641,12 +641,12 @@ table::toasciifmt(const std::string& asciifile, const std::string& headerfile, c
 	    *itsLog << LogIO::WARN << "toasciifmt: No output file specified" << LogIO::POST;
 	}
 	else {
-	    String message;
+	    std::string message;
 	    Vector<int> precision; // optional vector describing the output precision for each column in "columns"
 	                           // - leave empty for now to use default precision
 	    bool useBrackets(true); // use bracket format for array output by default
 	    message = itsTable->toAscii(asciifile, headerfile, toVectorString(columns),
-					String(sep), precision, useBrackets);
+					std::string(sep), precision, useBrackets);
 	    if(message.size() > 0){
 		*itsLog << LogIO::WARN << "toasciifmt: " << message << LogIO::POST;
 	    }
@@ -846,7 +846,7 @@ table::calc(const std::string& expr, const std::string& prefix, const bool showt
        }	
 	 break;
        case TpString:{
-	 Array<String> oString;
+	 Array<std::string> oString;
 	 oString=result.node().getColumnString(rownrs);
      std::vector<ssize_t> shape(oString.shape().begin( ),oString.shape().end( ));
 	 std::vector<std::string> s_string(oString.begin(), oString.end());
@@ -910,7 +910,7 @@ table::selectrows(const std::vector<long>& rownrs, const std::string& name)
  try {
 	 if(itsTable){
          Vector<std::int64_t> const rownrsV(rownrs);
-		 rstat = new casac::table(new TableHandle(itsTable->selectRows(rownrsV, String(name))));
+		 rstat = new casac::table(new TableHandle(itsTable->selectRows(rownrsV, std::string(name))));
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
 	 }
@@ -1000,7 +1000,7 @@ table::summary(const bool recurse)
      tabinfo_string << tabinfo;
      *itsLog << LogOrigin("summary",name()) << LogIO::NORMAL
              << "Info: " << tabinfo_string.str() << LogIO::POST;
-     Record tabkeys = itsTable->getKeywordSet(String());
+     Record tabkeys = itsTable->getKeywordSet(std::string());
      if(tabkeys.nfields() > 0){
        std::ostringstream keys_string;
        keys_string << tabkeys;
@@ -1018,7 +1018,7 @@ table::summary(const bool recurse)
              break;
            case TpString :
              {
-               String theString = tabkeys.asString(i);
+               std::string theString = tabkeys.asString(i);
                if(casacore::StringContains(theString, "Table:")){
                  table *subtab = new table;
                  record dummy;
@@ -1074,7 +1074,7 @@ table::colnames()
  std::vector<std::string> rstat(0);
  try {
 	 if(itsTable){
-            Vector<String> colNames = itsTable->columnNames();
+            Vector<std::string> colNames = itsTable->columnNames();
 	    rstat = fromVectorString(colNames);
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -1380,14 +1380,14 @@ table::getcell(const std::string& columnname, const long rownr)
 }
 
 void table::_checkCorner(
-    const vector<long>& corner, const String& name, const IPosition& shape,
+    const vector<long>& corner, const std::string& name, const IPosition& shape,
     const pair<vector<long>, vector<long>>* const &blctrc
 ) {
     const auto ndim = shape.size();
     const auto lt0 = [](long x) {return x < 0;};
     ThrowIf(
         ndim != corner.size(),
-        name + " must have length of " + casacore::String(casacore::ValueToString(ndim))
+        name + " must have length of " + std::string(casacore::ValueToString(ndim))
     );
     ThrowIf(
         find_if(corner.begin(), corner.end(), lt0) != corner.end(),
@@ -1396,8 +1396,8 @@ void table::_checkCorner(
     for (uint i=0; i<ndim; ++i) {
         ThrowIf(
             corner[i] >= shape[i],
-            "Element " + casacore::String(casacore::ValueToString(i)) + " of " + name + " must be less "
-            "than " + casacore::String(casacore::ValueToString(shape[i]))
+            "Element " + std::string(casacore::ValueToString(i)) + " of " + name + " must be less "
+            "than " + std::string(casacore::ValueToString(shape[i]))
         );
     }
     if (blctrc) {
@@ -1643,7 +1643,7 @@ table::putcol(const std::string& columnname, const ::casac::variant& value,
      }
      
      ValueHolder *aval = toValueHolder(value);
-     itsTable->putColumn(String(columnname), startrow, nrow, rowincr, *aval);
+     itsTable->putColumn(std::string(columnname), startrow, nrow, rowincr, *aval);
      delete aval;
      rstat = true;
    } else {
@@ -1674,7 +1674,7 @@ table::putvarcol(const std::string& columnname, const ::casac::record& value,
       }
 
       Record *aval = toRecord(value);
-      itsTable->putVarColumn(String(columnname), startrow, nrow, rowincr, *aval);
+      itsTable->putVarColumn(std::string(columnname), startrow, nrow, rowincr, *aval);
       delete aval;
       rstat = true;
     } else {
@@ -1714,7 +1714,7 @@ table::putcolslice(const std::string& columnname, const ::casac::variant& value,
       }
       Vector<int> const blcV(blc);
       Vector<int> const trcV(trc);
-      itsTable->putColumnSlice(String(columnname), startrow, nrow, rowincr, blcV, trcV, iinc, *aval);
+      itsTable->putColumnSlice(std::string(columnname), startrow, nrow, rowincr, blcV, trcV, iinc, *aval);
       delete aval;
       rstat = true;
     } else {
@@ -1734,7 +1734,7 @@ table::getcolshapestring(const std::string& columnname, const long startrow, con
  std::vector<std::string> rstat(0);
  try {
 	 if(itsTable){
-		 Vector<String> dum = itsTable->getColumnShapeString(String(columnname), startrow, nrow,
+		 Vector<std::string> dum = itsTable->getColumnShapeString(std::string(columnname), startrow, nrow,
 				                                     rowincr);
 		 rstat = fromVectorString(dum);;
 	 } else {
@@ -1757,11 +1757,11 @@ table::getkeyword(const ::casac::variant& keyword)
 		 ValueHolder theVal;
 		 switch(keyword.type()){
 			 case variant::STRING :
-		                 theVal =  itsTable->getKeyword(String(), String(keyword.toString()), -1);
+		                 theVal =  itsTable->getKeyword(std::string(), std::string(keyword.toString()), -1);
 		                 rstat = fromValueHolder(theVal);
 				 break;
 			 case variant::INT :
-		                 theVal =  itsTable->getKeyword(String(), String(), keyword.toInt());
+		                 theVal =  itsTable->getKeyword(std::string(), std::string(), keyword.toInt());
 		                 rstat = fromValueHolder(theVal);
 				 break;
 			 default :
@@ -1785,7 +1785,7 @@ table::getkeywords()
  ::casac::record *rstat(0);
  try {
 	 if(itsTable){
-		 rstat = fromRecord(itsTable->getKeywordSet(String() ));
+		 rstat = fromRecord(itsTable->getKeywordSet(std::string() ));
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
 	 }
@@ -1807,11 +1807,11 @@ table::getcolkeyword(const std::string& columnname, const ::casac::variant& keyw
 		 ValueHolder theVal;
 		 switch(keyword.type()){
 			 case variant::STRING :
-		                 theVal =  itsTable->getKeyword(String(columnname), keyword.toString(), -1);
+		                 theVal =  itsTable->getKeyword(std::string(columnname), keyword.toString(), -1);
 		                 rstat = fromValueHolder(theVal);
 				 break;
 			 case variant::INT :
-		                 theVal =  itsTable->getKeyword(String(columnname), String(), keyword.toInt());
+		                 theVal =  itsTable->getKeyword(std::string(columnname), std::string(), keyword.toInt());
 		                 rstat = fromValueHolder(theVal);
 				 break;
 			 default :
@@ -1839,7 +1839,7 @@ table::getcolkeywords(const std::string& columnname)
  ::casac::variant *rstat(0);
  try {
 	 if(itsTable){
-		 rstat = fromValueHolder(ValueHolder(itsTable->getKeywordSet(String(columnname))));
+		 rstat = fromValueHolder(ValueHolder(itsTable->getKeywordSet(std::string(columnname))));
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
 	 }
@@ -1860,11 +1860,11 @@ table::putkeyword(const ::casac::variant& keyword, const ::casac::variant& value
 		 ValueHolder *aval = toValueHolder(value);
 		 switch(keyword.type()){
 			 case variant::STRING :
-		                 itsTable->putKeyword(String(), String(keyword.toString()), -1, makesubrecord, *aval);
+		                 itsTable->putKeyword(std::string(), std::string(keyword.toString()), -1, makesubrecord, *aval);
 		                 rstat = true;
 				 break;
 			 case variant::INT :
-		                 itsTable->putKeyword(String(), String(), keyword.toInt(), makesubrecord, *aval);
+		                 itsTable->putKeyword(std::string(), std::string(), keyword.toInt(), makesubrecord, *aval);
 		                 rstat = true;
 				 break;
 			 default :
@@ -1890,7 +1890,7 @@ table::putkeywords(const ::casac::record& value)
  try {
 	 if(itsTable){
 		 Record *tvalue = toRecord(value);
-		 itsTable->putKeywordSet(String(), *tvalue);
+		 itsTable->putKeywordSet(std::string(), *tvalue);
 		 delete tvalue;
 		 rstat = true;
 	 } else {
@@ -1913,11 +1913,11 @@ table::putcolkeyword(const std::string& columnname, const ::casac::variant& keyw
 		 ValueHolder *aval = toValueHolder(value);
 		 switch(keyword.type()){
 			 case variant::STRING :
-		                 itsTable->putKeyword(String(columnname), String(keyword.toString()), -1, true, *aval);
+		                 itsTable->putKeyword(std::string(columnname), std::string(keyword.toString()), -1, true, *aval);
 		                 rstat = true;
 				 break;
 			 case variant::INT :
-		                 itsTable->putKeyword(String(columnname), String(), keyword.toInt(), true, *aval);
+		                 itsTable->putKeyword(std::string(columnname), std::string(), keyword.toInt(), true, *aval);
 		                 rstat = true;
 				 break;
 			 default :
@@ -1943,7 +1943,7 @@ table::putcolkeywords(const std::string& columnname, const ::casac::record& valu
  try {
 	 if(itsTable){
 		 Record *tvalue = toRecord(value);
-		 itsTable->putKeywordSet(String(columnname), *tvalue);
+		 itsTable->putKeywordSet(std::string(columnname), *tvalue);
 		 delete tvalue;
 		 rstat = true;
 	 } else {
@@ -1965,11 +1965,11 @@ table::removekeyword(const ::casac::variant& keyword)
 	 if(itsTable){
 		 switch(keyword.type()){
 			 case variant::STRING :
-		                 itsTable->removeKeyword(String(), keyword.toString(), -1);
+		                 itsTable->removeKeyword(std::string(), keyword.toString(), -1);
 		                 rstat = true;
 				 break;
 			 case variant::INT :
-		                 itsTable->removeKeyword(String(), String(), keyword.toInt());
+		                 itsTable->removeKeyword(std::string(), std::string(), keyword.toInt());
 		                 rstat = true;
 				 break;
 			 default :
@@ -1996,11 +1996,11 @@ table::removecolkeyword(const std::string& columnname, const ::casac::variant& k
 	 if(itsTable){
 		 switch(keyword.type()){
 			 case variant::STRING :
-		                 itsTable->removeKeyword(String(columnname), String(keyword.toString()), -1);
+		                 itsTable->removeKeyword(std::string(columnname), std::string(keyword.toString()), -1);
 		                 rstat = true;
 				 break;
 			 case variant::INT :
-		                 itsTable->removeKeyword(String(columnname), String(), keyword.toInt());
+		                 itsTable->removeKeyword(std::string(columnname), std::string(), keyword.toInt());
 		                 rstat = true;
 				 break;
 			 default :
@@ -2043,7 +2043,7 @@ table::keywordnames()
  std::vector<std::string> rstat(0);
  try {
 	 if(itsTable){
-		 Vector<String> tmp = itsTable->getFieldNames(String(), String(), -1);
+		 Vector<std::string> tmp = itsTable->getFieldNames(std::string(), std::string(), -1);
 		 rstat = fromVectorString(tmp);
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -2062,7 +2062,7 @@ table::fieldnames(const std::string& keyword)
  std::vector<std::string> rstat(0);
  try {
 	 if(itsTable){
-		 Vector<String> tmp = itsTable->getFieldNames(String(), String(keyword), -1);
+		 Vector<std::string> tmp = itsTable->getFieldNames(std::string(), std::string(keyword), -1);
 		 rstat = fromVectorString(tmp);
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -2081,7 +2081,7 @@ table::colkeywordnames(const std::string& columnname)
  std::vector<std::string> rstat(0);
  try {
 	 if(itsTable){
-		 Vector<String> tmp = itsTable->getFieldNames(String(columnname), String(), -1);
+		 Vector<std::string> tmp = itsTable->getFieldNames(std::string(columnname), std::string(), -1);
 		 rstat = fromVectorString(tmp);
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -2100,7 +2100,7 @@ table::colfieldnames(const std::string& columnname, const std::string& keyword)
  std::vector<std::string> rstat(0);
  try {
 	 if(itsTable){
-		 Vector<String> tmp = itsTable->getFieldNames(String(columnname), String(keyword), -1);
+		 Vector<std::string> tmp = itsTable->getFieldNames(std::string(columnname), std::string(keyword), -1);
 		 rstat = fromVectorString(tmp);
 	 } else {
 		 *itsLog << LogIO::WARN << "No table specified, please open first" << LogIO::POST;
@@ -2159,7 +2159,7 @@ bool table::listlocks()
 {
 	bool rstat(true);
 
-	Vector<String> lockedTables = Table::getLockedTables();
+	Vector<std::string> lockedTables = Table::getLockedTables();
 	cout << "Locked tables: " << endl;
 	for (unsigned int i=0;i<lockedTables.nelements();++i)
 	  cout << "   " << lockedTables(i) << endl;
@@ -2188,7 +2188,7 @@ table::getLockOptions(casac::record &lockoptions){
         *itsLog << LogOrigin(__func__, name());
 	TableLock::LockOption opt = TableLock::AutoLocking;
 	if( lockoptions.find("option") != lockoptions.end()){
-	    String str = lockoptions["option"].toString();
+	    std::string str = lockoptions["option"].toString();
             casacore::ToLowerCaseInPlace(str);
 	    if (str == "default") {
 	        opt = TableLock::DefaultLocking;
@@ -2205,7 +2205,7 @@ table::getLockOptions(casac::record &lockoptions){
 	    } else if (str == "permanentwait") {
 	        opt = TableLock::PermanentLockingWait;
 	    } else {
-	        String message = "'" + str + "' is an unknown lock option; valid are "
+	        std::string message = "'" + str + "' is an unknown lock option; valid are "
 	    "default,auto,autonoread,user,usernoread,permanent,permanentwait";
 		*itsLog << LogIO::SEVERE << message << LogIO::POST;
 	    }
@@ -2253,7 +2253,7 @@ void test_record(Record &/*myRecord*/)
     //RecordDesc headdesc;
     Record     head;
     Record     *row;
-    String     tableName("Scan.xml");
+    std::string     tableName("Scan.xml");
 
 
 //Now adding elements to the record
@@ -2281,17 +2281,17 @@ void write_table(Table &outTab)
     if (!(tabName.find("ScanTable") == std::string::npos))
     {
 
-      ScalarColumn<String>  execBlockId(outTab,"execBlockId");
+      ScalarColumn<std::string>  execBlockId(outTab,"execBlockId");
       ScalarColumn<int>    scanNumber(outTab,"scanNumber");
-      ScalarColumn<String> startTime(outTab,"startTime");
-      ScalarColumn<String> endTime(outTab,"endTime");
+      ScalarColumn<std::string> startTime(outTab,"startTime");
+      ScalarColumn<std::string> endTime(outTab,"endTime");
       ScalarColumn<int>    numSubScan(outTab,"numSubScan");
       ScalarColumn<int>    numIntent(outTab,"numIntent");
-      ArrayColumn<String>  scanIntent(outTab,"scanIntent");
+      ArrayColumn<std::string>  scanIntent(outTab,"scanIntent");
       ScalarColumn<bool>   flagRow(outTab,"flagRow");
       ScalarColumn<int>    numField(outTab,"numField");
-      ScalarColumn<String> sourceName(outTab,"sourceName");
-      ArrayColumn<String>  fieldName(outTab,"fieldName");
+      ScalarColumn<std::string> sourceName(outTab,"sourceName");
+      ArrayColumn<std::string>  fieldName(outTab,"fieldName");
 
       cout << "execBlockId: " << execBlockId.getColumn() << endl;
       cout << "scanNumber: " << scanNumber.getColumn() << endl;
@@ -2307,22 +2307,22 @@ void write_table(Table &outTab)
 
     } else if (!(tabName.find("MainTable") == std::string::npos))
     {
-      ScalarColumn<String> configDesciptionId;
-      ScalarColumn<String> fieldId;
-      ScalarColumn<String> time;
-      ScalarColumn<String> execBlockId;
-      ArrayColumn<String>  stateId;
+      ScalarColumn<std::string> configDesciptionId;
+      ScalarColumn<std::string> fieldId;
+      ScalarColumn<std::string> time;
+      ScalarColumn<std::string> execBlockId;
+      ArrayColumn<std::string>  stateId;
       ScalarColumn<int>    scanNumber;
       ScalarColumn<int>   subscanNumber;
       ScalarColumn<int>    integrationNumber;
       ArrayColumn<double>  uvw;
-      ArrayColumn<String>  exposure;
-      ArrayColumn<String>  timeCentroid;
-      ScalarColumn<String> dataOid;
+      ArrayColumn<std::string>  exposure;
+      ArrayColumn<std::string>  timeCentroid;
+      ScalarColumn<std::string> dataOid;
       ArrayColumn<int>    flagAnt;
       ArrayColumn<int>    flagPol;
       ArrayColumn<int>    flagBaseband;
-      ScalarColumn<String> interval;
+      ScalarColumn<std::string> interval;
       ScalarColumn<int>    subintegrationNumber;
 
       /*cout << "configDesciptionId: " <<  endl;
@@ -2420,7 +2420,7 @@ table::showcache(const bool verbose)
  std::vector<std::string> rstat(0);
  try {
      const TableCache& cache = PlainTable::tableCache();
-     const Vector<String> & openTables = cache.getTableNames();
+     const Vector<std::string> & openTables = cache.getTableNames();
      if(verbose){
 	 if(openTables.size()==0){
 	     *itsLog << LogIO::NORMAL << "The Table Cache is empty." << LogIO::POST;
@@ -2456,7 +2456,7 @@ bool table::testincrstman(const std::string& column)
 
 			// Get data manager type
 			pos = -1;
-			String dataManagerType;
+			std::string dataManagerType;
 			pos = columnDescription.fieldNumber ("dataManagerType");
 			if (pos >= 0)
 			{
@@ -2489,7 +2489,7 @@ bool table::testincrstman(const std::string& column)
 
 			// Get data manager group
 			pos = -1;
-			String dataManagerGroup;
+			std::string dataManagerGroup;
 			pos = columnDescription.fieldNumber ("dataManagerGroup");
 			if (pos >= 0)
 			{

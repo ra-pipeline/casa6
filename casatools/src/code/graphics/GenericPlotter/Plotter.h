@@ -28,6 +28,8 @@
 #ifndef PLOTTER_H_
 #define PLOTTER_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/PlotCanvasLayout.h>
 #include <graphics/GenericPlotter/PlotLogger.h>
 #include <graphics/GenericPlotter/PlotPanel.h>
@@ -62,11 +64,11 @@ public:
     };
     
     // The default date format to use for the plotter.  See dateFormat().
-    static const casacore::String DEFAULT_DATE_FORMAT;
+    static const std::string DEFAULT_DATE_FORMAT;
     
     // The default relative date format to use for the plotter.  See
     // relativeDateFormat().
-    static const casacore::String DEFAULT_RELATIVE_DATE_FORMAT;
+    static const std::string DEFAULT_RELATIVE_DATE_FORMAT;
     
     // Returns a casacore::String for the given date value using the given format (see
     // dateFormat()) and scale.  If isRelative is true, the value is treated as
@@ -74,7 +76,7 @@ public:
     // is treated as an absolute value.  For relative values years, months, and
     // days are ignored.
 	// Default precision for seconds is 4; use secPrecision to change this
-    static casacore::String formattedDateString(const casacore::String& format,
+    static std::string formattedDateString(const std::string& format,
 			double value, PlotAxisScale scale, bool isRelative = false,
 			int secPrecision=-1);
     
@@ -108,10 +110,10 @@ public:
     virtual void setCanvasCachedAxesStackImageSize( int width, int height );
 
     // Returns the plotter window's title.
-    virtual casacore::String windowTitle() const = 0;
+    virtual std::string windowTitle() const = 0;
     
     // Sets the plotter window's title to the given.
-    virtual void setWindowTitle(const casacore::String& newTitle) = 0;
+    virtual void setWindowTitle(const std::string& newTitle) = 0;
     
     // Returns the size of the canvas area (i.e., minus bordering panels) in
     // pixels (width x height).
@@ -175,8 +177,8 @@ public:
     //         is less than zero, the default is used.  Applies to any seconds
     //         tags that are AFTER the precision tag.
     // <group>
-    virtual const casacore::String& dateFormat() const = 0;
-    virtual void setDateFormat(const casacore::String& dateFormat) = 0;
+    virtual const std::string& dateFormat() const = 0;
+    virtual void setDateFormat(const std::string& dateFormat) = 0;
     // </group>
     
     // Gets/Sets the date format for relative values (i.e., for reference
@@ -185,8 +187,8 @@ public:
     // to the user, such as for axis ticks when a reference value is set.  See
     // dateFormat() for information on the format.
     // <group>
-    virtual const casacore::String& relativeDateFormat() const = 0;
-    virtual void setRelativeDateFormat(const casacore::String& dateFormat) = 0;
+    virtual const std::string& relativeDateFormat() const = 0;
+    virtual void setRelativeDateFormat(const std::string& dateFormat) = 0;
     // </group>
     
     
@@ -254,8 +256,8 @@ public:
     // Shows a file chooser dialog and returns the absolute filename that the
     // user chooses.  If a directory is given, start the dialog there.  If the
     // user cancels, an empty casacore::String is returned.
-    virtual casacore::String fileChooserDialog(const casacore::String& title = "File Chooser",
-                                     const casacore::String& directory = "") = 0;
+    virtual std::string fileChooserDialog(const std::string& title = "File Chooser",
+                                     const std::string& directory = "") = 0;
 
     
     // Event Handling methods //

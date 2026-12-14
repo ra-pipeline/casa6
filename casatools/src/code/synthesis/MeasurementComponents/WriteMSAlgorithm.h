@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_WRITEMSALGORITHM_H
 #define SYNTHESIS_WRITEMSALGORITHM_H
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/lattices/Lattices/PagedArray.h>
@@ -51,14 +53,14 @@ class WriteMSAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  casacore::String &name();
+  std::string &name();
 
  private:
   // Local copies of the data and input parameters
   //casacore::PagedArray<casacore::Float> *model_sl_p;
   //casacore::Int          msid;
-  casacore::String       myName;
-  casacore::String       msName;
+  std::string       myName;
+  std::string       msName;
   casacore::Vector<unsigned int> rowids;
   casacore::Complex   somenumber;
   int         status;

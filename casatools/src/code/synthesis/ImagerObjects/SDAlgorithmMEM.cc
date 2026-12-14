@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SDAlgorithmMEM.cc: Implementation of SDAlgorithmMEM classes
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -67,11 +68,11 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  SDAlgorithmMEM::SDAlgorithmMEM(String entropy):
+  SDAlgorithmMEM::SDAlgorithmMEM(std::string entropy):
     SDAlgorithmBase()
  {
    LogIO os( LogOrigin("SDAlgorithmMEM","Constructor",WHERE) );
-   itsAlgorithmName=String("Mem");
+   itsAlgorithmName=std::string("Mem");
    itsMatDeltaModel.resize();
 
     if(entropy=="entropy") {

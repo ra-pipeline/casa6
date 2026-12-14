@@ -25,6 +25,7 @@
 //#
 //# $Id: VisIterator.cc,v 19.15 2006/02/01 01:25:14 kgolap Exp $
 
+#include <string>
 #include <msvis/MSVis/VisIterator.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <stdcasa/UtilJ.h>
@@ -519,7 +520,7 @@ ROVisIteratorImpl::setTileCache()
   rowIds(rownums);
   unsigned int startrow = rownums[0];
 
-  Vector<String> columns(8);
+  Vector<std::string> columns(8);
   // complex
   columns(0)=MS::columnName(MS::DATA);
   columns(1)=MS::columnName(MS::CORRECTED_DATA);
@@ -536,7 +537,7 @@ ROVisIteratorImpl::setTileCache()
   for(unsigned int k = 0; k < columns.nelements(); ++k){
     if(cds.isDefined(columns(k))){
       const ColumnDesc& cdesc = cds[columns(k)];
-      String dataManType="";
+      std::string dataManType="";
 
       dataManType = cdesc.dataManagerType();
       // We have to check WEIGHT_SPECTRUM as it tends to exist but not have
@@ -564,7 +565,7 @@ ROVisIteratorImpl::setTileCache()
       }
 
       if(casacore::StringContains(dataManType, "Tiled") &&
-         !String(cdesc.dataManagerGroup()).empty()){
+         !std::string(cdesc.dataManagerGroup()).empty()){
         try {
           ROTiledStManAccessor tacc=ROTiledStManAccessor(thems,
                                                          cdesc.dataManagerGroup());

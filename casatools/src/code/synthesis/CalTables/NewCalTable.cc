@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# NewCalTable.cc: Implementation of NewCalTable.h
 //# Copyright (C) 2011 
@@ -54,7 +55,7 @@ NewCalTable::NewCalTable() :
   Table()
 {
   // Form CTDesc from parameters
-  String parTypeStr("Complex");
+  std::string parTypeStr("Complex");
 
   CTDesc nctd(parTypeStr,"unknown","unknown","unknown");
 
@@ -75,7 +76,7 @@ NewCalTable::~NewCalTable()
 };
 
 //----------------------------------------------------------------------------
-NewCalTable::NewCalTable (const String& tableName, CTDesc& ctableDesc,
+NewCalTable::NewCalTable (const std::string& tableName, CTDesc& ctableDesc,
 			  Table::TableOption access, Table::TableType ttype):
               Table()
 {
@@ -122,12 +123,12 @@ NewCalTable::NewCalTable (SetupNewTable& newtab, unsigned int nrow, bool initial
 
 //----------------------------------------------------------------------------
 // Create an empty NewCalTable conveniently
-NewCalTable::NewCalTable(String tableName,VisCalEnum::VCParType parType,
-			 String typeName,String msName,bool doSingleChan) : 
+NewCalTable::NewCalTable(std::string tableName,VisCalEnum::VCParType parType,
+			 std::string typeName,std::string msName,bool doSingleChan) :
   Table()
 {
   // Form CTDesc from parameters
-  String parTypeStr = ((parType==VisCalEnum::COMPLEX) ? "Complex" : "Float");
+  std::string parTypeStr = ((parType==VisCalEnum::COMPLEX) ? "Complex" : "Float");
 
   CTDesc nctd(parTypeStr,msName,typeName,"unknown");
 
@@ -153,7 +154,7 @@ NewCalTable::NewCalTable(String tableName,VisCalEnum::VCParType parType,
 }
 
 //----------------------------------------------------------------------------
-NewCalTable::NewCalTable (const String& tableName, Table::TableOption access, 
+NewCalTable::NewCalTable (const std::string& tableName, Table::TableOption access,
 			  Table::TableType ttype): Table(tableName,access)
 {
 // Construct from an existing cal table, and access option.
@@ -177,7 +178,7 @@ NewCalTable::NewCalTable (const String& tableName, Table::TableOption access,
 
 };
 
-NewCalTable::NewCalTable (const String& tableName,
+NewCalTable::NewCalTable (const std::string& tableName,
     const casacore::TableLock& lockOptions, Table::TableOption access,
     Table::TableType ttype): Table(tableName, lockOptions, access)
 {
@@ -193,7 +194,7 @@ NewCalTable::NewCalTable (const String& tableName,
 //----------------------------------------------------------------------------
 
 // Factory method that has Back Compat option
-NewCalTable NewCalTable::createCT(const String& tableName, 
+NewCalTable NewCalTable::createCT(const std::string& tableName,
 				  Table::TableOption access, 
 				  Table::TableType ttype, 
 				  bool doBackCompat) {
@@ -206,7 +207,7 @@ NewCalTable NewCalTable::createCT(const String& tableName,
 
 }
 // Factory method that has Back Compat option
-NewCalTable* NewCalTable::createCTptr(const String& tableName, 
+NewCalTable* NewCalTable::createCTptr(const std::string& tableName,
 				     Table::TableOption access, 
 				     Table::TableType ttype, 
 				     bool doBackCompat) {
@@ -220,7 +221,7 @@ NewCalTable* NewCalTable::createCTptr(const String& tableName,
 }
 
 //----------------------------------------------------------------------------
-NewCalTable::NewCalTable(String tableName, String CorF,
+NewCalTable::NewCalTable(std::string tableName, std::string CorF,
 			 int nObs, int nScanPerObs, int nTimePerScan,
 			 int nAnt, int nSpw, Vector<int> nChan, 
 			 int nFld, 
@@ -229,7 +230,7 @@ NewCalTable::NewCalTable(String tableName, String CorF,
   Table()
 {
 
-  String caltype("");
+  std::string caltype("");
   if (CorF=="Complex")
     caltype="T";
   else if (CorF=="Float")
@@ -264,7 +265,7 @@ NewCalTable::NewCalTable(String tableName, String CorF,
 }
 
 // Create an empty NewCalTable from a SimpleSimVi2Parameters object
-NewCalTable::NewCalTable(String tableName, String CorF, String caltype,
+NewCalTable::NewCalTable(std::string tableName, std::string CorF, std::string caltype,
 			 const vi::SimpleSimVi2Parameters& ssp,
 			 bool disk,bool verbose) :
   Table()
@@ -349,7 +350,7 @@ NewCalTable& NewCalTable::operator= (const NewCalTable& other)
 //----------------------------------------------------------------------------
 
 // Handle backward compatibility
-bool NewCalTable::CTBackCompat(const String& caltable) {
+bool NewCalTable::CTBackCompat(const std::string& caltable) {
   
   bool doBC(false);
 
@@ -378,11 +379,11 @@ void NewCalTable::setTableInfo() {
 void NewCalTable::createSubTables() {
       
   // Names
-  String  calObsName=this->tableName()+"/OBSERVATION";
-  String  calAntennaName=this->tableName()+"/ANTENNA";
-  String  calFieldName=this->tableName()+"/FIELD";
-  String  calSpectralWindowName=this->tableName()+"/SPECTRAL_WINDOW";
-  String  calHistoryName=this->tableName()+"/HISTORY";
+  std::string  calObsName=this->tableName()+"/OBSERVATION";
+  std::string  calAntennaName=this->tableName()+"/ANTENNA";
+  std::string  calFieldName=this->tableName()+"/FIELD";
+  std::string  calSpectralWindowName=this->tableName()+"/SPECTRAL_WINDOW";
+  std::string  calHistoryName=this->tableName()+"/HISTORY";
   
   Table::TableOption access(Table::TableOption(this->tableOption()));
   Table::TableType type(this->tableType());
@@ -464,15 +465,15 @@ bool NewCalTable::isComplex() {
 }
 
 //----------------------------------------------------------------------------
-String NewCalTable::polBasis() {
+std::string NewCalTable::polBasis() {
   return this->keywordSet().asString("PolBasis");
 }
 
 //----------------------------------------------------------------------------
-String NewCalTable::CASAvers() {
+std::string NewCalTable::CASAvers() {
   if (this->keywordSet().fieldNumber("CASA_Version")==-1)
     // Handle non-existent keyword
-    return String("Unknown");
+    return std::string("Unknown");
   else
     return this->keywordSet().asString("CASA_Version");
 }
@@ -513,7 +514,7 @@ void NewCalTable::putRowMain (const int& jrow, CTMainRecord& tableRec)
 };
 
 //----------------------------------------------------------------------------
-void NewCalTable::setMetaInfo(const String& msName)
+void NewCalTable::setMetaInfo(const std::string& msName)
 {
 // set Meta data info:
 // put parent MS name and (for now) make copy of Antenna, Field, and SpW 
@@ -548,11 +549,11 @@ void NewCalTable::setMetaInfo(const String& msName)
   this->rwKeywordSet().define(RecordFieldId("MSName"),Path(msName).baseName());
 }
 
-void NewCalTable::handleEphObj(const MSField& msfldtab,const String& msName) {
+void NewCalTable::handleEphObj(const MSField& msfldtab,const std::string& msName) {
 
   // If EPHEMERIS_ID column exists in the MS FIELD subtable, we
   //   may have some Eph Objects to get directions for.
-  const String ephColName = MSField::columnName(MSField::EPHEMERIS_ID);
+  const std::string ephColName = MSField::columnName(MSField::EPHEMERIS_ID);
   if (msfldtab.actualTableDesc().isColumn(ephColName)) {
     MSFieldColumns msfcol(msfldtab);
     Vector<int> ephid=msfcol.ephemerisId().getColumn();
@@ -591,8 +592,8 @@ bool NewCalTable::conformant(const TableDesc& tabDesc)
   if (!isCalTableDesc) {
     cerr<<"NewCalTable::conformant: tabDesc is not superset of requiredCalMain"<<endl;
   };
-  Vector<String> colNames(requiredCalTD.columnNames());
-  Vector<String> incolNames(tabDesc.columnNames());
+  Vector<std::string> colNames(requiredCalTD.columnNames());
+  Vector<std::string> incolNames(tabDesc.columnNames());
   unsigned int ncols = colNames.nelements();
   for (unsigned int j=0; j < ncols; j++) {
   }
@@ -618,9 +619,9 @@ bool NewCalTable::conformant(const TableDesc& tabDesc)
 };
 
 //----------------------------------------------------------------------------
-void NewCalTable::writeToDisk(const String& outTableName)
+void NewCalTable::writeToDisk(const std::string& outTableName)
 {
-  Block<String> sortcols(4);
+  Block<std::string> sortcols(4);
   sortcols[0]="SPECTRAL_WINDOW_ID"; 
   sortcols[1]="TIME"; 
   sortcols[2]="ANTENNA1"; 
@@ -770,9 +771,9 @@ void NewCalTable::fillGenericObs(int nObs) {
   tr(1)=7609161600.0;  // the year 2100 (forever-ish)
   for (int iobs=0;iobs<nObs;++iobs) {
     oc.timeRange().put(iobs,tr);
-    oc.observer().put(iobs,String("unknown"));
-    oc.project().put(iobs,String("unknown"));
-    oc.telescopeName().put(iobs,String("unknown"));
+    oc.observer().put(iobs,std::string("unknown"));
+    oc.project().put(iobs,std::string("unknown"));
+    oc.telescopeName().put(iobs,std::string("unknown"));
     oc.flagRow().put(iobs,false);
   }
 }
@@ -1150,7 +1151,7 @@ void NewCalTable::mergeSpwMetaInfo(const NewCalTable& other) {
 
 
 
-void NewCalTable::addHistoryMessage(String app, String message) {
+void NewCalTable::addHistoryMessage(std::string app, std::string message) {
 
   int row=this->history().nrow();
   this->history().addRow(1);
@@ -1231,7 +1232,7 @@ void NewCalTable::addPhoneyObs() {
 
     // Add dummy OBSERVATION subtable with 1 row
     if (!this->keywordSet().isDefined("OBSERVATION")) {
-      String  calObsName=this->tableName()+"/OBSERVATION";
+      std::string  calObsName=this->tableName()+"/OBSERVATION";
       Table::TableOption access(Table::NewNoReplace);
       SetupNewTable obstab(calObsName,CTObservation::requiredTableDesc(),access);
       this->rwKeywordSet().defineTable("OBSERVATION", Table(obstab,ntype));  // same type as parent table

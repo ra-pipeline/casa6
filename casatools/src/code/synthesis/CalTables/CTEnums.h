@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_NEWCALTABLENUMS_H
 #define CALIBRATION_NEWCALTABLENUMS_H
 
+#include <string>
+
 #include <map>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Block.h>
@@ -122,8 +124,8 @@ class CTEnums
   };
 
   // Access functions for column/keyword description data
-  static casacore::String fieldName (int enumField);
-  static casacore::Block<casacore::String> fieldNames (const casacore::Vector<int>& enumFields);
+  static std::string fieldName (int enumField);
+  static casacore::Block<std::string> fieldNames (const casacore::Vector<int>& enumFields);
   static casacore::DataType basicType (int enumField);
  
  private:
@@ -132,7 +134,7 @@ class CTEnums
   
   // Static ordered maps containing field descriptions
   // Enum => Field Name
-  static std::map <int, casacore::String> theirFieldMap;
+  static std::map <int, std::string> theirFieldMap;
   // Enum => Basic data type
   static std::map <int, casacore::DataType> theirTypeMap;
 };

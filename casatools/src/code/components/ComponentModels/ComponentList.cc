@@ -25,6 +25,7 @@
 //#
 //# $Id: ComponentList.cc 21229 2012-04-02 12:00:20Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/ComponentList.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/Flux.h>
@@ -87,25 +88,25 @@ using namespace casacore;
 using namespace casac;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-const String fluxName = "Flux";
-const String fluxUnitName = "Flux_Unit";
-const String fluxPolName = "Flux_Polarisation";
-const String fluxErrName = "Flux_Error";
-const String shapeName = "Shape";
-const String refDirName = "Reference_Direction";
-const String dirErrName = "Direction_Error";
-const String dirErrUnitName = "Direction_Error_Units";
-const String shapeParName = "Shape_Parameters";
-const String shapeErrName = "Shape_Error";
-const String spectrumName = "Spectrum_Shape";
-const String refFreqName = "Reference_Frequency";
-const String freqErrName = "Frequency_Error";
-const String spectralRecordName = "Spectral_Record";
-const String freqErrUnitName = "Frequency_Error_Units";
-const String spectParName = "Spectral_Parameters";
-const String spectErrName = "Spectral_Error";
-const String labelName = "Label";
-const String optParColName = "Optional_Parameters";
+const std::string fluxName = "Flux";
+const std::string fluxUnitName = "Flux_Unit";
+const std::string fluxPolName = "Flux_Polarisation";
+const std::string fluxErrName = "Flux_Error";
+const std::string shapeName = "Shape";
+const std::string refDirName = "Reference_Direction";
+const std::string dirErrName = "Direction_Error";
+const std::string dirErrUnitName = "Direction_Error_Units";
+const std::string shapeParName = "Shape_Parameters";
+const std::string shapeErrName = "Shape_Error";
+const std::string spectrumName = "Spectrum_Shape";
+const std::string refFreqName = "Reference_Frequency";
+const std::string freqErrName = "Frequency_Error";
+const std::string spectralRecordName = "Spectral_Record";
+const std::string freqErrUnitName = "Frequency_Error_Units";
+const std::string spectParName = "Spectral_Parameters";
+const std::string spectErrName = "Spectral_Error";
+const std::string labelName = "Label";
+const std::string optParColName = "Optional_Parameters";
 
 
 ComponentList::ComponentList()
@@ -312,7 +313,7 @@ Vector<int> ComponentList::selected() const {
 }
 
 void ComponentList::setLabel(const Vector<int>& which,
-			     const String& newLabel) {
+			     const std::string& newLabel) {
   unsigned int c;
   for (unsigned int i = 0; i < which.nelements(); i++) {
     AlwaysAssert(which(i) >= 0, AipsError);
@@ -358,10 +359,10 @@ void ComponentList::setFlux(const Vector<int>& which,
   }
 }
 
-Vector<String> ComponentList::getStokes(const int& which) const {
+Vector<std::string> ComponentList::getStokes(const int& which) const {
     SkyComponent comp = component(which);
     ComponentType::Polarisation stokesType = comp.flux().pol();
-    Vector<String> polarization(4);
+    Vector<std::string> polarization(4);
     // the polarization determination logic needs to be refactored into
     // a method in a more appropriate class
     if (stokesType == ComponentType::STOKES) {
@@ -672,7 +673,7 @@ void ComponentList::sort(ComponentList::SortCriteria criteria) {
   }
 }
 
-String ComponentList::name(ComponentList::SortCriteria enumerator) {
+std::string ComponentList::name(ComponentList::SortCriteria enumerator) {
   switch (enumerator) {
   case ComponentList::FLUX: return "Flux";
   case ComponentList::POSITION: return "Position";
@@ -681,8 +682,8 @@ String ComponentList::name(ComponentList::SortCriteria enumerator) {
   };
 }
 
-ComponentList::SortCriteria ComponentList::type(const String& criteria) {
-  String canonicalCase(criteria);
+ComponentList::SortCriteria ComponentList::type(const std::string& criteria) {
+  std::string canonicalCase(criteria);
   casacore::CapitalizeStringInPlace(canonicalCase);
   for (unsigned int i = 0; i < ComponentList::NUMBER_CRITERIA; i++) {
     if (casacore::EqualStringsAndNotEmpty(canonicalCase, ComponentList::name((ComponentList::SortCriteria) i))) {
@@ -711,7 +712,7 @@ bool ComponentList::ok() const {
      return false;
   }
   if (! itsTable.isNull()) {
-    String tablename = itsTable.tableName();
+    std::string tablename = itsTable.tableName();
     if (! Table::isReadable(tablename)) {
 	LogIO logErr(LogOrigin("ComponentList", "ok()"));
 	logErr << LogIO::SEVERE 
@@ -751,10 +752,10 @@ void ComponentList::createTable(const Path& fileName,
       const ArrayColumnDesc<DComplex> 
 	fluxValCol(fluxName, "Flux values", IPosition(1,4),ColumnDesc::Direct);
       td.addColumn(fluxValCol);
-      const ScalarColumnDesc<String>
+      const ScalarColumnDesc<std::string>
 	fluxUnitCol(fluxUnitName, "Flux units", ColumnDesc::Direct);
       td.addColumn(fluxUnitCol);
-      const ScalarColumnDesc<String> 
+      const ScalarColumnDesc<std::string>
 	fluxPolCol(fluxPolName, "Flux polarisation representation", 
 		   ColumnDesc::Direct);
       td.addColumn(fluxPolCol);
@@ -764,16 +765,16 @@ void ComponentList::createTable(const Path& fileName,
       td.addColumn(fluxErrCol);
     }
     {
-      const ScalarColumnDesc<String> 
+      const ScalarColumnDesc<std::string>
 	shapeCol(shapeName, "Shape of the Component", ColumnDesc::Direct);
       td.addColumn(shapeCol);
-      const String dirValColName = refDirName;
+      const std::string dirValColName = refDirName;
       const ArrayColumnDesc<double> 
 	dirValCol(dirValColName, "Reference direction values",
 		  IPosition(1,2), ColumnDesc::Direct);
       td.addColumn(dirValCol);
-      const String dirRefColName = "Direction_Frame";
-      const ScalarColumnDesc<String>
+      const std::string dirRefColName = "Direction_Frame";
+      const ScalarColumnDesc<std::string>
 	dirRefCol(dirRefColName, "The reference direction frame", 
 		  ColumnDesc::Direct);
       td.addColumn(dirRefCol);
@@ -787,7 +788,7 @@ void ComponentList::createTable(const Path& fileName,
  	dirErrCol(dirErrName, "Error in the reference direction values",
  		  IPosition(1,2), ColumnDesc::Direct);
       td.addColumn(dirErrCol);
-      const ArrayColumnDesc<String>
+      const ArrayColumnDesc<std::string>
 	dirErrUnitCol(dirErrUnitName, "Units of the direction error", 
 		      IPosition(1,2), ColumnDesc::Direct);
       td.addColumn(dirErrUnitCol);
@@ -806,17 +807,17 @@ void ComponentList::createTable(const Path& fileName,
       td.addColumn(shapeErrCol);
     }
     {
-      const ScalarColumnDesc<String>
+      const ScalarColumnDesc<std::string>
 	freqShapeCol(spectrumName, "Shape of the spectrum", 
 		     ColumnDesc::Direct);
       td.addColumn (freqShapeCol);
-      const String freqValColName = refFreqName;
+      const std::string freqValColName = refFreqName;
       const ScalarColumnDesc<double>
 	freqValCol(freqValColName, "The reference frequency values", 
 		   ColumnDesc::Direct);
       td.addColumn(freqValCol);
-      const String freqRefColName = "Frequency_Frame";
-      const ScalarColumnDesc<String>
+      const std::string freqRefColName = "Frequency_Frame";
+      const ScalarColumnDesc<std::string>
 	freqRefCol(freqRefColName, "The reference frequency frame", 
 		   ColumnDesc::Direct);
       td.addColumn(freqRefCol);
@@ -830,7 +831,7 @@ void ComponentList::createTable(const Path& fileName,
  	freqErrCol(freqErrName, "Error in the reference frequency",
 		   ColumnDesc::Direct);
       td.addColumn(freqErrCol);
-      const ScalarColumnDesc<String>
+      const ScalarColumnDesc<std::string>
 	freqErrUnitCol(freqErrUnitName, "Units of the frequency error", 
 		       ColumnDesc::Direct);
       td.addColumn(freqErrUnitCol);
@@ -848,7 +849,7 @@ void ComponentList::createTable(const Path& fileName,
       td.addColumn(specErrCol);
     }
     {
-      const ScalarColumnDesc<String> 
+      const ScalarColumnDesc<std::string>
 	labelCol(labelName, "An arbitrary label for the user",
 		 ColumnDesc::Direct);
       td.addColumn (labelCol);
@@ -870,9 +871,9 @@ void ComponentList::createTable(const Path& fileName,
   {
     TableInfo& info(itsTable.tableInfo());
     info.setType(TableInfo::type(TableInfo::COMPONENTLIST));
-    info.readmeAddLine(String(
+    info.readmeAddLine(std::string(
     "This is a ComponentList Table containing parameterised representations"));
-    info.readmeAddLine(String("of the sky brightness."));
+    info.readmeAddLine(std::string("of the sky brightness."));
   }
 }
 
@@ -892,15 +893,15 @@ void ComponentList::writeTable() {
     }
   }
   ArrayColumn<DComplex> fluxValCol(itsTable, fluxName);
-  ScalarColumn<String> fluxUnitCol(itsTable, fluxUnitName);
-  ScalarColumn<String> fluxPolCol(itsTable, fluxPolName);
-  ScalarColumn<String> shapeCol(itsTable, shapeName);
+  ScalarColumn<std::string> fluxUnitCol(itsTable, fluxUnitName);
+  ScalarColumn<std::string> fluxPolCol(itsTable, fluxPolName);
+  ScalarColumn<std::string> shapeCol(itsTable, shapeName);
   MDirection::ScalarColumn dirCol(itsTable, refDirName);
   ArrayColumn<double> shapeParmCol(itsTable, shapeParName);
-  ScalarColumn<String> specShapeCol(itsTable, spectrumName);
+  ScalarColumn<std::string> specShapeCol(itsTable, spectrumName);
   MFrequency::ScalarColumn freqCol(itsTable, refFreqName);
   ArrayColumn<double> specShapeParmCol(itsTable, spectParName); 
-  ScalarColumn<String> labelCol(itsTable, labelName);
+  ScalarColumn<std::string> labelCol(itsTable, labelName);
   ArrayColumn<DComplex> fluxErrCol;
   ArrayQuantColumn<double> dirErrCol;
   ArrayColumn<double> shapeErrCol;
@@ -927,7 +928,7 @@ void ComponentList::writeTable() {
 				 "Error in the reference direction values",
 				 IPosition(1,2), ColumnDesc::Direct));
       itsTable.addColumn
-	(ArrayColumnDesc<String>(dirErrUnitName,
+	(ArrayColumnDesc<std::string>(dirErrUnitName,
 				 "Units of the direction error",
 				 IPosition(1,2), ColumnDesc::Direct));
       TableQuantumDesc dirErrTMCol(itsTable.tableDesc(), dirErrName,
@@ -948,7 +949,7 @@ void ComponentList::writeTable() {
 				  "Error in the reference frequency",
 				  ColumnDesc::Direct));
       itsTable.addColumn
-	(ScalarColumnDesc<String>(freqErrUnitName,
+	(ScalarColumnDesc<std::string>(freqErrUnitName,
 				  "Units of the frequency error", 
 				  ColumnDesc::Direct));
       TableQuantumDesc freqErrTMCol(itsTable.tableDesc(), freqErrName,
@@ -999,7 +1000,7 @@ void ComponentList::writeTable() {
       const SpectralModel& compSpectrum = component(i).spectrum();
       specShapeCol.put(i, compSpectrum.ident());
       TableRecord rec;
-      String err;
+      std::string err;
       if(compSpectrum.toRecord(err, rec))
 	specRecord.put(i,rec);
       freqCol.put(i, compSpectrum.refFrequency());
@@ -1024,7 +1025,7 @@ void ComponentList::writeTable() {
 
 void ComponentList::readTable(const Path& fileName, const bool readOnly) {
   {
-    const String& fullName = fileName.absoluteName();
+    const std::string& fullName = fileName.absoluteName();
     if (readOnly) {
       AlwaysAssert(Table::isReadable(fullName), AipsError);
       itsTable = Table(fullName, Table::Old);
@@ -1036,15 +1037,15 @@ void ComponentList::readTable(const Path& fileName, const bool readOnly) {
     }
   }
   const ArrayColumn<DComplex> fluxValCol(itsTable, fluxName);
-  const ScalarColumn<String> fluxUnitCol(itsTable, fluxUnitName);
-  const ScalarColumn<String> fluxPolCol(itsTable, fluxPolName);
-  const ScalarColumn<String> shapeCol(itsTable, shapeName);
+  const ScalarColumn<std::string> fluxUnitCol(itsTable, fluxUnitName);
+  const ScalarColumn<std::string> fluxPolCol(itsTable, fluxPolName);
+  const ScalarColumn<std::string> shapeCol(itsTable, shapeName);
   const MDirection::ScalarColumn dirCol(itsTable, refDirName);
   const ArrayColumn<double> shapeParmCol(itsTable, shapeParName);
-  const ScalarColumn<String> specShapeCol(itsTable, spectrumName);
+  const ScalarColumn<std::string> specShapeCol(itsTable, spectrumName);
   const MFrequency::ScalarColumn freqCol(itsTable, refFreqName);
   const ArrayColumn<double> spectralParmCol(itsTable,spectParName); 
-  const ScalarColumn<String> labelCol(itsTable, labelName);
+  const ScalarColumn<std::string> labelCol(itsTable, labelName);
 
   ArrayColumn<DComplex> fluxErrCol;
   ROArrayQuantColumn<double> dirErrCol;
@@ -1083,7 +1084,7 @@ void ComponentList::readTable(const Path& fileName, const bool readOnly) {
   const unsigned int nComp = fluxValCol.nrow();
   Vector<DComplex> compFluxValue(4);
   Vector<double> shapeParms, spectralParms, optParms;
-  String compName, compLabel, compFluxPol, compFluxUnit, compSpectrum;
+  std::string compName, compLabel, compFluxPol, compFluxUnit, compSpectrum;
   MDirection compDir;
   MFrequency compFreq;
   Vector<Quantum<double> > newDirErr(2);
@@ -1131,7 +1132,7 @@ void ComponentList::readTable(const Path& fileName, const bool readOnly) {
 	if(specRecord.isDefined(i)){
 	  TableRecord rec;
 	  specRecord.get(i, rec);
-	  String err;
+	  std::string err;
 	  compSpectrum.fromRecord(err, rec);
 	}
       }
@@ -1166,7 +1167,7 @@ void ComponentList::readTable(const Path& fileName, const bool readOnly) {
   itsROFlag = readOnly;
 }
 
-bool ComponentList::toRecord(String& error, RecordInterface& outRec) const {
+bool ComponentList::toRecord(std::string& error, RecordInterface& outRec) const {
 
   bool retval=true;
 
@@ -1174,7 +1175,7 @@ bool ComponentList::toRecord(String& error, RecordInterface& outRec) const {
   for (unsigned int k=0; k < itsNelements; ++k){ 
     Record componentContainer;
     retval= (retval && component(k).toRecord(error, componentContainer));
-    String componentId="component"+casacore::ValueToString(k);
+    std::string componentId="component"+casacore::ValueToString(k);
     outRec.defineRecord(componentId, componentContainer);
 
   }
@@ -1182,7 +1183,7 @@ bool ComponentList::toRecord(String& error, RecordInterface& outRec) const {
 
 }
 
-bool ComponentList::fromRecord(String& error, const RecordInterface& inRec){
+bool ComponentList::fromRecord(std::string& error, const RecordInterface& inRec){
 
 	bool retval= true;
 	if(itsNelements > 0){
@@ -1199,7 +1200,7 @@ bool ComponentList::fromRecord(String& error, const RecordInterface& inRec){
 		inRec.get("nelements", nelements);
 		if(nelements >0){
 			for(unsigned int k=0; k < nelements; ++k){
-				String componentId="component"+casacore::ValueToString(k);
+				std::string componentId="component"+casacore::ValueToString(k);
 				Record componentRecord=inRec.asRecord(componentId);
 				SkyComponent  tempComponent;
 				retval=(retval && tempComponent.fromRecord(error, componentRecord));
@@ -1215,7 +1216,7 @@ bool ComponentList::fromRecord(String& error, const RecordInterface& inRec){
 	return retval;
 }
 
-String ComponentList::summarize(unsigned int index) const {
+std::string ComponentList::summarize(unsigned int index) const {
 	  AlwaysAssert(index < nelements(), AipsError);
 	  return component(index).summarize();
 }
@@ -1228,25 +1229,25 @@ const Table& ComponentList::getTable() const {
     return itsTable;
 }
 
-bool ComponentList::hasKeyword(const String& keyword) const {
+bool ComponentList::hasKeyword(const std::string& keyword) const {
     ThrowIf(itsTable.isNull(), "A table is not attached to this ComponentList");
     return itsTable.keywordSet().fieldNumber(keyword) >= 0;
 }
 
-void ComponentList::putKeyword(const String& keyword, const variant& value) {
+void ComponentList::putKeyword(const std::string& keyword, const variant& value) {
     ThrowIf(itsTable.isNull(), "A table is not attached to this ComponentList");
     if (! itsTable.isWritable()) {
         itsTable.reopenRW();
     }
     std::unique_ptr<ValueHolder> aval(toValueHolder(value));
     TableProxy tp(itsTable);
-    tp.putKeyword(String(), keyword, -1, false, *aval);
+    tp.putKeyword(std::string(), keyword, -1, false, *aval);
 }
 
-variant* ComponentList::getKeyword(const String& keyword) const {
+variant* ComponentList::getKeyword(const std::string& keyword) const {
     ThrowIf(itsTable.isNull(), "A table is not attached to this ComponentList");
     TableProxy tp(itsTable);
-    auto value = tp.getKeyword(String(), keyword, -1);
+    auto value = tp.getKeyword(std::string(), keyword, -1);
     return fromValueHolder(value);
 }
 

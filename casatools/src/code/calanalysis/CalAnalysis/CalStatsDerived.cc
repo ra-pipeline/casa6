@@ -37,6 +37,7 @@ Modification history:
 // Includes
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <calanalysis/CalAnalysis/CalStatsDerived.h>
 #include <casacore/casa/Utilities/GenSort.h>
 
@@ -127,7 +128,7 @@ Modification history:
 
 CalStatsReal::CalStatsReal( const Cube<double>& oValue,
     const Cube<double>& oValueErr, const Cube<bool>& oFlag,
-    const Vector<String>& oFeed, const Vector<double>& oFrequency,
+    const Vector<std::string>& oFeed, const Vector<double>& oFrequency,
     const Vector<double>& oTime, const CalStats::AXIS& eAxisIterUserID )
     : CalStats() {
 
@@ -147,7 +148,7 @@ CalStatsReal::CalStatsReal( const Cube<double>& oValue,
   oAxisIterID = IPosition( poCS->axisIterID() );
   eAxisNonIterID = poCS->axisNonIterID();
 
-  oAxisIterFeed = Vector<String>( poCS->axisIterFeed() );
+  oAxisIterFeed = Vector<std::string>( poCS->axisIterFeed() );
   oAxisIterUser = Vector<double>( poCS->axisIterUser() );
   oAxisNonIter = Vector<double>( poCS->axisNonIter() );
 
@@ -313,7 +314,7 @@ Modification history:
 
 CalStatsAmp::CalStatsAmp( const Cube<DComplex>& oValue,
     const Cube<double>& oValueErr, const Cube<bool>& oFlag,
-    const Vector<String>& oFeed, const Vector<double>& oFrequency,
+    const Vector<std::string>& oFeed, const Vector<double>& oFrequency,
     const Vector<double>& oTime, const CalStats::AXIS& eAxisIterUserID,
     const bool& bNorm ) : CalStats() {
 
@@ -385,7 +386,7 @@ CalStatsAmp::CalStatsAmp( const Cube<DComplex>& oValue,
   oAxisIterID = IPosition( poCS->axisIterID() );
   eAxisNonIterID = poCS->axisNonIterID();
 
-  oAxisIterFeed = Vector<String>( poCS->axisIterFeed() );
+  oAxisIterFeed = Vector<std::string>( poCS->axisIterFeed() );
   oAxisIterUser = Vector<double>( poCS->axisIterUser() );
   oAxisNonIter = Vector<double>( poCS->axisNonIter() );
 
@@ -694,7 +695,7 @@ Modification history:
 
 CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
     const Cube<double>& oValueErr, const Cube<bool>& oFlag,
-    const Vector<String>& oFeed, const Vector<double>& oFrequency,
+    const Vector<std::string>& oFeed, const Vector<double>& oFrequency,
     const Vector<double>& oTime, const CalStats::AXIS& eAxisIterUserID,
     const bool& bUnwrap, const double& dJumpMax ) : CalStats() {
 
@@ -819,7 +820,7 @@ CalStatsPhase::CalStatsPhase( const Cube<DComplex>& oValue,
   oAxisIterID = IPosition( poCS->axisIterID() );
   eAxisNonIterID = poCS->axisNonIterID();
 
-  oAxisIterFeed = Vector<String>( poCS->axisIterFeed() );
+  oAxisIterFeed = Vector<std::string>( poCS->axisIterFeed() );
   oAxisIterUser = Vector<double>( poCS->axisIterUser() );
   oAxisNonIter = Vector<double>( poCS->axisNonIter() );
 

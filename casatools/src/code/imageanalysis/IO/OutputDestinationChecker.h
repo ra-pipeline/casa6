@@ -26,6 +26,8 @@
 #ifndef IMAGES_OUTPUTDESTINATIONCHECKER_H
 #define IMAGES_OUTPUTDESTINATIONCHECKER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/namespace.h>
 
@@ -58,9 +60,9 @@ public:
 	// struct for checking output file writability
 	struct OutputStruct {
 		// label used for messages, eg "residual image", "estmates file"
-		casacore::String label;
+		std::string label;
 		// pointer to the output name
-		casacore::String *outputFile;
+		std::string *outputFile;
 		// is this file required to be written, or can the task continue if it cannot be?
 		bool required;
 		// If a file by the same name already exists, will the task allow it to be overwritten?

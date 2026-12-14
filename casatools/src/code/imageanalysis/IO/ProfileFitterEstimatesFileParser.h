@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_PROFILEFITTERESTIMATESFILEPARSER_H
 #define IMAGEANALYSIS_PROFILEFITTERESTIMATESFILEPARSER_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/RegularFile.h>
@@ -84,7 +86,7 @@ class ProfileFitterEstimatesFileParser {
 		// <src>filename</src> Name of file containing estimates
 		// <src>image</src> Image for which the estimates apply
 		explicit ProfileFitterEstimatesFileParser(
-			const casacore::String& filename
+			const std::string& filename
 		);
 
 		~ProfileFitterEstimatesFileParser();
@@ -93,18 +95,18 @@ class ProfileFitterEstimatesFileParser {
 		SpectralList getEstimates() const;
 
 		// Get the fixed parameter masks specified in the file.
-		std::vector<casacore::String> getFixed() const;
+		std::vector<std::string> getFixed() const;
 
 		// Get the contents of the file
-		casacore::String getContents() const;
+		std::string getContents() const;
 
 	private:
-		const static casacore::String _class;
+		const static std::string _class;
 		SpectralList _spectralList;
-		std::vector<casacore::String> _fixedValues;
+		std::vector<std::string> _fixedValues;
 		casacore::LogIO _log;
 		std::vector<double> _peakValues, _centerValues, _fwhmValues;
-		casacore::String _contents;
+		std::string _contents;
 
 		// parse the file
 		void _parseFile(const casacore::RegularFile& myFile);

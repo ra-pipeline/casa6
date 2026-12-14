@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_CONVFUNCDISKCACHE_H
 #define SYNTHESIS_CONVFUNCDISKCACHE_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Matrix.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -114,7 +116,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void initCache();
     void cacheConvFunction(int which, float pa, casacore::Array<casacore::Complex>& cf, casacore::CoordinateSystem& coords,
 			   casacore::CoordinateSystem& ftcoords, int& convSize, casacore::Cube<int>& convSupport, 
-			   float convSampling, casacore::String nameQualifier="",bool savePA=true);
+			   float convSampling, std::string nameQualifier="",bool savePA=true);
     void cacheWeightsFunction(int which, float pa, casacore::Array<casacore::Complex>& cfWt, casacore::CoordinateSystem& coords,
 			      int& convSize, casacore::Cube<int>& convSupport, float convSampling);
     bool searchConvFunction(const VisBuffer& vb, VPSkyJones& vpSJ, int& which, float &pa);
@@ -122,14 +124,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			    int& which, float &pa);
     bool loadConvFunction(int where, int Nx, casacore::Block < casacore::Array<casacore::Complex> *> & convFuncCache,
 			  casacore::Cube<int> &convSupport, casacore::Vector<float>& convSampling,
-			  double& cfRefFreq,casacore::CoordinateSystem& coordys, casacore::String prefix="/CF");
+			  double& cfRefFreq,casacore::CoordinateSystem& coordys, std::string prefix="/CF");
     void finalize();
     void finalize(casacore::ImageInterface<float>& avgPB);
     void loadAvgPB(casacore::ImageInterface<float>& avgPB);
   private:
     casacore::Vector<float> paList, Sampling;
     casacore::Cube<int> XSup, YSup;
-    casacore::String Dir, cfPrefix, aux;
+    std::string Dir, cfPrefix, aux;
   };
 }
 

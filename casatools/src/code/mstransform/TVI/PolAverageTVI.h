@@ -28,6 +28,8 @@
 #ifndef _MSVIS_POLAVERAGINGTVI_H_
 #define _MSVIS_POLAVERAGINGTVI_H_
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/ViImplementation2.h>
 #include <msvis/MSVis/TransformingVi2.h>
@@ -109,8 +111,8 @@ public:
 
   // Report the the ViImplementation type
   //  (should be specialized in child classes)
-  virtual casacore::String ViiType() const {
-    return casacore::String("PolAverage( ") + getVii()->ViiType() + " )";
+  virtual std::string ViiType() const {
+    return std::string("PolAverage( ") + getVii()->ViiType() + " )";
   }
 
   // Methods to control and monitor subchunk iteration
@@ -257,8 +259,8 @@ public:
 
   // Report the the ViImplementation type
   //  (should be specialized in child classes)
-  virtual casacore::String ViiType() const {
-    return casacore::String("GeometricPolAverage( ") + getVii()->ViiType()
+  virtual std::string ViiType() const {
+    return std::string("GeometricPolAverage( ") + getVii()->ViiType()
         + " )";
   }
 
@@ -293,8 +295,8 @@ public:
 
   // Report the the ViImplementation type
   //  (should be specialized in child classes)
-  virtual casacore::String ViiType() const {
-    return casacore::String("StokesPolAverage( ") + getVii()->ViiType() + " )";
+  virtual std::string ViiType() const {
+    return std::string("StokesPolAverage( ") + getVii()->ViiType() + " )";
   }
 
   // transform data (DATA, CORRECTED_DATA, MODEL_DATA, FLOAT_DATA)
@@ -370,7 +372,7 @@ private:
   static AveragingMode GetAverageModeFromConfig(
   casacore::Record const &configuration) {
     if (configuration.isDefined("mode")) {
-      casacore::String mode = configuration.asString("mode");
+      std::string mode = configuration.asString("mode");
       casacore::ToLowerCaseInPlace(mode);
       if (mode == "geometric" ||
 	  mode == "parallel") {

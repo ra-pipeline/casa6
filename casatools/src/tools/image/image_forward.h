@@ -21,7 +21,6 @@ namespace casacore{
 	template<class T> class ImageStatistics;
 	template<class T> class SubImage;
 	class LatticeExprNode;
-    class String;
 	class DirectionCoordinate;
 }
 

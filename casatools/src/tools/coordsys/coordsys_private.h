@@ -8,7 +8,7 @@ private:
 
 mutable std::unique_ptr<casacore::LogIO>  _log;
 std::unique_ptr<casacore::CoordinateSystem> _csys;
-casacore::String _imageName;
+std::string _imageName;
 
 // private constructor to make components on the fly
 coordsys(const casacore::CoordinateSystem * inCS);
@@ -21,7 +21,7 @@ casacore::Record absRelRecord (casacore::LogIO& os,
 // Add default coordinates to CS
 void addCoordinate (casacore::CoordinateSystem& cSys, bool direction,
 		    bool spectral,
-		    const casacore::Vector<casacore::String>& stokes,
+		    const casacore::Vector<std::string>& stokes,
 		    int linear, bool tabular);
 
 // Copy the world axes of in to out
@@ -42,13 +42,13 @@ int findCoordinate (casacore::Coordinate::Type type, bool warn) const;
 // Convert a record holding some mixture of numeric, measures, quantity, string
 // to a vector of doubles
 void recordToWorldVector (casacore::Vector<double>& world,
-			  casacore::String& type,
+			  std::string& type,
 			  int c, const casacore::RecordInterface& rec) const;
 
 // Convert a vector of world to a record holding some mixture
 // of numeric, measures, quantity, string
 casacore::Record worldVectorToRecord (const casacore::Vector<double>& world,
-				  int c, const casacore::String& format,
+				  int c, const std::string& format,
 				  bool isAbsolute,
 				  bool showAsAbsolute);
 
@@ -57,22 +57,22 @@ casacore::Record quantumToRecord (casacore::LogIO& os,
 			      const casacore::Quantum<double>& value) const;
 
 // Set casacore::DirectionCoordinate reference code
-void setDirectionCode (const casacore::String& code, bool adjust);
+void setDirectionCode (const std::string& code, bool adjust);
 
 // Set casacore::SpectralCoordinate reference code
-void setSpectralCode (const casacore::String& code, bool adjust);
+void setSpectralCode (const std::string& code, bool adjust);
 
 // Convert world casacore::String to world vector double.  World vector must be length
 // cSys.nWorldAxes()
 casacore::Vector<double>
-stringToWorldVector (casacore::LogIO& os, const casacore::Vector<casacore::String>& world,
-		     const casacore::Vector<casacore::String>& worldAxisUnits) const;
+stringToWorldVector (casacore::LogIO& os, const casacore::Vector<std::string>& world,
+		     const casacore::Vector<std::string>& worldAxisUnits) const;
 
 // Convert user coordinate type string to enum
-casacore::Coordinate::Type stringToType(const casacore::String& typeIn) const;
+casacore::Coordinate::Type stringToType(const std::string& typeIn) const;
 
 // absolute pixel to absolute world
-casacore::Record toWorldRecord (const casacore::Vector<double>& pixel, const casacore::String& format);
+casacore::Record toWorldRecord (const casacore::Vector<double>& pixel, const std::string& format);
 
 // Add missing values or tim excessive
 void trim (casacore::Vector<double>& in,
@@ -82,11 +82,11 @@ void trim (casacore::Vector<double>& in,
 // double applying specified units
 casacore::Vector<double>
 quantumVectorRecordToVectorDouble (const casacore::RecordInterface& recQ,
-				   const casacore::Vector<casacore::String>& units) const;
+				   const casacore::Vector<std::string>& units) const;
 
 casacore::Vector<double>
 quantumRecordToVectorDouble (const casacore::RecordInterface& recQ,
-			     const casacore::Vector<casacore::String>& units) const;
+			     const casacore::Vector<std::string>& units) const;
 
 bool checkAbsRel(casac::variant& value, bool shouldBeAbs);
 
@@ -99,4 +99,4 @@ int isValueWorld(casac::variant& value, int shouldBeWorld,
 
 std::vector<double> toPixel(const ::casac::variant& value);
 
-void _setup(const casacore::String& method);
+void _setup(const std::string& method);

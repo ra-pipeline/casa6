@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_WBCLEANIMAGESKYMODEL_H
 #define SYNTHESIS_WBCLEANIMAGESKYMODEL_H
 
+#include <string>
+
 #include <synthesis/MeasurementComponents/CleanImageSkyModel.h>
 #include <casacore/lattices/LatticeMath/LatticeCleanProgress.h>
 #include <casacore/lattices/LEL/LatticeExprNode.h>
@@ -126,8 +128,8 @@ public:
    int getFieldIndex(unsigned int index){return index%nfields_p;};
 
   bool calculateCoeffResiduals();
-  bool calculateAlphaBeta(const casacore::Vector<casacore::String> &restoredNames, 
-			               const casacore::Vector<casacore::String> &residualNames);
+  bool calculateAlphaBeta(const casacore::Vector<std::string> &restoredNames,
+			               const casacore::Vector<std::string> &residualNames);
 
    // Major axis for ordering : Models
    //inline casacore::Int getModelIndex(casacore::uInt model, casacore::uInt taylor){return model * (ntaylor_p) + (taylor);};
@@ -135,7 +137,7 @@ public:
    //inline casacore::Int getTaylorIndex(casacore::uInt index){return index%ntaylor_p;};
    //inline casacore::Int getFieldIndex(casacore::uInt index){return index/ntaylor_p;};
  
-   casacore::Vector<casacore::String> imageNames;
+   casacore::Vector<std::string> imageNames;
    
 private:
 
@@ -162,11 +164,11 @@ private:
   void initVars();
   bool checkParameters();
 
-  int storeAsImg(casacore::String fileName, casacore::ImageInterface<float>& theImg);
+  int storeAsImg(std::string fileName, casacore::ImageInterface<float>& theImg);
   //casacore::Int storeTLAsImg(casacore::String fileName, casacore::TempLattice<casacore::Float> &TL, casacore::ImageInterface<casacore::Float>& theImg);
   //casacore::Int storeTLAsImg(casacore::String fileName, casacore::TempLattice<casacore::Complex> &TL, casacore::ImageInterface<casacore::Float>& theImg);
 
-  bool mergeDataError(casacore::ImageInterface<float> &data, casacore::ImageInterface<float> &error, const casacore::String &outImg);
+  bool mergeDataError(casacore::ImageInterface<float> &data, casacore::ImageInterface<float> &error, const std::string &outImg);
 
   bool createMask(casacore::LatticeExpr<bool> &lemask, casacore::ImageInterface<float> &outimage);
 

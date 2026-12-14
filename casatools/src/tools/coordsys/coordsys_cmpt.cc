@@ -63,16 +63,16 @@ coordsys::coordsys() : _log(new LogIO()), _csys(),
 
 coordsys::~coordsys() {}
 
-void coordsys::_setup(const String& method) {
+void coordsys::_setup(const std::string& method) {
 	if (! _csys.get()) {
 		_csys = std::unique_ptr<casacore::CoordinateSystem>(new CoordinateSystem());
-		Vector<String> empty(0);
+		Vector<std::string> empty(0);
 	    addCoordinate(*_csys, false, false, empty, 0, false);
 
 	    // Give it a meaningful ObsInfo
 	    ObsInfo obsInfo;
-	    obsInfo.setTelescope(String("ALMA"));
-	    obsInfo.setObserver(String("Karl Jansky"));
+	    obsInfo.setTelescope(std::string("ALMA"));
+	    obsInfo.setObserver(std::string("Karl Jansky"));
 
 	    // It must be easier than this...  USe 0.0001
 	    // so that roundoff does not tick the 0 to 24
@@ -144,7 +144,7 @@ coordsys::newcoordsys(const bool direction, const bool spectral,
   try {
     _csys = std::unique_ptr<casacore::CoordinateSystem>(new CoordinateSystem());
     _setup(__func__);
-    Vector<String> Stokes;
+    Vector<std::string> Stokes;
     if (stokes.size()==1) { // just a string
       int n = sepCommaEmptyToVectorStrings(Stokes, stokes[0]);
       if ( (n==1) && (Stokes[0] == "" || Stokes[0] == " ") ) {
@@ -162,8 +162,8 @@ coordsys::newcoordsys(const bool direction, const bool spectral,
 
     // Give it a meaningful ObsInfo
     ObsInfo obsInfo;
-    obsInfo.setTelescope(String("EVLA"));
-    obsInfo.setObserver(String("Karl Jansky"));
+    obsInfo.setTelescope(std::string("EVLA"));
+    obsInfo.setObserver(std::string("Karl Jansky"));
 
     // It must be easier than this...  USe 0.0001
     // so that roundoff does not tick the 0 to 24
@@ -192,7 +192,7 @@ coordsys::addcoordinate(const bool direction, const bool spectral,
 			const long linear, const bool tabular)
 {
 	_setup(__func__);
-    Vector<String> Stokes;
+    Vector<std::string> Stokes;
     if (stokes.size()==1) { // just a string
       int n = sepCommaEmptyToVectorStrings(Stokes, stokes[0]);
       if ( (n==1) && (Stokes[0] == "" || Stokes[0] == " ") ) {
@@ -255,7 +255,7 @@ coordsys::axiscoordinatetypes(const bool world)
 
     int coord;
     int axisInCoord;
-    Vector<String> types;
+    Vector<std::string> types;
     //
     if (world) {
       const unsigned int nAxes = _csys->nWorldAxes();
@@ -323,7 +323,7 @@ coordsys::convert(const std::vector<double>& coordin,
     absIn.resize(n);
     for (int i = 0; i < n; i++) absIn[i]=true;
   }
-  Vector<String> unitsIn = toVectorString(unitsin);
+  Vector<std::string> unitsIn = toVectorString(unitsin);
   if (unitsIn.size()==1 && unitsIn[0]=="Native") {
     unitsIn.resize(n);
     unitsIn = _csys->worldAxisUnits();
@@ -333,7 +333,7 @@ coordsys::convert(const std::vector<double>& coordin,
     absOut.resize(n);
     for (int i = 0; i < n; i++) absOut[i]=true;
   }
-  Vector<String> unitsOut = toVectorString(unitsout);
+  Vector<std::string> unitsOut = toVectorString(unitsout);
   if (unitsOut.size()==1 && unitsOut[0]=="Native") {
     unitsOut.resize(n);
     unitsOut = _csys->worldAxisUnits();
@@ -373,7 +373,7 @@ record* coordsys::convertdirection(const std::string& frame) {
 		if (! _csys->hasDirectionCoordinate()) {
 			throw AipsError("The coordinate system does not have a direction coordinate.");
 		}
-		String myframe(frame);
+		std::string myframe(frame);
 		casacore::ToUpperCaseInPlace(myframe);
 		casacore::MDirection::Types tp;
 
@@ -425,7 +425,7 @@ coordsys::convertmany(const ::casac::variant& coordin,
     for (int i = 0; i < n; i++) absIn[i]=true;
   }
 
-  Vector<String> unitsIn = toVectorString(unitsin);
+  Vector<std::string> unitsIn = toVectorString(unitsin);
   if (unitsIn.size()==1 && unitsIn[0]=="Native") {
     unitsIn.resize(n);
     unitsIn = _csys->worldAxisUnits();
@@ -437,7 +437,7 @@ coordsys::convertmany(const ::casac::variant& coordin,
     for (int i = 0; i < n; i++) absOut[i]=true;
   }
 
-  Vector<String> unitsOut = toVectorString(unitsout);
+  Vector<std::string> unitsOut = toVectorString(unitsout);
   if (unitsOut.size()==1 && unitsOut[0]=="Native") {
     unitsOut.resize(n);
     unitsOut = _csys->worldAxisUnits();
@@ -492,7 +492,7 @@ coordsys::coordinatetype(const long which)
     *_log << "This CoordinateSystem is empty" << LogIO::EXCEPTION;
   }
   //
-  Vector<String> types;
+  Vector<std::string> types;
   int which2 = which;
   if (which2<0) {
     types.resize(n);
@@ -553,7 +553,7 @@ coordsys::epoch()
   const ObsInfo& obsInfo = _csys->obsInfo();
   MEpoch epoch = obsInfo.obsDate();
 
-  String error;
+  std::string error;
   Record outRec;
   if (!MeasureHolder(epoch).toRecord(error,outRec)) {
     *_log << LogIO::SEVERE << error << LogIO::POST;
@@ -566,7 +566,7 @@ coordsys::epoch()
 long coordsys::findaxisbyname(const std::string& name, bool allowfriendlynames) {
 	try {
 		_setup(__func__);
-		Vector<String> names(1, name);
+		Vector<std::string> names(1, name);
 		return _csys->getWorldAxesOrder(names, false, allowfriendlynames)[0];
 	}
 	catch (const AipsError& x) {
@@ -647,7 +647,7 @@ coordsys::frequencytofrequency(const std::vector<double>& value,
   std::vector<double> rstat;
   _setup(__func__);
   Vector<double> frequency(value);
-  String freqUnit(frqUnit);
+  std::string freqUnit(frqUnit);
   if (freqUnit=="") {
     int ic = _csys->findCoordinate(Coordinate::SPECTRAL, -1);
     if (ic >= 0) {
@@ -673,7 +673,7 @@ coordsys::frequencytovelocity(const std::vector<double>& value,
 
   	  _setup(__func__);
   Vector<double> frequency(value);
-  String freqUnit(frqUnit);
+  std::string freqUnit(frqUnit);
   if (freqUnit=="") {
     int ic = _csys->findCoordinate(Coordinate::SPECTRAL, -1);
     if (ic >= 0) {
@@ -692,7 +692,7 @@ coordsys::frequencytovelocity(const std::vector<double>& value,
   // Get SpectralCoordinate
   const SpectralCoordinate& sc0 = _csys->spectralCoordinate(c);
   SpectralCoordinate sc(sc0);
-  Vector<String> units(sc.worldAxisUnits().copy());
+  Vector<std::string> units(sc.worldAxisUnits().copy());
   units(0) = freqUnit;
   if (!sc.setWorldAxisUnits(units)) {
     *_log << "Failed to set frequency units of " << freqUnit << " because "
@@ -754,7 +754,7 @@ coordsys::increment(const std::string& format, const std::string& coordtype)
 
   try {
 	  _setup(__func__);
-    String type(coordtype);
+    std::string type(coordtype);
     Vector<double> incr;
     int c = -1;
     if (type.empty()) {
@@ -791,7 +791,7 @@ coordsys::lineartransform(const std::string& cordtype)
 {
   ::casac::variant *rstat = 0;
   _setup(__func__);
-  String type(cordtype);
+  std::string type(cordtype);
   Array<double> ltarray;
   //
   if (type.empty()) {
@@ -816,7 +816,7 @@ coordsys::names(const std::string& coordtype)
   std::vector<std::string> rstat;
 
   _setup(__func__);
-  Vector<String> out = _csys->worldAxisNames();
+  Vector<std::string> out = _csys->worldAxisNames();
   if (coordtype=="") {
     rstat = fromVectorString(out);
   } else {
@@ -867,7 +867,7 @@ coordsys::projection(const std::string& cordtype)
 {
   ::casac::record *rstat = 0;
   _setup(__func__);
-  String name(cordtype);
+  std::string name(cordtype);
 
   // Exception if type not found
   int c = findCoordinate (Coordinate::DIRECTION, true);
@@ -882,13 +882,13 @@ coordsys::projection(const std::string& cordtype)
     rec.define("parameters", proj.parameters());
   } else {
     // Return number of parameters needed for given projection
-    String name2 = upcase(name);
-    String name3(name2.substr(0, 3));
+    std::string name2 = upcase(name);
+    std::string name3(name2.substr(0, 3));
     //
     // Return all types
-    if (name3==String("ALL")) {
+    if (name3==std::string("ALL")) {
       const int nProj = Projection::N_PROJ;
-      Vector<String> types(nProj);
+      Vector<std::string> types(nProj);
       for (int i=0; i<nProj; i++) {
 	Projection::Type type = static_cast<Projection::Type>(i);
 	types(i) = Projection::name(type);
@@ -912,14 +912,14 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
 {
   std::vector<std::string> rstat;
   _setup(__func__);
-  String coordinateType(cordtype);
+  std::string coordinateType(cordtype);
 
   if ((coordinateType != "") && (list==true)) {
     casacore::ToUpperCaseInPlace(coordinateType);
     if (casacore::RegexMatches(coordinateType, Regex("DI"), -2)) {
       int nall, nex;
       const unsigned int *typ;
-      const String *tall = casacore::MDirection::allMyTypes(nall, nex, typ);
+      const std::string *tall = casacore::MDirection::allMyTypes(nall, nex, typ);
       //      Vector<String> tcod(nall-nex);
       //      Vector<String> text(nex);
       rstat.resize(nall);
@@ -933,7 +933,7 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
     } else if (casacore::RegexMatches(coordinateType, Regex("SP"), -2)) {
       int nall, nex;
       const unsigned int *typ;
-      const String *tall = MFrequency::allMyTypes(nall, nex, typ);
+      const std::string *tall = MFrequency::allMyTypes(nall, nex, typ);
       //      Vector<String> tcod(nall-nex);
       //      Vector<String> text(nex);
       rstat.resize(nall);
@@ -951,7 +951,7 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
   }
 
   const unsigned int nCoords = _csys->nCoordinates();
-  Vector<String> codes;
+  Vector<std::string> codes;
   int iStart, iEnd;
   if (coordinateType.empty()) {
     iStart = 0;
@@ -971,7 +971,7 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
   //
   if (iStart==-1) {
     codes.resize(1);
-    codes(0) = String("");
+    codes(0) = std::string("");
   } else {
     codes.resize(iEnd-iStart+1);
     for (int i=iStart,j=0; i<iEnd+1; i++,j++) {
@@ -985,7 +985,7 @@ coordsys::referencecode(const std::string& cordtype, const bool list)
 	MFrequency::Types ft = sc.frequencySystem();
 	codes(j) = MFrequency::showType (ft);
       } else {
-	codes(j) = String("");
+	codes(j) = std::string("");
       }
     }
   }
@@ -1006,7 +1006,7 @@ coordsys::referencepixel(const std::string& cordtype)
     if (cordtype == "") {
       numeric = crpix;
     } else {
-      const Coordinate::Type type = stringToType(String(cordtype));
+      const Coordinate::Type type = stringToType(std::string(cordtype));
       int c = _csys->findCoordinate(type, -1);
       if (c<0) {
         *_log << LogIO::WARN
@@ -1158,7 +1158,7 @@ coordsys::restfrequency()
   }
   //
   Quantum<Vector<double> > q(rfs2, sc.worldAxisUnits()(0));
-  String error;
+  std::string error;
   casacore::Record R;
   if (QuantumHolder(q).toRecord(error, R)) {
     rstat = fromRecord(R);
@@ -1175,7 +1175,7 @@ coordsys::setconversiontype(const std::string& direction,
 {
 	_setup(__func__);
   //
-  String errorMsg;
+  std::string errorMsg;
   if (!direction.empty()) {
     if (!CoordinateUtil::setDirectionConversion (errorMsg,
 						 *_csys, direction)) {
@@ -1227,7 +1227,7 @@ coordsys::getconversiontype(const std::string& type,const bool showconversion)
     }
   }
   //
-  return String("");
+  return std::string("");
 }
 
 bool
@@ -1253,15 +1253,15 @@ coordsys::setdirection(const std::string& in_ref,
   }
 
   const DirectionCoordinate oldDC = _csys->directionCoordinate(ic);
-  const Vector<String>& oldUnits = oldDC.worldAxisUnits();
+  const Vector<std::string>& oldUnits = oldDC.worldAxisUnits();
 
-  String ref(in_ref);
+  std::string ref(in_ref);
   if (ref=="") {
     casacore::MDirection::Types dt = oldDC.directionType();
     ref = casacore::MDirection::showType (dt);
   }
 
-  String projName(in_projName);
+  std::string projName(in_projName);
   if (projName=="") {
     const Projection proj = oldDC.projection();
     projName = proj.name();
@@ -1344,7 +1344,7 @@ coordsys::setdirection(const std::string& in_ref,
   }
 
   // Reference Code
-  String ref2 = ref;
+  std::string ref2 = ref;
   casacore::ToUpperCaseInPlace(ref2);
   casacore::MDirection::Types refType;
   if (!casacore::MDirection::getType(refType, ref2)) {
@@ -1360,14 +1360,14 @@ coordsys::setdirection(const std::string& in_ref,
 
   // Reference Value.  Value comes back from recordToWorld in native
   // units of itsCSys for this Coordinate.
-  String dummyType;
+  std::string dummyType;
   Vector<double> refval;
   //  Record *refvalRec = toRecord(r_refval);
   recordToWorldVector(refval, dummyType, ic, *refvalRec);
   trim(refval, oldDC.referenceValue());
 
   // Increment
-  String dummyType2;
+  std::string dummyType2;
   Vector<double> incr;
   //  Record *incrRec = toRecord(r_incr);
   recordToWorldVector(incr, dummyType2, ic, *incrRec);
@@ -1411,11 +1411,11 @@ coordsys::setepoch(const ::casac::record& value)
   bool rstat(false);
 
   _setup(__func__);
-  String error;
+  std::string error;
   MeasureHolder in;
   std::unique_ptr<Record> inrec(toRecord(value));
   if (!in.fromRecord(error, *inrec)) {
-    error += String("Non-measure type value in measure conversion\n");
+    error += std::string("Non-measure type value in measure conversion\n");
     *_log << LogIO::SEVERE << error << LogIO::POST;
     return rstat;
   }
@@ -1554,7 +1554,7 @@ coordsys::setincrement(const ::casac::variant& value,
   }
 
   // return defaultservers.run(its.agent, its.setincrementRec, F);
-  String dummyType;
+  std::string dummyType;
   int c;
   Vector<double> world;
   //
@@ -1665,8 +1665,8 @@ coordsys::setnames(const std::vector<std::string>& value,
   bool rstat(false);
 
   _setup(__func__);
-  Vector<String> vnames = toVectorString(value);
-  Vector<String> names;
+  Vector<std::string> vnames = toVectorString(value);
+  Vector<std::string> names;
   if (vnames.size()==1) {
     sepCommaEmptyToVectorStrings(names, vnames[0]);
   } else {
@@ -1687,7 +1687,7 @@ coordsys::setnames(const std::vector<std::string>& value,
 	      << worldAxes.nelements() << LogIO::EXCEPTION;
     }
     //
-    Vector<String> namesAll(_csys->worldAxisNames().copy());
+    Vector<std::string> namesAll(_csys->worldAxisNames().copy());
     for (unsigned int i=0; i<worldAxes.nelements(); i++) {
       namesAll(worldAxes(i)) = names(i);
     }
@@ -1727,11 +1727,11 @@ coordsys::setprojection(const std::string& name,
   //
   DirectionCoordinate
     dirCoordFrom(_csys->directionCoordinate(ic));             // Copy
-  Vector<String> unitsFrom = dirCoordFrom.worldAxisUnits().copy();
+  Vector<std::string> unitsFrom = dirCoordFrom.worldAxisUnits().copy();
 
   // Set radian units so we can copy constructor parameters over
-  Vector<String> radUnits(2);
-  radUnits = String("rad");
+  Vector<std::string> radUnits(2);
+  radUnits = std::string("rad");
   if (!dirCoordFrom.setWorldAxisUnits(radUnits)) {
     *_log << "Failed to set radian units for DirectionCoordinate"
 	    << LogIO::EXCEPTION;
@@ -1959,7 +1959,7 @@ coordsys::setreferencevalue(const ::casac::variant& value,
     return rstat;
   }
 
-  String dummyType;
+  std::string dummyType;
   int c;
   //
   Vector<double> world;
@@ -2022,7 +2022,7 @@ coordsys::setrestfrequency(const ::casac::variant& vfvalue, const long which,
     //NOW the record has to be compatible with QuantumHolder::toRecord
     ::casac::variant localvar(vfvalue); //cause its const
     std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
-    String error;
+    std::string error;
     if(!qh.fromRecord(error, *ptrRec)){
       *_log << LogIO::WARN << "Error " << error
 	      << " in converting quantity "<< LogIO::POST;
@@ -2076,7 +2076,7 @@ coordsys::setrestfrequency(const ::casac::variant& vfvalue, const long which,
 }
 
 bool
-qvdFromVar(String &error, Quantum<Vector<double> > &rtn,
+qvdFromVar(std::string &error, Quantum<Vector<double> > &rtn,
 	   const ::casac::variant &vfvalue)
 {
   QuantumHolder qh;
@@ -2142,7 +2142,7 @@ coordsys::setspectral(const std::string& ref, const ::casac::variant& restfreq,
     restFrequency = casaQuantity(restfreq);
   }
   //
-  String error;
+  std::string error;
   Quantum<Vector<double> > frequencies;
   if (!qvdFromVar(error, frequencies, v_frequencies)) {
     *_log << LogIO::WARN << "Error in frequencies parameter.  "
@@ -2175,12 +2175,12 @@ coordsys::setspectral(const std::string& ref, const ::casac::variant& restfreq,
   // Exception if coordinate not found
   int ic = findCoordinate (Coordinate::SPECTRAL, true);
   SpectralCoordinate oldSpecCoord(_csys->spectralCoordinate(ic));
-  const Vector<String>& names = oldSpecCoord.worldAxisNames();
+  const Vector<std::string>& names = oldSpecCoord.worldAxisNames();
 
   // Frequency system
   if (!ref.empty()) {
     MFrequency::Types freqType;
-    String code = ref;
+    std::string code = ref;
     casacore::ToUpperCaseInPlace(code);
     if (!MFrequency::getType(freqType, code)) {
       *_log << "Invalid frequency reference '" << code
@@ -2199,13 +2199,13 @@ coordsys::setspectral(const std::string& ref, const ::casac::variant& restfreq,
   // Frequencies
   bool doneFreq = false;
   if (dofreq) {
-    if (frequencies.getFullUnit() == Unit(String("Hz"))) {
+    if (frequencies.getFullUnit() == Unit(std::string("Hz"))) {
       /*
        *_log << LogIO::NORMAL << "Creating tabular SpectralCoordinate";
        *_log << " with " << frequencies.getValue().nelements() << " frequency elements" << LogIO::POST;
        */
       SpectralCoordinate sc(oldSpecCoord.frequencySystem(),
-			    frequencies.getValue(Unit(String("Hz"))),
+			    frequencies.getValue(Unit(std::string("Hz"))),
 			    oldSpecCoord.restFrequency());
       sc.setWorldAxisNames(names);
       //
@@ -2219,7 +2219,7 @@ coordsys::setspectral(const std::string& ref, const ::casac::variant& restfreq,
   // Velocities
   bool doneVel = false;
   if (dovel) {
-    if (velocities.getFullUnit() == Unit(String("km/s"))) {
+    if (velocities.getFullUnit() == Unit(std::string("km/s"))) {
       if (doneFreq) {
 	*_log << "You cannot specify frequencies and velocities"
 		<< LogIO::EXCEPTION;
@@ -2264,8 +2264,8 @@ coordsys::setstokes(const std::vector<std::string>& in_stokes)
 {
   bool rstat(false);
   _setup(__func__);
-  Vector<String> vstokes = toVectorString(in_stokes);
-  Vector<String> stokes;
+  Vector<std::string> vstokes = toVectorString(in_stokes);
+  Vector<std::string> stokes;
   if (vstokes.size()==1) {
     sepCommaEmptyToVectorStrings(stokes, vstokes[0]);
   } else {
@@ -2279,7 +2279,7 @@ coordsys::setstokes(const std::vector<std::string>& in_stokes)
   if (stokes.nelements()>0) {
     Vector<int> which(stokes.nelements());
     for (unsigned int i=0; i<stokes.nelements(); i++) {
-      String tmp = upcase(stokes(i));
+      std::string tmp = upcase(stokes(i));
       which(i) = Stokes::type(tmp);
     }
     //
@@ -2339,8 +2339,8 @@ coordsys::settabular(const std::vector<double>& in_pixel, const std::vector<doub
   }
   //
   TabularCoordinate oldTabularCoord(_csys->tabularCoordinate(ic));
-  const String  name = oldTabularCoord.worldAxisNames()(0);
-  const String  unit = oldTabularCoord.worldAxisUnits()(0);
+  const std::string  name = oldTabularCoord.worldAxisNames()(0);
+  const std::string  unit = oldTabularCoord.worldAxisUnits()(0);
   //
   Vector<double> oldPixel = oldTabularCoord.pixelValues();
   Vector<double> oldWorld = oldTabularCoord.worldValues();
@@ -2423,8 +2423,8 @@ coordsys::setunits(const std::vector<std::string>& value,
 {
   bool rstat(false);
   _setup(__func__);
-  Vector<String> vunits = toVectorString(value);
-  Vector<String> units;
+  Vector<std::string> vunits = toVectorString(value);
+  Vector<std::string> units;
   if (vunits.size()==1) {
     sepCommaEmptyToVectorStrings(units, vunits[0]);
   } else {
@@ -2465,7 +2465,7 @@ coordsys::setunits(const std::vector<std::string>& value,
       }
       _csys->replaceCoordinate(tc2, static_cast<unsigned int>(c));
     } else {
-      Vector<String> unitsAll(_csys->worldAxisUnits().copy());
+      Vector<std::string> unitsAll(_csys->worldAxisUnits().copy());
       for (unsigned int i=0; i<worldAxes.nelements(); i++) {
 	unitsAll(worldAxes(i)) = units(i);
       }
@@ -2492,7 +2492,7 @@ coordsys::stokes()
   StokesCoordinate sc = _csys->stokesCoordinate(c);
   Vector<int> stokes = sc.stokes();
   //
-  Vector<String> t(stokes.nelements());
+  Vector<std::string> t(stokes.nelements());
   for (unsigned int i=0; i<t.nelements(); i++) {
     t(i) = Stokes::name(Stokes::StokesTypes(stokes(i)));
   }
@@ -2515,7 +2515,7 @@ coordsys::summary(const std::string& dopplerType, const bool list)
   }
   //
   IPosition latticeShape, tileShape;
-  Vector<String> messages;
+  Vector<std::string> messages;
   if (!list) {
     // Only write to  local sink so we can fish the messages out
     LogFilter filter;
@@ -2740,7 +2740,7 @@ coordsys::topixel(const ::casac::variant& value)
     return rtnrec;
   }
 
-  String dummyType;
+  std::string dummyType;
   int c = -1;
   Vector<double> world;
   recordToWorldVector(world, dummyType, c, *rec);
@@ -2801,7 +2801,7 @@ coordsys::toPixel(const ::casac::variant& value)
     return rstat;
   }
 
-  String dummyType;
+  std::string dummyType;
   int c = -1;
   Vector<double> world;
   recordToWorldVector(world, dummyType, c, *rec);
@@ -3163,7 +3163,7 @@ std::vector<std::string> coordsys::units(
 		std::vector<std::string> rstat;
 		  _setup(__func__);
 
-		Vector<String> units = _csys->worldAxisUnits();
+		Vector<std::string> units = _csys->worldAxisUnits();
 		if (cordtype=="") {
 			return fromVectorString(units);
 		}
@@ -3198,7 +3198,7 @@ coordsys::velocitytofrequency(const std::vector<double>& value,
   _setup(__func__);
 
   Vector<double> velocity(value);
-  String freqUnit(frequnit);
+  std::string freqUnit(frequnit);
   if (freqUnit=="") freqUnit=units("spectral")[0];
 
   //
@@ -3212,7 +3212,7 @@ coordsys::velocitytofrequency(const std::vector<double>& value,
   // Get SpectralCoordinate
   const SpectralCoordinate& sc0 = _csys->spectralCoordinate(c);
   SpectralCoordinate sc(sc0);
-  Vector<String> units(sc.worldAxisUnits().copy());
+  Vector<std::string> units(sc.worldAxisUnits().copy());
   units(0) = freqUnit;
   if (!sc.setWorldAxisUnits(units)) {
     *_log << "Failed to set frequency units of " << freqUnit
@@ -3245,7 +3245,7 @@ coordsys::velocitytofrequency(const std::vector<double>& value,
 
 void 
 coordsys::addCoordinate (CoordinateSystem& cSys, bool direction, bool spectral,
-			 const Vector<String>& stokes, int linear,
+			 const Vector<std::string>& stokes, int linear,
 			 bool tabular)
 {
   if (direction) CoordinateUtil::addDirAxes(cSys);
@@ -3253,7 +3253,7 @@ coordsys::addCoordinate (CoordinateSystem& cSys, bool direction, bool spectral,
   if (stokes.nelements()>0) {
     Vector<int> which(stokes.nelements());
     for (unsigned int i=0; i<stokes.nelements(); i++) {
-      String tmp = upcase(stokes(i));
+      std::string tmp = upcase(stokes(i));
       which(i) = Stokes::type(tmp);
     }
     StokesCoordinate sc(which);
@@ -3263,8 +3263,8 @@ coordsys::addCoordinate (CoordinateSystem& cSys, bool direction, bool spectral,
   if (spectral) CoordinateUtil::addFreqAxis(cSys);
   //
   if (linear > 0) {
-    Vector<String> names(linear);
-    Vector<String> units(linear);
+    Vector<std::string> names(linear);
+    Vector<std::string> units(linear);
     Vector<double> refVal(linear);
     Vector<double> refPix(linear);
     Vector<double> incr(linear);
@@ -3289,14 +3289,14 @@ coordsys::addCoordinate (CoordinateSystem& cSys, bool direction, bool spectral,
     double refVal = 0.0;
     double refPix = 0.0;
     double inc = 1.0;
-    String unit("km");
-    String name("TabAxis1");
+    std::string unit("km");
+    std::string name("TabAxis1");
     TabularCoordinate tc(refVal, inc, refPix, unit, name);
     cSys.addCoordinate(tc);
   }
 }
 
-Coordinate::Type coordsys::stringToType(const String& typeIn) const
+Coordinate::Type coordsys::stringToType(const std::string& typeIn) const
   //
   // Convert the users string to a Coordinate type.
   // We don't allow Tabular coordinates as the user
@@ -3305,23 +3305,23 @@ Coordinate::Type coordsys::stringToType(const String& typeIn) const
 {
 	  *_log << LogOrigin("coordsys", __func__);
 
-  String ct= upcase(typeIn);
-  String ct1(ct.substr(0, 1));
-  String ct2(ct.substr(0, 2));
+  std::string ct= upcase(typeIn);
+  std::string ct1(ct.substr(0, 1));
+  std::string ct2(ct.substr(0, 2));
   //
-  if (ct1==String("L")) return Coordinate::LINEAR;
-  if (ct1==String("D")) return Coordinate::DIRECTION;
-  if (ct1==String("T")) return Coordinate::TABULAR;
+  if (ct1==std::string("L")) return Coordinate::LINEAR;
+  if (ct1==std::string("D")) return Coordinate::DIRECTION;
+  if (ct1==std::string("T")) return Coordinate::TABULAR;
   //
-  if (ct2==String("ST")) return Coordinate::STOKES;
-  if (ct2==String("SP")) return Coordinate::SPECTRAL;
+  if (ct2==std::string("ST")) return Coordinate::STOKES;
+  if (ct2==std::string("SP")) return Coordinate::SPECTRAL;
   *_log << LogIO::SEVERE << "Unknown coordinate string" << LogIO::POST;
   Coordinate::Type t(Coordinate::LINEAR);
   return t;
 }
 
 Record coordsys::worldVectorToRecord (const Vector<double>& world,
-                                      int c, const String& format,
+                                      int c, const std::string& format,
                                       bool isAbsolute, bool showAsAbsolute)
   //
   // World vector must be in the native units of cSys
@@ -3332,8 +3332,8 @@ Record coordsys::worldVectorToRecord (const Vector<double>& world,
 {
 	  _setup(__func__);
 
-  String ct= upcase(format);
-  Vector<String> units;
+  std::string ct= upcase(format);
+  Vector<std::string> units;
   if (c < 0) {
     units = _csys->worldAxisUnits();
   } else {
@@ -3341,12 +3341,12 @@ Record coordsys::worldVectorToRecord (const Vector<double>& world,
   }
   //  AlwaysAssert(world.nelements()==units.nelements(),AipsError);//
   Record rec;
-  if (casacore::StringContains(ct, String("N"))) {
+  if (casacore::StringContains(ct, std::string("N"))) {
     rec.define("numeric", world);
   }
   //
-  if (casacore::StringContains(ct, String("Q"))) {
-    String error;
+  if (casacore::StringContains(ct, std::string("Q"))) {
+    std::string error;
     Record recQ1, recQ2;
     //
     for (unsigned int i=0; i<world.nelements(); i++) {
@@ -3357,7 +3357,7 @@ Record coordsys::worldVectorToRecord (const Vector<double>& world,
     rec.defineRecord("quantity", recQ2);
   }
   //
-  if (casacore::StringContains(ct, String("S"))) {
+  if (casacore::StringContains(ct, std::string("S"))) {
     Vector<int> worldAxes;
     if (c <0) {
       worldAxes.resize(world.nelements());
@@ -3368,9 +3368,9 @@ Record coordsys::worldVectorToRecord (const Vector<double>& world,
     //
     Coordinate::formatType fType = Coordinate::SCIENTIFIC;
     int prec = 8;
-    String u;
+    std::string u;
     int coord, axisInCoord;
-    Vector<String> fs(world.nelements());
+    Vector<std::string> fs(world.nelements());
     for (unsigned int i=0; i<world.nelements(); i++) {
       _csys->findWorldAxis(coord, axisInCoord, i);
       if (_csys->type(coord)==Coordinate::DIRECTION ||
@@ -3383,15 +3383,15 @@ Record coordsys::worldVectorToRecord (const Vector<double>& world,
       u = "";
       fs(i) = _csys->format (u, fType, world(i), worldAxes(i),
 				   isAbsolute, showAsAbsolute, prec);
-      if ((u != String("")) && (u != String(" "))) {
-	fs(i) += String(" ") + u;
+      if ((u != std::string("")) && (u != std::string(" "))) {
+	fs(i) += std::string(" ") + u;
       }
     }
 
     rec.define("string", fs);
   }
   //
-  if (casacore::StringContains(ct, String("M"))) {
+  if (casacore::StringContains(ct, std::string("M"))) {
     Record recM = worldVectorToMeasures(world, c, isAbsolute);      rec.defineRecord("measure", recM);
   }
   //
@@ -3403,7 +3403,7 @@ coordsys::quantumToRecord (LogIO& os, const Quantum<double>& value) const
 {
   Record rec;
   QuantumHolder h(value);
-  String error;
+  std::string error;
   if (!h.toRecord(error, rec)) os << error << LogIO::EXCEPTION;   
   return rec;
 }
@@ -3420,7 +3420,7 @@ Record coordsys::worldVectorToMeasures(const Vector<double>& world,
 
   // Loop over desired Coordinates
   Record rec;
-  String error;
+  std::string error;
   unsigned int s,  e;
   if (c < 0) {
     //AlwaysAssert(world.nelements()==_csys->nWorldAxes(), AipsError);
@@ -3439,7 +3439,7 @@ Record coordsys::worldVectorToMeasures(const Vector<double>& world,
     const unsigned int nWorldAxes = worldAxes.nelements();
     Vector<double> world2(nWorldAxes);
     const Coordinate& coord = _csys->coordinate(i);
-    Vector<String> units = coord.worldAxisUnits();
+    Vector<std::string> units = coord.worldAxisUnits();
     bool none = true;
 
     // Fill in missing world axes if all coordinates specified
@@ -3519,7 +3519,7 @@ Record coordsys::worldVectorToMeasures(const Vector<double>& world,
 	SpectralCoordinate sc(sc0);
 	// Do velocity conversions and stick in MDOppler
 	// Radio
-	sc.setVelocity (String("km/s"), casacore::MDoppler::RADIO);
+	sc.setVelocity (std::string("km/s"), casacore::MDoppler::RADIO);
 	Quantum<double> velocity;
 	if (!sc.frequencyToVelocity(velocity, frequency)) {
 	  *_log << sc.errorMessage() << LogIO::EXCEPTION;
@@ -3534,7 +3534,7 @@ Record coordsys::worldVectorToMeasures(const Vector<double>& world,
 	}
 
 	// Optical
-	sc.setVelocity (String("km/s"), casacore::MDoppler::OPTICAL);
+	sc.setVelocity (std::string("km/s"), casacore::MDoppler::OPTICAL);
 	if (!sc.frequencyToVelocity(velocity, frequency)) {
 	  *_log << sc.errorMessage() << LogIO::EXCEPTION;
 	} else {
@@ -3548,7 +3548,7 @@ Record coordsys::worldVectorToMeasures(const Vector<double>& world,
 	}
 
 	// beta (relativistic/true)
-	sc.setVelocity (String("km/s"), casacore::MDoppler::BETA);
+	sc.setVelocity (std::string("km/s"), casacore::MDoppler::BETA);
 	if (!sc.frequencyToVelocity(velocity, frequency)) {
 	  *_log << sc.errorMessage() << LogIO::EXCEPTION;
 	} else {
@@ -3573,8 +3573,8 @@ Record coordsys::worldVectorToMeasures(const Vector<double>& world,
       if (!none) {
 	const StokesCoordinate& coord0 = _csys->stokesCoordinate(i);
 	StokesCoordinate coord(coord0);             // non-const
-	String u;
-	String s = coord.format(u, Coordinate::DEFAULT, world2(0),
+	std::string u;
+	std::string s = coord.format(u, Coordinate::DEFAULT, world2(0),
 				0, true, true, -1);
 	rec.define("stokes", s);
       }
@@ -3630,7 +3630,7 @@ const
   return c;
 }
 
-void coordsys::recordToWorldVector (Vector<double>& out, String& type,
+void coordsys::recordToWorldVector (Vector<double>& out, std::string& type,
                                     int c, const RecordInterface& rec) const
   //
   // The Record may hold any combination of "numeric", "quantity",
@@ -3650,7 +3650,7 @@ void coordsys::recordToWorldVector (Vector<double>& out, String& type,
     done = true;
   }
   //
-  Vector<String> units;
+  Vector<std::string> units;
   if (c < 0) {
     units = _csys->worldAxisUnits();
   } else {
@@ -3688,7 +3688,7 @@ void coordsys::recordToWorldVector (Vector<double>& out, String& type,
   //
   if (rec.isDefined("string")) {
     if (!done) {
-      Vector<String> world = rec.asArrayString("string");
+      Vector<std::string> world = rec.asArrayString("string");
       out.resize(0);
       out = stringToWorldVector (*_log, world, units);
       done = true;
@@ -3708,10 +3708,10 @@ void coordsys::recordToWorldVector (Vector<double>& out, String& type,
   //
   if (rec.isDefined("qstring")) {
     if (!done) {
-      String world = rec.asString("qstring");
+      std::string world = rec.asString("qstring");
       out.resize(1);
       QuantumHolder qh;
-      String error;
+      std::string error;
       if (!qh.fromString(error, world)) {
 	*_log << LogIO::SEVERE << "Error " << error
 		<< " converting string quantity" << LogIO::POST;
@@ -3734,7 +3734,7 @@ void coordsys::recordToWorldVector (Vector<double>& out, String& type,
 
 Vector<double> 
 coordsys::quantumVectorRecordToVectorDouble (const RecordInterface& recQ,
-					     const Vector<String>& units) const
+					     const Vector<std::string>& units) const
   //
   // Convert vector to world double in native units
   //
@@ -3742,7 +3742,7 @@ coordsys::quantumVectorRecordToVectorDouble (const RecordInterface& recQ,
 	 *_log << LogOrigin("coordsys", __func__);
 	Record recQ2;
   QuantumHolder h;
-  String error;
+  std::string error;
   Quantum<double> q;
   const unsigned int n = recQ.nfields();
   Vector<double> worldIn(n);
@@ -3764,7 +3764,7 @@ coordsys::quantumVectorRecordToVectorDouble (const RecordInterface& recQ,
 
 Vector<double> 
 coordsys::quantumRecordToVectorDouble (const RecordInterface& recQ,
-				       const Vector<String>& units) const
+				       const Vector<std::string>& units) const
   // Convert quantum to world double in native units
 {
   // Vector<Double> worldIn(1);
@@ -3773,7 +3773,7 @@ coordsys::quantumRecordToVectorDouble (const RecordInterface& recQ,
   //  return worldIn;
   Vector<double> worldIn;
   QuantumHolder qh;
-  String error;
+  std::string error;
   if (!qh.fromRecord(error, recQ)) {
     *_log << LogIO::WARN
 	    << "Failed to get quantity from input record because of "
@@ -3818,7 +3818,7 @@ coordsys::measuresToWorldVector (const RecordInterface& rec) const
   // 'stokes', 'linear', 'tabular'
   int ic, afterCoord;
   Vector<double> world(_csys->referenceValue().copy());
-  String error;
+  std::string error;
   //
   if (rec.isDefined("direction")) {
     afterCoord = -1;
@@ -3833,7 +3833,7 @@ coordsys::measuresToWorldVector (const RecordInterface& rec) const
       //
       casacore::MDirection d = h.asMDirection();
       const DirectionCoordinate dc = _csys->directionCoordinate (ic);
-      Vector<String> units = dc.worldAxisUnits();
+      Vector<std::string> units = dc.worldAxisUnits();
       const MVDirection mvd = d.getValue();
       Quantum<double> lon = mvd.getLong(Unit(units(0)));
       Quantum<double> lat = mvd.getLat(Unit(units(1)));
@@ -3866,7 +3866,7 @@ coordsys::measuresToWorldVector (const RecordInterface& rec) const
 	//
 	MFrequency f = h.asMFrequency();
 	const SpectralCoordinate sc = _csys->spectralCoordinate (ic);
-	Vector<String> units = sc.worldAxisUnits();
+	Vector<std::string> units = sc.worldAxisUnits();
 	world(worldAxes(0)) = f.get(units(0)).getValue();
       } else {
 	*_log << "This spectral record does not contain a frequency field"
@@ -3944,13 +3944,13 @@ coordsys::measuresToWorldVector (const RecordInterface& rec) const
     if (ic >=0) {
       Vector<int> worldAxes = _csys->worldAxes(ic);
       QuantumHolder h;
-      String error;
+      std::string error;
       if (!h.fromRecord(error, rec.asRecord("tabular"))) {
 	*_log << error << LogIO::EXCEPTION;
       }
       //
       const TabularCoordinate tc = _csys->tabularCoordinate (ic);
-      String units = tc.worldAxisUnits()(0);
+      std::string units = tc.worldAxisUnits()(0);
       Quantum<double> q = h.asQuantumDouble();
       //
       world(worldAxes(0)) = q.getValue(Unit(units));
@@ -3970,8 +3970,8 @@ coordsys::measuresToWorldVector (const RecordInterface& rec) const
 }
 
 Vector<double> 
-coordsys::stringToWorldVector (LogIO& os, const Vector<String>& world,
-			       const Vector<String>& units) const{
+coordsys::stringToWorldVector (LogIO& os, const Vector<std::string>& world,
+			       const Vector<std::string>& units) const{
 
   Vector<double> world2 = _csys->referenceValue();
   int coordinate, axisInCoordinate;
@@ -4030,13 +4030,13 @@ void coordsys::trim (Vector<double>& inout,
 }
 
 void coordsys::setDirectionCode(
-    const casacore::String& code, bool adjust
+    const std::string& code, bool adjust
 ) {
     _setup(__func__);
     // Exception if type not found
     auto ic = findCoordinate (Coordinate::DIRECTION, true);
     // Convert type
-    String code2 = code;
+    std::string code2 = code;
     casacore::MDirection::Types typeTo;
     casacore::ToUpperCaseInPlace(code2);
     if (!casacore::MDirection::getType(typeTo, code2)) {
@@ -4051,7 +4051,7 @@ void coordsys::setDirectionCode(
     auto dirCoordFrom(_csys->directionCoordinate(ic));  // Copy
     if (dirCoordFrom.directionType() == typeTo) return;
     auto unitsFrom = dirCoordFrom.worldAxisUnits();
-    auto radUnits = Vector<String>(2, "rad");
+    auto radUnits = Vector<std::string>(2, "rad");
     ThrowIf (
         ! dirCoordFrom.setWorldAxisUnits(radUnits),
         "Failed to set radian units for DirectionCoordinate"
@@ -4093,14 +4093,14 @@ void coordsys::setDirectionCode(
     _csys->replaceCoordinate(dirCoordTo, ic);
 }
 
-void coordsys::setSpectralCode (const String& code, bool adjust)
+void coordsys::setSpectralCode (const std::string& code, bool adjust)
 {
   // Exception if type not found
   int ic = findCoordinate (Coordinate::SPECTRAL, true);
   // Convert type String to enum
   *_log << LogOrigin("coordsys", "setSpectralCode");
   MFrequency::Types typeTo;
-  String code2 = code;
+  std::string code2 = code;
   casacore::ToUpperCaseInPlace(code2);
   if (!MFrequency::getType(typeTo, code2)) {
     *_log << "Invalid frequency code '" << code
@@ -4141,8 +4141,8 @@ void coordsys::setSpectralCode (const String& code, bool adjust)
 	Vector<double> refValTo = specCoordTo.referenceValue();
 	refValTo(0) = mvfTo.getValue();
 	//
-	Vector<String> unitsTo(1);
-	unitsTo = String("Hz");
+	Vector<std::string> unitsTo(1);
+	unitsTo = std::string("Hz");
 	if (!specCoordTo.setWorldAxisUnits(unitsTo)) {
 	  *_log << specCoordTo.errorMessage() << LogIO::EXCEPTION;
 	}
@@ -4162,7 +4162,7 @@ void coordsys::setSpectralCode (const String& code, bool adjust)
 }
 
 Record coordsys::toWorldRecord (const Vector<double>& pixel,
-                                const String& format)
+                                const std::string& format)
 {
 	  _setup(__func__);
   //
@@ -4190,7 +4190,7 @@ Record coordsys::absRelRecord (LogIO& os, const RecordInterface& recIn,
   Record recIn2;
   Vector<double> value, value2;
   if (isWorld) {
-    String format;
+    std::string format;
     int c = -1;
     recordToWorldVector (value, format, c, recIn);
     bool isAbsolute = false;
@@ -4334,7 +4334,7 @@ coordsys::checkAbsRel(casac::variant& value, bool shouldBeAbs)
     //    ::casac::record crec = value.asRecord();
     std::unique_ptr<Record> rec(toRecord(value.asRecord()));
     if(rec->isDefined("ar_type")) {
-      String s;
+      std::string s;
       int fn = rec->fieldNumber("ar_type");
       if (rec->dataType(fn) == TpString) {
 	rec->get(fn, s);
@@ -4392,7 +4392,7 @@ coordsys::coordinateValueToRecord(const ::casac::variant& value, bool isWorld,
 	Vector<double> refVal;
 	refVal = _csys->referenceValue();
 	int c = -1;
-	String format("n");
+	std::string format("n");
 	bool isAbsolute = true;
 	bool showAsAbsolute = true;
 	*rec = worldVectorToRecord (refVal, c, format, isAbsolute, showAsAbsolute);
@@ -4435,15 +4435,15 @@ coordsys::coordinateValueToRecord(const ::casac::variant& value, bool isWorld,
   if (value.type() == ::casac::variant::STRING) {
     if (isWorld) {
       // Don't split e.g. '1 km 20 m' into a vector.
-      String s = tmpv.asString();
+      std::string s = tmpv.asString();
       int maxn=50;
-      String *sa = new String[maxn];
-      String sep = " ";
+      std::string *sa = new std::string[maxn];
+      std::string sep = " ";
       int n = split(s, sa, maxn, sep);
       if (n==1) {
 	rec->define("qstring", s); // quantum string such as '4kHz'
       } else {
-	Vector<String> sarr(n);
+	Vector<std::string> sarr(n);
 	for (int i=0; i < n; i++) sarr[i]=sa[i];
 	RecordDesc rd;
 	rd.addField("string", TpArrayString, IPosition(1,n));
@@ -4460,7 +4460,7 @@ coordsys::coordinateValueToRecord(const ::casac::variant& value, bool isWorld,
     return rec;
   }
   if (value.type() == ::casac::variant::STRINGVEC) {
-    Vector<String> sarr = toVectorString(value.toStringVec());
+    Vector<std::string> sarr = toVectorString(value.toStringVec());
     int n = sarr.size();
     RecordDesc rd;
     rd.addField("string", TpArrayString, IPosition(1,n));

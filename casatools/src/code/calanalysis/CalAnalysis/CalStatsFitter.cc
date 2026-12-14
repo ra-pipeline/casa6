@@ -27,6 +27,7 @@ Modification history:
 // Includes
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <calanalysis/CalAnalysis/CalStatsFitter.h>
 
 // -----------------------------------------------------------------------------
@@ -245,21 +246,21 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalStatsFitter::orderName( const CalStatsFitter::ORDER& eOrder ) {
+std::string CalStatsFitter::orderName( const CalStatsFitter::ORDER& eOrder ) {
 
   // Return the string corresponding to the CalStatsFitter::ORDER enum
 
-  String orderName;
+  std::string orderName;
 
   switch ((unsigned int) eOrder) {
     case (unsigned int) CalStatsFitter::AVERAGE:
-      orderName = String( "AVERAGE" );
+      orderName = std::string( "AVERAGE" );
       break;
     case (unsigned int) CalStatsFitter::LINEAR:
-      orderName = String( "LINEAR" );
+      orderName = std::string( "LINEAR" );
       break;
     case (unsigned int) CalStatsFitter::QUADRATIC:
-      orderName = String( "QUADRATIC" );
+      orderName = std::string( "QUADRATIC" );
       break;
     default:
       throw( AipsError( "Invalid order" ) );
@@ -297,18 +298,18 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalStatsFitter::typeName( const CalStatsFitter::TYPE& eType ) {
+std::string CalStatsFitter::typeName( const CalStatsFitter::TYPE& eType ) {
 
   // Return the string corresponding to the CalStatsFitter::TYPE enum
 
-  String typeName;
+  std::string typeName;
 
   switch ((unsigned int) eType) {
     case (unsigned int) CalStatsFitter::LSQ:
-      typeName = String( "LSQ" );
+      typeName = std::string( "LSQ" );
       break;
     case (unsigned int) CalStatsFitter::ROBUST:
-      typeName = String( "ROBUST" );
+      typeName = std::string( "ROBUST" );
       break;
     default:
       throw( AipsError( "Invalid type" ) );
@@ -347,18 +348,18 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalStatsFitter::weightName( const CalStatsFitter::WEIGHT& eWeight ) {
+std::string CalStatsFitter::weightName( const CalStatsFitter::WEIGHT& eWeight ) {
 
   // Return the string corresponding to the CalStatsFitter::WEIGHT enum
 
-  String weightName;
+  std::string weightName;
 
   switch ((unsigned int) eWeight) {
     case (unsigned int) CalStatsFitter::NO:
-      weightName = String( "NO" );
+      weightName = std::string( "NO" );
       break;
     case (unsigned int) CalStatsFitter::YES:
-      weightName = String( "YES" );
+      weightName = std::string( "YES" );
       break;
     default:
       throw( AipsError( "Invalid weight" ) );

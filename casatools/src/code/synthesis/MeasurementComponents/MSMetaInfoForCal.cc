@@ -26,6 +26,7 @@
 //#
 
 
+#include <string>
 #include <casacore/ms/MSOper/MSMetaData.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/tables/Tables/TableUtil.h>
@@ -41,7 +42,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 using namespace vi;
   
 // Constructor
-MSMetaInfoForCal::MSMetaInfoForCal(String msname) : 
+MSMetaInfoForCal::MSMetaInfoForCal(std::string msname) :
   msname_(msname), 
   msOk_(false),
   nAnt_(4),
@@ -99,7 +100,7 @@ MSMetaInfoForCal::MSMetaInfoForCal(const MeasurementSet& ms) :
   nFld_=msmd_->nFields();
 }
 
-MSMetaInfoForCal::MSMetaInfoForCal(const MeasurementSet& ms, String msname) :
+MSMetaInfoForCal::MSMetaInfoForCal(const MeasurementSet& ms, std::string msname) :
   msname_(msname), 
   msOk_(true),      // A good MS was supplied, presumably...
   nAnt_(0),
@@ -178,9 +179,9 @@ const SimpleSimVi2Parameters& MSMetaInfoForCal::ssp() const {
 }
 
 // Antenna name, by index
-String MSMetaInfoForCal::antennaName(unsigned int iant) const {
+std::string MSMetaInfoForCal::antennaName(unsigned int iant) const {
   if (msOk_ && msmd_) {
-    std::map<String, unsigned int> mymap;
+    std::map<std::string, unsigned int> mymap;
     vector<unsigned int> ids(1);
     ids[0]=iant;
     unsigned int nAnt=msmd_->nAntennas();
@@ -208,10 +209,10 @@ String MSMetaInfoForCal::antennaName(unsigned int iant) const {
 }
 
 // Antenna names list, by index
-void MSMetaInfoForCal::antennaNames(Vector<String>& antnames) const {
+void MSMetaInfoForCal::antennaNames(Vector<std::string>& antnames) const {
   if (msOk_ && msmd_) {
-    std::map<String, unsigned int> mymap;
-    Vector<String> asV(msmd_->getAntennaNames(mymap));
+    std::map<std::string, unsigned int> mymap;
+    Vector<std::string> asV(msmd_->getAntennaNames(mymap));
     antnames.reference(asV);
   }
   else {
@@ -222,7 +223,7 @@ void MSMetaInfoForCal::antennaNames(Vector<String>& antnames) const {
 }
 
 // Field name, by index
-String MSMetaInfoForCal::spwName(unsigned int ispw) const {
+std::string MSMetaInfoForCal::spwName(unsigned int ispw) const {
 
   if (msOk_ && msmd_) {
     unsigned int nSpw=msmd_->nSpw(true);
@@ -250,7 +251,7 @@ String MSMetaInfoForCal::spwName(unsigned int ispw) const {
 }
 
 // Field name, by index
-String MSMetaInfoForCal::fieldName(unsigned int ifld) const {
+std::string MSMetaInfoForCal::fieldName(unsigned int ifld) const {
 
   if (msOk_ && msmd_) {
     vector<unsigned int> ids(1);
@@ -279,9 +280,9 @@ String MSMetaInfoForCal::fieldName(unsigned int ifld) const {
 
 }
 
-void MSMetaInfoForCal::fieldNames(Vector<String>& fldnames) const {
+void MSMetaInfoForCal::fieldNames(Vector<std::string>& fldnames) const {
   if (msOk_ && msmd_) {
-    Vector<String> asV(msmd_->getFieldNames());
+    Vector<std::string> asV(msmd_->getFieldNames());
     fldnames.reference(asV);
   }
   else {

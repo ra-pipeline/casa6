@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 // -*- C++ -*-
@@ -59,7 +60,7 @@ namespace casa{
     LogIO log_l(logOrigin);
 
     std::ostringstream name;
-    String line;
+    std::string line;
     Directory dirObj(Dir);
 
     if (Dir.length() == 0) 
@@ -71,14 +72,14 @@ namespace casa{
     if (!dirObj.exists()) dirObj.create();
     else if ((!dirObj.isReadable()))
       {
-	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+	throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unreadable")));
       }
     else if ((!dirObj.isWritable()) && (!ReadOnly))
     {
-    	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+        throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unwriteable")));
     }
     
@@ -136,7 +137,7 @@ namespace casa{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
   }
@@ -157,7 +158,7 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  void CFCache::summarize(CFStoreCacheType2& memStore, const String& message, const bool cfsInfo)
+  void CFCache::summarize(CFStoreCacheType2& memStore, const std::string& message, const bool cfsInfo)
   {
     LogOrigin logOrigin("CFCache2", "summarize");
     LogIO log_l(logOrigin);
@@ -203,13 +204,13 @@ namespace casa{
   //
   // By default (i.e., when called without any agruments), load all
   // the CFs found in the CF disk cache.
-  void CFCache::initCacheFromList2(const String& path, 
-				   const Vector<String>& cfFileNames, 
-				   const Vector<String>& cfWtFileNames, 
+  void CFCache::initCacheFromList2(const std::string& path,
+				   const Vector<std::string>& cfFileNames,
+				   const Vector<std::string>& cfWtFileNames,
 				   float selectedPA, float dPA,
 				   const int verbose)
   {
-    Vector<String> cf, wtcf;
+    Vector<std::string> cf, wtcf;
     cf=cfFileNames;
     wtcf=cfWtFileNames;
     // for (int i = 0; i < cfFileNames.nelements(); i++)
@@ -234,7 +235,7 @@ namespace casa{
       }
   }
 
-  void CFCache::initCache2(bool verbose, float selectedPA, float dPA,casacore::String prefix)
+  void CFCache::initCache2(bool verbose, float selectedPA, float dPA,std::string prefix)
   {
     LogOrigin logOrigin("CFCache2", "initCache2");
     LogIO log_l(logOrigin);
@@ -249,14 +250,14 @@ namespace casa{
     if (!dirObj.exists()) dirObj.create();
     else if ((!dirObj.isReadable()))
       {
-	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+	throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unreadable")));
       }
     else if ((!dirObj.isWritable()) && (!ReadOnly))
     {
-    	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+        throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unwriteable")));
     }
     
@@ -266,12 +267,12 @@ namespace casa{
         log_l << "CF Cache in read only mode." << LogIO::POST;
     }
 
-    String memUnit="B";
+    std::string memUnit="B";
     double memUsed0=0, memUsed1=0;
     //
     // Lambda function to fill CFs with a given prefix.
     //
-    auto fillCF_l = [&](CFStoreCacheType2& memCache2_l, casacore::String& cfprefix)
+    auto fillCF_l = [&](CFStoreCacheType2& memCache2_l, std::string& cfprefix)
 		    {
 		      fillCFSFromDisk(dirObj,cfprefix, memCache2_l, true, selectedPA, dPA, verbose);
 		      memCache2_l[0].primeTheCFB();
@@ -284,7 +285,7 @@ namespace casa{
     else if (prefix == "WTCFS*") memUsed1 = fillCF_l(memCacheWt2_p, prefix);
     else // Load both, CFS* and WTCFS* if prefix is blank or of unexpected value
       {
-	casacore::String s="CFS*";
+	std::string s="CFS*";
 	memUsed0 = fillCF_l(memCache2_p, s);
 	s="WTCFS*";
 	memUsed1 = fillCF_l(memCacheWt2_p, s);
@@ -372,8 +373,8 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  void CFCache::fillCFListFromDisk(const Vector<String>& fileNames, 
-				   const String& CFCDir, CFStoreCacheType2& memStore,
+  void CFCache::fillCFListFromDisk(const Vector<std::string>& fileNames,
+				   const std::string& CFCDir, CFStoreCacheType2& memStore,
 				   bool showInfo, float selectPAVal, float dPA,
 				   const int verbose)
   {
@@ -484,7 +485,7 @@ namespace casa{
 		// memCache2_p) to add CFBuffer for the each entry in
 		// the paList.
 		//
-		vector<String> fileNames(cfCacheTable_l[ipa].cfNameList);
+		vector<std::string> fileNames(cfCacheTable_l[ipa].cfNameList);
 
 		Quantity paQuant(paList_p[ipa],"deg"), dPA(1.0,"deg");
 		memStore[0].resize(paQuant, dPA, 0,0);
@@ -584,7 +585,7 @@ namespace casa{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
 
@@ -594,7 +595,7 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  void CFCache::fillCFSFromDisk(const Directory dirObj, const String& pattern, 
+  void CFCache::fillCFSFromDisk(const Directory dirObj, const std::string& pattern,
 				CFStoreCacheType2& memStore,
 				bool showInfo, float selectPAVal, float dPA, 
 				const int verbose)
@@ -604,8 +605,8 @@ namespace casa{
     try
       {
 	Regex regex(Regex::fromPattern(pattern));
-	Vector<String> fileNames(dirObj.find(regex));
-	String CFCDir=dirObj.path().absoluteName();
+	Vector<std::string> fileNames(dirObj.find(regex));
+	std::string CFCDir=dirObj.path().absoluteName();
 	if (showInfo)
 	  log_l << "No. of " << pattern << " found in " 
 		<< dirObj.path().originalName() << ": " 
@@ -615,14 +616,14 @@ namespace casa{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
   }
   //
   //-----------------------------------------------------------------------
   //
-  TableRecord CFCache::getCFParams(const String& fileName,
+  TableRecord CFCache::getCFParams(const std::string& fileName,
 				   Array<Complex>& pixelBuffer,
 				   CoordinateSystem& coordSys, 
 				   double& sampling,
@@ -654,7 +655,7 @@ namespace casa{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error in CFCache::getCFParams(): ")
+	throw(SynthesisFTMachineError(std::string("Error in CFCache::getCFParams(): ")
 				      +x.getMesg()));
       }
   }
@@ -811,7 +812,7 @@ namespace casa{
 				 Vector<int> &xConvSupport, 
 				 Vector<int> &yConvSupport, 
 				 float convSampling, 
-				 String nameQualifier,
+				 std::string nameQualifier,
 				 bool savePA)
   {
     LogIO log_l(LogOrigin("CFCache2","cacheConvFunction"));
@@ -879,7 +880,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //  
   void CFCache::cacheConvFunction(const float pa, CFStore& cfs, 
-				  String nameQualifier,bool savePA)
+				  std::string nameQualifier,bool savePA)
   {
     if ((cfs.data == nullptr))
       throw(SynthesisError(LogMessage("Won't cache a NULL CFStore",
@@ -975,7 +976,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Along with the aux. info., also save the average PB in the disk cache.
   //
-  void CFCache::flush(ImageInterface<float>& avgPB, String qualifier)
+  void CFCache::flush(ImageInterface<float>& avgPB, std::string qualifier)
   {
     // If WtImagePrefix is set, no need to save avgPB in the CFCache
     if (WtImagePrefix != "") return;
@@ -1002,7 +1003,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  int CFCache::loadWtImage(ImageInterface<float>& avgPB, String qualifier, std::tuple<int, double> cubeinfo)
+  int CFCache::loadWtImage(ImageInterface<float>& avgPB, std::string qualifier, std::tuple<int, double> cubeinfo)
   {
     LogIO log_l(LogOrigin("CFCache2", "loadWtImage"));
     std::ostringstream name, sumWtName;
@@ -1073,7 +1074,7 @@ namespace casa{
   //-------------------------------------------------------------------------
   //Load the average PB from the disk cache.
   //
-  int CFCache::loadAvgPB(ImageInterface<float>& avgPB, String qualifier, std::tuple<int, double>cubeinfo)
+  int CFCache::loadAvgPB(ImageInterface<float>& avgPB, std::string qualifier, std::tuple<int, double>cubeinfo)
   {
     LogIO log_l(LogOrigin("CFCache2", "loadAvgPB"));
 
@@ -1141,7 +1142,7 @@ namespace casa{
   //
   int CFCache::loadFromDisk(int where, float /*pa*/, float /*dPA*/,
 			    int Nw, CFStoreCacheType &convFuncCache,
-			    CFStore& cfs, String nameQualifier)
+			    CFStore& cfs, std::string nameQualifier)
   {
     LogIO log_l(LogOrigin("CFCache2", "loadFromDisk"));
 
@@ -1272,7 +1273,7 @@ namespace casa{
   //
   int CFCache::locateConvFunction(CFStore& cfs, 
 				  const int Nw, const float pa, const float dPA,
-				  const String& nameQualifier,
+				  const std::string& nameQualifier,
 				  const int /*mosXPos*/, const int /*mosYPos*/)
   {
     LogIO log_l(LogOrigin("CFCache2", "locatedConvFunction"));
@@ -1313,7 +1314,7 @@ namespace casa{
   //
   //-----------------------------------------------------------------------
   //
-  CFCache::CFStoreCacheType& CFCache::getMEMCacheObj(const String& nameQualifier)
+  CFCache::CFStoreCacheType& CFCache::getMEMCacheObj(const std::string& nameQualifier)
   {
     LogIO log_l(LogOrigin("CFCache::getMEMCacheObj"));
     if (nameQualifier == "")           return memCache_p;

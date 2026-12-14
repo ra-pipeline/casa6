@@ -28,6 +28,8 @@
 #ifndef VISBUFFER_ASYNC_WRAPPER_H
 #define VISBUFFER_ASYNC_WRAPPER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -237,7 +239,7 @@ public:
     virtual bool isNewSpectralWindow () const;
     virtual bool isWritable () const;
     virtual int msId() const;
-    virtual casacore::String msName (bool stripPath = false) const;
+    virtual std::string msName (bool stripPath = false) const;
     virtual Subchunk getSubchunk () const;
 
     //////////////////////////////////////////////////////////////////////

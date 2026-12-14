@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SIMAPPERCOLLECTION_H
 #define SYNTHESIS_SIMAPPERCOLLECTION_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -51,7 +53,7 @@ class SIMapperCollection
 
   void addMapper(std::shared_ptr <SIMapper> map);
   int nMappers();
-  casacore::Vector<casacore::String> getImageNames();
+  casacore::Vector<std::string> getImageNames();
 
   /*  // No need for now.
       // Write this function only if we need to support multiple facets on outlier fields too.
@@ -96,8 +98,8 @@ class SIMapperCollection
 
   std::shared_ptr<SIImageStore> imageStore(const int id=0);
   bool releaseImageLocks();
-  std::vector<casacore::String> cleanupTempFiles(const casacore::String& mes=casacore::String(""));
-  void checkOverlappingModels(casacore::String action); // action='blank' or 'restore'
+  std::vector<std::string> cleanupTempFiles(const std::string& mes=std::string(""));
+  void checkOverlappingModels(std::string action); // action='blank' or 'restore'
 
   bool anyNonZeroModels();
 

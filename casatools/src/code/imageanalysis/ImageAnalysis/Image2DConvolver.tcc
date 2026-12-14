@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Image2DConvolver.cc:  convolution of an image by given Array
 //# Copyright (C) 1995,1996,1997,1998,1999,2000,2001,2002
@@ -62,12 +63,12 @@
 
 namespace casa {
 
-template <class T> const casacore::String Image2DConvolver<T>::CLASS_NAME
+template <class T> const std::string Image2DConvolver<T>::CLASS_NAME
     = "Image2DConvolver";
 
 template <class T> Image2DConvolver<T>::Image2DConvolver(
     const SPCIIT image, const casacore::Record *const &region,
-    const casacore::String& mask, const casacore::String& outname,
+    const std::string& mask, const std::string& outname,
     const bool overwrite
 ) : ImageTask<T>(image, "", region, "", "", "", mask, outname, overwrite),
     _type(casacore::VectorKernel::GAUSSIAN),  _scale(0), _major(), _minor(),
@@ -129,7 +130,7 @@ template <class T> void Image2DConvolver<T>::setAxes(
 }
 
 template <class T> void Image2DConvolver<T>::setKernel(
-    const casacore::String& type, const casacore::Quantity& major,
+    const std::string& type, const casacore::Quantity& major,
     const casacore::Quantity& minor, const casacore::Quantity& pa
 ) {
     ThrowIf (major < minor, "Major axis is less than minor axis");
@@ -160,7 +161,7 @@ template <class T> SPIIT Image2DConvolver<T>::convolve() {
     ThrowIf(
         _axes(0) < 0 || _axes(0) >= nDim
         || _axes(1) < 0 || _axes(1) >= nDim,
-        "The pixel axes " + casacore::String(casacore::ValueToString(_axes)) + " are illegal"
+        "The pixel axes " + std::string(casacore::ValueToString(_axes)) + " are illegal"
     );
     ThrowIf(
         nDim < 2, "The image axes must have at least 2 pixel axes"
@@ -230,7 +231,7 @@ template <class T> void Image2DConvolver<T>::_convolve(
     GaussianBeam beamOut;
     const auto& imageInfo = imageIn.imageInfo();
     const auto& brightnessUnit = imageIn.units();
-    String brightnessUnitOut;
+    std::string brightnessUnitOut;
     auto iiOut = imageOut->imageInfo();
     auto logFactors = false;
     double factor1 = -1;
@@ -273,7 +274,7 @@ template <class T> void Image2DConvolver<T>::_convolve(
 }
 
 template <class T> void Image2DConvolver<T>::_logBeamInfo(
-    const ImageInfo& imageInfo, const String& desc
+    const ImageInfo& imageInfo, const std::string& desc
 ) const {
     std::ostringstream oss;
     const auto& beamSet = imageInfo.getBeamSet();
@@ -296,7 +297,7 @@ template <class T> void Image2DConvolver<T>::_logBeamInfo(
 }
 
 template <class T> void Image2DConvolver<T>::_log(
-    const String& msg, LogIO::Command priority
+    const std::string& msg, LogIO::Command priority
 ) const {
     if (! _suppressWarnings) {
         *this->_getLog() << priority << msg << LogIO::POST;
@@ -305,7 +306,7 @@ template <class T> void Image2DConvolver<T>::_log(
 
 template <class T> void Image2DConvolver<T>::_doSingleBeam(
     ImageInfo& iiOut, double& kernelVolume, vector<Quantity>& kernelParms,
-    Array<double>& kernel, String& brightnessUnitOut, GaussianBeam& beamOut,
+    Array<double>& kernel, std::string& brightnessUnitOut, GaussianBeam& beamOut,
     SPIIT imageOut, const ImageInterface<T>& imageIn,
     const vector<Quantity>& originalParms, VectorKernel::KernelTypes kernelType,
     bool logFactors, double factor1, double pixelArea
@@ -412,7 +413,7 @@ template <class T> void Image2DConvolver<T>::_doSingleBeam(
 
 template <class T> void Image2DConvolver<T>::_doMultipleBeams(
     ImageInfo& iiOut, double& kernelVolume, SPIIT imageOut,
-    String& brightnessUnitOut, GaussianBeam& beamOut, double factor1,
+    std::string& brightnessUnitOut, GaussianBeam& beamOut, double factor1,
     const ImageInterface<T>& imageIn, const vector<Quantity>& originalParms,
     vector<Quantity>& kernelParms, Array<double>& kernel,
     VectorKernel::KernelTypes kernelType, bool logFactors, double pixelArea
@@ -636,7 +637,7 @@ template <class T> double Image2DConvolver<T>::_makeKernel(
    }
 //
    const casacore::Vector<double> refVal = cSys.referenceValue();
-   const casacore::Vector<casacore::String> units = cSys.worldAxisUnits();
+   const casacore::Vector<std::string> units = cSys.worldAxisUnits();
    uint wAxis = cSys.pixelAxisToWorldAxis(_axes(0));
    wParameters(0) = casacore::Quantity(refVal(wAxis), units(wAxis));
    wAxis = cSys.pixelAxisToWorldAxis(_axes(1));
@@ -662,7 +663,7 @@ template <class T> double Image2DConvolver<T>::_makeKernel(
 }
 
 template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
-    String& brightnessUnitOut,
+    std::string& brightnessUnitOut,
     GaussianBeam& beamOut, const casacore::Array<double>& kernelArray,
     double kernelVolume, const casacore::VectorKernel::KernelTypes,
     const casacore::Vector<casacore::Quantity>& parameters,
@@ -725,7 +726,7 @@ template <class T> double Image2DConvolver<T>::_dealWithRestoringBeam(
         _log(oss.str(), LogIO::NORMAL);
     }
     beamOut = casacore::GaussianBeam();
-    auto bUnitIn = upcase(brightnessUnitIn.getName());
+    auto bUnitIn = casacore::upcase(brightnessUnitIn.getName());
     const auto& refPix = cSys.referencePixel();
     double scaleFactor = 1;
     brightnessUnitOut = brightnessUnitIn.getName();

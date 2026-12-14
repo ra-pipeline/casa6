@@ -1,11 +1,11 @@
 #if ! defined (MeasurementSet2_H_121204_1015)
 #define MeasurementSet2_H_121204_1015
 
+#include <string>
 #include <casacore/ms/MeasurementSets.h>
 
 namespace casacore{
 
-class String;
 class MSSelection;
 }
 
@@ -24,7 +24,7 @@ public:
     const casacore::MSSelection * getMSSelection () const;
     bool wasCreatedWithSelection () const;
 
-    static MeasurementSet2 create (const casacore::String & filename, const casacore::MSSelection * msSelection);
+    static MeasurementSet2 create (const std::string & filename, const casacore::MSSelection * msSelection);
 
 protected:
 

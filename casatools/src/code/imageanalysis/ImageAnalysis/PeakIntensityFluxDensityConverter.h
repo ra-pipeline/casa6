@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_PEAKINTENSITYFLUXDENSITYCONVERTER_H
 #define IMAGEANALYSIS_PEAKINTENSITYFLUXDENSITYCONVERTER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <components/ComponentModels/ComponentType.h>
@@ -77,7 +79,7 @@ public:
 
 	// set the component shape
 
-	void setShape(const casacore::String& shape) { _shape = ComponentType::shape(shape); }
+	void setShape(const std::string& shape) { _shape = ComponentType::shape(shape); }
 
 	void setShape (ComponentType::Shape shape) { _shape = shape; }
 
@@ -93,8 +95,8 @@ public:
 		bool& hadToMakeFakeBeam, const casacore::Quantity& fluxDensity
 	) const;
 
-	casacore::String getClass() const {
-		static const casacore::String s = "PeakIntensityFluxDensityConverter";
+	std::string getClass() const {
+		static const std::string s = "PeakIntensityFluxDensityConverter";
 		return s;
 	}
 

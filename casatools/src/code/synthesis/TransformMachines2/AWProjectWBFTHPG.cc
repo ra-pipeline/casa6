@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# AWProjectWBFTHPG.cc: Implementation of AWProjectWBFTHPG class
@@ -448,7 +449,7 @@ void AWProjectWBFTHPG::initializeToVisNew(const VisBuffer2 &vb,
     double painc=2*M_PI;
 
   if(awConvs_p.use_count()==0){
-     String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
+     std::string observatory=(vb.subtableColumns().observation()).telescopeName()(0);
     awConvs_p=std::make_shared<AWConvFuncHolder>((*image).coordinates(), nx, ny, 
                    false, painc, observatory, convSampling);
     vi::VisibilityIterator2 *vi= const_cast<VisibilityIterator2 *>(vb.getVi());

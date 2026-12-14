@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CTInterface.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 
@@ -60,7 +61,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Make an in-memory DataDescription table.
     //
-    SetupNewTable setup(String(""), MSDataDescription::requiredTableDesc(), 
+    SetupNewTable setup(std::string(""), MSDataDescription::requiredTableDesc(),
       Table::Scratch);
     const Table tmpTab(setup, Table::Memory, spectralWindow().nrow());
     fakeDDSubTable = MSDataDescription(tmpTab);
@@ -92,7 +93,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // For CalTables, MS::DATA_DESC_ID maps to
   // CTEnums::SPECTRAL_WINDOW_ID.  So do only that translation.
   //
-  String CTInterface::columnName(MSMainEnums::PredefinedColumns nameEnum) 
+  std::string CTInterface::columnName(MSMainEnums::PredefinedColumns nameEnum)
   {
     if (nameEnum == MS::DATA_DESC_ID)
       return CTEnums::fieldName(CTEnums::SPECTRAL_WINDOW_ID);

@@ -1,3 +1,4 @@
+#include <string>
 #include <cstdint>
 #include <memory>
 //# GridFT.cc: Implementation of GridFT class
@@ -80,7 +81,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 using namespace casacore;
   //  using namespace casa::async;
-rGridFT::rGridFT(long icachesize, int itilesize, String iconvType, float padding,
+rGridFT::rGridFT(long icachesize, int itilesize, std::string iconvType, float padding,
 	       bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize), tilesize(itilesize),
   gridder(0), isTiled(false), convType(iconvType),
@@ -92,7 +93,7 @@ rGridFT::rGridFT(long icachesize, int itilesize, String iconvType, float padding
   //  peek=NULL;
 }
 
-rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
+rGridFT::rGridFT(long icachesize, int itilesize, std::string iconvType,
 	       MPosition mLocation, float padding, bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(false), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
@@ -105,7 +106,7 @@ rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
   //  peek=NULL;
 }
 
-rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
+rGridFT::rGridFT(long icachesize, int itilesize, std::string iconvType,
 	       MDirection mTangent, float padding, bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
   tilesize(itilesize), gridder(0), isTiled(false), convType(iconvType), maxAbsData(0.0), centerLoc(IPosition(4,0)),
@@ -118,7 +119,7 @@ rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
   //  peek=NULL;
 }
 
-rGridFT::rGridFT(long icachesize, int itilesize, String iconvType,
+rGridFT::rGridFT(long icachesize, int itilesize, std::string iconvType,
 	       MPosition mLocation, MDirection mTangent, float padding,
 	       bool usezero, bool useDoublePrec)
 : FTMachine(), padding_p(padding), imageCache(0), cachesize(icachesize),
@@ -137,7 +138,7 @@ rGridFT::rGridFT(const RecordInterface& stateRec)
 : FTMachine()
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -1216,8 +1217,8 @@ void rGridFT::getWeightImage(ImageInterface<float>& weightImage, Matrix<float>& 
   }
 }
 
-bool rGridFT::toRecord(String& error,
-		       RecordInterface& outRec, bool withImage, const String diskimage)
+bool rGridFT::toRecord(std::string& error,
+		       RecordInterface& outRec, bool withImage, const std::string diskimage)
 {
 
   
@@ -1252,7 +1253,7 @@ bool rGridFT::toRecord(String& error,
   return retval;
 }
 
-bool rGridFT::fromRecord(String& error,
+bool rGridFT::fromRecord(std::string& error,
 			const RecordInterface& inRec)
 {
   bool retval = true;
@@ -1358,7 +1359,7 @@ void rGridFT::makeImage(FTMachine::Type type,
   getImage(weight, true);
 }
 
-String rGridFT::name() const{
+std::string rGridFT::name() const{
 
   return machineName_p;
 

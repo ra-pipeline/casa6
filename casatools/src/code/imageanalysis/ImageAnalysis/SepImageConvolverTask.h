@@ -26,6 +26,8 @@
 #ifndef IMAGES_SEPIMAGECONVOLVERTASK_H
 #define IMAGES_SEPIMAGECONVOLVERTASK_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/aips.h>
@@ -70,13 +72,13 @@ namespace casa {
 template <class T> class SepImageConvolverTask : public ImageTask<T> {
 public:
 
-	const static casacore::String CLASS_NAME;
+	const static std::string CLASS_NAME;
 
 	SepImageConvolverTask() = delete;
 
 	SepImageConvolverTask(
 		const SPCIIT image, const casacore::Record *const &regionPtr,
-	    const casacore::String& mask, const casacore::String& outname, const bool overwrite
+	    const std::string& mask, const std::string& outname, const bool overwrite
 	);
 	
     SepImageConvolverTask(const SepImageConvolverTask<T> &other) = delete;
@@ -87,7 +89,7 @@ public:
 
 	SPIIT convolve();
 
-	void setKernels(const casacore::Vector<casacore::String>& kernels) { _kernels.assign(kernels); }
+	void setKernels(const casacore::Vector<std::string>& kernels) { _kernels.assign(kernels); }
 
 	void setKernelWidths(const casacore::Vector<casacore::Quantity>& kernelwidths) { _kernelWidths.assign(kernelwidths); }
 
@@ -95,7 +97,7 @@ public:
 
 	void setSmoothAxes(const casacore::Vector<int>& axes) { _axes.assign(axes); }
 
-	casacore::String getClass() const { return CLASS_NAME; }
+	std::string getClass() const { return CLASS_NAME; }
 
 protected:
 
@@ -110,7 +112,7 @@ protected:
     inline bool _supportsMultipleRegions() const {return true;}
 
 private:
-    casacore::Vector<casacore::String> _kernels;
+    casacore::Vector<std::string> _kernels;
     casacore::Vector<casacore::Quantity> _kernelWidths;
     double _scale = 0;
     casacore::Vector<int> _axes;

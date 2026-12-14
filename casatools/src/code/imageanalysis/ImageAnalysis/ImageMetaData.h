@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMETADATA_H
 #define IMAGEANALYSIS_IMAGEMETADATA_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageMetaDataBase.h>
 
 #include <casacore/images/Images/ImageInterface.h>
@@ -90,7 +92,7 @@ public:
 
     // For ia.summary() moved from ImageAnalysis
     casacore::Record summary(
-        const casacore::String& doppler, const bool list,
+        const std::string& doppler, const bool list,
         const bool pixelorder, const bool verbose
     );
 
@@ -100,31 +102,31 @@ protected:
 
     const casacore::CoordinateSystem& _getCoords() const { return _csys; }
 
-    casacore::Vector<casacore::String> _getAxisNames() const;
+    casacore::Vector<std::string> _getAxisNames() const;
 
-    casacore::Vector<casacore::String> _getAxisUnits() const;
+    casacore::Vector<std::string> _getAxisUnits() const;
 
     casacore::GaussianBeam _getBeam() const;
 
-    casacore::String _getBrightnessUnit() const;
+    std::string _getBrightnessUnit() const;
 
-    casacore::String _getImType() const;
+    std::string _getImType() const;
 
     std::vector<casacore::Quantity> _getIncrements() const;
 
-    casacore::Vector<casacore::String> _getMasks() const;
+    casacore::Vector<std::string> _getMasks() const;
 
-    casacore::String _getObject() const;
+    std::string _getObject() const;
 
-    casacore::String _getEquinox() const;
+    std::string _getEquinox() const;
 
     casacore::MEpoch _getObsDate() const;
 
-    casacore::String _getObserver() const;
+    std::string _getObserver() const;
 
-    casacore::String _getProjection() const;
+    std::string _getProjection() const;
 
-    casacore::String _getRefFreqType() const;
+    std::string _getRefFreqType() const;
 
     casacore::Vector<double> _getRefPixel() const;
 
@@ -134,9 +136,9 @@ protected:
 
     casacore::Record _getStatistics() const;
 
-    casacore::String _getTelescope() const;
+    std::string _getTelescope() const;
 
-    casacore::Vector<casacore::String> _getStokes() const;
+    casacore::Vector<std::string> _getStokes() const;
 
 private:
     SPCIIT _image;
@@ -148,13 +150,13 @@ private:
     // then cached. If this contract is broken, and they are set elsewhere
     // defects will likely occur.
     mutable casacore::Record _header;
-    mutable casacore::String _bunit, _imtype, _object, _equinox,
+    mutable std::string _bunit, _imtype, _object, _equinox,
         _projection, _observer, _telescope, _reffreqtype;
     mutable casacore::MEpoch _obsdate;
     mutable casacore::Quantity _restFreq;
     mutable casacore::GaussianBeam _beam;
-    mutable casacore::Vector<casacore::String> _masks, _stokes;
-    mutable casacore::Vector<casacore::String> _axisNames, _axisUnits;
+    mutable casacore::Vector<std::string> _masks, _stokes;
+    mutable casacore::Vector<std::string> _axisNames, _axisUnits;
     mutable casacore::Vector<double> _refPixel;
     mutable std::vector<casacore::Quantity> _refVal, _increment;
     mutable casacore::Record _stats;

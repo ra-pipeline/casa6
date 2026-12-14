@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <msvis/MSVis/LayeredVi2Factory.h>
 
 
@@ -90,7 +91,7 @@ LayeredVi2Factory::LayeredVi2Factory(MeasurementSet* ms,
 // -----------------------------------------------------------------------
 LayeredVi2Factory::LayeredVi2Factory(MeasurementSet* ms,
 				     IteratingParameters* iterpar,
-				     const String& callib,
+				     const std::string& callib,
 				     AveragingParameters* avepar) :
   ms_p(ms),
   iterpar_p(iterpar),

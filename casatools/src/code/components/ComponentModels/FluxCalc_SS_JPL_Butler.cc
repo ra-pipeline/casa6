@@ -26,6 +26,7 @@
 //----------------------------------------------------------------------------
 
 //#include <components/ComponentModels/FluxStandard.h>
+#include <string>
 #include <components/ComponentModels/FluxCalc_SS_JPL_Butler.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Containers/Record.h>
@@ -54,7 +55,7 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 // Recommended constructor.
-FluxCalc_SS_JPL_Butler::FluxCalc_SS_JPL_Butler(const String& objname,
+FluxCalc_SS_JPL_Butler::FluxCalc_SS_JPL_Butler(const std::string& objname,
                                                const MEpoch& time) :
   name_p(objname),
   hasName_p(true),
@@ -98,7 +99,7 @@ bool FluxCalc_SS_JPL_Butler::setObjNum()
     return false;
   }
   
-  String lname = name_p;
+  std::string lname = name_p;
   casacore::ToLowerCaseInPlace(lname);
   bool matched = true;
   
@@ -154,7 +155,7 @@ bool FluxCalc_SS_JPL_Butler::setObjNum()
   return matched;
 }
 
-bool FluxCalc_SS_JPL_Butler::getName(String& output) const
+bool FluxCalc_SS_JPL_Butler::getName(std::string& output) const
 {
   if(!hasName_p)
     return false;
@@ -231,30 +232,30 @@ bool FluxCalc_SS_JPL_Butler::readEphem()
   // Note: these are not the same as the DE200 and DE405 JPL tables used
   // by measures to get the direction to a planet.
   // There may be more than one because of overlapping date ranges.
-  const String tabpat(Regex::makeCaseInsensitive(name_p +
+  const std::string tabpat(Regex::makeCaseInsensitive(name_p +
                                                  "_[-0-9.]+-[-0-9.]+[ydhms].+\\.tab"));
 
   // Look for tabpat, in order, in '.', user.ephemerides.directory, and
   // Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons").
   unsigned int nephdirs = 1;
-  String userpath;
+  std::string userpath;
   bool foundUserDir = Aipsrc::find(userpath, "user.ephemerides.directory");
   if(foundUserDir)
     ++nephdirs;
-  String resolvepath;
+  std::string resolvepath;
   bool foundResolveDir = false;
   resolvepath = casatools::get_state( ).resolve("ephemerides/JPL-Horizons");
   if (resolvepath != "ephemerides/JPL-Horizons") {
       foundResolveDir = true;
       ++nephdirs;
   }
-  String horpath;
+  std::string horpath;
   bool foundStd = Aipsrc::findDir(horpath, "data/ephemerides/JPL-Horizons");
   if(foundStd)
     ++nephdirs;
 
   int nephindex = 0;
-  Vector<String> ephdirs(nephdirs);
+  Vector<std::string> ephdirs(nephdirs);
   ephdirs[nephindex++] = ".";
   if(foundUserDir)
     ephdirs[nephindex++] = userpath;
@@ -266,7 +267,7 @@ bool FluxCalc_SS_JPL_Butler::readEphem()
   bool foundObj = false;
   bool found = false;        // = foundObj && right time. 	 
   Path path; 	 
-  String edir("."); 	 
+  std::string edir(".");
   for(unsigned int pathnum = 0; pathnum < nephdirs && !found; ++pathnum){ 	 
     edir = ephdirs[pathnum]; 	 
 	  	 
@@ -283,7 +284,7 @@ bool FluxCalc_SS_JPL_Butler::readEphem()
     while(!dirIter.pastEnd()){
       path = dirIter.name();
       foundObj = true;
-      String basename(path.baseName());
+      std::string basename(path.baseName());
 
       // Look for, respectively, the positions of '--', 'd', and '.' in
       // '-12345--67890dUTC.tab'.  Note that, just to be tricky, the times in
@@ -300,7 +301,7 @@ bool FluxCalc_SS_JPL_Butler::readEphem()
       double lastTime = casacore::StringToDouble(basename.substr(firstTimeStart + firstTimeLen + 1,
 							 lastTimeLen));
       Unit unit(basename[unitPos]);
-      String ref(basename.substr(unitPos + 1,
+      std::string ref(basename.substr(unitPos + 1,
 				 basename.find('.', unitPos + 1) - unitPos - 1));
     
       os << LogIO::DEBUG1
@@ -349,7 +350,7 @@ bool FluxCalc_SS_JPL_Butler::readEphem()
 
   // path.absoluteName() is liable to give something like cwd +
   // path.baseName(), because path was never given horpath.
-  const String abspath(edir + "/" + path.baseName());
+  const std::string abspath(edir + "/" + path.baseName());
 
   if(!Table::isReadable(abspath)){
     os << LogIO::SEVERE
@@ -424,7 +425,7 @@ bool FluxCalc_SS_JPL_Butler::readEphem()
 }
 
 bool FluxCalc_SS_JPL_Butler::get_interpolated_value(double& val,
-                                                    const String& colname,
+                                                    const std::string& colname,
                                                     const Table& tab,
                                                     const unsigned int rowbef,
                                                     const unsigned int rowclosest,
@@ -1116,7 +1117,7 @@ bool FluxCalc_SS_JPL_Butler::compute_constant_temperature(Vector<Flux<double> >&
   return success;
 }
 
-bool FluxCalc_SS_JPL_Butler::setObj(const String& objname)
+bool FluxCalc_SS_JPL_Butler::setObj(const std::string& objname)
 {
   name_p = objname;
   return setObjNum();

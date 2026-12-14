@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEROTATOR_TCC
 #define IMAGEANALYSIS_IMAGEROTATOR_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageRotator.h>
 
 #include <imageanalysis/ImageAnalysis/ImageRegridder.h>
@@ -36,11 +38,11 @@ using namespace casacore;
 
 namespace casa {
 
-template <class T> const String ImageRotator<T>::CLASS_NAME = "ImageRotator";
+template <class T> const std::string ImageRotator<T>::CLASS_NAME = "ImageRotator";
 
 template <class T> ImageRotator<T>::ImageRotator(
 	const SPCIIT image, const Record *const &regionPtr,
-    const String& mask,const String& outname, bool overwrite
+    const std::string& mask,const std::string& outname, bool overwrite
 ) : ImageTask<T>(image, "", regionPtr, "", "", "", mask, outname, overwrite) {
 	this->_construct(true);
 }

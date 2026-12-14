@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SIMAPPER_H
 #define SYNTHESIS_SIMAPPER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -70,7 +72,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	     std::shared_ptr<refim::FTMachine>& iftm);
 
   SIMapper(const ComponentList& cl, 
-	   casacore::String& whichMachine);
+	   std::string& whichMachine);
   virtual ~SIMapper();
 
   ///// Major Cycle Functions
@@ -93,9 +95,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   //////////////the return value is false if no valid record is being returned
   bool getCLRecord(casacore::Record& rec);
-  bool getFTMRecord(casacore::Record& rec, const casacore::String diskimage="");
+  bool getFTMRecord(casacore::Record& rec, const std::string diskimage="");
 
-  virtual casacore::String getImageName(){return itsImages->getName();};
+  virtual std::string getImageName(){return itsImages->getName();};
   virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
   virtual bool releaseImageLocks(){return itsImages->releaseLocks();};
 

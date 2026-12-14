@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SpectralCollapser.cc: Implementation of class SpectralCollapser
 //# Copyright (C) 1998,1999,2000,2001,2003
@@ -53,7 +54,7 @@ SpectralCollapser::SpectralCollapser(const SPCIIF image):
 	_setUp();
 }
 
-SpectralCollapser::SpectralCollapser(const SPCIIF image, const String storePath):
+SpectralCollapser::SpectralCollapser(const SPCIIF image, const std::string storePath):
 		_image(image), _log(new LogIO()), _storePath(storePath){
 	_setUp();
 }
@@ -61,25 +62,25 @@ SpectralCollapser::SpectralCollapser(const SPCIIF image, const String storePath)
 SpectralCollapser::~SpectralCollapser(){delete _log;}
 
 bool SpectralCollapser::collapse(const Vector<float> &specVals, const float startVal, const float endVal,
-		const String &unit, const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError, String &outname, String &msg){
+		const std::string &unit, const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError, std::string &outname, std::string &msg){
 
 	//Bool ok;
-	String unit_(unit);
-	String outnameData;
-	String outnameError;
+	std::string unit_(unit);
+	std::string outnameData;
+	std::string outnameError;
 
 	*_log << LogOrigin("SpectralCollapser", "collapse");
 
 	if (specVals.size() < 1){
-		msg = String("No spectral values provided!");
+		msg = std::string("No spectral values provided!");
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
 	}
 
 	// in the unit, replace a "/" with "_p_"
-	if (unit_.find(String("/"))!=String::npos)	{
-		String::size_type slashPos=unit_.find(String("/"));
-		unit_.replace(slashPos, 1, String("_p_"));
+	if (unit_.find(std::string("/"))!=std::string::npos)	{
+		std::string::size_type slashPos=unit_.find(std::string("/"));
+		unit_.replace(slashPos, 1, std::string("_p_"));
 	}
 
 	bool ascending=true;
@@ -126,19 +127,19 @@ bool SpectralCollapser::collapse(const Vector<float> &specVals, const float star
 			endIndex--;
 	}
 
-	String chanInp;
-	chanInp = casacore::String(casacore::ValueToString(startIndex)) + "~" + casacore::String(casacore::ValueToString(endIndex));
+	std::string chanInp;
+	chanInp = std::string(casacore::ValueToString(startIndex)) + "~" + std::string(casacore::ValueToString(endIndex));
 
-	String wcsInp;
-	wcsInp = casacore::String(casacore::ValueToString(startVal)) + "~" + casacore::String(casacore::ValueToString(endVal)) + unit_;
+	std::string wcsInp;
+	wcsInp = std::string(casacore::ValueToString(startVal)) + "~" + std::string(casacore::ValueToString(endVal)) + unit_;
 
 	if (startIndex > endIndex){
-		msg = String("Spectral window ") + wcsInp + String(" too narrow!");
+		msg = std::string("Spectral window ") + wcsInp + std::string(" too narrow!");
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
 	}
 
-	String dataAggStr, errorAggStr;
+	std::string dataAggStr, errorAggStr;
 	_collTypeToImCollString(collType,   dataAggStr);
 	_collErrorToImCollString(collError, errorAggStr);
 
@@ -152,7 +153,7 @@ bool SpectralCollapser::collapse(const Vector<float> &specVals, const float star
 		std::shared_ptr<SubImage<float> > subData;
 		std::shared_ptr<SubImage<float> > subError;
 		if (!_getQualitySubImgs(_image, subData, subError)){
-			msg = String("Can not split image: ") + _image->name(true) + String(" to data and error array!");
+			msg = std::string("Can not split image: ") + _image->name(true) + std::string(" to data and error array!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			return false;
 		}
@@ -243,12 +244,12 @@ bool SpectralCollapser::collapse(const Vector<float> &specVals, const float star
 	}
 
 	_addMiscInfo(outname, wcsInp, chanInp, collType, collError);
-	msg = String("Collapsed image: ") + outname;
+	msg = std::string("Collapsed image: ") + outname;
 
 	return true;
 }
 
-String SpectralCollapser::summaryHeader() const {
+std::string SpectralCollapser::summaryHeader() const {
 	std::ostringstream os;
 	os << "Input parameters ---" << endl;
 	os << "       --- imagename:           " << _image->name() << endl;
@@ -261,105 +262,105 @@ String SpectralCollapser::summaryHeader() const {
 	return os.str();
 }
 
-void SpectralCollapser::stringToCollapseType(const String &text, SpectralCollapser::CollapseType &collType){
-	if (!text.compare(String("mean")))
+void SpectralCollapser::stringToCollapseType(const std::string &text, SpectralCollapser::CollapseType &collType){
+	if (!text.compare(std::string("mean")))
 		collType = SpectralCollapser::PMEAN;
-	else if (!text.compare(String("median")))
+	else if (!text.compare(std::string("median")))
 		collType = SpectralCollapser::PMEDIAN;
-	else if (!text.compare(String("sum")))
+	else if (!text.compare(std::string("sum")))
 		collType = SpectralCollapser::PSUM;
 	else
 		collType = SpectralCollapser::CUNKNOWN;
 }
 
-void SpectralCollapser::stringToCollapseError(const String &text, SpectralCollapser::CollapseError &collError){
-	if (!text.compare(String("no error")))
+void SpectralCollapser::stringToCollapseError(const std::string &text, SpectralCollapser::CollapseError &collError){
+	if (!text.compare(std::string("no error")))
 		collError = SpectralCollapser::PNOERROR;
-	else if (!text.compare(String("rmse")))
+	else if (!text.compare(std::string("rmse")))
 		collError = SpectralCollapser::PERMSE;
-	else if (!text.compare(String("propagated")))
+	else if (!text.compare(std::string("propagated")))
 		collError = SpectralCollapser::PPROPAG;
 	else
 		collError = SpectralCollapser::EUNKNOWN;
 }
 
-void SpectralCollapser::collapseTypeToString(const SpectralCollapser::CollapseType &collType, String &strCollType){
+void SpectralCollapser::collapseTypeToString(const SpectralCollapser::CollapseType &collType, std::string &strCollType){
 	switch (collType)
 	{
 	case SpectralCollapser::PMEAN:
-		strCollType=String("mean");
+		strCollType=std::string("mean");
 		break;
 	case SpectralCollapser::PMEDIAN:
-		strCollType=String("median");
+		strCollType=std::string("median");
 		break;
 	case SpectralCollapser::PSUM:
-		strCollType=String("sum");
+		strCollType=std::string("sum");
 		break;
 	case SpectralCollapser::CUNKNOWN:
-		strCollType=String("unknown");
+		strCollType=std::string("unknown");
 		break;
 	default:
-		strCollType=String("No Idea!");
+		strCollType=std::string("No Idea!");
 	}
 }
 
-void SpectralCollapser::collapseErrorToString(const SpectralCollapser::CollapseError &collError, String &strCollError){
+void SpectralCollapser::collapseErrorToString(const SpectralCollapser::CollapseError &collError, std::string &strCollError){
 	switch (collError)
 	{
 	case SpectralCollapser::PNOERROR:
-		strCollError=String("noerror");
+		strCollError=std::string("noerror");
 		break;
 	case SpectralCollapser::PERMSE:
-		strCollError=String("rmse");
+		strCollError=std::string("rmse");
 		break;
 	case SpectralCollapser::PPROPAG:
-		strCollError=String("propagated");
+		strCollError=std::string("propagated");
 		break;
 	case SpectralCollapser::EUNKNOWN:
-		strCollError=String("unknown");
+		strCollError=std::string("unknown");
 		break;
 	default:
-		strCollError=String("No Idea!");
+		strCollError=std::string("No Idea!");
 	}
 }
 
-void SpectralCollapser::_collTypeToImCollString(const SpectralCollapser::CollapseType &collType, String &strCollType) const {
+void SpectralCollapser::_collTypeToImCollString(const SpectralCollapser::CollapseType &collType, std::string &strCollType) const {
 	switch (collType)
 	{
 	case SpectralCollapser::PMEAN:
-		strCollType=String("mean");
+		strCollType=std::string("mean");
 		break;
 	case SpectralCollapser::PMEDIAN:
-		strCollType=String("median");
+		strCollType=std::string("median");
 		break;
 	case SpectralCollapser::PSUM:
-		strCollType=String("sum");
+		strCollType=std::string("sum");
 		break;
 	case SpectralCollapser::CUNKNOWN:
-		strCollType=String("unknown");
+		strCollType=std::string("unknown");
 		break;
 	default:
-		strCollType=String("No Idea!");
+		strCollType=std::string("No Idea!");
 	}
 }
 
-void SpectralCollapser::_collErrorToImCollString(const SpectralCollapser::CollapseError &collError, String &strCollError) const {
+void SpectralCollapser::_collErrorToImCollString(const SpectralCollapser::CollapseError &collError, std::string &strCollError) const {
 	switch (collError)
 	{
 	case SpectralCollapser::PNOERROR:
-		strCollError=String("noerror");
+		strCollError=std::string("noerror");
 		break;
 	case SpectralCollapser::PERMSE:
-		strCollError=String("variance");
+		strCollError=std::string("variance");
 		break;
 	case SpectralCollapser::PPROPAG:
-		strCollError=String("sum");
+		strCollError=std::string("sum");
 		break;
 	case SpectralCollapser::EUNKNOWN:
-		strCollError=String("unknown");
+		strCollError=std::string("unknown");
 		break;
 	default:
-		strCollError=String("No Idea!");
+		strCollError=std::string("No Idea!");
 	}
 }
 
@@ -407,7 +408,7 @@ void SpectralCollapser::_setUp(){
 	_hasQualAxis = (cSys.findCoordinate(Coordinate::QUALITY) < 0) ? false : true;
 }
 
-bool SpectralCollapser::_cleanTmpData(const String &tmpData, const String &tmpError) const {
+bool SpectralCollapser::_cleanTmpData(const std::string &tmpData, const std::string &tmpError) const {
 	// remove the tmp-data
 	bool okData = _cleanTmpData(tmpData);
 
@@ -417,7 +418,7 @@ bool SpectralCollapser::_cleanTmpData(const String &tmpData, const String &tmpEr
 	return (okData&&okError);
 }
 
-bool SpectralCollapser::_cleanTmpData(const String &tmpFileName) const {
+bool SpectralCollapser::_cleanTmpData(const std::string &tmpFileName) const {
 	// get the tmp-data file
 	Path tmpFilePath(tmpFileName);
 	File tmpFile(tmpFilePath);
@@ -507,10 +508,10 @@ bool SpectralCollapser::_getQualitySubImgs(SPCIIF image, std::shared_ptr<SubImag
 	return true;
 }
 
-bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, String &outImgData, String &outImgError)const{
+bool SpectralCollapser::_getOutputName(const std::string &wcsInp, std::string &outImg, std::string &outImgData, std::string &outImgError)const{
 	Path   imgPath(_image->name());
 	Path   collImgName(_storePath);
-	String imgName(imgPath.baseName());
+	std::string imgName(imgPath.baseName());
 
 	*_log << LogOrigin("SpectralCollapser", "_getOutputName");
 
@@ -528,15 +529,15 @@ bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 	imgName += "_" + wcsInp;
 	collImgName.append(imgName);
 	File imgFile(collImgName);
-	File imgFileData(collImgName.absoluteName()+String("DATA"));
-	File imgFileError(collImgName.absoluteName()+String("ERROR"));
+	File imgFileData(collImgName.absoluteName()+std::string("DATA"));
+	File imgFileError(collImgName.absoluteName()+std::string("ERROR"));
 
 	// make sure the name is unique
 	int index=1;
 	while (imgFile.exists() || imgFileData.exists() || imgFileError.exists()){
-		imgFile = File(collImgName.absoluteName() + "(" + casacore::String(casacore::ValueToString(index))+ ")");
-		imgFileData = File(collImgName.absoluteName() + "DATA(" + casacore::String(casacore::ValueToString(index))+ ")");
-		imgFileError = File(collImgName.absoluteName() + "ERROR(" + casacore::String(casacore::ValueToString(index))+ ")");
+		imgFile = File(collImgName.absoluteName() + "(" + std::string(casacore::ValueToString(index))+ ")");
+		imgFileData = File(collImgName.absoluteName() + "DATA(" + std::string(casacore::ValueToString(index))+ ")");
+		imgFileError = File(collImgName.absoluteName() + "ERROR(" + std::string(casacore::ValueToString(index))+ ")");
 		index++;
 	}
 
@@ -548,12 +549,12 @@ bool SpectralCollapser::_getOutputName(const String &wcsInp, String &outImg, Str
 	return true;
 }
 
-bool SpectralCollapser::_collapse(const SPCIIF image, const String &aggString,
-		const String& chanInp, const String& outname) const {
+bool SpectralCollapser::_collapse(const SPCIIF image, const std::string &aggString,
+		const std::string& chanInp, const std::string& outname) const {
 	CasacRegionManager rm(image->coordinates());
-	String diagnostics;
+	std::string diagnostics;
 	unsigned int nSelectedChannels;
-	String stokes = _all;
+	std::string stokes = _all;
 	Record myreg = rm.fromBCS(
 		diagnostics, nSelectedChannels, stokes, 0, "", chanInp,
 		CasacRegionManager::USE_ALL_STOKES, "", image->shape(), "", false
@@ -574,7 +575,7 @@ bool SpectralCollapser::_collapse(const SPCIIF image, const String &aggString,
 }
 
 bool SpectralCollapser::_moments(const ImageInterface<float> *image, const Vector<int> &momentVec,
-		const int & startIndex, const int &endIndex, const String& outname){
+		const int & startIndex, const int &endIndex, const std::string& outname){
    IPosition blc(image->ndim(),0);
    IPosition trc=image->shape()-1;
    blc(_specAxis(0))=(unsigned int)startIndex;
@@ -593,7 +594,7 @@ bool SpectralCollapser::_moments(const ImageInterface<float> *image, const Vecto
 	   moment.setMomentAxis(_specAxis(0));
    }
    catch (const AipsError& exc) {
-	   String errorMsg = exc.getMesg();
+	   std::string errorMsg = exc.getMesg();
 	   *_log << LogIO::SEVERE << exc.getMesg() << LogIO::POST;
 	   return false;
    }
@@ -616,7 +617,7 @@ bool SpectralCollapser::_moments(const ImageInterface<float> *image, const Vecto
 		return true;
 }
 
-bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dataImg, const String &errorImg, const float &normError) const {
+bool SpectralCollapser::_mergeDataError( const std::string &outImg, const std::string &dataImg, const std::string &errorImg, const float &normError) const {
 
 	// open the data and the error image
 	ImageInterface<float>  *data  = new PagedImage<float>(dataImg, TableLock::AutoNoReadLocking);
@@ -721,12 +722,12 @@ bool SpectralCollapser::_mergeDataError( const String &outImg, const String &dat
 }
 
 
-void SpectralCollapser::_addMiscInfo(const String &outName, const String &wcsInput, const String &chanInput,
+void SpectralCollapser::_addMiscInfo(const std::string &outName, const std::string &wcsInput, const std::string &chanInput,
 		const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError) const {
 	ImageInterface<float>  *outImg  = new PagedImage<float>(outName, TableLock::AutoNoReadLocking);
 
 	// get the collapse type and error type as strings
-	String strCollType, strCollError;
+	std::string strCollType, strCollError;
 	SpectralCollapser::collapseTypeToString(collType, strCollType);
 	SpectralCollapser::collapseErrorToString(collError, strCollError);
 

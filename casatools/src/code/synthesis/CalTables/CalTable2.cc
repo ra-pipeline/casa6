@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalTable2.h>
 #include <algorithm>
 #include <casacore/tables/Tables/SetupNewTab.h>
@@ -74,7 +75,7 @@ CalTable2::~CalTable2()
 
 //----------------------------------------------------------------------------
 
-CalTable2::CalTable2 (const String& tableName, CalTableDesc2& ctableDesc,
+CalTable2::CalTable2 (const std::string& tableName, CalTableDesc2& ctableDesc,
 		    Table::TableOption access) : 
   itsMainTable(0), itsDescTable(0), itsHistoryTable(0)
 {
@@ -101,7 +102,7 @@ CalTable2::CalTable2 (const String& tableName, CalTableDesc2& ctableDesc,
 
 //----------------------------------------------------------------------------
 
-CalTable2::CalTable2 (const String& tableName, Table::TableOption access) :
+CalTable2::CalTable2 (const std::string& tableName, Table::TableOption access) :
   itsMainTable(0), itsDescTable(0), itsHistoryTable(0)
 {
 // Construct from a cal table name and access option. Used for
@@ -182,7 +183,7 @@ CalTable2& CalTable2::operator= (const CalTable2& other)
 
 //----------------------------------------------------------------------------
 
-CalTable2 CalTable2::sort (const Block <String>& columnNames, Sort::Order order,
+CalTable2 CalTable2::sort (const Block <std::string>& columnNames, Sort::Order order,
 			 Sort::Option option)
 {
 // Sort the calibration table on multiple columns
@@ -202,7 +203,7 @@ CalTable2 CalTable2::sort (const Block <String>& columnNames, Sort::Order order,
 
 //----------------------------------------------------------------------------
 
-void CalTable2::sort2 (const Block <String>& columnNames, Sort::Order order,
+void CalTable2::sort2 (const Block <std::string>& columnNames, Sort::Order order,
 			 Sort::Option option)
 {
 // Sort the calibration table on multiple columns
@@ -225,7 +226,7 @@ void CalTable2::sort2 (const Block <String>& columnNames, Sort::Order order,
 
 //----------------------------------------------------------------------------
 
-CalTable2 CalTable2::select (const String& calSelect)
+CalTable2 CalTable2::select (const std::string& calSelect)
 {
 // Apply selection to the calibration table
 // Input:
@@ -241,7 +242,7 @@ CalTable2 CalTable2::select (const String& calSelect)
   if (calSelect.empty() || nspace==len) {
     return *this;
   } else {
-    String parseString = "select from $1 where " + calSelect;
+    std::string parseString = "select from $1 where " + calSelect;
     Table result = tableCommand(parseString, *itsMainTable).table();
     return CalTable2 (result);
   };
@@ -249,7 +250,7 @@ CalTable2 CalTable2::select (const String& calSelect)
 
 //----------------------------------------------------------------------------
 
-void CalTable2::select2 (const String& calSelect)
+void CalTable2::select2 (const std::string& calSelect)
 {
 // Apply selection to the calibration table
 // Input:
@@ -263,7 +264,7 @@ void CalTable2::select2 (const String& calSelect)
   int len = calSelect.length();
   int nspace = std::count(calSelect.begin(), calSelect.end(), ' ');
   if (!calSelect.empty() && nspace!=len) {
-    String parseString = "select from $1 where " + calSelect;
+    std::string parseString = "select from $1 where " + calSelect;
     Table *selected = new Table(tableCommand(parseString, *itsMainTable).table());
     delete itsMainTable;
     itsMainTable=selected;
@@ -487,7 +488,7 @@ int CalTable2::numberTimeSlots (const double& fracError)
 
 //----------------------------------------------------------------------------
 
-void CalTable2::createCalTable (const String& tableName, 
+void CalTable2::createCalTable (const std::string& tableName,
 			       CalTableDesc2& ctableDesc,
 			       Table::TableOption access)
 {
@@ -517,14 +518,14 @@ void CalTable2::createCalTable (const String& tableName,
   itsMainTable->rwKeywordSet().defineTable (MSC::fieldName (MSC::CAL_HISTORY),
 					    *itsHistoryTable);
   // Set table type and sub-type
-  String reqdType = TableInfo::type (TableInfo::ME_CALIBRATION);
+  std::string reqdType = TableInfo::type (TableInfo::ME_CALIBRATION);
   itsMainTable->tableInfo().setType (reqdType);
   itsMainTable->tableInfo().setSubType (itsMainTable->tableDesc().getType());
 };
 
 //----------------------------------------------------------------------------
 
-void CalTable2::openCalTable (const String& tableName, 
+void CalTable2::openCalTable (const std::string& tableName,
 			     Table::TableOption access)
 {
 // Open an existing cal table

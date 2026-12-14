@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# PlotTool.cc: Tool class definitions (higher-level event handlers).
 //# Copyright (C) 2008
@@ -757,7 +758,7 @@ void PlotTrackerTool::addNotifier(PlotTrackerToolNotifier* notifier) {
 void PlotTrackerTool::setDrawText(bool draw) { m_drawText = draw; }
 bool PlotTrackerTool::drawsText() const { return m_drawText; }
 
-void PlotTrackerTool::setFormat(const String& format) { m_format = format; }
+void PlotTrackerTool::setFormat(const std::string& format) { m_format = format; }
 
 PlotAnnotationPtr PlotTrackerTool::getAnnotation() { return m_annotation; }
 
@@ -832,12 +833,12 @@ void PlotTrackerTool::notifyWatchers() {
 
 // Static Members //
 
-String PlotTrackerTool::formattedString(const String& format, double x,
+std::string PlotTrackerTool::formattedString(const std::string& format, double x,
         double y, PlotCanvas* canvas, PlotAxis xAxis, PlotAxis yAxis) {
     std::stringstream ss;
     
     unsigned int i = 0, j = 0;
-    String token;
+    std::string token;
     while(i < format.length()) {
         // get the next token
         j = format.find(FORMAT_DIVIDER, i);
@@ -869,14 +870,14 @@ String PlotTrackerTool::formattedString(const String& format, double x,
 
         if(token == FORMAT_X) {
             PlotAxisScale scale = canvas->axisScale(xAxis);
-            String format(canvas->dateFormat()); casacore::ReplaceAllInPlace(format, "\n", " ");
+            std::string format(canvas->dateFormat()); casacore::ReplaceAllInPlace(format, "\n", " ");
             if(scale == DATE_MJ_SEC || scale == DATE_MJ_DAY)
                 ss << Plotter::formattedDateString(format, x, scale);
             else ss << x;
             
         } else if(token == FORMAT_Y) {
             PlotAxisScale scale = canvas->axisScale(yAxis);
-            String format(canvas->dateFormat()); casacore::ReplaceAllInPlace(format, "\n", " ");
+            std::string format(canvas->dateFormat()); casacore::ReplaceAllInPlace(format, "\n", " ");
             if(scale == DATE_MJ_SEC || scale == DATE_MJ_DAY)
                 ss << Plotter::formattedDateString(format, y, scale);
             else ss << y;
@@ -903,12 +904,12 @@ String PlotTrackerTool::formattedString(const String& format, double x,
     return ss.str();
 }
 
-const String PlotTrackerTool::FORMAT_DIVIDER = "%%";
-const String PlotTrackerTool::FORMAT_X = "x";
-const String PlotTrackerTool::FORMAT_Y = "y";
-const String PlotTrackerTool::FORMAT_PRECISION = "p";
+const std::string PlotTrackerTool::FORMAT_DIVIDER = "%%";
+const std::string PlotTrackerTool::FORMAT_X = "x";
+const std::string PlotTrackerTool::FORMAT_Y = "y";
+const std::string PlotTrackerTool::FORMAT_PRECISION = "p";
 
-const String PlotTrackerTool::DEFAULT_FORMAT = "("+FORMAT_DIVIDER+FORMAT_X+
+const std::string PlotTrackerTool::DEFAULT_FORMAT = "("+FORMAT_DIVIDER+FORMAT_X+
         FORMAT_DIVIDER + ", " + FORMAT_DIVIDER+FORMAT_Y+FORMAT_DIVIDER + ")";
 
 

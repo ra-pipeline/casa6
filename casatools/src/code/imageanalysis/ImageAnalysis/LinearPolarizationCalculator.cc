@@ -23,15 +23,16 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/LinearPolarizationCalculator.h>
 
 using namespace casacore;
 namespace casa {
 
-const String LinearPolarizationCalculator::CLASS_NAME = "LinearPolarizationCalculator";
+const std::string LinearPolarizationCalculator::CLASS_NAME = "LinearPolarizationCalculator";
 
 LinearPolarizationCalculator::LinearPolarizationCalculator(
-    const SPCIIF image, const String& outname, bool overwrite
+    const SPCIIF image, const std::string& outname, bool overwrite
 ) : ImagePolTask(image, outname, overwrite) {}
 
 LinearPolarizationCalculator::~LinearPolarizationCalculator() {}
@@ -48,7 +49,7 @@ SPIIF LinearPolarizationCalculator::compute() {
     auto node = _makePolIntNode(_debias, _clip, _sigma, true, false);
     // Make expression
     LatticeExpr<float> le(node);
-    ImageExpr<float> ie(le, String("LinearlyPolarizedIntensity"));
+    ImageExpr<float> ie(le, std::string("LinearlyPolarizedIntensity"));
     ie.setUnits(_getImage()->units());
     _setInfo(ie, Q);
     // Fiddle Stokes coordinate in ImageExpr
@@ -60,7 +61,7 @@ SPIIF LinearPolarizationCalculator::compute() {
     return out;
 }
 
-String LinearPolarizationCalculator::getClass() const {
+std::string LinearPolarizationCalculator::getClass() const {
     return CLASS_NAME;
 }
 

@@ -15,6 +15,7 @@
 //#
 
 
+#include <string>
 #include <imageanalysis/Annotations/AnnAnnulus.h>
 
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -39,13 +40,13 @@ AnnAnnulus::AnnAnnulus(
 	const Quantity& ycenter,
 	const Quantity& innerRadius,
 	const Quantity& outerRadius,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrameString,
-	const String& dopplerString,
+	const std::string& freqRefFrameString,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,
@@ -129,7 +130,7 @@ void AnnAnnulus::_init() {
 		>= _convertedRadii[1].getValue("rad")
 	) {
 		throw AipsError(
-			String(__FUNCTION__)
+			std::string(__FUNCTION__)
 			+ "Inner radius must be less than "
 			+ "outer radius"
 		);
@@ -139,7 +140,7 @@ void AnnAnnulus::_init() {
 	inputCenter[0].first = _xcenter;
 	inputCenter[0].second = _ycenter;
 
-	_checkAndConvertDirections(String(__FUNCTION__), inputCenter);
+	_checkAndConvertDirections(std::string(__FUNCTION__), inputCenter);
 
 	Vector<double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
 

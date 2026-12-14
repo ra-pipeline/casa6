@@ -56,7 +56,7 @@ vpmanager::saveastable(const std::string& tablename)
 {
   bool rstat=false;
   try{
-    rstat=VPManager::Instance()->saveastable(String(tablename));
+    rstat=VPManager::Instance()->saveastable(std::string(tablename));
   } catch  (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);
@@ -69,7 +69,7 @@ vpmanager::loadfromtable(const std::string& tablename)
 {
   bool rstat=false;
   try{
-    rstat=VPManager::Instance()->loadfromtable(String(tablename));
+    rstat=VPManager::Instance()->loadfromtable(std::string(tablename));
 
   } catch  (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -106,13 +106,13 @@ vpmanager::setcannedpb(const std::string& telescope, const std::string& othertel
   ::casac::record* r=0;
   try{
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
 
     casacore::Record rec;
-    VPManager::Instance()->setcannedpb(String(telescope), String(othertelescope), dopb, String(commonpb),
+    VPManager::Instance()->setcannedpb(std::string(telescope), std::string(othertelescope), dopb, std::string(commonpb),
 			dosquint, pai, usesymmetricbeam, rec);
     r=fromRecord(rec);
 
@@ -130,42 +130,42 @@ vpmanager::setpbairy(const std::string& telescope, const std::string& otherteles
   ::casac::record* r=0;
   try{
     casacore::Quantity rf;
-    if(toCasaString(reffreq)==casacore::String(""))
+    if(toCasaString(reffreq)==std::string(""))
       rf=casacore::Quantity(1.0,"GHz");
     else
       rf=casaQuantity(reffreq);
     casacore::Quantity srf;
-    if(toCasaString(squintreffreq)==casacore::String(""))
+    if(toCasaString(squintreffreq)==std::string(""))
       srf=casacore::Quantity(1.0,"GHz");
     else
       srf=casaQuantity(squintreffreq);
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
     casacore::MDirection sdir;
-    if(toCasaString(squintdir)==casacore::String(""))
+    if(toCasaString(squintdir)==std::string(""))
       sdir=casacore::MDirection(casacore::Quantity(0,"deg"),casacore::Quantity(0,"deg")) ;
     else
       casaMDirection(squintdir, sdir);
     casacore::Quantity dd;
-    if(toCasaString(dishdiam)==casacore::String(""))
+    if(toCasaString(dishdiam)==std::string(""))
       dd=casacore::Quantity(25.0,"m");
     else
       dd=casaQuantity(dishdiam);
     casacore::Quantity bd;
-    if(toCasaString(blockagediam)==casacore::String(""))
+    if(toCasaString(blockagediam)==std::string(""))
       bd=casacore::Quantity(2.5,"m");
     else
       bd=casaQuantity(blockagediam);
     casacore::Quantity mr;
-    if(toCasaString(maxrad)==casacore::String(""))
+    if(toCasaString(maxrad)==std::string(""))
       mr=casacore::Quantity(0.8,"deg");
     else
       mr=casaQuantity(maxrad);
     casacore::Record rec;
-    VPManager::Instance()->setpbairy(String(telescope), String(othertelescope), dopb, dd, bd, 
+    VPManager::Instance()->setpbairy(std::string(telescope), std::string(othertelescope), dopb, dd, bd,
 		      mr, rf, sdir, srf, dosquint, pai, usesymmetricbeam, rec);
     r=fromRecord(rec);
 
@@ -182,34 +182,34 @@ vpmanager::setpbcospoly(const std::string& telescope, const std::string& otherte
   ::casac::record* r=0;
   try{
     casacore::Quantity mr;
-    if(toCasaString(maxrad)==casacore::String(""))
+    if(toCasaString(maxrad)==std::string(""))
       mr=casacore::Quantity(0.8,"deg");
     else
       mr=casaQuantity(maxrad);
     casacore::Quantity rf;
-    if(toCasaString(reffreq)==casacore::String(""))
+    if(toCasaString(reffreq)==std::string(""))
       rf=casacore::Quantity(1.0,"GHz");
     else
       rf=casaQuantity(reffreq);
     casacore::MDirection sdir;
-    if(toCasaString(squintdir)==casacore::String(""))
+    if(toCasaString(squintdir)==std::string(""))
       sdir=casacore::MDirection(casacore::Quantity(0,"deg"),casacore::Quantity(0,"deg")) ;
     else
       casaMDirection(squintdir, sdir);
     casacore::Quantity srf;
-    if(toCasaString(squintreffreq)==casacore::String(""))
+    if(toCasaString(squintreffreq)==std::string(""))
       srf=casacore::Quantity(1.0,"GHz");
     else
       srf=casaQuantity(squintreffreq);
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
     casacore::Vector<double> const coeffV(coeff);
     casacore::Vector<double> const scaleV(scale);
-    VPManager::Instance()->setpbcospoly(String(telescope), String(othertelescope), dopb,
+    VPManager::Instance()->setpbcospoly(std::string(telescope), std::string(othertelescope), dopb,
 			 coeffV, scaleV, mr, rf, isthispb, sdir, srf,
 			 dosquint, pai, usesymmetricbeam, rec);
     r=fromRecord(rec);
@@ -229,38 +229,38 @@ vpmanager::setpbgauss(const std::string& telescope, const std::string& othertele
 
   try{
     casacore::Quantity rf;
-    if(toCasaString(reffreq)==casacore::String(""))
+    if(toCasaString(reffreq)==std::string(""))
       rf=casacore::Quantity(1.0,"GHz");
     else
       rf=casaQuantity(reffreq);
     casacore::Quantity srf;
-    if(toCasaString(squintreffreq)==casacore::String(""))
+    if(toCasaString(squintreffreq)==std::string(""))
       srf=casacore::Quantity(1.0,"GHz");
     else
       srf=casaQuantity(squintreffreq);
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
     casacore::MDirection sdir;
-    if(toCasaString(squintdir)==casacore::String(""))
+    if(toCasaString(squintdir)==std::string(""))
       sdir=casacore::MDirection(casacore::Quantity(0,"deg"),casacore::Quantity(0,"deg")) ;
     else
       casaMDirection(squintdir, sdir);
     casacore::Quantity hw;
-    if(toCasaString(halfwidth)==casacore::String(""))
+    if(toCasaString(halfwidth)==std::string(""))
       hw=casacore::Quantity(0.5,"deg");
     else
       hw=casaQuantity(halfwidth);
     casacore::Quantity mr;
-    if(toCasaString(maxrad)==casacore::String(""))
+    if(toCasaString(maxrad)==std::string(""))
       mr=casacore::Quantity(0.8,"deg");
     else
       mr=casaQuantity(maxrad);
     casacore::Record rec;
-    VPManager::Instance()->setpbgauss(String(telescope), String(othertelescope), dopb, hw, 
-		      mr, rf, String(isthispb), sdir, srf, dosquint, pai, 
+    VPManager::Instance()->setpbgauss(std::string(telescope), std::string(othertelescope), dopb, hw,
+		      mr, rf, std::string(isthispb), sdir, srf, dosquint, pai,
 		      usesymmetricbeam, rec);
     r=fromRecord(rec);
 
@@ -277,33 +277,33 @@ vpmanager::setpbinvpoly(const std::string& telescope, const std::string& otherte
   ::casac::record* r=0;
   try{
     casacore::Quantity mr;
-    if(toCasaString(maxrad)==casacore::String(""))
+    if(toCasaString(maxrad)==std::string(""))
       mr=casacore::Quantity(0.8,"deg");
     else
       mr=casaQuantity(maxrad);
     casacore::Quantity rf;
-    if(toCasaString(reffreq)==casacore::String(""))
+    if(toCasaString(reffreq)==std::string(""))
       rf=casacore::Quantity(1.0,"GHz");
     else
       rf=casaQuantity(reffreq);
     casacore::MDirection sdir;
-    if(toCasaString(squintdir)==casacore::String(""))
+    if(toCasaString(squintdir)==std::string(""))
       sdir=casacore::MDirection(casacore::Quantity(0,"deg"),casacore::Quantity(0,"deg")) ;
     else
       casaMDirection(squintdir, sdir);
     casacore::Quantity srf;
-    if(toCasaString(squintreffreq)==casacore::String(""))
+    if(toCasaString(squintreffreq)==std::string(""))
       srf=casacore::Quantity(1.0,"GHz");
     else
       srf=casaQuantity(squintreffreq);
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
     Vector<double> const coeffV(coeff);
-    VPManager::Instance()->setpbinvpoly(String(telescope), String(othertelescope), dopb,
+    VPManager::Instance()->setpbinvpoly(std::string(telescope), std::string(othertelescope), dopb,
 			 coeffV, mr, rf, isthispb, sdir, srf,
 			 dosquint, pai, usesymmetricbeam, rec);
     r=fromRecord(rec);
@@ -321,33 +321,33 @@ vpmanager::setpbnumeric(const std::string& telescope, const std::string& otherte
   ::casac::record* r=0;
   try{
     casacore::Quantity mr;
-    if(toCasaString(maxrad)==casacore::String(""))
+    if(toCasaString(maxrad)==std::string(""))
       mr=casacore::Quantity(0.8,"deg");
     else
       mr=casaQuantity(maxrad);
     casacore::Quantity rf;
-    if(toCasaString(reffreq)==casacore::String(""))
+    if(toCasaString(reffreq)==std::string(""))
       rf=casacore::Quantity(1.0,"GHz");
     else
       rf=casaQuantity(reffreq);
     casacore::MDirection sdir;
-    if(toCasaString(squintdir)==casacore::String(""))
+    if(toCasaString(squintdir)==std::string(""))
       sdir=casacore::MDirection(casacore::Quantity(0,"deg"),casacore::Quantity(0,"deg")) ;
     else
       casaMDirection(squintdir, sdir);
     casacore::Quantity srf;
-    if(toCasaString(squintreffreq)==casacore::String(""))
+    if(toCasaString(squintreffreq)==std::string(""))
       srf=casacore::Quantity(1.0,"GHz");
     else
       srf=casaQuantity(squintreffreq);
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
     Vector<double> const vectV(vect);
-    VPManager::Instance()->setpbnumeric(String(telescope), String(othertelescope), dopb,
+    VPManager::Instance()->setpbnumeric(std::string(telescope), std::string(othertelescope), dopb,
 			 vectV, mr, rf, isthispb, sdir, srf,
 			 dosquint, pai, usesymmetricbeam, rec);
     r=fromRecord(rec);
@@ -366,12 +366,12 @@ vpmanager::setpbimage(const std::string& telescope, const std::string& othertele
   ::casac::record* r=0;
   try{
     casacore::Record rec;
-    Vector <String> anames(toVectorString(antnames));
+    Vector <std::string> anames(toVectorString(antnames));
     ////CAS-5666 go round
-    if(anames.nelements()==1 && anames[0]==casacore::String(""))
-      anames[0]=casacore::String("*");
-    VPManager::Instance()->setpbimage(String(telescope), String(othertelescope), dopb, 
-				      String(realimage), String(imagimage), String(compleximage), anames, rec);
+    if(anames.nelements()==1 && anames[0]==std::string(""))
+      anames[0]=std::string("*");
+    VPManager::Instance()->setpbimage(std::string(telescope), std::string(othertelescope), dopb,
+				      std::string(realimage), std::string(imagimage), std::string(compleximage), anames, rec);
     r=fromRecord(rec);
 
   } catch  (AipsError x) {
@@ -387,33 +387,33 @@ vpmanager::setpbpoly(const std::string& telescope, const std::string& otherteles
   ::casac::record* r=0;
   try{
     casacore::Quantity mr;
-    if(toCasaString(maxrad)==casacore::String(""))
+    if(toCasaString(maxrad)==std::string(""))
       mr=casacore::Quantity(0.8,"deg");
     else
       mr=casaQuantity(maxrad);
     casacore::Quantity rf;
-    if(toCasaString(reffreq)==casacore::String(""))
+    if(toCasaString(reffreq)==std::string(""))
       rf=casacore::Quantity(1.0,"GHz");
     else
       rf=casaQuantity(reffreq);
     casacore::MDirection sdir;
-    if(toCasaString(squintdir)==casacore::String(""))
+    if(toCasaString(squintdir)==std::string(""))
       sdir=casacore::MDirection(casacore::Quantity(0,"deg"),casacore::Quantity(0,"deg")) ;
     else
       casaMDirection(squintdir, sdir);
     casacore::Quantity srf;
-    if(toCasaString(squintreffreq)==casacore::String(""))
+    if(toCasaString(squintreffreq)==std::string(""))
       srf=casacore::Quantity(1.0,"GHz");
     else
       srf=casaQuantity(squintreffreq);
     casacore::Quantity pai;
-    if(toCasaString(paincrement)==casacore::String(""))
+    if(toCasaString(paincrement)==std::string(""))
       pai=casacore::Quantity(720,"deg");
     else
       pai=casaQuantity(paincrement);
     casacore::Record rec;
     Vector<double> const coeffV(coeff);
-    VPManager::Instance()->setpbpoly(String(telescope), String(othertelescope), dopb,
+    VPManager::Instance()->setpbpoly(std::string(telescope), std::string(othertelescope), dopb,
 		      coeffV, mr, rf, isthispb, sdir, srf,
 		      dosquint, pai, usesymmetricbeam, rec);
     r=fromRecord(rec);
@@ -488,7 +488,7 @@ std::vector<std::string> vpmanager::getanttypes(const std::string& telescope,
 						const casac::variant& obsdirection)
 {
   std::vector<std::string> rval(0);
-  Vector<String> antTypes;
+  Vector<std::string> antTypes;
 
   *itsLog << LogOrigin("vp", "getanttypes");
 
@@ -753,7 +753,7 @@ vpmanager::getvps(const std::string& telescope,
       casacore::Vector<Record> out_rec_list;
       casacore::Vector<casacore::Vector<unsigned int> > beam_index;
 
-      Vector<String> const antennasV(antennas);
+      Vector<std::string> const antennasV(antennas);
       if(VPManager::Instance()->getvps(out_rec_list, beam_index,
 				       telescope, mObsTimeV, mFreqV, antennasV, mObsDir)){
 	if(beam_index.size()>0){
@@ -768,9 +768,9 @@ vpmanager::getvps(const std::string& telescope,
 
 	  // store the records in the output record
 	  for(unsigned int i=0; i<out_rec_list.size(); i++){
-	    String bnum = casacore::ValueToString(i);
+	    std::string bnum = casacore::ValueToString(i);
 	    casacore::TrimInPlace(bnum);
-	    rec.defineRecord(String("uniquebeam_")+bnum, out_rec_list[i]);
+	    rec.defineRecord(std::string("uniquebeam_")+bnum, out_rec_list[i]);
 	  }
 
 	  r = fromRecord(rec);
@@ -810,16 +810,16 @@ vpmanager::createantresp(const std::string& imdir,
 //       cout << i << " bandnames " << bandnames[i] << " bandminfreq " << bandminfreq[i] << " bandmaxfreq " << bandmaxfreq[i] << endl;
 //     }
 
-    String imDir = toCasaString(imdir);
+    std::string imDir = toCasaString(imdir);
     Path imPath(imDir);
-    String absPathName = imPath.absoluteName();
+    std::string absPathName = imPath.absoluteName();
     Path absImPath(absPathName);
     if(!absImPath.isValid()){
       *itsLog << LogIO::SEVERE << "Invalid path: \"" << imDir  << "\"." << LogIO::POST;
       return rstat;
     }
       
-    String startTime = toCasaString(starttime);
+    std::string startTime = toCasaString(starttime);
     casacore::MEpoch theStartTime;
     Quantum<double> qt;
     if (MVTime::read(qt,startTime)) {
@@ -874,15 +874,15 @@ vpmanager::createantresp(const std::string& imdir,
 
     // all input parameters checked, now find all the images
     Directory imDirD(imDir);
-    Vector<String> imNamesV = imDirD.find(Regex("([^_]+_){2}([^_]*_){2}([^_]+_){10}[^_]*_[^_]+"), true, false); // follow symlinks, non-recursive
+    Vector<std::string> imNamesV = imDirD.find(Regex("([^_]+_){2}([^_]*_){2}([^_]+_){10}[^_]*_[^_]+"), true, false); // follow symlinks, non-recursive
     
     unsigned int nIm = imNamesV.size();
 
     *itsLog << LogIO::NORMAL << "Found " << nIm << " response images in directory " << absPathName << LogIO::POST;
 
     {
-      String imPattern = "*.im";
-      Vector<String> imNamesV2 = imDirD.find(Regex(Regex::fromPattern(imPattern)), true, false);
+      std::string imPattern = "*.im";
+      Vector<std::string> imNamesV2 = imDirD.find(Regex(Regex::fromPattern(imPattern)), true, false);
 
       if(nIm==0){
 	if(imNamesV2.nelements()==0){
@@ -904,23 +904,23 @@ vpmanager::createantresp(const std::string& imdir,
 
     // sort images by name
 
-    GenSort<String>::sort(imNamesV);
+    GenSort<std::string>::sort(imNamesV);
 
     // disect the image file names
 
-    Vector<String> obsnameV(nIm);
+    Vector<std::string> obsnameV(nIm);
     Vector<unsigned int> beamnumV(nIm);
-    Vector<String> anttypeV(nIm);
-    Vector<String> rectypeV(nIm);
+    Vector<std::string> anttypeV(nIm);
+    Vector<std::string> rectypeV(nIm);
     Vector<double> azminV(nIm),aznomV(nIm),azmaxV(nIm),elminV(nIm),elnomV(nIm),elmaxV(nIm),
       freqminV(nIm),freqnomV(nIm),freqmaxV(nIm);
-    Vector<String> frequnitV(nIm);
-    Vector<String> functypeV(nIm);
+    Vector<std::string> frequnitV(nIm);
+    Vector<std::string> functypeV(nIm);
 
     for(unsigned int i=0; i<nIm; i++){
       
-      String::size_type pos = 0;
-      String::size_type pos2;
+      std::string::size_type pos = 0;
+      std::string::size_type pos2;
       
       pos = imNamesV(i).find("_", pos);
       obsnameV(i) = imNamesV(i).substr(0, pos); // use pos as length in this case
@@ -1004,10 +1004,10 @@ vpmanager::createantresp(const std::string& imdir,
 
     for(unsigned int iIm=0; iIm<nIm; iIm++){
 
-      String currObsName = obsnameV(iIm);
+      std::string currObsName = obsnameV(iIm);
       unsigned int currBeamnum = beamnumV(iIm);
-      String currAntType = anttypeV(iIm);
-      String currRecType = rectypeV(iIm);
+      std::string currAntType = anttypeV(iIm);
+      std::string currRecType = rectypeV(iIm);
       double currAzMin = azminV(iIm);
       double currAzNom = aznomV(iIm);
       double currAzMax = azmaxV(iIm);
@@ -1024,12 +1024,12 @@ vpmanager::createantresp(const std::string& imdir,
 
       // accumulate vectors
 
-      vector<String> bNameAV;
+      vector<std::string> bNameAV;
       vector<MVFrequency> minFreqAV;
       vector<MVFrequency> nomFreqAV;
       vector<MVFrequency> maxFreqAV;
       vector<AntennaResponses::FuncTypes> fTypAV;
-      vector<String> funcNameAV;
+      vector<std::string> funcNameAV;
       vector<unsigned int> funcChannelAV;
       
       unsigned int ii=iIm;
@@ -1068,7 +1068,7 @@ vpmanager::createantresp(const std::string& imdir,
 		  << " has band definition inconsistent with the available bands." << LogIO::POST;
 	  return rstat;
 	}
-	String currBandName = bandnames[iFound];
+	std::string currBandName = bandnames[iFound];
 
 	bNameAV.push_back(currBandName);
 	minFreqAV.push_back(currFreqMin);
@@ -1090,11 +1090,11 @@ vpmanager::createantresp(const std::string& imdir,
       // sort accumulated vectors by nominal frequency
       Vector<unsigned int> sortIndex;
       unsigned int nSubBands = bNameAV.size();
-      Vector<String> sortedBName(nSubBands);
+      Vector<std::string> sortedBName(nSubBands);
       Vector<MVFrequency> sortedMinFreq(nSubBands);
       Vector<MVFrequency> sortedMaxFreq(nSubBands); 
       Vector<AntennaResponses::FuncTypes> sortedFTyp(nSubBands);
-      Vector<String> sortedFuncName(nSubBands); 
+      Vector<std::string> sortedFuncName(nSubBands);
       Vector<unsigned int> sortedFuncChannel(nSubBands);
 
       Vector<MVAngle> rotAngOffset(nSubBands,MVAngle(0.));
@@ -1175,8 +1175,8 @@ vpmanager::getrespimagename(const std::string& telescope,
     
   try{
 
-    String obsName(telescope);
-    String antRespPath;
+    std::string obsName(telescope);
+    std::string antRespPath;
     if (!MeasTable::AntennaResponsesPath(antRespPath, obsName)) {
       // unknown observatory
       *itsLog << LogIO::SEVERE << "No antenna responses path set for observatory: \"" << obsName 
@@ -1186,13 +1186,13 @@ vpmanager::getrespimagename(const std::string& telescope,
 
     AntennaResponses aR(antRespPath);
 
-    String functionImageName;
+    std::string functionImageName;
     unsigned int funcChannel;
     MFrequency nomFreq;
     AntennaResponses::FuncTypes fType;
     MVAngle rotAngOffset;
 
-    String startTime = toCasaString(starttime);
+    std::string startTime = toCasaString(starttime);
     casacore::MEpoch theStartTime;
     Quantum<double> qt;
     if (MVTime::read(qt,startTime)) {
@@ -1212,7 +1212,7 @@ vpmanager::getrespimagename(const std::string& telescope,
     }
     MFrequency freqM(freqQ, MFrequency::TOPO);
     AntennaResponses::FuncTypes requFType = AntennaResponses::FuncType(toCasaString(functype));
-    String antennaType = String(anttype);
+    std::string antennaType = std::string(anttype);
     Quantum<double> az, el;
     if(!Quantum<double>::read(az, toCasaString(azimuth))){
       *itsLog << LogIO::SEVERE << "Invalid quantity in parameter azimuth " << azimuth 
@@ -1226,7 +1226,7 @@ vpmanager::getrespimagename(const std::string& telescope,
     }
 
     casacore::MDirection center = casacore::MDirection(az, el, casacore::MDirection::AZEL);
-    String receiverType = toCasaString(rectype);
+    std::string receiverType = toCasaString(rectype);
 
     if(!aR.getImageName(functionImageName, 
 			funcChannel, 

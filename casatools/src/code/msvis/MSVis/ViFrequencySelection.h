@@ -28,6 +28,7 @@
 #if ! defined (MSVIS_ViFrequencySelection_H_121116_1101)
 #define MSVIS_ViFrequencySelection_H_121116_1101
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL.h>
 #include <casacore/casa/Arrays/Slicer.h>
@@ -83,9 +84,9 @@ public:
     casacore::Vector <casacore::Slice> getCorrelationSlices (int polarizationId) const;
     int getFrameOfReference () const;
     virtual set<int> getSelectedWindows () const = 0;
-    virtual casacore::String toString () const = 0;
+    virtual std::string toString () const = 0;
 
-    static casacore::String frameName (int referenceFrame);
+    static std::string frameName (int referenceFrame);
 
 //**********************************************************************
 // Internal methods below this line
@@ -158,7 +159,7 @@ public:
     bool empty () const;
     const_iterator end () const;
     set<int> getSelectedWindows () const;
-    casacore::String toString () const;
+    std::string toString () const;
     ///This will return a map where the key is the spw and the pair is the pair (nchan, start) for that spw
 	std::map<int, std::pair<int, int>  > getChannelRange (const casacore::MeasurementSet& ms) const;
         
@@ -235,7 +236,7 @@ public:
     void refine (const FrequencySelectionUsingFrame & frequencySelection);
     bool refinementNeeded () const;
     size_t size () const;
-    casacore::String toString () const;
+    std::string toString () const;
 
 //**********************************************************************
 // Internal methods below this line

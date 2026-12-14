@@ -878,7 +878,7 @@ void FlagAgentDisplay::setAgentParameters(Record config)
 	}
 	else
 	{
-		reportFormat_p = String("screen");
+		reportFormat_p = std::string("screen");
 	}
 
 	*logger_p << LogIO::NORMAL << " format is " << reportFormat_p << LogIO::POST;
@@ -1085,17 +1085,17 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 	unsigned int nTimes = flagCubeShape(1);
 
 	// Read antenna names for the current baseline
-	String antenna1Name = flagDataHandler_p->antennaNames_p->operator()(antenna1);
-	String antenna2Name = flagDataHandler_p->antennaNames_p->operator()(antenna2);
-	String baselineName = antenna1Name + "&&" + antenna2Name;
+	std::string antenna1Name = flagDataHandler_p->antennaNames_p->operator()(antenna1);
+	std::string antenna2Name = flagDataHandler_p->antennaNames_p->operator()(antenna2);
+	std::string baselineName = antenna1Name + "&&" + antenna2Name;
     {
         std::lock_guard<std::mutex> lock(gui_state->set_values);
         gui_state->antenna1_p = antenna1Name;
         gui_state->antenna2_p = antenna2Name;
     }
 
-	String scanRange = (scanStart_p!=scanEnd_p)?casacore::ValueToString(scanStart_p)+"~"+casacore::ValueToString(scanEnd_p) : casacore::ValueToString(scanStart_p);
-	String spwName = casacore::ValueToString(visBuffer.spectralWindows()(0));
+	std::string scanRange = (scanStart_p!=scanEnd_p)?casacore::ValueToString(scanStart_p)+"~"+casacore::ValueToString(scanEnd_p) : casacore::ValueToString(scanStart_p);
+	std::string spwName = casacore::ValueToString(visBuffer.spectralWindows()(0));
 
 	// Get Frequency List
 	freqList_p.resize(nChannels);
@@ -1222,10 +1222,10 @@ FlagAgentDisplay::computeAntennaPairFlags(const vi::VisBuffer2 &visBuffer,
 				flagspectrum = (flagspectrum/countspec);
 				AlwaysAssert( freqList_p.nelements()==nChannels , AipsError);
 
-				DisplayLine( nChannels, freqList_p, origspectrum, String("before:")+String(corrTypes[pl]),
-                             String("red"), false, panels_p[pl+(2*nPolarizations_p)] );
-				DisplayScatter( nChannels, freqList_p, flagspectrum, String("after:")+String(corrTypes[pl]),
-                                String("blue"), true, panels_p[pl+(2*nPolarizations_p)] );
+				DisplayLine( nChannels, freqList_p, origspectrum, std::string("before:")+std::string(corrTypes[pl]),
+                             std::string("red"), false, panels_p[pl+(2*nPolarizations_p)] );
+				DisplayScatter( nChannels, freqList_p, flagspectrum, std::string("after:")+std::string(corrTypes[pl]),
+                                std::string("blue"), true, panels_p[pl+(2*nPolarizations_p)] );
 
 				//// TODO : Can I query the tfcrop agent for a "view" to overlay here.
 				// If available, get a plot from the agents
@@ -1348,7 +1348,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 
 		for (int reportid=0; reportid<nReports; reportid++)
 		{
-			String agentName, title, xlabel, ylabel;
+			std::string agentName, title, xlabel, ylabel;
 			FlagReport oneRep;
 
 			if(stepback==true)
@@ -1360,7 +1360,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 					bool valid = combinedReport.accessReport(rep,oneRep);
 					if(valid)
 					{
-						String type = oneRep.reportType();
+						std::string type = oneRep.reportType();
 						if( type=="plotraster" || type=="plotpoints" )
 						{
 							previd=rep; break;
@@ -1386,7 +1386,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 			if(valid)
 			{
 				oneRep.get( RecordFieldId("name") , agentName );
-				String type = oneRep.reportType();
+				std::string type = oneRep.reportType();
 
 				if( type=="plotraster" || type=="plotpoints" )
 				{
@@ -1400,7 +1400,7 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 						oneRep.get( RecordFieldId("ylabel") , ylabel );
 
 						Array<float> data;
-						oneRep.get( RecordFieldId("data"+casacore::String(casacore::ValueToString(0))) , data );
+						oneRep.get( RecordFieldId("data"+std::string(casacore::ValueToString(0))) , data );
 
                         std::vector<float> flatdata(data.begin(),data.end());
 
@@ -1421,18 +1421,18 @@ FlagAgentDisplay::displayReports(FlagReport &combinedReport)
 						for(int datid=0;datid<ndata;datid++)
 						{
 							Vector<float> xdata,ydata,error;
-							String legendlabel,plottype="line",errortype="";
-							oneRep.get( RecordFieldId("xdata"+casacore::String(casacore::ValueToString(datid))) , xdata );
-							oneRep.get( RecordFieldId("ydata"+casacore::String(casacore::ValueToString(datid))) , ydata );
-							oneRep.get( RecordFieldId("label"+casacore::String(casacore::ValueToString(datid))) , legendlabel );
-							oneRep.get( RecordFieldId("plottype"+casacore::String(casacore::ValueToString(datid))) , plottype );
+							std::string legendlabel,plottype="line",errortype="";
+							oneRep.get( RecordFieldId("xdata"+std::string(casacore::ValueToString(datid))) , xdata );
+							oneRep.get( RecordFieldId("ydata"+std::string(casacore::ValueToString(datid))) , ydata );
+							oneRep.get( RecordFieldId("label"+std::string(casacore::ValueToString(datid))) , legendlabel );
+							oneRep.get( RecordFieldId("plottype"+std::string(casacore::ValueToString(datid))) , plottype );
 
 							///reportplotter_p->line(dbus::af(xdata), dbus::af(ydata),(datid%2)?String("red"):String("blue"),legendlabel, report_panels_p[0].getInt());
 
 							if ( oneRep.isDefined( "error"+casacore::ValueToString(datid)  ) )
 							{
-								oneRep.get( RecordFieldId("error"+casacore::String(casacore::ValueToString(datid))) , error );
-								oneRep.get( RecordFieldId("errortype"+casacore::String(casacore::ValueToString(datid))) , errortype );
+								oneRep.get( RecordFieldId("error"+std::string(casacore::ValueToString(datid))) , error );
+								oneRep.get( RecordFieldId("errortype"+std::string(casacore::ValueToString(datid))) , errortype );
 							}
 
 							DisplayLineScatterError(reportplotter_p , plottype, xdata, ydata, errortype, error, legendlabel, plotColours_p[datid%plotColours_p.nelements()], report_panels_p[0] );
@@ -1689,7 +1689,7 @@ void FlagAgentDisplay::DisplayRaster(int xdim, int ydim, Vector<float> &data, in
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-void FlagAgentDisplay::DisplayLine(int /*xdim*/, Vector<double> &xdata, Vector<float> &ydata, String label, String color, bool hold, int frame)
+void FlagAgentDisplay::DisplayLine(int /*xdim*/, Vector<double> &xdata, Vector<float> &ydata, std::string label, std::string color, bool hold, int frame)
 {
 	if(xdata.nelements() != ydata.nelements())
 	{
@@ -1702,7 +1702,7 @@ void FlagAgentDisplay::DisplayLine(int /*xdim*/, Vector<double> &xdata, Vector<f
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void FlagAgentDisplay::DisplayScatter(int /*xdim*/, Vector<double> &xdata, Vector<float> &ydata, String label, String color, bool hold, int frame)
+void FlagAgentDisplay::DisplayScatter(int /*xdim*/, Vector<double> &xdata, Vector<float> &ydata, std::string label, std::string color, bool hold, int frame)
 {
 	if(xdata.nelements() != ydata.nelements())
 	{
@@ -1718,7 +1718,7 @@ void FlagAgentDisplay::DisplayScatter(int /*xdim*/, Vector<double> &xdata, Vecto
 
 // Display scatter dots, with optional vertical error-bars, or circles or text labels, or all together.
 // Send in vectors of size 0 for radii and pointlabels and error to disable them.
-void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay::plotter_t> plotter, String &plottype, Vector<float> &xdata, Vector<float> &ydata, String &errortype, Vector<float> &error, String label, String color, int frame)
+void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay::plotter_t> plotter, std::string &plottype, Vector<float> &xdata, Vector<float> &ydata, std::string &errortype, Vector<float> &error, std::string label, std::string color, int frame)
 {
 	// Check X and Y shapes
 	if(xdata.nelements() != ydata.nelements())
@@ -1728,13 +1728,13 @@ void FlagAgentDisplay::DisplayLineScatterError(std::shared_ptr<FlagAgentDisplay:
 		return;
 	}
 
-	if(plottype==String("scatter"))
+	if(plottype==std::string("scatter"))
 	{
 		// Scatter-plot of X and Y
 		scatter( plotter, frame, std::vector<float>(xdata.begin(),xdata.end()),
                  std::vector<float>(ydata.begin(),ydata.end()),color,label,"dot",1,4 );
 	}
-	else if (plottype==String("line"))
+	else if (plottype==std::string("line"))
 	{
 		// Line plot of X and Y
 		line( plotter, frame, std::vector<float>(xdata.begin(),xdata.end()),

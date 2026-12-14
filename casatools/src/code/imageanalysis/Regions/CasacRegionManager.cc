@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# RegionManager.cc: framework independent class that provides 
 //# functionality to tool of same name
@@ -55,7 +56,7 @@
 using namespace casacore;
 namespace casa { //# name space casa begins
 
-const String CasacRegionManager::ALL = "ALL";
+const std::string CasacRegionManager::ALL = "ALL";
 
 CasacRegionManager::CasacRegionManager() : RegionManager() {}
 
@@ -66,7 +67,7 @@ CasacRegionManager::CasacRegionManager(
 CasacRegionManager::~CasacRegionManager() {}
 
 vector<unsigned int> CasacRegionManager::_setPolarizationRanges(
-    String& specification, const String& firstStokes, const unsigned int nStokes,
+    std::string& specification, const std::string& firstStokes, const unsigned int nStokes,
     const StokesControl stokesControl
 ) const {
     LogOrigin origin("CasacRegionManager", __func__);
@@ -111,8 +112,8 @@ vector<unsigned int> CasacRegionManager::_setPolarizationRanges(
     // First split on commas and semi-colons.
     // in the past for polarization specification.
 
-    Vector<String> parts = stringToVector(specification, std::regex("[,;]"));
-    Vector<String> polNames = Stokes::allNames(false);
+    Vector<std::string> parts = stringToVector(specification, std::regex("[,;]"));
+    Vector<std::string> polNames = Stokes::allNames(false);
     unsigned int nNames = polNames.size();
     Vector<unsigned int> nameLengths(nNames);
     for (unsigned int i=0; i<nNames; i++) {
@@ -125,15 +126,15 @@ vector<unsigned int> CasacRegionManager::_setPolarizationRanges(
     sorter.sortKey(lengthData, TpUInt, 0, Sort::Descending);
     sorter.sort(idx, nNames);
 
-    Vector<String> sortedNames(nNames);
+    Vector<std::string> sortedNames(nNames);
     for (unsigned int i=0; i<nNames; i++) {
         sortedNames[i] = polNames[idx[i]];
         casacore::ToUpperCaseInPlace(sortedNames[i]);
     }
     for (unsigned int i=0; i<parts.size(); i++) {
-        String part = parts[i];
+        std::string part = parts[i];
         casacore::TrimInPlace(part);
-        Vector<String>::iterator iter = sortedNames.begin();
+        Vector<std::string>::iterator iter = sortedNames.begin();
         while (iter != sortedNames.end() && ! part.empty()) {
             if (part.starts_with(*iter)) {
                 int stokesPix = csys.stokesPixelNumber(*iter);
@@ -197,11 +198,11 @@ bool CasacRegionManager::_supports2DBox(bool except) const {
     return ok;
 }
 
-vector<double> CasacRegionManager::_setBoxCorners(const String& box) const {
+vector<double> CasacRegionManager::_setBoxCorners(const std::string& box) const {
     if (! box.empty()) {
         _supports2DBox(true);
     }
-    Vector<String> boxParts = stringToVector(box);
+    Vector<std::string> boxParts = stringToVector(box);
     AlwaysAssert(boxParts.size() % 4 == 0, AipsError);
     vector<double> corners(boxParts.size());
     for(unsigned int i=0; i<boxParts.size()/4; i++) {
@@ -219,10 +220,10 @@ vector<double> CasacRegionManager::_setBoxCorners(const String& box) const {
 }
 
 Record CasacRegionManager::fromBCS(
-    String& diagnostics, unsigned int& nSelectedChannels, String& stokes,
-    const Record  * const &regionPtr, const String& regionName,
-    const String& chans, const StokesControl stokesControl,
-    const String& box, const IPosition& imShape, const String& imageName,
+    std::string& diagnostics, unsigned int& nSelectedChannels, std::string& stokes,
+    const Record  * const &regionPtr, const std::string& regionName,
+    const std::string& chans, const StokesControl stokesControl,
+    const std::string& box, const IPosition& imShape, const std::string& imageName,
     bool verbose
 ) {
     LogOrigin origin("CasacRegionManager", __func__);
@@ -251,7 +252,7 @@ Record CasacRegionManager::fromBCS(
             auto corners = stringToVector(box, ',');
             auto iter = corners.begin();
             auto end = corners.end();
-            String crtfBoxString = "box[[";
+            std::string crtfBoxString = "box[[";
             auto count = 0;
             for (; iter != end; ++iter, ++count) {
                 casacore::TrimInPlace((*iter));
@@ -348,13 +349,13 @@ Record CasacRegionManager::fromBCS(
 }
 
 Record CasacRegionManager::regionFromString(
-    const CoordinateSystem& csys, const String& regionStr,
-    const String& imageName, const IPosition& imShape,
+    const CoordinateSystem& csys, const std::string& regionStr,
+    const std::string& imageName, const IPosition& imShape,
     bool verbose
 ) {
     CasacRegionManager mgr(csys);
     Record reg;
-    String diag;
+    std::string diag;
     mgr._setRegion(
         reg, diag, regionStr, imShape, imageName, "", "", "", verbose
     );
@@ -362,7 +363,7 @@ Record CasacRegionManager::regionFromString(
 }
 
 void CasacRegionManager::_setRegion(
-    Record& regionRecord, String& diagnostics,
+    Record& regionRecord, std::string& diagnostics,
     const Record* regionPtr
 )  {
     // region record pointer provided
@@ -372,12 +373,12 @@ void CasacRegionManager::_setRegion(
 }
 
 void CasacRegionManager::_setRegion(
-    Record& regionRecord, String& diagnostics,
-    const String& regionName, const IPosition& imShape,
-    const String& imageName,
-    const String& prependBox,
-    const String& globalOverrideChans,
-    const String& globalStokesOverride,
+    Record& regionRecord, std::string& diagnostics,
+    const std::string& regionName, const IPosition& imShape,
+    const std::string& imageName,
+    const std::string& prependBox,
+    const std::string& globalOverrideChans,
+    const std::string& globalStokesOverride,
     bool verbose
 ) {
     if (regionName.empty() && imageName.empty()) {
@@ -450,9 +451,9 @@ void CasacRegionManager::_setRegion(
     }
     else if (casacore::RegexMatches(regionName, image) || ! imageName.empty()) {
         ImageRegion imRegion;
-        String imagename, region;
+        std::string imagename, region;
         if (casacore::RegexMatches(regionName, image)) {
-            String res[2];
+            std::string res[2];
             casacore::split(regionName, res, 2, ":");
             imagename = res[0];
             region = res[1];
@@ -502,9 +503,9 @@ void CasacRegionManager::_setRegion(
 }
 
 ImageRegion CasacRegionManager::fromBCS(
-    String& diagnostics, unsigned int& nSelectedChannels, String& stokes,
-    const String& chans,
-    const StokesControl stokesControl, const String& box,
+    std::string& diagnostics, unsigned int& nSelectedChannels, std::string& stokes,
+    const std::string& chans,
+    const StokesControl stokesControl, const std::string& box,
     const IPosition& imShape
 ) const {
     const CoordinateSystem& csys = getcoordsys();
@@ -513,7 +514,7 @@ ImageRegion CasacRegionManager::fromBCS(
     );
     int polAxisNumber = csys.polarizationAxisNumber();
     unsigned int nTotalPolarizations = polAxisNumber >= 0 ? imShape[polAxisNumber] : 0;
-    String firstStokes = polAxisNumber >= 0 ? csys.stokesAtPixel(0) : "";
+    std::string firstStokes = polAxisNumber >= 0 ? csys.stokesAtPixel(0) : "";
     vector<unsigned int> polEndPts = _setPolarizationRanges(
         stokes, firstStokes,
         nTotalPolarizations, stokesControl
@@ -553,7 +554,7 @@ ImageRegion CasacRegionManager::fromBCS(
 }
 
 ImageRegion CasacRegionManager::_fromBCS(
-        String& diagnostics, const vector<double>& boxCorners,
+        std::string& diagnostics, const vector<double>& boxCorners,
         const vector<unsigned int>& chanEndPts, const vector<unsigned int>& polEndPts,
         const IPosition imShape
 ) const {
@@ -759,7 +760,7 @@ ImageRegion CasacRegionManager::_fromBCS(
     return imRegion;
 }
 
-String CasacRegionManager::_pairsToString(const vector<unsigned int>& pairs) const {
+std::string CasacRegionManager::_pairsToString(const vector<unsigned int>& pairs) const {
     std::ostringstream os;
     unsigned int nPairs = pairs.size()/2;
     for (unsigned int i=0; i<nPairs; i++) {
@@ -771,11 +772,11 @@ String CasacRegionManager::_pairsToString(const vector<unsigned int>& pairs) con
     return os.str();
 }
 
-String CasacRegionManager::_stokesFromRecord(
+std::string CasacRegionManager::_stokesFromRecord(
         const Record& region, const StokesControl stokesControl, const IPosition& shape
 ) const {
     // FIXME This implementation is incorrect for complex, recursive records
-    String stokes = "";
+    std::string stokes = "";
     CoordinateSystem csys = getcoordsys();
     if(! csys.hasPolarizationCoordinate()) {
         return stokes;
@@ -836,15 +837,15 @@ String CasacRegionManager::_stokesFromRecord(
             // world box
             Record blcRec = region.asRecord("blc");
             Record trcRec = region.asRecord("trc");
-            String polField = "*" + casacore::String(casacore::ValueToString(polAxis + 1));
+            std::string polField = "*" + std::string(casacore::ValueToString(polAxis + 1));
             stokesBegin = blcRec.isDefined(polField)
                 ? (int)blcRec.asRecord(
-                    String(polField)
+                    std::string(polField)
                 ).asDouble("value")
                 : 0;
             stokesEnd = trcRec.isDefined(polField)
                 ? (int)blcRec.asRecord(
-                    String(polField)
+                    std::string(polField)
                 ).asDouble("value")
                 : stokesControl == USE_FIRST_STOKES
                   ? 0
@@ -886,9 +887,9 @@ vector<unsigned int> CasacRegionManager::_initSpectralRanges(
     unsigned int specNum = getcoordsys().spectralAxisNumber();
     ThrowIf(
         specNum >= imShape.size(),
-        "Spectral axis number " + casacore::String(casacore::ValueToString(specNum))
+        "Spectral axis number " + std::string(casacore::ValueToString(specNum))
         + " must be less than number of shape dimensions "
-        + casacore::String(casacore::ValueToString(imShape.size()))
+        + std::string(casacore::ValueToString(imShape.size()))
     );
     unsigned int nChannels = imShape[getcoordsys().spectralAxisNumber()];
     ranges.push_back(0);
@@ -910,14 +911,14 @@ vector<unsigned int> CasacRegionManager::setSpectralRanges(
 }
 
 vector<unsigned int> CasacRegionManager::setSpectralRanges(
-    String specification, unsigned int& nSelectedChannels,
+    std::string specification, unsigned int& nSelectedChannels,
     /*const String& globalChannelOverride,
     const String& globalStokesOverride, */ const IPosition& imShape
 ) const {
     LogOrigin origin("CasacRegionManager", __func__);
     *_getLog() << origin;
     casacore::TrimInPlace(specification);
-    String x = specification;
+    std::string x = specification;
     casacore::ToUpperCaseInPlace(x);
     if (x.empty() || x == ALL) {
         return _initSpectralRanges(nSelectedChannels, imShape);
@@ -982,7 +983,7 @@ vector<unsigned int> CasacRegionManager::_spectralRangeFromRegionRecord(
 }
 
 vector<unsigned int> CasacRegionManager::_spectralRangeFromRangeFormat(
-    unsigned int& nSelectedChannels, const String& specification,
+    unsigned int& nSelectedChannels, const std::string& specification,
     const IPosition& imShape /*, const String& globalChannelOverride,
     const String& globalStokesOverride */
 ) const {
@@ -1010,7 +1011,7 @@ vector<unsigned int> CasacRegionManager::_spectralRangeFromRangeFormat(
     }
     // Parameters OK. We need to modify the input string so we can construct an AnnRegion
     // from which to get the spectral range information
-    String regSpec = "box[[0pix, 0pix], [1pix, 1pix]] " + specification;
+    std::string regSpec = "box[[0pix, 0pix], [1pix, 1pix]] " + specification;
     RegionTextParser parser(csys, imShape, regSpec);
     vector<unsigned int> range(2);
     ThrowIf(

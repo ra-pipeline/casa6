@@ -29,13 +29,15 @@
 #ifndef COMPONENTS_FLUXSTANDARD_H
 #define COMPONENTS_FLUXSTANDARD_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/Flux.h>
 #include <casacore/measures/Measures/MDirection.h>
 
 namespace casacore{
 
-class String;        //#include <casa/BasicSL/String.h>
+        //#include <casa/BasicSL/String.h>
 class MEpoch;        //#include <measures/Measures/MEpoch.h>
 class MFrequency;    //#include <measures/Measures/MFrequency.h>
 }
@@ -137,12 +139,12 @@ class FluxStandard
   ~FluxStandard();
 
   // Compute the flux density for a specified source at a specified frequency
-  bool compute (const casacore::String& sourceName, const casacore::MDirection& sourceDir, const casacore::MFrequency& mfreq, const casacore::MEpoch& mtime,
+  bool compute (const std::string& sourceName, const casacore::MDirection& sourceDir, const casacore::MFrequency& mfreq, const casacore::MEpoch& mtime,
 		Flux<double>& value, Flux<double>& error);
 
   // Compute the flux densities and their uncertainties for a specified source
   // at a set of specified frequencies.
-  bool compute(const casacore::String& sourceName, 
+  bool compute(const std::string& sourceName,
                const casacore::MDirection& sourceDir,
                const casacore::Vector<casacore::MFrequency>& mfreqs,
                const casacore::MEpoch& mtime,
@@ -154,7 +156,7 @@ class FluxStandard
   // for a set of sets of specified frequencies, i.e. mfreqs[spw] is a set of
   // frequencies for channels in spectral window spw, and values and errors are
   // arranged the same way.
-  bool compute(const casacore::String& sourceName,
+  bool compute(const std::string& sourceName,
                const casacore::MDirection& sourceDir,
                const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
                const casacore::MEpoch& mtime,
@@ -168,14 +170,14 @@ class FluxStandard
   // Solar System objects are typically resolved and variable!
   // The ComponentList names are formed from prefix, sourceName, the
   // frequencies, and times.
-  bool computeCL(const casacore::String& sourceName, const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
+  bool computeCL(const std::string& sourceName, const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
                  const casacore::MEpoch& mtime, const casacore::MDirection& position,
                  casacore::Vector<casacore::Vector<Flux<double> > >& values,
                  casacore::Vector<casacore::Vector<Flux<double> > >& errors,
-                 casacore::Vector<casacore::String>& clnames, const casacore::String& prefix="");
+                 casacore::Vector<std::string>& clnames, const std::string& prefix="");
 
   // set interpolation method for a time-variable source
-  void setInterpMethod(const casacore::String& interpmethod);
+  void setInterpMethod(const std::string& interpmethod);
   
 
   // Take a component cmp and save it to a ComponentList on disk, returning the
@@ -186,28 +188,28 @@ class FluxStandard
   // up the pathname.  The ComponentList name is formed from prefix, sourceName,
   // mfreq, and mtime.
   //
-  static casacore::String makeComponentList(const casacore::String& sourceName, const casacore::MFrequency& mfreq,
+  static std::string makeComponentList(const std::string& sourceName, const casacore::MFrequency& mfreq,
                                   const casacore::MEpoch& mtime, const Flux<double>& fluxval,
                                   const ComponentShape& cmp,
                                   const SpectralModel& spectrum,
-				  const casacore::String& prefix="");
+				  const std::string& prefix="");
 
   // Variation of the above that will fill a TabularSpectrum with mfreqs and
   // values if appropriate.
-  static casacore::String makeComponentList(const casacore::String& sourceName,
+  static std::string makeComponentList(const std::string& sourceName,
                                   const casacore::Vector<casacore::MFrequency>& mfreqs,
                                   const casacore::MEpoch& mtime,
                                   const casacore::Vector<Flux<double> >& values,
                                   const ComponentShape& cmp,
-                                  const casacore::String& prefix="");
+                                  const std::string& prefix="");
 
   // Decode a string representation of the standard or catalog name
-  static bool matchStandard(const casacore::String& name, 
+  static bool matchStandard(const std::string& name,
 			    FluxStandard::FluxScale& stdEnum,
-			    casacore::String& stdName);
+			    std::string& stdName);
 
   // Return a standard string description for each scale or catalog
-  static casacore::String standardName(const FluxStandard::FluxScale& stdEnum);
+  static std::string standardName(const FluxStandard::FluxScale& stdEnum);
 
  private:
   // Flux scale in use
@@ -217,7 +219,7 @@ class FluxStandard
 
   casacore::MDirection direction_p;
 
-  casacore::String interpmethod_p;
+  std::string interpmethod_p;
 };
 
 } //# NAMESPACE CASA - END

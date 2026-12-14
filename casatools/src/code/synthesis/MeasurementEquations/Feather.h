@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_FEATHER_H
 #define SYNTHESIS_FEATHER_H
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/BasicSL.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -90,7 +92,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void convolveINT(const casacore::GaussianBeam& newHighBeam);
 
     //write the feathered image to disk
-    void saveFeatheredImage(const casacore::String& imagename);
+    void saveFeatheredImage(const std::string& imagename);
     void saveFeatheredImage(casacore::ImageInterface<float> &featherImage);
     ///////Helper function to get XY slices and radial cuts for any generic image
     static void getCutXY(casacore::Vector<float>& ux, casacore::Vector<float>& xamp, 
@@ -100,7 +102,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  const casacore::ImageInterface<float>& image);
 
 
-    static void feather( casacore::ImageInterface<float> &featherImage, const casacore::ImageInterface<float>& high, const casacore::ImageInterface<float>& low, const float& sdScale=1.0, const casacore::String& lowPSF="", const bool useDefault=true, const casacore::String& vpTable="" , float effSDDiam=-1.0, const bool lowpassfiltersd=false);
+    static void feather( casacore::ImageInterface<float> &featherImage, const casacore::ImageInterface<float>& high, const casacore::ImageInterface<float>& low, const float& sdScale=1.0, const std::string& lowPSF="", const bool useDefault=true, const std::string& vpTable="" , float effSDDiam=-1.0, const bool lowpassfiltersd=false);
 
     static double worldFreq(const casacore::CoordinateSystem& cs, int spectralpix=0);
 
@@ -121,7 +123,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  casacore::Vector<float>& uy, casacore::Vector<float>& yamp, casacore::ImageInterface<casacore::Complex>& ftimage);
     static void getRadialCut(casacore::Vector<float>& radialAmp, casacore::ImageInterface<casacore::Complex>& ftimage);
     //calculate the complex weight image to apply on the interf image
-    static void getLowBeam(const casacore::ImageInterface<float>& low0, const casacore::String& lowPSF, const bool useDefaultPB, const casacore::String& vpTableStr, casacore::GaussianBeam& lBeam);
+    static void getLowBeam(const casacore::ImageInterface<float>& low0, const std::string& lowPSF, const bool useDefaultPB, const std::string& vpTableStr, casacore::GaussianBeam& lBeam);
     void calcCWeightImage();
     void applyFeather();
     static void getRadialUVval(const int npix, const casacore::IPosition& imshape, const casacore::CoordinateSystem& csys, casacore::Vector<float>& radius);

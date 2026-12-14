@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 //# PlotLogger.cc: Classes to perform various logging actions for the plotter.
@@ -56,14 +57,14 @@ PlotLogMessage::PlotLogMessage(int eventType) :
         LogMessage(PlotLogger::EVENT_PRIORITY(eventType)),
         m_eventType(eventType) { }
 
-PlotLogMessage::PlotLogMessage(const String& origin1, const String& origin2,
+PlotLogMessage::PlotLogMessage(const std::string& origin1, const std::string& origin2,
         int eventType) :
         LogMessage(LogOrigin(origin1, origin2),
                    PlotLogger::EVENT_PRIORITY(eventType)),
         m_eventType(eventType) { }
 
-PlotLogMessage::PlotLogMessage(const String& origin1, const String& origin2,
-        const String& message, int eventType) :
+PlotLogMessage::PlotLogMessage(const std::string& origin1, const std::string& origin2,
+        const std::string& message, int eventType) :
         LogMessage(message, LogOrigin(origin1, origin2),
                    PlotLogger::EVENT_PRIORITY(eventType)),
         m_eventType(eventType) { }
@@ -85,7 +86,7 @@ int PlotLogMessage::eventType() const { return m_eventType; }
 const PlotLogMeasurement::TimeUnit PlotLogMeasurement::DEFAULT_TIME_UNIT =
     SECOND;
 
-String PlotLogMeasurement::timeUnits(TimeUnit t) {
+std::string PlotLogMeasurement::timeUnits(TimeUnit t) {
     switch(t) {
     case SECOND: return "seconds";
     
@@ -96,8 +97,8 @@ String PlotLogMeasurement::timeUnits(TimeUnit t) {
 
 // Non-Static //
 
-PlotLogMeasurement::PlotLogMeasurement(const String& origin1,
-        const String& origin2, TimeUnit timeUnit,
+PlotLogMeasurement::PlotLogMeasurement(const std::string& origin1,
+        const std::string& origin2, TimeUnit timeUnit,
         int eventType) : PlotLogMessage(origin1, origin2, eventType),
         m_time(-1), m_timeUnit(timeUnit){
     startMeasurement();
@@ -154,7 +155,7 @@ PlotLogLocate PlotLogLocate::canvasLocate(PlotCanvas* canv,
 
 // Non-Static //
 
-PlotLogLocate::PlotLogLocate(const String& origin1, const String& origin2,
+PlotLogLocate::PlotLogLocate(const std::string& origin1, const std::string& origin2,
         const PlotRegion& locateRegion,
         vector<vector<pair<unsigned int,unsigned int> > >* locatedIndices,
         int eventType, bool deleteIndicesOnDestruction) :
@@ -234,8 +235,8 @@ bool PlotLogLocate::willDeleteIndices() const { return m_shouldDelete; }
 // PLOTLOGMETHOD DEFINITIONS //
 ///////////////////////////////
 
-PlotLogMethod::PlotLogMethod(const String& className, const String& methodName,
-        bool entering, const String& message, int eventType) :
+PlotLogMethod::PlotLogMethod(const std::string& className, const std::string& methodName,
+        bool entering, const std::string& message, int eventType) :
         PlotLogMessage(className, methodName, eventType) {
     std::stringstream ss;
     if(entering) ss << "ENTERING.";
@@ -252,8 +253,8 @@ PlotLogMethod::~PlotLogMethod() { }
 // PLOTLOGOBJECT DEFINITIONS //
 ///////////////////////////////
 
-PlotLogObject::PlotLogObject(const String& className, void* address,
-        bool creation, const String& message, int eventType) :
+PlotLogObject::PlotLogObject(const std::string& className, void* address,
+        bool creation, const std::string& message, int eventType) :
         PlotLogMessage(className, creation ? "alloc" : "dealloc", eventType) {
     std::stringstream ss;
     if(creation) ss << "Creating";
@@ -327,7 +328,7 @@ vector<int> PlotLogger::ALL_EVENTS() {
     return v;
 }
 
-int PlotLogger::REGISTER_EVENT_TYPE(const String& name,
+int PlotLogger::REGISTER_EVENT_TYPE(const std::string& name,
         LogMessage::Priority priority) {
     static int value = EXPORT_TOTAL;
     value *= 2;
@@ -346,7 +347,7 @@ void PlotLogger::UNREGISTER_EVENT_TYPE(int event) {
     }
 }
 
-void PlotLogger::UNREGISTER_EVENT_TYPE(const String& name) {
+void PlotLogger::UNREGISTER_EVENT_TYPE(const std::string& name) {
     for(unsigned int i = 0; i < EXTENDED_TYPES.size(); i++) {
         if(name == EXTENDED_NAMES[i]) {
             EXTENDED_TYPES.erase(EXTENDED_TYPES.begin() + i);
@@ -355,14 +356,14 @@ void PlotLogger::UNREGISTER_EVENT_TYPE(const String& name) {
     }
 }
 
-vector<String> PlotLogger::EVENT_NAMES() {
+vector<std::string> PlotLogger::EVENT_NAMES() {
     vector<int> e = ALL_EVENTS();
-    vector<String> v(e.size());
+    vector<std::string> v(e.size());
     for(unsigned int i = 0; i < v.size(); i++) v[i] = EVENT(e[i]);
     return v;
 }
 
-String PlotLogger::EVENT(int type) {
+std::string PlotLogger::EVENT(int type) {
     if(type == MSG_INFO)             return "MSG_INFO";
     else if(type == MSG_WARN)        return "MSG_WARN";
     else if(type == MSG_ERROR)       return "MSG_ERROR";
@@ -379,7 +380,7 @@ String PlotLogger::EVENT(int type) {
     }
 }
 
-int PlotLogger::EVENT(const String& name) {
+int PlotLogger::EVENT(const std::string& name) {
     if(name == EVENT(MSG_INFO))             return MSG_INFO;
     else if(name == EVENT(MSG_WARN))        return MSG_WARN;
     else if(name == EVENT(MSG_ERROR))       return MSG_ERROR;
@@ -402,7 +403,7 @@ int PlotLogger::FLAG_FROM_EVENTS(const vector<int>& events) {
     return flag;
 }
 
-int PlotLogger::FLAG_FROM_EVENTS(const vector<String>& names) {
+int PlotLogger::FLAG_FROM_EVENTS(const vector<std::string>& names) {
     int flag = 0;
     for(unsigned int i = 0; i < names.size(); i++) flag |= EVENT(names[i]);
     return flag;
@@ -472,7 +473,7 @@ void PlotLogger::enableGlobalSink() {
 
 vector<int> PlotLogger::EXTENDED_TYPES = vector<int>();
 
-vector<String> PlotLogger::EXTENDED_NAMES = vector<String>();
+vector<std::string> PlotLogger::EXTENDED_NAMES = vector<std::string>();
 
 map<int, LogMessage::Priority> PlotLogger::EVENT_PRIORITIES =
     map<int, LogMessage::Priority>();
@@ -505,8 +506,8 @@ LogSinkInterface* PlotLogger::localSinkCopy() const {
     }
 }
 
-const String& PlotLogger::sinkLocation() const { return m_loggerLocation; }
-void PlotLogger::setSinkLocation(const String& logFile) {
+const std::string& PlotLogger::sinkLocation() const { return m_loggerLocation; }
+void PlotLogger::setSinkLocation(const std::string& logFile) {
     std::shared_ptr<LogSinkInterface> oldSink (m_logger);
     try {
         if(logFile.empty())
@@ -558,12 +559,12 @@ void PlotLogger::postMessage(const PlotLogMessage& message) {
     } catch(...) { }
 }
 
-void PlotLogger::postMessage(const String& origin1, const String& origin2,
-        const String& message, int eventType) {
+void PlotLogger::postMessage(const std::string& origin1, const std::string& origin2,
+        const std::string& message, int eventType) {
     postMessage(PlotLogMessage(origin1, origin2, message, eventType)); }
 
-PlotLogMessage PlotLogger::markMeasurement(const String& origin1,
-        const String& origin2, int eventType, bool postStartMessage) {
+PlotLogMessage PlotLogger::markMeasurement(const std::string& origin1,
+        const std::string& origin2, int eventType, bool postStartMessage) {
     PlotLogMessage startMessage(origin1, origin2,
             "START: ", eventType);
     if(postStartMessage) postMessage(startMessage);

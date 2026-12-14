@@ -26,6 +26,7 @@
 //#
 //# $Id$
  
+#include <string>
 #include <synthesis/TransformMachines/PBMath1DEVLA.h>
 #include <synthesis/TransformMachines2/Utils.h>
 #include <casacore/measures/Measures.h>
@@ -64,7 +65,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
  
   void PBMath1DEVLA::nearestVPArray(double freq, bool printINFO){
     LogIO os(LogOrigin("PBMATH1DEVLA", "nearestVPArray"));
-	String band="";
+	std::string band="";
 	
 	if(refim::SynthesisUtils::parseBandName(bandOrFeedName_p).nelements() > 0){
 		band=refim::SynthesisUtils::parseBandName(bandOrFeedName_p)[0];
@@ -133,7 +134,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     composite_p=pbMathPoly_p->composite_p;
     //cerr << "maximumRad " << maximumRadius_p << " inverse " << inverseIncrementRadius_p << endl;
   }
-  String PBMath1DEVLA::feed(const double freq, const double freqCenter){
+  std::string PBMath1DEVLA::feed(const double freq, const double freqCenter){
     if((freqCenter > 224e6 && freqCenter<480e6) ||  (freq > 224e6 && freq<480e6))
       return "P";
      if((freqCenter > 900e6 && freqCenter<2003.0e6) ||  (freq > 900e6 && freq<2003e6))
@@ -155,7 +156,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     return "";
   }
-  void PBMath1DEVLA::limitFreqForBand(const casacore::String& band, double& freq){
+  void PBMath1DEVLA::limitFreqForBand(const std::string& band, double& freq){
 	  
 	if(band=="P"){
 		if(freq <= 224e6) freq=232e6;

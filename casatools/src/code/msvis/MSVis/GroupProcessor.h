@@ -26,6 +26,8 @@
 #ifndef MSVIS_GROUPPROCESSOR_H
 #define MSVIS_GROUPPROCESSOR_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 //#include <casa/Containers/Stack.h>
 //#include <ms/MeasurementSets/MeasurementSet.h>
@@ -142,7 +144,7 @@ public:
   // Returns true/false depending on whether it thinks it went all the way.
   bool go();
   
-  static casacore::String getAipsRcBase() {return "GroupProcessor";}
+  static std::string getAipsRcBase() {return "GroupProcessor";}
 
   void setTVIDebug(bool debug) {tvi_debug = debug;}
 

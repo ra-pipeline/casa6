@@ -28,6 +28,8 @@
 
 #ifndef SYNTHESIS_CUBEMAJORCYCLEALGORITHM_H
 #define SYNTHESIS_CUBEMAJORCYCLEALGORITHM_H
+
+#include <string>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
 #include <synthesis/ImagerObjects/SynthesisUtilMethods.h>
@@ -56,18 +58,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		void put();
 
 		// Return the name of the algorithm
-		casacore::String &name();
+		std::string &name();
 	private:
 		void task();
 		void reset();
-          void writeBackToFullImage(const casacore::String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<casacore::ImageInterface<float> > subimptr);
-          void getSubImage(std::shared_ptr<casacore::ImageInterface<float> >& subimptr, const int chanBeg, const int chanEnd, const casacore::String imagename, const bool lock=false);
-          void divideModelByWeight(casacore::String imageName, std::shared_ptr<casacore::ImageInterface<float> >&submodel, const int startchan, const int endchan, const casacore::String weightname);
+          void writeBackToFullImage(const std::string imagename, const int chanBeg, const int chanEnd, std::shared_ptr<casacore::ImageInterface<float> > subimptr);
+          void getSubImage(std::shared_ptr<casacore::ImageInterface<float> >& subimptr, const int chanBeg, const int chanEnd, const std::string imagename, const bool lock=false);
+          void divideModelByWeight(std::string imageName, std::shared_ptr<casacore::ImageInterface<float> >&submodel, const int startchan, const int endchan, const std::string weightname);
           std::shared_ptr<SIImageStore> subImageStore(const int whichImageId=0);
           std::shared_ptr<SIImageStore> multiTermImageStore(const int imId);
 	  
 	  void copyBeamSet(casacore::ImageInterface<float>& subpsf, const int imageid);
-	  casacore::String myName_p;
+	  std::string myName_p;
 		casacore::Vector<SynthesisParamsSelect> dataSel_p;
 		casacore::Vector<SynthesisParamsImage> imSel_p;
 		casacore::Vector<SynthesisParamsGrid> gridSel_p;
@@ -79,13 +81,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		casacore::Record controlRecord_p;
 		casacore::Record weightParams_p;
 		casacore::Record returnRec_p;
-		casacore::Vector<casacore::Vector<casacore::String> > startmodel_p;
-          casacore::Vector<casacore::String> residualNames_p;
-          casacore::Vector<casacore::String> psfNames_p;
-          casacore::Vector<casacore::String> sumwtNames_p;
-	  casacore::Vector<casacore::String> weightNames_p;
-          casacore::Vector<casacore::String> pbNames_p;
-          casacore::String movingSource_p;
+		casacore::Vector<casacore::Vector<std::string> > startmodel_p;
+          casacore::Vector<std::string> residualNames_p;
+          casacore::Vector<std::string> psfNames_p;
+          casacore::Vector<std::string> sumwtNames_p;
+	  casacore::Vector<std::string> weightNames_p;
+          casacore::Vector<std::string> pbNames_p;
+          std::string movingSource_p;
 		bool status_p;
 		bool retuning_p;
           bool doPB_p;

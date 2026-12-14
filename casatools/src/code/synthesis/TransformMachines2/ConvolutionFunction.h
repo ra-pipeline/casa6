@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_CONVOLUTIONFUNCTION_H
 #define SYNTHESIS_TRANSFORM2_CONVOLUTIONFUNCTION_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/CFTerms.h>
 #include <synthesis/TransformMachines2/CFStore.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
@@ -157,7 +159,7 @@ namespace casa{
     virtual casacore::Matrix<int> makeBaselineList(const casacore::Vector<int>& antList);
     virtual int mapAntIDToAntType(const int& /*ant*/) {return 0;};
     virtual void setMiscInfo(const casacore::RecordInterface& /*params*/) {};
-    virtual std::shared_ptr<CFTerms> getTerm(const casacore::String& /*name*/) {return NULL;}
+    virtual std::shared_ptr<CFTerms> getTerm(const std::string& /*name*/) {return NULL;}
     virtual int getOversampling(){return 1;};
     virtual bool isWBAWP() {return false;};
     // virtual casacore::Vector<casacore::Vector<casacore::Double> > findPointingOffset(const casacore::ImageInterface<casacore::Complex>& image,

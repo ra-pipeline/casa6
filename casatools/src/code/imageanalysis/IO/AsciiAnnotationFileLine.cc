@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# AsciiRegionLine.cc
 //# Copyright (C) 1998,1999,2000,2001
@@ -37,12 +38,12 @@ AsciiAnnotationFileLine::AsciiAnnotationFileLine()
 
 
 AsciiAnnotationFileLine::AsciiAnnotationFileLine(
-	const String& comment
+	const std::string& comment
 ) : _type(COMMENT),
 	  _comment(comment),
 	  _annotationBase(0),
 	  _globals() {
-	String b = _comment;
+	std::string b = _comment;
 	casacore::TrimInPlace(b);
 	if (! b.empty() && ! b.starts_with("#")) {
 		_comment = "#" + comment;
@@ -56,7 +57,7 @@ AsciiAnnotationFileLine::AsciiAnnotationFileLine(
 	_globals() {}
 
 AsciiAnnotationFileLine::AsciiAnnotationFileLine(
-	const std::map<AnnotationBase::Keyword, String>& globals
+	const std::map<AnnotationBase::Keyword, std::string>& globals
 ) : _type(GLOBAL), _comment(""),
 	_annotationBase(0),
 	_globals(globals) {}
@@ -74,11 +75,11 @@ AsciiAnnotationFileLine& AsciiAnnotationFileLine::operator= (
 	return *this;
 }
 
-String AsciiAnnotationFileLine::getComment() const {
+std::string AsciiAnnotationFileLine::getComment() const {
 	return _comment;
 }
 
-std::map<AnnotationBase::Keyword, String> AsciiAnnotationFileLine::getGloabalParams() const {
+std::map<AnnotationBase::Keyword, std::string> AsciiAnnotationFileLine::getGloabalParams() const {
 	return _globals;
 }
 

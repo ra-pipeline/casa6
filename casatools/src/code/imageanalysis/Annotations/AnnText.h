@@ -28,6 +28,8 @@
 #ifndef ANNOTATIONS_ANNTEXT_H
 #define ANNOTATIONS_ANNTEXT_H
 
+#include <string>
+
 #include <imageanalysis/Annotations/AnnotationBase.h>
 
 namespace casa {
@@ -49,13 +51,13 @@ public:
 
 	AnnText(
 		const casacore::Quantity& xPos, const casacore::Quantity& yPos,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
-		const casacore::String& text,
+		const std::string& text,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes
 	);
@@ -63,7 +65,7 @@ public:
 	AnnText(
 		const casacore::Quantity& xPos, const casacore::Quantity& yPos,
 		const casacore::CoordinateSystem& csys,
-		const casacore::String& text,
+		const std::string& text,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes
 	);
 
@@ -74,13 +76,13 @@ public:
 	// left most point of text string
 	casacore::MDirection getDirection() const;
 
-	casacore::String getText() const;
+	std::string getText() const;
 
 	virtual std::ostream& print(std::ostream &os) const;
 
 private:
 	AnnotationBase::Direction _inputDirection;
-	casacore::String _text;
+	std::string _text;
 
 	void _init(const casacore::Quantity& x, const casacore::Quantity& y);
 

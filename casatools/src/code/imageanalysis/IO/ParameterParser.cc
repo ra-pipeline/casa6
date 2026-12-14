@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 
+#include <string>
 #include <imageanalysis/IO/ParameterParser.h>
 
 #include <casacore/casa/Arrays/Vector.h>
@@ -88,10 +89,10 @@ vector<unsigned int> ParameterParser::consolidateAndOrderRanges(
 }
     
 std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
-	unsigned int& nSelectedChannels, const String& specification,  const unsigned int nChannels
+	unsigned int& nSelectedChannels, const std::string& specification,  const unsigned int nChannels
 ) {
 	// First split on commas
-	Vector<String> parts = stringToVector(specification, std::regex("[,;]"));
+	Vector<std::string> parts = stringToVector(specification, std::regex("[,;]"));
 	static const Regex regexuInt("^[0-9]+$");
 	static const Regex regexRange("^[0-9]+[ \n\t\r\v\f]*~[ \n\t\r\v\f]*[0-9]+$");
 	static const Regex regexLT("^<.*$");
@@ -111,7 +112,7 @@ std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
 		}
 		else if(casacore::RegexMatches(parts[i], regexRange)) {
 			// a range of channels
-			Vector<String> values = stringToVector(parts[i], '~');
+			Vector<std::string> values = stringToVector(parts[i], '~');
 			ThrowIf(
 				values.size() != 2,
 				"Incorrect specification for channel range " + parts[i]
@@ -130,7 +131,7 @@ std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
 			max = casacore::StringToInt(values[1]);
 		}
 		else if (casacore::RegexMatches(parts[i], regexLT)) {
-			String maxs = casacore::RegexMatches(parts[i], regexLTEq) ? parts[i].substr(2) : parts[i].substr(1);
+			std::string maxs = casacore::RegexMatches(parts[i], regexLTEq) ? parts[i].substr(2) : parts[i].substr(1);
 			casacore::TrimInPlace(maxs);
 			ThrowIf(
 				! casacore::RegexMatches(maxs, regexuInt),
@@ -149,7 +150,7 @@ std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
 			}
 		}
 		else if (casacore::RegexMatches(parts[i], regexGT)) {
-			String mins = casacore::RegexMatches(parts[i], regexGTEq)
+			std::string mins = casacore::RegexMatches(parts[i], regexGTEq)
 	         	? parts[i].substr(2)
 	         	: parts[i].substr(1);
 			casacore::TrimInPlace(mins);
@@ -177,14 +178,14 @@ std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
 		}
 		ThrowIf(
 			min > max,
-			"Min channel " + casacore::String(casacore::ValueToString(min)) + " cannot be greater than max channel "
-			+ casacore::String(casacore::ValueToString(max)) + " in " + parts[i]
+			"Min channel " + std::string(casacore::ValueToString(min)) + " cannot be greater than max channel "
+			+ std::string(casacore::ValueToString(max)) + " in " + parts[i]
 		);
 		ThrowIf(
 			max >= nChannels,
-			"Zero-based max channel " + casacore::String(casacore::ValueToString(max))
+			"Zero-based max channel " + std::string(casacore::ValueToString(max))
 			+ " must be less than the total number of channels ("
-			+ casacore::String(casacore::ValueToString(nChannels)) + ") in the channel specification " + parts[i]
+			+ std::string(casacore::ValueToString(nChannels)) + ") in the channel specification " + parts[i]
 		);
 		ranges.push_back(min);
 		ranges.push_back(max);
@@ -193,16 +194,16 @@ std::vector<unsigned int> ParameterParser::spectralRangesFromChans(
 	return consolidatedRanges;
 }
 
-std::vector<String> ParameterParser::stokesFromString(
-	String& specification
+std::vector<std::string> ParameterParser::stokesFromString(
+	std::string& specification
 ) {
 	casacore::TrimInPlace(specification);
 	casacore::LTrimInPlace(specification, '[');
 	casacore::RTrimInPlace(specification, ']');
 	casacore::ToUpperCaseInPlace(specification);
 
-	Vector<String> parts = stringToVector(specification, std::regex("[,;]"));
-	Vector<String> polNames = Stokes::allNames(false);
+	Vector<std::string> parts = stringToVector(specification, std::regex("[,;]"));
+	Vector<std::string> polNames = Stokes::allNames(false);
 	unsigned int nNames = polNames.size();
 	Vector<unsigned int> nameLengths(nNames);
 	for (unsigned int i=0; i<nNames; ++i) {
@@ -215,16 +216,16 @@ std::vector<String> ParameterParser::stokesFromString(
 	sorter.sortKey(lengthData, TpUInt, 0, Sort::Descending);
 	sorter.sort(idx, nNames);
 
-	Vector<String> sortedNames(nNames);
+	Vector<std::string> sortedNames(nNames);
 	for (unsigned int i=0; i<nNames; i++) {
 		sortedNames[i] = polNames[idx[i]];
 		casacore::ToUpperCaseInPlace(sortedNames[i]);
 	}
-	vector<String> myStokes;
+	vector<std::string> myStokes;
 	for (unsigned int i=0; i<parts.size(); i++) {
-		String part = parts[i];
+		std::string part = parts[i];
 		casacore::TrimInPlace(part);
-		Vector<String>::iterator iter = sortedNames.begin();
+		Vector<std::string>::iterator iter = sortedNames.begin();
 		vector<int> stokes;
 		while (iter != sortedNames.end() && ! part.empty()) {
 			if (part.starts_with(*iter)) {

@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 /*
  * LinearMosaic.cc
@@ -48,14 +49,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 	}
-	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const int nx,
+	LinearMosaic::LinearMosaic(const std::string outim, const std::string outwgt, const MDirection& imcen, const int nx,
 			const int ny, const Quantity cellx, const Quantity celly, const int linmostype) :outImage_p(NULL), outWgt_p(NULL), linmosType_p(linmostype) {
 		outImName_p=outim;
 		///Null image so assigning same weight type as requested
 		imageWeightType_p=linmostype;
 		weightType_p=linmostype;
 
-		outWgtName_p= outwgt=="" ? outim+String(".weight") : outwgt;
+		outWgtName_p= outwgt=="" ? outim+std::string(".weight") : outwgt;
 		nx_p=nx;
 		ny_p=ny;
 		imcen_p=imcen;
@@ -63,7 +64,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		celly_p=celly;
 
 	 }
-	LinearMosaic::LinearMosaic(const String outim, const String outwgt, const MDirection& imcen, const int nx, const int ny,
+	LinearMosaic::LinearMosaic(const std::string outim, const std::string outwgt, const MDirection& imcen, const int nx, const int ny,
 				   Vector<std::shared_ptr<ImageInterface<float> > >& ims,
 				   Vector<std::shared_ptr<ImageInterface<float> > >& wgtims, const int linmostype) : linmosType_p(linmostype){
 		int nchan=ims[0]->shape()[3];
@@ -124,7 +125,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		imageWeightType_p=imageWeightType;
 		weightType_p=weightType;
 	}
-	void LinearMosaic::setOutImages(const String& outim, const String& outwgt, const int imageWeightType, const int weightType){
+	void LinearMosaic::setOutImages(const std::string& outim, const std::string& outwgt, const int imageWeightType, const int weightType){
 			outImage_p.reset(new PagedImage<float>(outim));
 			outWgt_p.reset(new PagedImage<float>(outwgt));
 			imageWeightType_p=imageWeightType;
@@ -267,7 +268,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	}
 
 
-	void LinearMosaic::saultWeightImage(const String& outimname, const float& fracPeakWgt){
+	void LinearMosaic::saultWeightImage(const std::string& outimname, const float& fracPeakWgt){
 		if((outImage_p == nullptr))
 			ThrowCc("Mosaic image and weight must be set");
 		PagedImage<float> outdiskim(outImage_p->shape(), outImage_p->coordinates(), outimname);
@@ -310,13 +311,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		outImage_p.reset(new PagedImage<float>(outImName_p));
 		outWgt_p.reset(new PagedImage<float>(outWgtName_p));
 	}
-	void LinearMosaic::makeEmptyImage(const String imagename, const CoordinateSystem& cs, const MDirection& imcen, const int nx, const int ny,
+	void LinearMosaic::makeEmptyImage(const std::string imagename, const CoordinateSystem& cs, const MDirection& imcen, const int nx, const int ny,
 				const int npol, const int nchan){
 		CoordinateSystem outcs=cs;
 		int dirAx=outcs.findCoordinate(Coordinate::DIRECTION);
 		DirectionCoordinate dc=outcs.directionCoordinate(dirAx);
 		Vector<double> incr=dc.increment();
-		String elunit=dc.worldAxisUnits()[0];
+		std::string elunit=dc.worldAxisUnits()[0];
 		if(cellx_p.getValue() !=  0.0)
 			incr[0]=-cellx_p.getValue(elunit);
 		if(celly_p.getValue() != 0.0)

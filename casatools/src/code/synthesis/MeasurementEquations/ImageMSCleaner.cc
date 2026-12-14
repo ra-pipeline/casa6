@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id:  $
+#include <string>
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
 #include <synthesis/MeasurementEquations/ImageMSCleaner.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -211,12 +212,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     matClean_p.speedup(Ndouble);
   }
 
-  bool ImageMSCleaner::setupMatCleaner(const String& alg, const int niter,
+  bool ImageMSCleaner::setupMatCleaner(const std::string& alg, const int niter,
 				       const float gain, const Quantity& threshold, const Quantity& fthresh){
 
     LogIO os(LogOrigin("ImageMSCleaner", "setupclean()", WHERE));
     
-    String algorithm=alg;
+    std::string algorithm=alg;
     casacore::ToLowerCaseInPlace(algorithm);
     if((algorithm=="msclean")||(algorithm=="fullmsclean" )|| (algorithm=="multiscale") 
        || (algorithm=="fullmultiscale")) {
@@ -243,7 +244,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
 
-  int ImageMSCleaner::clean(ImageInterface<float> & modelimage, const String& algorithm, 
+  int ImageMSCleaner::clean(ImageInterface<float> & modelimage, const std::string& algorithm,
 			    const int niter,
 			    const float gain, const Quantity& threshold, const Quantity& fthresh, bool /*doPlotProgress*/){
 

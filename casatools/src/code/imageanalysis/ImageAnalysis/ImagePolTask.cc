@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImagePolTask.h>
 
 #include <casacore/lattices/LRegions/LCSlicer.h>
@@ -30,10 +31,10 @@
 using namespace casacore;
 namespace casa {
 
-const String ImagePolTask::CLASS_NAME = "ImagePolTask";
+const std::string ImagePolTask::CLASS_NAME = "ImagePolTask";
 
 ImagePolTask::ImagePolTask(
-    const SPCIIF image, const String& outname, bool overwrite
+    const SPCIIF image, const std::string& outname, bool overwrite
 ) : ImageTask<float>(image, nullptr, "", outname, overwrite) {
     _findStokes();
     _createBeamsEqMat();
@@ -41,7 +42,7 @@ ImagePolTask::ImagePolTask(
 
 ImagePolTask::~ImagePolTask() {}
 
-String ImagePolTask::getClass() const {
+std::string ImagePolTask::getClass() const {
     return CLASS_NAME;
 }
 
@@ -258,7 +259,7 @@ void ImagePolTask::_maskAndZeroNaNs(SPIIF out) {
     if (any(isnan).getBool()) {
         LatticeExpr<bool> mask(! isnan);
         if (! out->hasPixelMask()) {
-            String x;
+            std::string x;
             ImageMaskAttacher::makeMask(*out, x, true, true, *_getLog(), false);
         }
         auto& pixelMask = out->pixelMask();
@@ -371,14 +372,14 @@ float ImagePolTask::_sigma (StokesTypes index, float clip) {
     return sigmaA(IPosition(1,0));
 }
 
-String ImagePolTask::_stokesName (StokesTypes index) const {
+std::string ImagePolTask::_stokesName (StokesTypes index) const {
     switch(index) {
     case I: return "I";
     case Q: return "Q";
     case U: return "U";
     case V: return "V";
     default:
-        ThrowCc("Unsupported stokes index " + casacore::String(casacore::ValueToString(index)));
+        ThrowCc("Unsupported stokes index " + std::string(casacore::ValueToString(index)));
     }
 }
 

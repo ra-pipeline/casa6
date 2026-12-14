@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_SPECTRALLIST_H
 #define COMPONENTS_SPECTRALLIST_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Block.h>
@@ -37,7 +39,6 @@
 namespace casacore{
 
 class RecordInterface;
-class String;
 
 }
 
@@ -165,7 +166,7 @@ class SpectralList {
 
   // Convert to and from a casacore::Record (see details in SpectralElement)
   // <group>
-  bool fromRecord (casacore::String& errMsg, const casacore::RecordInterface& container);
+  bool fromRecord (std::string& errMsg, const casacore::RecordInterface& container);
   bool toRecord(casacore::RecordInterface& container) const;
   //</group>
 

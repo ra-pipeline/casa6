@@ -25,6 +25,8 @@
 #ifndef COMPONENT_LIMBDARKENED_DISKSHAPE_H
 #define COMPONENT_LIMBDARKENED_DISKSHAPE_H
 
+#include <string>
+
 //#! Includes go here
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -214,7 +216,7 @@ public:
   // return a pointer to this object.
   virtual const ComponentShape* getPtr() const;
 
-  virtual casacore::String sizeToString() const;
+  virtual std::string sizeToString() const;
 
 private:
   double calcSample(const casacore::MDirection::MVType& compDirValue,

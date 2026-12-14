@@ -39,6 +39,8 @@
 #ifndef _SYNTHESIS_SINGLEDISH_SKY_CAL_H_
 #define _SYNTHESIS_SINGLEDISH_SKY_CAL_H_
 
+#include <string>
+
 //#! Includes go here
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 #include <synthesis/MeasurementComponents/SkyCal.h>
@@ -169,8 +171,8 @@ public:
     virtual Type type() { return VisCal::M; }
 
     // Return type name as string (ditto)
-    virtual casacore::String typeName()     { return "SD SKY"; }
-    virtual casacore::String longTypeName() { return "SD SKY (sky spectra)"; }
+    virtual std::string typeName()     { return "SD SKY"; }
+    virtual std::string longTypeName() { return "SD SKY (sky spectra)"; }
 
     // Return casacore::Matrix type
     // single dish calibration is antenna-based
@@ -217,17 +219,17 @@ public:
               const casacore::Vector<int>& fields);
 
     // Determine and apply flux density scaling
-    virtual void fluxscale(const casacore::String& outfile,
+    virtual void fluxscale(const std::string& outfile,
         const casacore::Vector<int>& refFieldIn,
         const casacore::Vector<int>& tranFieldIn,
         const casacore::Vector<int>& inRefSpwMap,
-        const casacore::Vector<casacore::String>& fldNames,
+        const casacore::Vector<std::string>& fldNames,
         const float& inGainThres,
-        const casacore::String& antSel,
-        const casacore::String& timerangeSel,
-        const casacore::String& scanSel,
+        const std::string& antSel,
+        const std::string& timerangeSel,
+        const std::string& scanSel,
         fluxScaleStruct& oFluxScaleStruct,
-        const casacore::String& oListFile,
+        const std::string& oListFile,
         const bool& incremental,
         const int& fitorder,
         const bool& display);
@@ -238,7 +240,7 @@ public:
     // Report state:
     virtual void listCal(const casacore::Vector<int> ufldids, const casacore::Vector<int> uantids,
                const casacore::Matrix<int> uchanids,  //const casacore::Int& spw, const casacore::Int& chan,
-               const casacore::String& listfile="",const int& pagerows=50);
+               const std::string& listfile="",const int& pagerows=50);
 
 
     // Local setApply
@@ -361,8 +363,8 @@ public:
     virtual ~SingleDishPositionSwitchCal();
 
     // Return type name as string (ditto)
-    virtual casacore::String typeName()     { return "SDSKY_PS"; }
-    virtual casacore::String longTypeName() { return "SDSKY_PS (position switch sky subtraction)"; }
+    virtual std::string typeName()     { return "SDSKY_PS"; }
+    virtual std::string longTypeName() { return "SDSKY_PS (position switch sky subtraction)"; }
 
     // Select reference data on top of user-specified selection,
     // for Single Dish observations consisting of:
@@ -393,8 +395,8 @@ public:
     virtual ~SingleDishRasterCal();
 
     // Return type name as string (ditto)
-    virtual casacore::String typeName()     { return "SDSKY_RASTER"; }
-    virtual casacore::String longTypeName() { return "SDSKY_RASTER (position switch sky subtraction specific to OTF raster observation)"; }
+    virtual std::string typeName()     { return "SDSKY_RASTER"; }
+    virtual std::string longTypeName() { return "SDSKY_RASTER (position switch sky subtraction specific to OTF raster observation)"; }
 
     // local setSolve
     virtual void setSolve(const casacore::Record& solve);
@@ -421,8 +423,8 @@ public:
     virtual ~SingleDishOtfCal();
 
     // Return type name as string (ditto)
-    virtual casacore::String typeName()     { return "SDSKY_OTF"; }
-    virtual casacore::String longTypeName() { return "SDSKY_OTF (position switch sky subtraction specific to OTF fast scan)"; }
+    virtual std::string typeName()     { return "SDSKY_OTF"; }
+    virtual std::string longTypeName() { return "SDSKY_OTF (position switch sky subtraction specific to OTF fast scan)"; }
 
     // Reference data selection, specific to the on-the-fly fast scan observing mode
     virtual casacore::MeasurementSet selectReferenceData(casacore::MeasurementSet const &user_selection);

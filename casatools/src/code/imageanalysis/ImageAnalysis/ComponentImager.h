@@ -62,6 +62,8 @@
 #ifndef IMAGES_COMPONENTIMAGER_H
 #define IMAGES_COMPONENTIMAGER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
@@ -124,7 +126,7 @@ public:
 
 	ComponentImager(
 		const SPIIF image, const casacore::Record *const &regionPtr,
-	    const casacore::String& maskInp
+	    const std::string& maskInp
 	);
 
 	~ComponentImager();
@@ -135,7 +137,7 @@ public:
 
 	void setSubtract(bool b) { _subtract = b; }
 
-	casacore::String getClass() const { return "ComponentImager"; }
+	std::string getClass() const { return "ComponentImager"; }
 
 	void modify(bool verbose);
 

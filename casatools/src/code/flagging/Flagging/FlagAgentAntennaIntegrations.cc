@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <flagging/Flagging/FlagAgentAntennaIntegrations.h>
 
 #include <sstream>
@@ -58,7 +59,7 @@ FlagAgentAntennaIntegrations::FlagAgentAntennaIntegrations(
  * @param config A flagdata configuration/parameters object
  */
 void FlagAgentAntennaIntegrations::setAgentParameters(casacore::Record config,
-						      casacore::Vector<casacore::String> *antennaNames)
+						      casacore::Vector<std::string> *antennaNames)
 {
   const auto fields = config.nfields();
   *logger_p << casacore::LogIO::NORMAL << "The configuration received by this agent has " 
@@ -77,13 +78,13 @@ void FlagAgentAntennaIntegrations::setAgentParameters(casacore::Record config,
   const auto antOpt = "antint_ref_antenna";
   found = config.fieldNumber(antOpt);
   if (found >= 0) {
-    casacore::String antintAnt = config.asString(antOpt);
+    std::string antintAnt = config.asString(antOpt);
     antIdx_p = findAntennaID(antintAnt, antennaNames);
     *logger_p << casacore::LogIO::NORMAL << "Found requested antenna of interest, with "
       "name: " << antintAnt << ", and index: " << antIdx_p << casacore::LogIO::POST;
 
   } else {
-    throw casacore::AipsError(casacore::String("The parameter ") + antOpt + " was not "
+    throw casacore::AipsError(std::string("The parameter ") + antOpt + " was not "
 			      "given. This parameter is mandatory in this flagging mode.");
   }
 
@@ -105,8 +106,8 @@ void FlagAgentAntennaIntegrations::setAgentParameters(casacore::Record config,
  * @throws AipsError if no antenna is found by the name given..
  */
 unsigned int
-FlagAgentAntennaIntegrations::findAntennaID(const casacore::String &name,
-					    const casacore::Vector<casacore::String> *antennaNames) {
+FlagAgentAntennaIntegrations::findAntennaID(const std::string &name,
+					    const casacore::Vector<std::string> *antennaNames) {
   unsigned int idx = 0;
   for( ; idx < antennaNames->nelements(); ++idx) {
     if (name == antennaNames->operator()(idx)) {

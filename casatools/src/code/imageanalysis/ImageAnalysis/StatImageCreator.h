@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_STATIMAGECREATOR_H
 #define IMAGEANALYSIS_STATIMAGECREATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageStatsBase.h>
 
 #include <casacore/scimath/Mathematics/Interpolate2D.h>
@@ -36,8 +38,8 @@ public:
 	// The subregion over which to carry out a single statistic computation is
 	// set separately after the object has been constructed.
 	StatImageCreator(
-		SPCIIF image, const Record *const region, const String& mask,
-		const String& outname, bool overwrite
+		SPCIIF image, const Record *const region, const std::string& mask,
+		const std::string& outname, bool overwrite
 	);
 
 	// destructor
@@ -45,7 +47,7 @@ public:
 
 	SPIIF compute();
 
-	String getClass() const { const static String s = "StatImageCreator"; return s; }
+	std::string getClass() const { const static std::string s = "StatImageCreator"; return s; }
 
 	// set the anchor pixel value. Note that this applies to the image used at construction,
 	// not the resulting subimage if a region was also specified.
@@ -69,7 +71,7 @@ public:
 	// void setStatType(casacore::LatticeStatsBase::StatisticsTypes s);
     void setStatType(casacore::StatisticsData::STATS s);
 
-	void setStatType(const String& s);
+	void setStatType(const std::string& s);
 
 protected:
 
@@ -95,8 +97,8 @@ private:
     Vector<double> _anchor;
     IPosition _dirAxes = IPosition(2);
     casacore::Interpolate2D _interpolater = Interpolate2D(Interpolate2D::LINEAR);
-    String _interpName = "LINEAR";
-    casacore::String _statName = "standard deviation";
+    std::string _interpName = "LINEAR";
+    std::string _statName = "standard deviation";
     casacore::StatisticsData::STATS _statType
         = casacore::StatisticsData::STDDEV;
     bool _doMask = false;
@@ -155,7 +157,7 @@ private:
 
     std::shared_ptr<StatisticsAlgorithm<
         double, Array<float>::const_iterator, Array<bool>::const_iterator>
-    > _getStatsAlgorithm(String& algName) const;
+    > _getStatsAlgorithm(std::string& algName) const;
 
 };
 }

@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageInputProcessor.h>
 
 #include <casacore/casa/Utilities/Sort.h>
@@ -39,11 +40,11 @@
 namespace casa {
 
 template<class T> void ImageInputProcessor::process(
-	casacore::Record& regionRecord, casacore::String& diagnostics,
-	std::vector<OutputDestinationChecker::OutputStruct> * const outputStruct, casacore::String& stokes,
+	casacore::Record& regionRecord, std::string& diagnostics,
+	std::vector<OutputDestinationChecker::OutputStruct> * const outputStruct, std::string& stokes,
 	SPCIIT image,
-	const casacore::Record* regionPtr, const casacore::String& regionName,
-	const casacore::String& box, const casacore::String& chans,
+	const casacore::Record* regionPtr, const std::string& regionName,
+	const std::string& box, const std::string& chans,
 	const CasacRegionManager::StokesControl& stokesControl, const bool& allowMultipleBoxes,
 	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes, bool verbose
 ) {
@@ -56,12 +57,12 @@ template<class T> void ImageInputProcessor::process(
 
 template<class T> void ImageInputProcessor::_process(
     casacore::Record& regionRecord,
-    casacore::String& diagnostics,
+    std::string& diagnostics,
     std::vector<OutputDestinationChecker::OutputStruct> * const outputStruct,
-    casacore::String& stokes, SPCIIT image,
+    std::string& stokes, SPCIIT image,
     const casacore::Record *const &regionPtr,
-    const casacore::String& regionName, const casacore::String& box,
-    const casacore::String& chans, const CasacRegionManager::StokesControl& stokesControl,
+    const std::string& regionName, const std::string& box,
+    const std::string& chans, const CasacRegionManager::StokesControl& stokesControl,
     const bool& allowMultipleBoxes,
     const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes,
     bool verbose
@@ -105,8 +106,8 @@ template<class T> void ImageInputProcessor::_process(
 }
 
 template<class T> void ImageInputProcessor::_setRegion(
-	casacore::Record& regionRecord, casacore::String& diagnostics,
-	const casacore::ImageInterface<T> *image, const casacore::String& regionName
+	casacore::Record& regionRecord, std::string& diagnostics,
+	const casacore::ImageInterface<T> *image, const std::string& regionName
 ) const {
 	// region name provided
 	casacore::File myFile(regionName);
@@ -121,9 +122,9 @@ template<class T> void ImageInputProcessor::_setRegion(
 		casacore::ImageRegion imRegion;
 		casacore::Regex otherImage("(.*)+:(.*)+");
 		try {
-			casacore::String imagename;
+			std::string imagename;
 			if (casacore::RegexMatches(regionName, otherImage)) {
-				casacore::String res[2];
+				std::string res[2];
 				casacore::split(regionName, res, 2, ":");
 				imagename = res[0];
 				casacore::PagedImage<float> other(imagename);

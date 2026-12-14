@@ -5,6 +5,7 @@
  *      Author: jjacobs
  */
 
+#include <string>
 #include <assert.h>
 #include <cstdarg>
 #include <cstring>
@@ -263,7 +264,7 @@ Logger::log (const char * format, ...)
 
     // Grab the timestamp and pid (for IDing threads)
 
-    String threadNameText;
+    std::string threadNameText;
 
     {
         MutexLocker ml (* nameMutex_p);
@@ -271,14 +272,14 @@ Logger::log (const char * format, ...)
         pthread_t tid = pthread_self();
         ThreadNames::iterator threadName = threadNames_p.find (tid);
         if (threadName != threadNames_p.end ()){
-            threadNameText = String (" [") + (threadName->second) + "] : ";
+            threadNameText = std::string (" [") + (threadName->second) + "] : ";
         }
         else{
             threadNameText = casacore::FormatString (" [0x%08x] : ", tid);
         }
     }
 
-    String prefix = utilj::getTimestamp() + threadNameText;
+    std::string prefix = utilj::getTimestamp() + threadNameText;
 
     // Allocate a buffer to put into the queue
 
@@ -293,7 +294,7 @@ Logger::log (const char * format, ...)
 }
 
 void
-Logger::registerName (const String & threadName)
+Logger::registerName (const std::string & threadName)
 {
     Assert (nameMutex_p != NULL);
 
@@ -442,7 +443,7 @@ Logger::LoggerThread::run ()
 }
 
 void
-Logger::LoggerThread::setLogFilename (const String & filename)
+Logger::LoggerThread::setLogFilename (const std::string & filename)
 {
     logFilename_p = filename;
 }

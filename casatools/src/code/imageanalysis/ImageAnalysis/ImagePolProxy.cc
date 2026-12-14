@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: ImagePolProxy.cc 20615 2009-06-09 02:16:01Z Malte.Marquarding $
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImagePolProxy.h>
 #include <casacore/casa/aips.h>
 #include <iostream>
@@ -94,7 +95,7 @@ namespace casa { //# name space casa begins
 
   }
 
-  bool ImagePol::open(const String& infile) {
+  bool ImagePol::open(const std::string& infile) {
     bool rstat(false);
 
     if(!itsLog) itsLog = new LogIO();
@@ -125,7 +126,7 @@ namespace casa { //# name space casa begins
   }
 
   bool
-  ImagePol::imagepoltestimage(const String& outFile, const Vector<double>& rm,
+  ImagePol::imagepoltestimage(const std::string& outFile, const Vector<double>& rm,
 			      bool rmDefault, double pa0, double sigma,
 			      int nx, int ny, int nf, double f0, double df)
   {
@@ -193,9 +194,9 @@ namespace casa { //# name space casa begins
 
 
   bool ImagePol::depolratio(ImageInterface<float>*& returnim,
-			    const String& infile, bool debias, 
+			    const std::string& infile, bool debias,
 			    double clip, double sigma, 
-			    const String& outfile){
+			    const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -211,7 +212,7 @@ namespace casa { //# name space casa begins
 							 float(clip),
 							 float(sigma));
 
-    String err;
+    std::string err;
     if(!copyImage(returnim, tmpim, outfile, true)){
       *itsLog <<"Could not convert ratio image "
 	      << LogIO::EXCEPTION;
@@ -222,7 +223,7 @@ namespace casa { //# name space casa begins
   }
 
   
-bool ImagePol::complexlinpol(const String& outfile) {
+bool ImagePol::complexlinpol(const std::string& outfile) {
     *itsLog << LogOrigin("ImagePolProxy", __FUNCTION__);
     if (! itsImPol) {
         *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -277,7 +278,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes I
-  bool ImagePol::stokesI(ImageInterface<float>*& rtnim, const String& outfile){
+  bool ImagePol::stokesI(ImageInterface<float>*& rtnim, const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesI(...)");
     if(itsImPol==0){
@@ -302,7 +303,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes Q
-  bool ImagePol::stokesQ(ImageInterface<float>*& rtnim, const String& outfile){
+  bool ImagePol::stokesQ(ImageInterface<float>*& rtnim, const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesQ(...)");
     if(itsImPol==0){
@@ -328,7 +329,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes U
-  bool ImagePol::stokesU(ImageInterface<float>*& rtnim, const String& outfile){
+  bool ImagePol::stokesU(ImageInterface<float>*& rtnim, const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesU(...)");
     if(itsImPol==0){
@@ -354,7 +355,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Stokes V
-  bool ImagePol::stokesV(ImageInterface<float>*& rtnim, const String& outfile){
+  bool ImagePol::stokesV(ImageInterface<float>*& rtnim, const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", "stokesV(...)");
     if(itsImPol==0){
@@ -400,7 +401,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Complex linear polarization
-  void ImagePol::complexLinearPolarization (const String& outfile) {
+  void ImagePol::complexLinearPolarization (const std::string& outfile) {
     *itsLog << LogOrigin("imagepol", "complexLinearPolarization(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -432,7 +433,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   // Complex linear polarization
-  void ImagePol::complexFractionalLinearPolarization (const String& outfile) {
+  void ImagePol::complexFractionalLinearPolarization (const std::string& outfile) {
     *itsLog << LogOrigin("imagepol", "complexFractionalLinearPolarization(...)");
     if(itsImPol==0){
       *itsLog << LogIO::SEVERE <<"No attached image, please use open " 
@@ -460,7 +461,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
   bool ImagePol::sigmaLinPolPosAng(ImageInterface<float>*& rtnim, float clip,
-				   float sigma, const String& outfile) {
+				   float sigma, const std::string& outfile) {
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -480,7 +481,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
   // Fractional linearly polarized intensity
   bool ImagePol::fracLinPol(ImageInterface<float>*& rtnim, bool debias,
-			    float clip, float sigma, const String& outfile) {
+			    float clip, float sigma, const std::string& outfile) {
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", "fracLinPol(...)");
     if(itsImPol==0){
@@ -498,7 +499,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
 
   bool ImagePol::sigmaFracLinPol(ImageInterface<float>*& rtnim, float clip,
-				 float sigma, const String& outfile){
+				 float sigma, const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -517,7 +518,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
   // Fractional total polarized intensity
   bool ImagePol::fracTotPol(ImageInterface<float>*& rtnim, bool debias,
-			    float clip, float sigma, const String& outfile) {
+			    float clip, float sigma, const std::string& outfile) {
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", "fracTotPol(...)");
     if(itsImPol==0){
@@ -535,7 +536,7 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
 
   bool ImagePol::sigmaFracTotPol(ImageInterface<float>*& rtnim, float clip,
-		       float sigma, const String& outfile){
+		       float sigma, const std::string& outfile){
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -554,9 +555,9 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
   // Depolarization ratio
   bool ImagePol::depolarizationRatio (ImageInterface<float>*& rtnim, 
-			    const String& infile,
+			    const std::string& infile,
 			    bool debias, float clip,
-			    float sigma, const String& outfile) {
+			    float sigma, const std::string& outfile) {
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -582,9 +583,9 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
 
   bool ImagePol::sigmaDepolarizationRatio (ImageInterface<float>*& rtnim,
-				 const String& infile,
+				 const std::string& infile,
 				 bool debias, float clip,
-				 float sigma, const String& outfile) {
+				 float sigma, const std::string& outfile) {
     bool rstat(false);
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -613,11 +614,11 @@ bool ImagePol::complexlinpol(const String& outfile) {
 
 
   // Find Rotation Measure from Fourier method
-  void ImagePol::fourierRotationMeasure(const String& outfile,
-			      const String& outfileAmp,
-			      const String& outfilePA,
-			      const String& outfileReal,
-			      const String& outfileImag,
+  void ImagePol::fourierRotationMeasure(const std::string& outfile,
+			      const std::string& outfileAmp,
+			      const std::string& outfilePA,
+			      const std::string& outfileReal,
+			      const std::string& outfileImag,
 			      bool zeroZeroLag) {
 
     *itsLog << LogOrigin("imagepol", __FUNCTION__, WHERE);
@@ -707,9 +708,9 @@ bool ImagePol::complexlinpol(const String& outfile) {
   }
 
 void ImagePol::rotationMeasure(
-    const String& outRM, const String& outRMErr,
-    const String& outPA0, const String& outPA0Err,
-    const String& outNTurns, const String& outChiSq,
+    const std::string& outRM, const std::string& outRMErr,
+    const std::string& outPA0, const std::string& outPA0Err,
+    const std::string& outNTurns, const std::string& outChiSq,
     int axis2, float sigmaQU, float rmFg,
     float rmMax, float maxPaErr
 ) {
@@ -780,9 +781,9 @@ void ImagePol::rotationMeasure(
 
 
   // Make a complex image
-  void ImagePol::makeComplex (const String& outfile, const String& real,
-		    const String& imag, const String& amp,
-		    const String& phase) {
+  void ImagePol::makeComplex (const std::string& outfile, const std::string& real,
+		    const std::string& imag, const std::string& amp,
+		    const std::string& phase) {
 
     *itsLog << LogOrigin("imagepol", __FUNCTION__);
     if(itsImPol==0){
@@ -828,7 +829,7 @@ void ImagePol::rotationMeasure(
       //
       LatticeExprNode node(formComplex(rr,ii));
       LatticeExpr<Complex> le(node);
-      pExpr = new ImageExpr<Complex>(le, String("ComplexLinearPolarization"));
+      pExpr = new ImageExpr<Complex>(le, std::string("ComplexLinearPolarization"));
       fiddleStokesCoordinate(*pExpr, typeOut);
     } else {
       PagedImage<float> aa(amp);
@@ -842,10 +843,10 @@ void ImagePol::rotationMeasure(
 		<< LogIO::EXCEPTION;
       }
       float fac = 1.0;
-      String units = pp.units().getName();
-      if (casacore::StringContains(units, String("deg"))) {
+      std::string units = pp.units().getName();
+      if (casacore::StringContains(units, std::string("deg"))) {
 	fac = M_PI / 180.0;
-      } else if (casacore::StringContains(units, String("rad"))) {
+      } else if (casacore::StringContains(units, std::string("rad"))) {
       } else {
 	*itsLog << LogIO::WARN
 		<< "Units for phase are neither radians nor degrees. radians assumed"
@@ -853,19 +854,19 @@ void ImagePol::rotationMeasure(
       }
       //
       Stokes::StokesTypes typeOut = Stokes::Undefined;
-      String exprName("");
+      std::string exprName("");
       if (tA==Stokes::Ptotal) {
 	typeOut = Stokes::Ptotal;
-	exprName = String("ComplexTotalPolarization");
+	exprName = std::string("ComplexTotalPolarization");
       } else if (tA==Stokes::Plinear) {
 	typeOut = Stokes::Plinear;
-	exprName = String("ComplexLinearPolarization");
+	exprName = std::string("ComplexLinearPolarization");
       } else if (tA==Stokes::PFtotal) {
 	typeOut = Stokes::PFtotal;
-	exprName = String("ComplexFractionalTotalPolarization");
+	exprName = std::string("ComplexFractionalTotalPolarization");
       } else if (tA==Stokes::PFlinear) {
 	typeOut = Stokes::PFlinear;
-	exprName = String("ComplexFractionalLinearPolarization");
+	exprName = std::string("ComplexFractionalLinearPolarization");
       } else {
 	*itsLog << "Cannot form Complex image for this amplitude image"
 		<< endl;
@@ -896,7 +897,7 @@ void ImagePol::rotationMeasure(
 
   bool ImagePol::copyImage(ImageInterface<float>*& out, 
 			   const ImageInterface<float>& in, 
-			   const String& outfile, bool overwrite){
+			   const std::string& outfile, bool overwrite){
 
     // if no outfile, just make out image from the input image
     if (outfile.empty()){
@@ -907,7 +908,7 @@ void ImagePol::rotationMeasure(
     // The user wants to write the image out; verify file
     if (!overwrite) {
        NewFile validfile;
-       String errmsg;
+       std::string errmsg;
        if (!validfile.valueOK(outfile, errmsg)) {
            *itsLog << errmsg << LogIO::EXCEPTION;
        }
@@ -938,7 +939,7 @@ void ImagePol::rotationMeasure(
     if (out.canDefineRegion()) {
 
       // Generate mask name if not given
-      String maskName = out.makeUniqueRegionName(String("mask"), 0);
+      std::string maskName = out.makeUniqueRegionName(std::string("mask"), 0);
       
       // Make the mask if it does not exist
       if (!out.hasRegion (maskName, RegionHandler::Masks)) {
@@ -962,7 +963,7 @@ void ImagePol::rotationMeasure(
     if (out.canDefineRegion()) {
 
       // Generate mask name if not given
-      String maskName = out.makeUniqueRegionName(String("mask"), 0);
+      std::string maskName = out.makeUniqueRegionName(std::string("mask"), 0);
       
       // Make the mask if it does not exist
       if (!out.hasRegion (maskName, RegionHandler::Masks)) {
@@ -984,7 +985,7 @@ void ImagePol::rotationMeasure(
 
 
   bool ImagePol::makeImage(ImageInterface<float>*& out, 
-			   const String& outfile, const CoordinateSystem& cSys,
+			   const std::string& outfile, const CoordinateSystem& cSys,
 			   const IPosition& shape, bool isMasked,
 			   bool tempAllowed) {
     // Verify outfile
@@ -1029,7 +1030,7 @@ void ImagePol::rotationMeasure(
   }
 
 bool ImagePol::_makeImage(
-    ImageInterface<Complex>*& out, const String& outfile,
+    ImageInterface<Complex>*& out, const std::string& outfile,
     const CoordinateSystem& cSys, const IPosition& shape, bool isMasked,
     bool tempAllowed
 ) {
@@ -1066,7 +1067,7 @@ bool ImagePol::_makeImage(
 }
 
 SPIIC ImagePol::_makeImage( 
-    const String& outfile, const CoordinateSystem& cSys,
+    const std::string& outfile, const CoordinateSystem& cSys,
     const IPosition& shape, bool isMasked,
     bool tempAllowed
 ) {
@@ -1132,7 +1133,7 @@ SPIIC ImagePol::_makeImage(
 
 
   bool ImagePol::makeIQUVImage (ImageInterface<float>*& pImOut, 
-				const String& outfile, 
+				const std::string& outfile,
 				double sigma, double pa0, 
 				const Vector<float>& rm, 
 				const IPosition& shape,

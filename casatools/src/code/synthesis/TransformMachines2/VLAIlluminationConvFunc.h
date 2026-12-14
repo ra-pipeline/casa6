@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_VLAILLUMINATIONCONVFUNC_H
 #define SYNTHESIS_TRANSFORM2_VLAILLUMINATIONCONVFUNC_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/IlluminationConvFunc.h>
 #include <synthesis/MeasurementComponents/CExp.new3.h>
 #include <synthesis/MeasurementComponents/ExpCache.h>
@@ -41,23 +43,23 @@ namespace casa
   class VLAIlluminationConvFunc: public IlluminationConvFunc
   {
   public:
-    VLAIlluminationConvFunc(casacore::String fileName);
+    VLAIlluminationConvFunc(std::string fileName);
     VLAIlluminationConvFunc()
       :IlluminationConvFunc(),convFunc_p(),resolution()
     {pbRead_p=false;};
     VLAIlluminationConvFunc(int n):IlluminationConvFunc(n)    {pbRead_p=false;};
     ~VLAIlluminationConvFunc() {};
 
-    void load(casacore::String &fileName,casacore::Vector<int>& whichStokes, 
+    void load(std::string &fileName,casacore::Vector<int>& whichStokes,
 	      float overSampling=20,bool putCoords=true);
-    void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Complex>& img);
-    void storeImg(casacore::String &fileName,casacore::ImageInterface<float>& img);
-    void store(casacore::String &fileName);
-    void loadFromImage(casacore::String &fileName);
+    void storeImg(std::string &fileName,casacore::ImageInterface<casacore::Complex>& img);
+    void storeImg(std::string &fileName,casacore::ImageInterface<float>& img);
+    void store(std::string &fileName);
+    void loadFromImage(std::string &fileName);
     void getIdealConvFunc(casacore::Array<casacore::Complex>& buf);
     void ftAperture(casacore::TempImage<casacore::Complex>& uvgrid);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
-    void storePB(casacore::String& fileName);
+    void storePB(std::string& fileName);
 
     bool pbReady() {return pbRead_p;}
 
@@ -67,7 +69,7 @@ namespace casa
 		       const VisBuffer2& vb,bool doSquint=true);
     void applyPB(casacore::ImageInterface<float>& pbImage, const VisBuffer2& vb);
     void applyPB(casacore::ImageInterface<casacore::Complex>& pbImage, const VisBuffer2& vb);
-    void ftAperture(casacore::String& fileName, casacore::Vector<int>& whichStokes,
+    void ftAperture(std::string& fileName, casacore::Vector<int>& whichStokes,
 		   float& overSampling, const casacore::CoordinateSystem& coordSys);
 
     /*

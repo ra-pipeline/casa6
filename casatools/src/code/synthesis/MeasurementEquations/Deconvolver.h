@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_DECONVOLVER_H
 #define SYNTHESIS_DECONVOLVER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/IPosition.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -135,7 +137,7 @@ public:
   // "deconvolver" ctor
   Deconvolver();
   
-  Deconvolver(const casacore::String& dirty, const casacore::String& psf);
+  Deconvolver(const std::string& dirty, const std::string& psf);
   
   Deconvolver(const Deconvolver &other);
   Deconvolver &operator=(const Deconvolver &other);
@@ -144,7 +146,7 @@ public:
   // Open the given dirty image and psf
   // If warn is true,  print warnings about there being
   // no psf if one is not supplied.
-  bool open(const casacore::String& dirty, const casacore::String& psf, bool warn=true);
+  bool open(const std::string& dirty, const std::string& psf, bool warn=true);
 
   // After some cleaning, the dirty image is replaced with the
   // residual image in the deconvolver tool.  reopen reinstates
@@ -156,49 +158,49 @@ public:
   // calls after this will be a no-op.
   bool close();
   
-  casacore::String dirtyname() const;
-  casacore::String psfname() const;
+  std::string dirtyname() const;
+  std::string psfname() const;
 
   // Output a summary of the state of the object
   bool summary() const;
   
   // Return the state of the object as a string
-  casacore::String state() const;
+  std::string state() const;
   
   // Return the image shape
   casacore::IPosition imageshape() const;
 
   // Restore
-  bool restore(const casacore::String& model,
-	       const casacore::String& image, casacore::GaussianBeam& mbeam);
+  bool restore(const std::string& model,
+	       const std::string& image, casacore::GaussianBeam& mbeam);
 
   // Residual
-  bool residual(const casacore::String& model, 
-	       const casacore::String& image);
+  bool residual(const std::string& model,
+	       const std::string& image);
 
   // Smooth
-  bool smooth(const casacore::String& model, 
-	      const casacore::String& image,
+  bool smooth(const std::string& model,
+	      const std::string& image,
 	      casacore::GaussianBeam& mbeam,
 	      bool normalizeVolume);
 
   // Clean algorithm
   //maxResidual and iterationsDone are return values
-  bool clean(const casacore::String& algorithm,
+  bool clean(const std::string& algorithm,
 	     const int niter, const float gain, const casacore::Quantity& threshold, 
 	     const bool displayProgress,
-             const casacore::String& model, const casacore::String& mask, float& maxResidual, 
+             const std::string& model, const std::string& mask, float& maxResidual,
 	     int& iterationsDone );
   bool naclean(const int niter,
 			const float gain, const casacore::Quantity& threshold, 
-	       const casacore::String& model, const casacore::String& mask, const int masksupp, const int memoryType, const float numSigma, float& maxResidual, int& iterationsDone) ;
+	       const std::string& model, const std::string& mask, const int masksupp, const int memoryType, const float numSigma, float& maxResidual, int& iterationsDone) ;
 
   //Clark Clean but image, psf, mask has to be 4-axes in the canonical casa order.
   //Useful for cleaning dirty images made in CASA
   //if mask is larger than a quarter of the image it will do a full image clean ...unlike the one below
   bool clarkclean(const int niter, 
 		  const float gain, const casacore::Quantity& threshold, 
-		  const casacore::String& model, const casacore::String& maskName,
+		  const std::string& model, const std::string& maskName,
 		  float& maxresid, int& iterused,
 		  float cycleFactor=1.5);
 
@@ -206,7 +208,7 @@ public:
   bool clarkclean(const int niter, 
 		  const float gain, const casacore::Quantity& threshold, 
 		  const bool displayProgress, 
-		  const casacore::String& model, const casacore::String& mask,
+		  const std::string& model, const std::string& mask,
 		  const int histBins, 
 		  const casacore::Vector<int>& psfPatchSize, const float maxExtPsf,
 		  const float speedUp, int maxNumPix,
@@ -215,19 +217,19 @@ public:
   
   
   // MEM algorithm    add other inputs as required
-  bool mem(const casacore::String& algorithm,
+  bool mem(const std::string& algorithm,
 	   const int niter, const casacore::Quantity& sigma, 
 	   const casacore::Quantity& targetFlux, 
 	   bool constrainTargetFlux, 
 	   bool displayprogress, 
-	   const casacore::String& model, 
-	   const casacore::String& prior = "",
-	   const casacore::String& mask = "",
+	   const std::string& model,
+	   const std::string& prior = "",
+	   const std::string& mask = "",
 	   const bool imagePlane = false);
   
   // make a prior image
-  bool makeprior(const casacore::String& prior,
-		 const casacore::String& templateImage,
+  bool makeprior(const std::string& prior,
+		 const std::string& templateImage,
 		 const casacore::Quantity& lowClipfrom, 
 		 const casacore::Quantity& lowClipto, 
 		 const casacore::Quantity& highClipfrom, 
@@ -238,78 +240,78 @@ public:
   // Set up scales: based on scaleMethod = "nscales" or "uservector",
   // we will create the scale sizes in pixels via a power law or
   // use the user specified scale sizes.
-  bool setscales(const casacore::String& scaleMethod, const int nscales, 
+  bool setscales(const std::string& scaleMethod, const int nscales,
 		 const casacore::Vector<float>& userScaleSizes);
   
   // NNLS algorithm
-  bool nnls(const casacore::String& algorithm, const int niter, const float tolerance,
-	    const casacore::String& model, 
-	    const casacore::String& fluxMask, const casacore::String& dataMask);
+  bool nnls(const std::string& algorithm, const int niter, const float tolerance,
+	    const std::string& model,
+	    const std::string& fluxMask, const std::string& dataMask);
 
   // Fourier transform the model and componentlist
-  bool ft(const casacore::String& model, const casacore::String& transform);
+  bool ft(const std::string& model, const std::string& transform);
 
   // Make an empty image
-  bool make(const casacore::String& model);
+  bool make(const std::string& model);
 
   // Make an empty image with just one casacore::Stokes pixel (ie, for a mask)
-  bool make1(const casacore::String& imagename);
+  bool make1(const std::string& imagename);
 
   // Make an empty image modeled after templateImage
-  bool make(const casacore::String& model, casacore::ImageInterface<float>& templateImage);
+  bool make(const std::string& model, casacore::ImageInterface<float>& templateImage);
 
   // Make a Box Mask
-  bool boxmask(const casacore::String& boxmask,
+  bool boxmask(const std::string& boxmask,
 	       const casacore::Vector<int> blc,
 	       const casacore::Vector<int> trc,
 	       const casacore::Quantity& fillValue=1.0,
 	       const casacore::Quantity& externalValue=0.0);
 
   //make a mask image from regions
-  bool regionmask(const casacore::String& maskimage, casacore::Record* imageRegRec, 
+  bool regionmask(const std::string& maskimage, casacore::Record* imageRegRec,
 		  casacore::Matrix<casacore::Quantity>& blctrcs, const float& value=1.0);
 
   // Clip an image below some casacore::Stokes I threshold
-  bool clipimage(const casacore::String& clippedImage, const casacore::String& inputImage,
+  bool clipimage(const std::string& clippedImage, const std::string& inputImage,
 		 const casacore::Quantity& threshold);
 
   // Fit the psf
-  bool fitpsf(const casacore::String& psf, casacore::GaussianBeam& beam);
+  bool fitpsf(const std::string& psf, casacore::GaussianBeam& beam);
 
   // Convolve one image with another
-  bool convolve(const casacore::String& convolvedmodel, 
-		const casacore::String& model);
+  bool convolve(const std::string& convolvedmodel,
+		const std::string& model);
 
   // Make a Gaussian -- you might want to use it for convolution, etc
-  bool makegaussian(const casacore::String& gaussianimage, casacore::GaussianBeam& mbeam, bool normalizeVolume);
+  bool makegaussian(const std::string& gaussianimage, casacore::GaussianBeam& mbeam, bool normalizeVolume);
 
   // ------------------  Multi-Term Deconvolver functions - START ----------------------
   // Initialize the Multi-Term casacore::Matrix Cleaners and compute Hessian elements.
   bool mtopen(const int nTaylor,
 	      const casacore::Vector<float>& userScaleSizes,
-	      const casacore::Vector<casacore::String>& psfs);
+	      const casacore::Vector<std::string>& psfs);
 
   // Do component-finding iterations
-  bool mtclean(const casacore::Vector<casacore::String>& residuals,
-	       const casacore::Vector<casacore::String>& models,
+  bool mtclean(const casacore::Vector<std::string>& residuals,
+	       const casacore::Vector<std::string>& models,
 	       const int niter,
 	       const float gain, 
 	       const casacore::Quantity& threshold, 
 	       const bool displayProgress,
-	       const casacore::String& mask, 
+	       const std::string& mask,
 	       float& maxResidual, int& iterationsDone);
 
   // Restore the output images
-  bool mtrestore(const casacore::Vector<casacore::String>& models,
-		 const casacore::Vector<casacore::String>& residuals,
-		 const casacore::Vector<casacore::String>& images,
+  bool mtrestore(const casacore::Vector<std::string>& models,
+		 const casacore::Vector<std::string>& residuals,
+		 const casacore::Vector<std::string>& images,
 		 casacore::GaussianBeam& mbeam);
 
   // Calculate alpha and beta from restored images.
-  bool mtcalcpowerlaw(const casacore::Vector<casacore::String>& images,
-                      const casacore::Vector<casacore::String>& residuals,
-                      const casacore::String& alphaname,
-                      const casacore::String& betaname,
+  bool mtcalcpowerlaw(const casacore::Vector<std::string>& images,
+                      const casacore::Vector<std::string>& residuals,
+                      const std::string& alphaname,
+                      const std::string& betaname,
                       const casacore::Quantity& threshold,
                       const bool calcerror);
 
@@ -326,7 +328,7 @@ private:
   casacore::SubImage<float>* allQuarters(casacore::PagedImage<float>& in);
 
   // Clone an image
-  bool clone(const casacore::String& imageName, const casacore::String& newImageName);
+  bool clone(const std::string& imageName, const std::string& newImageName);
   
 
   //find which axes are the spectral and pol one
@@ -339,7 +341,7 @@ private:
 
 
   // setup lattice cleaner
-  bool setupLatCleaner(const casacore::String& algorithm,
+  bool setupLatCleaner(const std::string& algorithm,
 		       const int niter, const float gain, const casacore::Quantity& threshold, 
 		       const bool displayProgress);
 
@@ -360,12 +362,12 @@ private:
 
   int nx_p, ny_p, npol_p, nchan_p;
   int chanAxis_p, polAxis_p;
-  casacore::String mode_p;
+  std::string mode_p;
   casacore::GaussianBeam beam_p;
 //  casacore::Quantity bmaj_p, bmin_p, bpa_p;
   bool beamValid_p;
-  casacore::String dirtyName_p;
-  casacore::String psfName_p;
+  std::string dirtyName_p;
+  std::string psfName_p;
   bool fullPlane_p;
 
   casacore::Vector<float> itsTotalFluxScale;
@@ -380,12 +382,12 @@ private:
   // Set the defaults
   void defaults();
 
-  bool removeTable(const casacore::String& tablename);
+  bool removeTable(const std::string& tablename);
   
   // Prints an error message if the deconvolver DO is detached and returns true.
   bool detached() const;
 
-  casacore::String imageName() const;
+  std::string imageName() const;
 
   bool valid() const;
 

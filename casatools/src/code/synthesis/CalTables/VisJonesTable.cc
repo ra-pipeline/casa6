@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/VisJonesTable.h>
 
 using namespace casacore;
@@ -51,7 +52,7 @@ VisJonesTable::~VisJonesTable()
 
 //----------------------------------------------------------------------------
 
-VisJonesTable::VisJonesTable (const String& tableName, 
+VisJonesTable::VisJonesTable (const std::string& tableName,
 			      Table::TableOption access) :
   itsVisJonesDesc()
 {

@@ -120,7 +120,7 @@ using namespace casa;
 
 namespace casac {
 
-const String image::_class = "image";
+const std::string image::_class = "image";
 
 image::image() : _log(), _imageF(), _imageC() {}
 
@@ -230,7 +230,7 @@ template<class T> image* image::_adddegaxes(
     auto *outPtr = outimage.get();
     outimage.release( );
     SPIIT z(outPtr);
-    vector<String> names {
+    vector<std::string> names {
         "outfile", "direction", "spectral", "stokes",
         "linear", "tabular", "overwrite", "silent"
     };
@@ -295,7 +295,7 @@ bool image::addnoise(
         else {
             ThrowCc("Logic error");
         }
-        vector<String> names { "type", "pars", "region", "zeroit", "seeds" };
+        vector<std::string> names { "type", "pars", "region", "zeroit", "seeds" };
         vector<variant> values { type, pars, region, zeroIt, seeds };
         _addHistory(__func__, names, values);
         _statsF.reset();
@@ -345,16 +345,16 @@ record* image::beamarea(long channel, long polarization) {
             nchan = ii.nChannels();
             ThrowIf(
                 channel >= nchan,
-                "This image only has " + casacore::String(casacore::ValueToString(nchan)) + " channels, "
-                "so a channel value less than " + casacore::String(casacore::ValueToString(nchan))
+                "This image only has " + std::string(casacore::ValueToString(nchan)) + " channels, "
+                "so a channel value less than " + std::string(casacore::ValueToString(nchan))
                 + " must be specified"
             );
             nstokes = ii.nStokes();
             ThrowIf(
                 polarization >= nstokes,
-                "This image only has " + casacore::String(casacore::ValueToString(nstokes))
+                "This image only has " + std::string(casacore::ValueToString(nstokes))
                 + " polarizations, so a polarization value less than "
-                + casacore::String(casacore::ValueToString(nstokes)) + " must be specified"
+                + std::string(casacore::ValueToString(nstokes)) + " must be specified"
             );
             ThrowIf(
                 (channel < 0 && polarization >= 0)
@@ -561,7 +561,7 @@ template <class T> image* image::_boxcar(
     smoother.setWidth(width);
     ImageDecimatorData::Function dFunction = ImageDecimatorData::NFUNCS;
     if (drop) {
-        String mymethod = dmethod;
+        std::string mymethod = dmethod;
         casacore::ToLowerCaseInPlace(mymethod);
         if (mymethod.starts_with("m")) {
             dFunction = ImageDecimatorData::MEAN;
@@ -577,7 +577,7 @@ template <class T> image* image::_boxcar(
         }
         smoother.setDecimationFunction(dFunction);
     }
-    vector<String> names {
+    vector<std::string> names {
         "outfile", "region", "mask", "axis", "width",
         "drop", "dmethod", "overwrite", "stretch"
     };
@@ -634,7 +634,7 @@ bool image::calc(const std::string& expr, bool verbose) {
         else {
             ImageExprCalculator<Complex>::compute2(_imageC, expr, verbose);
         }
-        vector<String> names = {"expr", "verbose"};
+        vector<std::string> names = {"expr", "verbose"};
         vector<variant> values = {expr, verbose};
         _addHistory(__func__, names, values);
         _statsF.reset();
@@ -677,7 +677,7 @@ bool image::calcmask(
         else {
             ThrowCc("Logic error");
         }
-        vector<String> names {"mask", "name", "asdefault"};
+        vector<std::string> names {"mask", "name", "asdefault"};
         vector<variant> values {mask, maskName, makeDefault};
         _addHistory(__func__, names, values);
         return true;
@@ -731,8 +731,8 @@ image* image::collapse(
             axesType == variant::STRINGVEC
             || axesType == variant::STRING
         ) {
-            Vector<String> axVec = (axes.type() == variant::STRING)
-                ? Vector<String> (1, axes.getString())
+            Vector<std::string> axVec = (axes.type() == variant::STRING)
+                ? Vector<std::string> (1, axes.getString())
                 : toVectorString(axes.toStringVec());
             myAxes = IPosition(
                 _imageF
@@ -757,14 +757,14 @@ image* image::collapse(
             ThrowCc("Unsupported type for parameter axes");
         }
         std::shared_ptr<Record> regRec = _getRegion(region, true);
-        String aggString = function;
+        std::string aggString = function;
         casacore::TrimInPlace(aggString);
         casacore::ToLowerCaseInPlace(aggString);
         ThrowIf(
             aggString == "avdev",
             "avdev currently not supported. Let us know if you have a need for it"
         );
-        vector<String> names {
+        vector<std::string> names {
             "function", "axes", "outfile", "region", "box",
             "chans", "stokes", "mask", "overwrite", "stretch"
         };
@@ -773,10 +773,10 @@ image* image::collapse(
             chans, stokes, mask, overwrite, stretch
         };
 
-        String myStokes = stokes;
+        std::string myStokes = stokes;
         if (_imageF) {
             CasacRegionManager rm(_imageF->coordinates());
-            String diagnostics;
+            std::string diagnostics;
             unsigned int nSelectedChannels;
             Record myreg = rm.fromBCS(
                 diagnostics, nSelectedChannels, myStokes, regRec.get(),
@@ -789,13 +789,13 @@ image* image::collapse(
             );
             collapser.setStretch(stretch);
             if (_doHistory) {
-                collapser.addHistory(_ORIGIN, "ia." + String(__func__), names, values);
+                collapser.addHistory(_ORIGIN, "ia." + std::string(__func__), names, values);
             }
             return new image(collapser.collapse());
         }
         else {
             CasacRegionManager rm(_imageC->coordinates());
-            String diagnostics;
+            std::string diagnostics;
             unsigned int nSelectedChannels;
             Record myreg = rm.fromBCS(
                 diagnostics, nSelectedChannels, myStokes, regRec.get(),
@@ -808,7 +808,7 @@ image* image::collapse(
             );
             collapser.setStretch(stretch);
             if (_doHistory) {
-                collapser.addHistory(_ORIGIN, "ia." + String(__func__), names, values);
+                collapser.addHistory(_ORIGIN, "ia." + std::string(__func__), names, values);
             }
             return new image(collapser.collapse());
         }
@@ -901,7 +901,7 @@ image* image::continuumsub(
             fitter.setGoodPlanes(std::set<unsigned int>(myplanes.begin(), myplanes.end()));
         }
         fitter.createResidualImage(true);
-        vector<String> names {
+        vector<std::string> names {
             "outline", "outcont", "region", "channels",
             "pol", "fitorder", "overwrite"
         };
@@ -1022,7 +1022,7 @@ template <class T> image* image::_convolve(
     const variant& region, const variant& vmask, bool overwrite, bool stretch
 ) {
     Array<T> fkernelArray;
-    String kernelFileName = "";
+    std::string kernelFileName = "";
     if (kernel.type() == variant::DOUBLEVEC) {
         const auto kernelVector = kernel.toDoubleVec();
         std::vector<std::int64_t> shape(kernel.arrayshape().begin(),kernel.arrayshape().end());
@@ -1056,7 +1056,7 @@ template <class T> image* image::_convolve(
     ic.setStretch(stretch);
     ic.setKernel(fkernelArray);
     if (_doHistory) {
-        vector<String> names {
+        vector<std::string> names {
         "outfile", "kernel", "scale", "region", "vmask", "overwrite", "stretch"
         };
         vector<variant> values {
@@ -1084,7 +1084,7 @@ image* image::convolve2d(
         }
         ThrowIf(
             ! (_imageF || _imageD),
-            String(__func__) + " only supports real-valued images"
+            std::string(__func__) + " only supports real-valued images"
         );
         if (_imageF) {
             return _convolve2d(
@@ -1136,14 +1136,14 @@ template<class T> image* image::_convolve2d(
     UnitMap::putUser("pix", UnitVal(1.0), "pixel units");
     std::shared_ptr<Record> Region(_getRegion(region, false));
     auto mask = _getMask(vmask);
-    String kernel(type);
+    std::string kernel(type);
     casacore::Quantity majorKernel;
     casacore::Quantity minorKernel;
     casacore::Quantity paKernel;
     _log << _ORIGIN;
     if (! beam.empty()) {
         ThrowIf(
-            ! String(type).starts_with("g") && ! String(type).starts_with("G"),
+            ! std::string(type).starts_with("g") && ! std::string(type).starts_with("G"),
             "beam can only be given with a gaussian kernel"
         );
         ThrowIf(
@@ -1171,7 +1171,7 @@ template<class T> image* image::_convolve2d(
         );
         std::unique_ptr<Record> nbeam(toRecord(beam));
         for (unsigned int i=0; i<3; ++i) {
-            String key = i == 0
+            std::string key = i == 0
                 ? "major"
                 : i == 1
                     ? "minor"
@@ -1180,7 +1180,7 @@ template<class T> image* image::_convolve2d(
                         : "pa";
             casacore::Quantity x;
             auto type = nbeam->dataType(nbeam->fieldNumber(key));
-            String err;
+            std::string err;
             QuantumHolder z;
             bool success;
             if (type == TpString) {
@@ -1233,7 +1233,7 @@ template<class T> image* image::_convolve2d(
     convolver.setStretch(stretch);
     convolver.setTargetRes(targetres);
     if (_doHistory) {
-        vector<String> names = {
+        vector<std::string> names = {
             "outfile", "axes", "type", "major",
             "minor", "pa", "scale", "region",
             "mask", "overwrite", "stretch",
@@ -1268,7 +1268,7 @@ record* image::coordmeasures(
             vpixel = Vector<double>(pixel);
         }
         unique_ptr<Record> retval;
-        casacore::String error;
+        std::string error;
         Record R;
         if (_imageF) {
             casacore::Quantum<float> intensity;
@@ -1383,7 +1383,7 @@ image* image::crop(
         cropper.setStretch(stretch);
         cropper.setAxes(saxes);
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "axes", "overwrite",
                 "region", "box", "chans", "stokes",
                 "mask", "stretch",  "wantreturn"
@@ -1428,7 +1428,7 @@ image* image::decimate(
             factor < 0,
             "The value of factor cannot be negative"
         );
-        String mymethod = method;
+        std::string mymethod = method;
         casacore::ToLowerCaseInPlace(mymethod);
         ImageDecimatorData::Function f;
         if (mymethod.starts_with("c")) {
@@ -1441,9 +1441,9 @@ image* image::decimate(
             ThrowCc("Unsupported decimation method " + method);
         }
         std::shared_ptr<Record> regPtr(_getRegion(region, true));
-        vector<String> msgs;
+        vector<std::string> msgs;
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "axis", "factor", "method",
                 "region", "mask", "overwrite", "stretch"
             };
@@ -1482,7 +1482,7 @@ template <class T> image* image::_decimate(
     ImageDecimatorData::Function f,
     const std::shared_ptr<Record> region,
     const std::string& mask, bool overwrite, bool stretch,
-    const vector<String>& msgs
+    const vector<std::string>& msgs
 ) const {
     ImageDecimator<T> decimator(
         myimage, region.get(),
@@ -1511,11 +1511,11 @@ record* image::decompose(
         ThrowIf(! _imageF, "This application supports only real-valued images");
         ThrowIf(
             threshold < 0,
-            "Threshold = " + casacore::String(casacore::ValueToString(threshold))
+            "Threshold = " + std::string(casacore::ValueToString(threshold))
             + ". You must specify a nonnegative threshold"
         );
         auto Region = _getRegion(region, false);
-        String mask = _getMask(vmask);
+        std::string mask = _getMask(vmask);
         Matrix<int> blcs;
         Matrix<int> trcs;
         casacore::Record outrec1;
@@ -1549,7 +1549,7 @@ record* image::deconvolvecomponentlist(
         _notSupported(__func__);
         std::unique_ptr<Record> compList(toRecord(complist));
         ComponentList cl, clOut;
-        casacore::String err;
+        std::string err;
         ThrowIf(
             ! cl.fromRecord(err, *compList),
             "Input dictionary is not a valid component list: " + err
@@ -1706,7 +1706,7 @@ record* image::findsources(
         sf.setAbsFind(absFind);
         auto cl = sf.findSources(nMax);
         Record rec;
-        casacore::String error;
+        std::string error;
         ThrowIf (
             ! cl.toRecord(error, rec),
             "Failed to convert component list to record: " + error
@@ -1774,7 +1774,7 @@ template<class T> bool image::_fft(
     const std::string& complexOut
 ) {
     std::shared_ptr<Record> myregion(_getRegion(region, false));
-    String mask = vmask.toString();
+    std::string mask = vmask.toString();
     if (mask == "[]") {
         mask = "";
     }
@@ -1789,9 +1789,9 @@ template<class T> bool image::_fft(
             leAxes[i] = axes[i];
         }
     }
-    vector<String> msgs;
+    vector<std::string> msgs;
     if (_doHistory) {
-        vector<String> names = {
+        vector<std::string> names = {
             "real", "imag", "amp", "phase", "axes",
             "region", "mask", "stretch", "complex"
         };
@@ -1890,7 +1890,7 @@ template <class T> record* image::_fitcomponents(
         : overwrite
           ? ImageFitterResults<T>::OVERWRITE
           : ImageFitterResults<T>::WRITE_NO_REPLACE;
-    String sChans;
+    std::string sChans;
     if (chans.type() == variant::BOOLVEC) {
         // for some reason which eludes me, the default variant type is boolvec
         sChans = "";
@@ -1973,7 +1973,7 @@ template <class T> record* image::_fitcomponents(
         );
     }
     if (doImages && _doHistory) {
-        vector<casacore::String> names {
+        vector<std::string> names {
             "box", "region", "chans", "stokes", "mask", "includepix",
             "excludepix", "residual", "model", "estimates", "logfile",
             "append", "newestimates", "complist", "dooff", "offset",
@@ -2023,7 +2023,7 @@ record* image::fitprofile(const std::string& box, const variant& region,
             ! _imageF,
             "This method only supports Float valued images"
         );
-        String regionName;
+        std::string regionName;
         std::shared_ptr<Record> regionPtr = _getRegion(region, true);
         if (ngauss < 0) {
             _log << LogIO::WARN
@@ -2043,11 +2043,11 @@ record* image::fitprofile(const std::string& box, const variant& region,
         if (mygoodfwhms.size() > 2) {
             _log << "Too many elements in goodfwhmrange" << LogIO::EXCEPTION;
         }
-        String mask = _getMask(vmask);
+        std::string mask = _getMask(vmask);
         std::unique_ptr<Array<float> > sigmaArray;
         std::unique_ptr<PagedImage<float> > sigmaImage;
         if (sigma.type() == variant::STRING) {
-            String sigmaName = sigma.toString();
+            std::string sigmaName = sigma.toString();
             if (! sigmaName.empty()) {
                 sigmaImage.reset(new PagedImage<float>(sigmaName));
             }
@@ -2074,11 +2074,11 @@ record* image::fitprofile(const std::string& box, const variant& region,
                 << LogIO::POST;
             return 0;
         }
-        String myspxtype;
+        std::string myspxtype;
         vector<double> plpest, ltpest;
         vector<bool> plpfix, ltpfix;
         if (! spxtype.empty()) {
-            myspxtype = String(spxtype);
+            myspxtype = std::string(spxtype);
             casacore::ToLowerCaseInPlace(myspxtype);
             if (myspxtype == "plp") {
                 plpest = spxest;
@@ -2227,7 +2227,7 @@ bool image::fromarray(
             overwrite, log, type
         );
         _setImage(mytuple);
-        vector<String> names {
+        vector<std::string> names {
             "pixels", "csys", "linear",
             "overwrite", "log", "type"
         };
@@ -2253,7 +2253,7 @@ ITUPLE image::_fromarray(
     bool linear, bool overwrite, bool log,
     const std::string& type
 ) {
-    String mytype = type;
+    std::string mytype = type;
     casacore::ToLowerCaseInPlace(mytype);
     ThrowIf(
         ! (mytype == "d" || mytype == "f"),
@@ -2381,7 +2381,7 @@ bool image::fromcomplist(
         _imageF = ImageFactory::createComponentListImage(
             outfile, *mycl, shapeV, *coordinates, overwrite, log, cache
         );
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "shape", "cl",
             "csys", "overwrite", "log", "cache"
         };
@@ -2418,7 +2418,7 @@ bool image::fromfits(
         if (im) {
             _reset();
             _imageF = im;
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "fitsfile", "whichrep",
                 "whichhdu", "zeroBlanks", "overwrite"
             };
@@ -2445,14 +2445,14 @@ bool image::fromimage(
 ) {
     try {
         _log << _ORIGIN;
-        String theMask = _getMask(mask);
+        std::string theMask = _getMask(mask);
         std::shared_ptr<Record> regionPtr(_getRegion(region, false));
         auto imagePtrs = ImageFactory::fromImage(
             outfile, infile, *regionPtr, theMask,
             dropdeg, overwrite
         );
         _setImage(imagePtrs);
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "infile", "region",
             "mask", "dropdeg", "overwrite"
         };
@@ -2477,7 +2477,7 @@ bool image::fromrecord(const record& imrecord, const std::string& outfile) {
         std::unique_ptr<casacore::Record> tmpRecord(toRecord(imrecord));
         _reset();
         auto imagePair = ImageFactory::fromRecord(*tmpRecord, outfile);
-        vector<String> names { "record", "outfile" };
+        vector<std::string> names { "record", "outfile" };
         vector<variant> values { imrecord, outfile };
         auto msgs = _newHistory(__func__, names, values);
         if (imagePair.first) {
@@ -2505,7 +2505,7 @@ bool image::fromshape(
         _log << lor;
         _reset();
         std::unique_ptr<Record> coordinates(toRecord(csys));
-        String mytype = type;
+        std::string mytype = type;
         casacore::ToLowerCaseInPlace(mytype);
         ThrowIf(
             ! (
@@ -2538,7 +2538,7 @@ bool image::fromshape(
                 linear, overwrite, log
             );
         }
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "shape", "csys", "linear",
             "overwrite", "log", "type"
         };
@@ -2728,7 +2728,7 @@ record* image::getprofile(
         std::shared_ptr<Record> myregion(_getRegion(region, false));
         std::shared_ptr<casacore::Quantity> rfreq;
         if (restfreq.type() != variant::BOOLVEC) {
-            String rf = restfreq.toString();
+            std::string rf = restfreq.toString();
             casacore::TrimInPlace(rf);
             if (! rf.empty()) {
                 rfreq.reset(
@@ -2736,9 +2736,9 @@ record* image::getprofile(
                 );
             }
         }
-        String regionName = region.type() == variant::STRING
+        std::string regionName = region.type() == variant::STRING
             ? region.toString() : "";
-        String myframe = frame;
+        std::string myframe = frame;
         casacore::TrimInPlace(myframe);
         if (_imageF) {
             SPCIIF myimage = _imageF;
@@ -2772,11 +2772,11 @@ record* image::getprofile(
 }
 
 template <class T> Record image::_getprofile(
-    SPCIIT myimage, int axis, const String& function,
-    const String& unit, const Record& region, const String& mask,
-    bool stretch, const String& spectype,
-    const casacore::Quantity* const &restfreq, const String& frame,
-    const String& logfile, const String& regionName
+    SPCIIT myimage, int axis, const std::string& function,
+    const std::string& unit, const Record& region, const std::string& mask,
+    bool stretch, const std::string& spectype,
+    const casacore::Quantity* const &restfreq, const std::string& frame,
+    const std::string& logfile, const std::string& regionName
 ) {
     PixelValueManipulatorData::SpectralType type = PixelValueManipulatorData::spectralType(spectype);
     PixelValueManipulator<T> pvm(myimage, &region, mask);
@@ -2988,7 +2988,7 @@ image* image::hanning(
         }
         ImageDecimatorData::Function dFunction = ImageDecimatorData::NFUNCS;
         if (drop) {
-            String mymethod = dmethod;
+            std::string mymethod = dmethod;
             casacore::ToLowerCaseInPlace(mymethod);
             if (mymethod.starts_with("m")) {
                 dFunction = ImageDecimatorData::MEAN;
@@ -3030,7 +3030,7 @@ image* image::hanning(
 
 template <class T> image* image::_hanning(
     SPCIIT myimage, std::shared_ptr<const Record> region,
-    const String& mask, const std::string& outfile, bool overwrite,
+    const std::string& mask, const std::string& outfile, bool overwrite,
     bool stretch, int axis, bool drop,
     ImageDecimatorData::Function dFunction,
     const vector<variant> values
@@ -3045,7 +3045,7 @@ template <class T> image* image::_hanning(
         smoother.setDecimationFunction(dFunction);
     }
     if (_doHistory) {
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "region", "mask", "axis",
             "drop", "overwrite", "stretch", "dmethod"
         };
@@ -3135,7 +3135,7 @@ template <class T> record* image::_histograms(
         myaxes.insert(begin(myaxes), begin(axes), end(axes));
     }
     auto regionRec = _getRegion(region, false);
-    String Mask = _getMask(mask);
+    std::string Mask = _getMask(mask);
     vector<double> myIncludePix;
     if (!(includepix.size() == 1 && includepix[0] == -1)) {
         myIncludePix = includepix;
@@ -3164,19 +3164,19 @@ std::vector<std::string> image::history(bool list) {
         }
         if (_imageF) {
             ImageHistory<float> hist(_imageF);
-            return fromVectorString(Vector<String>(hist.get(list)));
+            return fromVectorString(Vector<std::string>(hist.get(list)));
         }
         else if (_imageC) {
             ImageHistory<Complex> hist(_imageC);
-            return fromVectorString(Vector<String>(hist.get(list)));
+            return fromVectorString(Vector<std::string>(hist.get(list)));
         }
         else if (_imageD) {
             ImageHistory<double> hist(_imageD);
-            return fromVectorString(Vector<String>(hist.get(list)));
+            return fromVectorString(Vector<std::string>(hist.get(list)));
         }
         else if (_imageDC) {
             ImageHistory<DComplex> hist(_imageDC);
-            return fromVectorString(Vector<String>(hist.get(list)));
+            return fromVectorString(Vector<std::string>(hist.get(list)));
         }
         else {
             ThrowCc("Logic error");
@@ -3198,7 +3198,7 @@ image* image::imagecalc(
             pixels.empty(),
             "You must provide an expression using the pixels parameter"
         );
-        String myPrec = prec;
+        std::string myPrec = prec;
         casacore::ToLowerCaseInPlace(myPrec);
         auto asFloat = myPrec.starts_with("f");
         ThrowIf(
@@ -3240,7 +3240,7 @@ template<class T> SPIIT image::_imagecalc(
     calculator.setCopyMetaDataFromImage(imagemd);
     auto out = calculator.compute();
     if (_doHistory) {
-        vector<String> names {"outfile", "pixels", "overwrite", "imagemd"};
+        vector<std::string> names {"outfile", "pixels", "overwrite", "imagemd"};
         vector<variant> values {outfile, pixels, overwrite, imagemd};
         _addHistory(out, "imagecalc", names, values);
     }
@@ -3253,7 +3253,7 @@ image* image::imageconcat(
     const std::string& mode
 ) {
     try {
-        Vector<String> inFiles;
+        Vector<std::string> inFiles;
         if (infiles.type() == variant::BOOLVEC) {
             inFiles.resize(0); // unset
         }
@@ -3324,7 +3324,7 @@ image* image::imageconcat(
 template<class T> SPIIT image::_concat(
     const std::string& outfile,
     const variant& infiles, long axis, bool relax, bool tempclose,
-    bool overwrite, bool reorder, vector<String>& imageNames,
+    bool overwrite, bool reorder, vector<std::string>& imageNames,
     const std::string& mode
 ) {
     ImageConcatenator<T> concat(imageNames, outfile, overwrite);
@@ -3335,7 +3335,7 @@ template<class T> SPIIT image::_concat(
     concat.setMode(mode);
     auto finalImage = concat.concatenate();
     if (_doHistory) {
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "infiles", "axis", "relax", "tempclose",
             "overwrite", "reorder", "mode"
         };
@@ -3389,7 +3389,7 @@ bool image::insert(
         else {
             ThrowCc("Attached image pixel data type differs from that of " + infile);
         }
-        vector<String> names = {
+        vector<std::string> names = {
            "infile", "region", "locate", "verbose"
         };
         vector<variant> values = {
@@ -3509,7 +3509,7 @@ bool image::makecomplex(
         else {
             ThrowCc("Logic error");
         }
-        vector<String> names = {
+        vector<std::string> names = {
             "outfile", "imag", "region", "overwrite"
         };
         vector<variant> values = {
@@ -3583,17 +3583,17 @@ image* image::deviation(
             grid[0] <= 0 || grid[1] <= 0,
             "Both grid value(s) must be positive"
         );
-        String mystatalg = statalg;
+        std::string mystatalg = statalg;
         auto myreg = _getRegion(region, false);
         auto  myxlen = xlength.type() == variant::INT
-            ? casacore::String(casacore::ValueToString(xlength.toInt())) + "pix"
+            ? std::string(casacore::ValueToString(xlength.toInt())) + "pix"
             : xlength.toString();
         auto ytype = ylength.type();
         auto myylen = ytype == variant::BOOLVEC
             ? "" : ytype == variant::INT
-            ? casacore::String(casacore::ValueToString(ylength.toInt())) + "pix"
+            ? std::string(casacore::ValueToString(ylength.toInt())) + "pix"
             : ylength.toString();
-        String err;
+        std::string err;
         QuantumHolder qh;
         casacore::Quantity qxl, qyl;
         ThrowIf(
@@ -3613,7 +3613,7 @@ image* image::deviation(
             );
             qyl = qh.asQuantity();
         }
-        String myinterp = interp;
+        std::string myinterp = interp;
         casacore::ToLowerCaseInPlace(myinterp);
         Interpolate2D::Method interpAlg;
         if (myinterp.starts_with("c")) {
@@ -3656,7 +3656,7 @@ image* image::deviation(
             sic.setRectangle(qxl, qyl);
         }
         sic.setInterpAlgorithm(interpAlg);
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "region", "mask", "overwrite", "stretch",
             "grid", "anchor", "xlength", "ylength", "interp",
             "stattype", "statalg", "zscore", "maxiter"
@@ -3689,7 +3689,7 @@ bool image::maketestimage(
         _imageF = ImageFactory::testImage(
             outfile, overwrite
         );
-        vector<String> names = {
+        vector<std::string> names = {
             "outfile", "overwrite"
         };
         vector<variant> values { outfile, overwrite };
@@ -3712,7 +3712,7 @@ vector<std::string> image::maskhandler(
         if (_detached()) {
             return vector<std::string>(0);
         }
-        String oper = op;
+        std::string oper = op;
         casacore::ToUpperCaseInPlace(oper);
         vector<std::string> res;
         if (_imageF) {
@@ -3737,7 +3737,7 @@ vector<std::string> image::maskhandler(
             oper.starts_with("SET") || oper.starts_with("DEL")
             || oper.starts_with("REN") || oper.starts_with("COPY")
         ) {
-            vector<String> names {"op", "name"};
+            vector<std::string> names {"op", "name"};
             vector<variant> values {op, name};
             _addHistory(__func__, names, values);
             _statsF.reset();
@@ -3754,7 +3754,7 @@ vector<std::string> image::maskhandler(
 }
 
 template<class T> vector<std::string>  image::_handleMask(
-    SPIIT myimage, const String& oper,
+    SPIIT myimage, const std::string& oper,
     const vector<std::string>& name
 ) {
     ImageMaskHandler<T> imh(myimage);
@@ -3767,14 +3767,14 @@ template<class T> vector<std::string>  image::_handleMask(
         return vector<std::string>(1, imh.defaultMask());
     }
     else if (oper.starts_with("DEL")) {
-        imh.deleteMasks(std::set<casacore::String>(name.begin(), name.end()));
+        imh.deleteMasks(std::set<std::string>(name.begin(), name.end()));
         return vector<std::string>();
     }
     else if (oper.starts_with("REN")) {
         ThrowIf(
             name.size() != 2,
             "name must be an array of size exactly two. "
-            + casacore::String(casacore::ValueToString(name.size())) + " values were "
+            + std::string(casacore::ValueToString(name.size())) + " values were "
             "given"
         );
         imh.rename(name[0], name[1]);
@@ -3853,7 +3853,7 @@ bool image::modify(
             ! _imageF,
             "This method only supports float valued images"
         );
-        String error;
+        std::string error;
         std::unique_ptr<Record> mymodel(toRecord(model));
         ComponentList cl;
         ThrowIf(
@@ -3861,7 +3861,7 @@ bool image::modify(
             "model is an invalid componentlist record"
         );
         std::shared_ptr<Record> Region = _getRegion(region, false);
-        String mask = _getMask(vmask);
+        std::string mask = _getMask(vmask);
         ComponentImager ci(
             _imageF, Region.get(), mask
         );
@@ -3871,7 +3871,7 @@ bool image::modify(
         ci.modify(list);
         _statsF.reset();
         _statsD.reset();
-        vector<String> names {
+        vector<std::string> names {
             "model", "region", "mask",
             "subtract", "list", "stretch"
         };
@@ -3914,7 +3914,7 @@ image* image::moments(
         Vector<int> whichmoments(moments);
         std::shared_ptr<Record> Region(_getRegion(region, false));
         auto mask = _getMask(vmask);
-        Vector<String> kernels;
+        Vector<std::string> kernels;
         if (smoothtypes.type() == ::casac::variant::BOOLVEC) {
             kernels.resize(0); // unset
         }
@@ -3991,7 +3991,7 @@ image* image::moments(
         momentsTask.setMomentImageName(out);
         momentsTask.setRemoveAxis(removeAxis);
         momentsTask.setStretch(stretch);
-        vector<String> names {
+        vector<std::string> names {
             "moments", "axis", "region", "mask",
             "method", "smoothaxes",
             "smoothtypes", "smoothwidths",
@@ -4040,7 +4040,7 @@ std::string image::name(bool strippath) {
     return "";
 }
 
-String image::_name(bool strippath) const {
+std::string image::_name(bool strippath) const {
     if (_imageF) {
         return _imageF->name(strippath);
     }
@@ -4084,7 +4084,7 @@ image* image::newimagefromarray(
             linear, overwrite, log, type
         );
         auto* res = new image(mytuple);
-        vector<String> names = {
+        vector<std::string> names = {
             "outfile", "pixels", "csys",
             "linear", "overwrite", "log"
         };
@@ -4135,7 +4135,7 @@ image* image::newimagefromimage(
             outfile, infile, *regionPtr, mask,
             dropdeg, overwrite
         );
-        vector<String> names = {
+        vector<std::string> names = {
             "infile", "outfile", "region",
             "vmask", "dropdeg", "overwrite"
         };
@@ -4183,7 +4183,7 @@ image* image::newimagefromshape(
                 outfile, shape, csys, linear, overwrite, log, type
             ), "Failed to create image from shape"
         );
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "shape", "csys", "linear",
             "overwrite", "log", "type"
         };
@@ -4250,7 +4250,7 @@ image* image::pad(
         );
         padder.setStretch(stretch);
         padder.setPaddingPixels(npixels, value, padmask);
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "npixels", "value", "padmask",
             "overwrite", "region", "box", "chans",
             "stokes", "mask", "stretch", "wantreturn"
@@ -4315,7 +4315,7 @@ image* image::pbcor(
             );
         }
         auto myRegion = _getRegion(region, true);
-        String modecopy = mode;
+        std::string modecopy = mode;
         casacore::ToLowerCaseInPlace(modecopy);
         casacore::TrimInPlace(modecopy);
         if (! modecopy.starts_with("d") && ! modecopy.starts_with("m")) {
@@ -4339,7 +4339,7 @@ image* image::pbcor(
         );
         pbcor->setStretch(stretch);
         if (_doHistory) {
-            vector<String> names = {
+            vector<std::string> names = {
                 "pbimage", "outfile", "overwrite", "box",
                 "region", "chans", "stokes", "mask", "mode",
                 "cutoff", "stretch"
@@ -4480,7 +4480,7 @@ bool image::putchunk(
                 );
             }
         }
-        vector<String> names {
+        vector<std::string> names {
             "pixels", "blc", "inc",
             "list", "locking", "replicate"
         };
@@ -4518,7 +4518,7 @@ template<class T> void image::_putchunk(
         casacore::convertArray(pixelsArray, localpix.reform(IPosition(shape)));
     }
     else {
-        String types = myimage->dataType() == TpFloat
+        std::string types = myimage->dataType() == TpFloat
             ? "doubles or ints"
             : "complexes, doubles, or ints";
         ThrowCc(
@@ -4574,7 +4574,7 @@ bool image::putregion(
         if (ret) {
             _statsF.reset();
             _statsD.reset();
-            vector<String> names {
+            vector<std::string> names {
                 "pixels", "pixelmask", "region",
                 "list", "usemask", "replicate"
             };
@@ -4742,7 +4742,7 @@ image* image::pv(
                 "start and end must be the same data type"
             );
             casacore::MDirection dir;
-            _processDirection(startPix, dir, start, String("start"));
+            _processDirection(startPix, dir, start, std::string("start"));
             if (startPix.size() == 0) {
                 startMD.reset(new casacore::MDirection(dir));
             }
@@ -4856,7 +4856,7 @@ image* image::pv(
         pv.setStretch(stretch);
         pv.setOffsetUnit(unit);
         _log << _ORIGIN;
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "start", "end", "center", "length",
             "pa", "width", "unit", "overwrite", "region", "chans",
             "stokes", "mask", "stretch", "wantreturn"
@@ -4884,7 +4884,7 @@ image* image::pv(
 
 void image::_processDirection(
     Vector<double>& pixel, casacore::MDirection& dir,
-    const variant& inputDirection, const String& paramName
+    const variant& inputDirection, const std::string& paramName
 ) {
     variant::TYPE myType = inputDirection.type();
     ThrowIf(
@@ -4945,9 +4945,9 @@ image* image::rebin(
     );
     try {
         _notSupported(__func__);
-        vector<String> msgs;
+        vector<std::string> msgs;
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "bin", "region", "mask",
                 "dropdeg", "overwrite", "stretch", "crop"
             };
@@ -5018,14 +5018,14 @@ image* image::regrid(
             ! coordinates.get(), "Invalid specified coordinate system record."
         );
         auto regionPtr = _getRegion(region, true);
-        String mask = _getMask(vmask);
+        std::string mask = _getMask(vmask);
         Vector<int> axes;
         if (!((inaxes.size() == 1) && (inaxes[0] == -1))) {
             axes = Vector<int>(inaxes);
         }
-        vector<String> msgs;
+        vector<std::string> msgs;
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "shape", "csys", "axes", "region", "mask", "method",
                 "decimate", "replicate", "doref", "dropdegen", "overwrite",
                 "force", "asvelocity", "stretch"
@@ -5102,7 +5102,7 @@ template <class T> image* image::_regrid(
     bool doRefChange, bool forceRegrid,
     bool specAsVelocity, bool stretch,
     bool dropDegenerateAxes, const LogOrigin& lor,
-    const vector<String>& msgs
+    const vector<std::string>& msgs
 ) const {
     regridder.setMethod(method);
     regridder.setDecimate(decimate);
@@ -5167,7 +5167,7 @@ bool image::removefile(const std::string& filename) {
     try {
         _log << LogOrigin("image", "removefile");
 
-        String fileName(filename);
+        std::string fileName(filename);
         if (fileName.empty()) {
             _log << LogIO::WARN << "Empty filename" << LogIO::POST;
             return rstat;
@@ -5180,7 +5180,7 @@ bool image::removefile(const std::string& filename) {
         }
 
         // Now try and blow it away.  If it's open, tabledelete won't delete it.
-        String message;
+        std::string message;
         if (TableUtil::canDeleteTable(message, fileName, true)) {
             TableUtil::deleteTable(fileName, true);
             rstat = true;
@@ -5218,9 +5218,9 @@ bool image::rename(const std::string& name, bool overwrite) {
             ImageFactory::rename(myimage, name, overwrite);
             _imageC = myimage;
         }
-        vector<String> names = { "name", "overwrite" };
+        vector<std::string> names = { "name", "overwrite" };
         vector<variant> values = { name, overwrite };
-        vector<String> appendMsgs = {"original name was " + oldName};
+        vector<std::string> appendMsgs = {"original name was " + oldName};
         _addHistory(__func__, names, values, appendMsgs);
         return true;
     }
@@ -5265,7 +5265,7 @@ bool image::replacemaskedpixels(
         }
         _statsF.reset();
         _statsD.reset();
-        vector<String> names = {
+        vector<std::string> names = {
             "pixels", "region", "mask", "update",
             "list", "stretch"
         };
@@ -5292,7 +5292,7 @@ record* image::restoringbeam(
         if (_detached()) {
             return nullptr;
         }
-        String ret = mbret;
+        std::string ret = mbret;
         casacore::ToLowerCaseInPlace(ret);
         const auto ii = _imageInfo();
         const auto csys = _coordinates();
@@ -5454,7 +5454,7 @@ template <class T> image* image::_rotate(
     rotator.setReplicate(replicate);
     rotator.setDropDegen(dropdeg);
     rotator.setStretch(stretch);
-    vector<String> names = {
+    vector<std::string> names = {
         "outfile", "shape", "pa", "region", "mask", "method", "decimate",
         "replicate", "dropdeg", "overwrite", "stretch"
     };
@@ -5480,9 +5480,9 @@ bool image::rotatebeam(const variant& angle) {
         }
         _notSupported(__func__);
         Quantum<double> pa(_casaQuantityFromVar(angle));
-        vector<String> msgs;
+        vector<std::string> msgs;
         if (_doHistory) {
-            vector<String> names { "angle" };
+            vector<std::string> names { "angle" };
             vector<variant> values { angle };
             msgs = _newHistory(__func__, names, values);
         }
@@ -5584,7 +5584,7 @@ image* image::sepconvolve(
         task.setKernelWidths(kernelwidths);
         task.setStretch(stretch);
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "axes", "types", "widths", "scale",
                 "region", "mask", "overwrite", "stretch"
             };
@@ -5634,7 +5634,7 @@ bool image::set(
             _statsF.reset();
             _statsD.reset();
             if (_doHistory) {
-                vector<String> names = {
+                vector<std::string> names = {
                     "pixels", "pixelmask", "region", "list"
                 };
                 vector<variant> values = {
@@ -5666,7 +5666,7 @@ bool image::setbrightnessunit(const std::string& unit) {
             : _imageC->setUnits(Unit(unit));
         ThrowIf(! res, "Unable to set brightness unit");
         if (_doHistory) {
-            vector<String> names = {"unit"};
+            vector<std::string> names = {"unit"};
             vector<variant> values = {unit};
             _addHistory(__func__, names, values);
         }
@@ -5709,7 +5709,7 @@ bool image::setcoordsys(const record& csys) {
             ThrowCc("Logic error");
         }
         if (_doHistory) {
-            vector<String> names = {"csys"};
+            vector<std::string> names = {"csys"};
             vector<variant> values = {csys};
             _addHistory(__func__, names, values);
         }
@@ -5788,7 +5788,7 @@ bool image::setmiscinfo(const record& info) {
             ThrowCc("Logic error");
         }
         if (res && _doHistory) {
-            vector<String> names {"info"};
+            vector<std::string> names {"info"};
             vector<variant> values {info};
             _addHistory(__func__, names, values);
         }
@@ -5863,7 +5863,7 @@ bool image::setrestoringbeam(
             ThrowCc("Logic error");
         }
         variant myb = beam;
-        std::set<String> dontQuote;
+        std::set<std::string> dontQuote;
         if (rec && ! rec->empty()) {
             std::ostringstream oss;
             auto paKey = rec->isDefined("pa") ? "pa" : "positionangle";
@@ -5875,7 +5875,7 @@ bool image::setrestoringbeam(
             dontQuote.insert("beam");
         }
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "major", "minor", "pa", "beam", "remove", "log",
                 "channel", "polarization", "imagename"
             };
@@ -5884,7 +5884,7 @@ bool image::setrestoringbeam(
                 channel, polarization, imagename
             };
             _addHistory(
-                __func__, names, values, vector<casacore::String>(), dontQuote
+                __func__, names, values, vector<std::string>(), dontQuote
             );
         }
         return true;
@@ -5958,7 +5958,7 @@ template<class T> void image::_setrestoringbeam(
     bManip.set(bmajor, bminor, bpa, rec, channel, polarization);
 }
 
-String image::_quantityRecToString(const Record& q) {
+std::string image::_quantityRecToString(const Record& q) {
     std::ostringstream oss;
     oss << "{'value': " << q.asDouble("value")
         << ", 'unit': '" << q.asString("unit") << "'}";
@@ -6077,7 +6077,7 @@ template <class T> record* image::_statistics(
         stats->setMask(mtmp);
         stats->setRegion(regionRec ? *regionRec : Record());
     }
-    String myalg = algorithm;
+    std::string myalg = algorithm;
     casacore::ToLowerCaseInPlace(myalg);
     if (myalg.starts_with("b")) {
         stats->configureBiweight(niter);
@@ -6093,7 +6093,7 @@ template <class T> record* image::_statistics(
         stats->configureChauvenet(zscore, maxiter);
     }
     else if (myalg.starts_with("cl")) {
-        String mymethod = clmethod;
+        std::string mymethod = clmethod;
         casacore::ToLowerCaseInPlace(mymethod);
         ImageStatsData::PreferredClassicalAlgorithm method;
         if (mymethod.starts_with("a")) {
@@ -6111,7 +6111,7 @@ template <class T> record* image::_statistics(
         stats->configureClassical(method);
     }
     else if (myalg.starts_with("f")) {
-        String mycenter = center;
+        std::string mycenter = center;
         casacore::ToLowerCaseInPlace(mycenter);
         FitToHalfStatisticsData::CENTER centerType;
         if (mycenter.starts_with("mea")) {
@@ -6205,7 +6205,7 @@ image* image::subimage(
 }
 
 template<class T> image* image::_subimage(
-    SPIIT clone, const String& outfile, const variant& region,
+    SPIIT clone, const std::string& outfile, const variant& region,
     const variant& vmask, bool dropDegenerateAxes, bool overwrite, bool list,
     bool stretch, const vector<long>& keepaxes, bool wantreturn
 ) {
@@ -6226,7 +6226,7 @@ template<class T> image* image::_subimage(
         );
     }
     if (_doHistory) {
-        vector<String> names {
+        vector<std::string> names {
             "outfile", "region", "mask", "dropdeg", "overwrite",
             "list", "stretch", "wantreturn", "keepaxes"
         };
@@ -6315,11 +6315,11 @@ bool image::tofits(
             "Invalid fitsfile name " + fitsfile
         );
         std::shared_ptr<Record> pRegion(_getRegion(region, false));
-        String mask = vmask.toString();
+        std::string mask = vmask.toString();
         if (mask == "[]") {
             mask = "";
         }
-        String origin;
+        std::string origin;
         {
             std::ostringstream buffer;
             buffer << "CASA ";
@@ -6328,7 +6328,7 @@ bool image::tofits(
 
 	    // sanitize: replace CR and LF by SPACE
 	    const char *cOrigin = origin.c_str();
-	    for(String::size_type i=0; i<origin.length(); i++){
+	    for(std::string::size_type i=0; i<origin.length(); i++){
 	      if(cOrigin[i]==10 || cOrigin[i]==13){
 		origin.replace(i, 1, " ");
 	      }
@@ -6381,7 +6381,7 @@ record* image::torecord() {
     }
     try {
         Record rec;
-        String err;
+        std::string err;
         bool ret = false;
         if (_imageF) {
             ret = _imageF->toRecord(err, rec);
@@ -6505,7 +6505,7 @@ image* image::transpose(
             break;
         case variant::STRINGVEC:
             {
-                Vector<String> orderVec = toVectorString(order.toStringVec());
+                Vector<std::string> orderVec = toVectorString(order.toStringVec());
                 transposer.reset(
                     new ImageTransposer(
                         _imageF, orderVec,
@@ -6524,7 +6524,7 @@ image* image::transpose(
             break;
         }
         if (_doHistory) {
-            vector<String> names = {"outfile", "order"};
+            vector<std::string> names = {"outfile", "order"};
             vector<variant> values = {outfile, order};
             auto msgs = _newHistory(__func__, names, values);
             transposer->addHistory(_ORIGIN, msgs);
@@ -6553,9 +6553,9 @@ bool image::twopointcorrelation(
     }
     try {
         _notSupported(__func__);
-        String outFile(outfile);
+        std::string outFile(outfile);
         std::shared_ptr<Record> Region(_getRegion(region, false));
-        String mask = vmask.toString();
+        std::string mask = vmask.toString();
         if (mask == "[]") {
             mask = "";
         }
@@ -6563,9 +6563,9 @@ bool image::twopointcorrelation(
         if (!(axes.size() == 1 && axes[0] == -1)) {
             iAxes = Vector<int>(axes);
         }
-        vector<String> msgs;
+        vector<std::string> msgs;
         if (_doHistory) {
-            vector<String> names {
+            vector<std::string> names {
                 "outfile", "region", "mask", "axes",
                 "method", "overwrite", "stretch"
             };
@@ -6601,10 +6601,10 @@ bool image::twopointcorrelation(
 
 template <class T> SPIIT image::_twopointcorrelation(
     SPIIT myimage, const std::string& outfile,
-    std::shared_ptr<Record> region, const casacore::String& mask,
+    std::shared_ptr<Record> region, const std::string& mask,
     const IPosition& axes, const std::string& method,
     bool overwrite, bool stretch, const LogOrigin& origin,
-    const vector<String>& msgs
+    const vector<std::string>& msgs
 ) const {
     TwoPointCorrelator<T> tpc(
         myimage, region.get(), mask, outfile, overwrite
@@ -6646,10 +6646,10 @@ bool image::unlock() {
 }
 
 template <class T> void image::_addHistory(
-    SPIIT image, const casacore::String& method, const vector<String>& names,
+    SPIIT image, const std::string& method, const vector<std::string>& names,
     const std::vector<variant>& values,
-    const std::vector<casacore::String>& appendMsgs,
-    const std::set<casacore::String>& dontQuote
+    const std::vector<std::string>& appendMsgs,
+    const std::set<std::string>& dontQuote
 ) {
     if (! _doHistory) {
         // history writing disabled
@@ -6664,10 +6664,10 @@ template <class T> void image::_addHistory(
 }
 
 void image::_addHistory(
-    const casacore::String& method, const vector<casacore::String>& names,
+    const std::string& method, const vector<std::string>& names,
     const std::vector<casac::variant>& values,
-    const vector<casacore::String>& appendMsgs,
-    const std::set<casacore::String>& dontQuote
+    const vector<std::string>& appendMsgs,
+    const std::set<std::string>& dontQuote
 ) {
     if (! _doHistory) {
         // history writing disabled
@@ -6698,7 +6698,7 @@ void image::_addHistory(
     }
 }
 
-String image::_getMask(const variant& mask) {
+std::string image::_getMask(const variant& mask) {
     if (mask.type() == variant::BOOLVEC) {
        return "";
     }
@@ -6710,15 +6710,15 @@ String image::_getMask(const variant& mask) {
     }
 }
 
-String image::_inputsString(
-    const vector<std::pair<String, variant> >& inputs,
-    const std::set<String>& dontQuote
+std::string image::_inputsString(
+    const vector<std::pair<std::string, variant> >& inputs,
+    const std::set<std::string>& dontQuote
 ) {
-    String out = "(";
-    String quote;
-    vector<pair<String, variant> >::const_iterator begin = inputs.begin();
-    vector<pair<String, variant> >::const_iterator iter = begin;
-    vector<pair<String, variant> >::const_iterator end = inputs.end();
+    std::string out = "(";
+    std::string quote;
+    vector<pair<std::string, variant> >::const_iterator begin = inputs.begin();
+    vector<pair<std::string, variant> >::const_iterator iter = begin;
+    vector<pair<std::string, variant> >::const_iterator end = inputs.end();
     while (iter != end) {
         if (iter != begin) {
             out += ", ";
@@ -6744,16 +6744,16 @@ bool image::_isUnset(const variant &theVar) {
         && theVar.size() == 0;
 }
 
-vector<String> image::_newHistory(
-    const std::string& method, const vector<String>& names,
-    const vector<variant>& values, const std::set<String>& dontQuote
+vector<std::string> image::_newHistory(
+    const std::string& method, const vector<std::string>& names,
+    const vector<variant>& values, const std::set<std::string>& dontQuote
 ) {
     AlwaysAssert(names.size() == values.size(), AipsError);
-    vector<String> msgs;
+    vector<std::string> msgs;
     std::ostringstream os;
     os << "Ran ia." << method;
     msgs.push_back(os.str());
-    vector<std::pair<String, variant> > inputs;
+    vector<std::pair<std::string, variant> > inputs;
     for (unsigned int i=0; i<names.size(); ++i) {
         inputs.push_back(make_pair(names[i], values[i]));
     }
@@ -6828,7 +6828,7 @@ image::recordFromQuantity(const casacore::Quantity q) {
     ::casac::record *r = 0;
     try {
         _log << LogOrigin("image", "recordFromQuantity");
-        String error;
+        std::string error;
         casacore::Record R;
         if (QuantumHolder(q).toRecord(error, R)) {
             r = fromRecord(R);
@@ -6850,7 +6850,7 @@ image::recordFromQuantity(const Quantum<Vector<double> >& q) {
     ::casac::record *r = 0;
     try {
         _log << LogOrigin("image", "recordFromQuantity");
-        String error;
+        std::string error;
         casacore::Record R;
         if (QuantumHolder(q).toRecord(error, R)) {
             r = fromRecord(R);
@@ -6870,7 +6870,7 @@ casacore::Quantity image::_casaQuantityFromVar(const ::casac::variant& theVar) {
     try {
         _log << _ORIGIN;
         casacore::QuantumHolder qh;
-        String error;
+        std::string error;
         if (
             theVar.type() == casac::variant::STRING
             || theVar.type() == casac::variant::STRINGVEC
@@ -6931,7 +6931,7 @@ bool image::isconform(const std::string& other) {
             && _imageF->coordinates().near(csys)
         ) {
             auto axisnames = csys.worldAxisNames();
-            Vector<String> mc = _imageF->coordinates().worldAxisNames();
+            Vector<std::string> mc = _imageF->coordinates().worldAxisNames();
             if (mc.size() != axisnames.size()) {
                 return false;
             }

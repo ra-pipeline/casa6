@@ -8,6 +8,7 @@
 #if ! defined (VisibilityIteratorAsync_H_)
 #define VisibilityIteratorAsync_H_
 
+#include <string>
 #include <stack>
 #include <set>
 
@@ -15,8 +16,8 @@
 #include <msvis/MSVis/AsynchronousInterface.h>
 #include <stdcasa/UtilJ.h>
 
-#define NotImplementedROVIA throw utilj::AipsErrorTrace (casacore::String ("Method not legal in ROVIA: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
-#define NotPrefetched throw utilj::AipsErrorTrace (casacore::String ("Column not prefetched for async I/O: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
+#define NotImplementedROVIA throw utilj::AipsErrorTrace (std::string ("Method not legal in ROVIA: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
+#define NotPrefetched throw utilj::AipsErrorTrace (std::string ("Column not prefetched for async I/O: ") + __PRETTY_FUNCTION__, __FILE__, __LINE__)
 
 namespace casa {
 
@@ -135,7 +136,7 @@ public:
     void allSelectedSpectralWindows(casacore::Vector<int>& , casacore::Vector<int>& ) { NotPrefetched; }
     casacore::Vector<int>& antenna1(casacore::Vector<int>& ) const { NotPrefetched; }
     casacore::Vector<int>& antenna2(casacore::Vector<int>& ) const { NotPrefetched; }
-    const casacore::Vector<casacore::String>& antennaMounts() const; // { NotPrefetched; }
+    const casacore::Vector<std::string>& antennaMounts() const; // { NotPrefetched; }
     casacore::Vector<casacore::MDirection> azel(double ) const { NotImplementedROVIA; }
     casacore::MDirection azel0(double ) const { NotImplementedROVIA; }
     casacore::Vector<int>& channel(casacore::Vector<int>& ) const { NotPrefetched; }
@@ -157,8 +158,8 @@ public:
     void getInterpolatedFloatDataFlagWeight() const { NotImplementedROVIA; }
     void getInterpolatedVisFlagWeight(DataColumn /*whichOne*/) const { NotImplementedROVIA; }
     int arrayId() const { NotPrefetched; }
-    casacore::String fieldName() const { NotImplementedROVIA; }
-    casacore::String sourceName() const { NotImplementedROVIA; }
+    std::string fieldName() const { NotImplementedROVIA; }
+    std::string sourceName() const { NotImplementedROVIA; }
     casacore::Cube<bool>& flag(casacore::Cube<bool>& ) const { NotPrefetched; }
     casacore::Matrix<bool>& flag(casacore::Matrix<bool>& ) const { NotPrefetched; }
     casacore::Vector<bool>& flagRow(casacore::Vector<bool>& ) const { NotPrefetched; }
@@ -209,7 +210,7 @@ public:
     casacore::Vector<double>& timeInterval(casacore::Vector<double>& ) const { NotPrefetched; }
     casacore::Vector<casacore::RigidVector<double,3> >& uvw(casacore::Vector<casacore::RigidVector<double,3> >& ) const { NotPrefetched; }
     casacore::Matrix<double>& uvwMat(casacore::Matrix<double>& ) const { NotPrefetched; }
-    VisibilityIteratorReadImpl& velInterpolation(const casacore::String& ) { NotImplementedROVIA; }
+    VisibilityIteratorReadImpl& velInterpolation(const std::string& ) { NotImplementedROVIA; }
     casacore::Cube<casacore::Complex>& visibility(casacore::Cube<casacore::Complex>& , DataColumn ) const { NotPrefetched; }
     casacore::Matrix<CStokesVector>& visibility(casacore::Matrix<CStokesVector>& , DataColumn ) const { NotPrefetched; }
     casacore::IPosition visibilityShape() const { NotImplementedROVIA; }
@@ -217,7 +218,7 @@ public:
     casacore::Matrix<float>& weightMat(casacore::Matrix<float>& ) const { NotPrefetched; }
     casacore::Cube<float>& weightSpectrum(casacore::Cube<float>& ) const { NotPrefetched; }
 
-    static casacore::String prefetchColumnName (int id); // for debug only
+    static std::string prefetchColumnName (int id); // for debug only
 
 protected:
 

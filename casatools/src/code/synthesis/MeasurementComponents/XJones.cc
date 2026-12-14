@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/XJones.h>
 #include <synthesis/MeasurementComponents/CalCorruptor.h>
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -78,7 +79,7 @@ XMueller::XMueller(VisSet& vs) :
   if (prtlev()>2) cout << "X::X(vs)" << endl;
 }
 
-XMueller::XMueller(String msname,int MSnAnt,int MSnSpw) :
+XMueller::XMueller(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -383,7 +384,7 @@ XJones::XJones(VisSet& vs) :
   if (prtlev()>2) cout << "X::X(vs)" << endl;
 }
 
-XJones::XJones(String msname,int MSnAnt,int MSnSpw) :
+XJones::XJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -957,7 +958,7 @@ XfJones::XfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Xf::Xf(vs)" << endl;
 }
 
-XfJones::XfJones(String msname,int MSnAnt,int MSnSpw) :
+XfJones::XfJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -1008,7 +1009,7 @@ XparangJones::XparangJones(VisSet& vs) :
   if (prtlev()>2) cout << "Xparang::Xparang(vs)" << endl;
 }
 
-XparangJones::XparangJones(String msname,int MSnAnt,int MSnSpw) :
+XparangJones::XparangJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -1442,11 +1443,11 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
   // This uniformizes the baseline-dep flags over all times (sdbs)
   //  (~ensures minimally undistorted solution below, which uses average over baseline)
-  String extBLmessage;
+  std::string extBLmessage;
   int nGoodSDB(0);
   nGoodSDB=sdbs.extendCrossHandBaselineFlags(extBLmessage);
 
-  if (sdbs.polBasis()==String("LIN")) {
+  if (sdbs.polBasis()==std::string("LIN")) {
 
   logSink() << "Solving for Cross-hand Phase and calibrator linear polarization in the LINEAR basis in spw=" << thisSpw<< LogIO::POST;
 
@@ -1737,7 +1738,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
   } // poln solve scope	
 
   }
-  else if (sdbs.polBasis()==String("CIRC")) {
+  else if (sdbs.polBasis()==std::string("CIRC")) {
 
   logSink() << "Solving for Cross-hand Phase and calibrator linear polarization in the CIRCULAR basis in spw="<<thisSpw << LogIO::POST;
 
@@ -1934,8 +1935,8 @@ void XparangJones::solveOne(SDBList& sdbs) {
 
   std::ostringstream os;
   os << "Spw" << thisSpw;
-  String spwName(os.str());
-  String fldName(msmc().fieldName(currField()));
+  std::string spwName(os.str());
+  std::string fldName(msmc().fieldName(currField()));
   Record fld;
   if (QURec_.isDefined(fldName))
     fld=QURec_.asRecord(fldName);
@@ -1946,7 +1947,7 @@ void XparangJones::solveOne(SDBList& sdbs) {
   Vector<float> QUave(4,0.0f);
   int nave(0);
   for (int ispw=0;ispw<nspw;++ispw) {
-    String fieldname=fld.name(ispw);
+    std::string fieldname=fld.name(ispw);
     if (fieldname!="SpwAve") {
       QUave+=fld.asArrayFloat(ispw);
       ++nave;
@@ -1994,7 +1995,7 @@ XfparangJones::XfparangJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Xfparangf::Xfparang(vs)" << endl;
 }
 
-XfparangJones::XfparangJones(String msname,int MSnAnt,int MSnSpw) :
+XfparangJones::XfparangJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XparangJones(msname,MSnAnt,MSnSpw)        // immediate parent
@@ -2036,7 +2037,7 @@ PosAngJones::PosAngJones(VisSet& vs) :
   if (prtlev()>2) cout << "PosAng::PosAng(vs)" << endl;
 }
 
-PosAngJones::PosAngJones(String msname,int MSnAnt,int MSnSpw) :
+PosAngJones::PosAngJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   XJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -2227,7 +2228,7 @@ void PosAngJones::solveOne(SDBList& sdbs) {
 
   int nChan=sdbs.nChannels();
 
-  String polBasis=sdbs.polBasis();
+  std::string polBasis=sdbs.polBasis();
 
   Complex d,md;
   float wt;
@@ -2365,7 +2366,7 @@ GlinXphJones::GlinXphJones(VisSet& vs) :
   if (prtlev()>2) cout << "GlinXph::GlinXph(vs)" << endl;
 }
 
-GlinXphJones::GlinXphJones(String msname,int MSnAnt,int MSnSpw) :
+GlinXphJones::GlinXphJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -3009,7 +3010,7 @@ GlinXphfJones::GlinXphfJones(VisSet& vs)  :
   if (prtlev()>2) cout << "GlinXphf::GlinXphf(vs)" << endl;
 }
 
-GlinXphfJones::GlinXphfJones(String msname,int MSnAnt,int MSnSpw) :
+GlinXphfJones::GlinXphfJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GlinXphJones(msname,MSnAnt,MSnSpw)        // immediate parent

@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_XJONES_H
 #define SYNTHESIS_XJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -51,7 +53,7 @@ public:
 
   // Constructor
   XMueller(VisSet& vs);
-  XMueller(casacore::String msname,int MSnAnt,int MSnSpw);
+  XMueller(std::string msname,int MSnAnt,int MSnSpw);
   XMueller(const MSMetaInfoForCal& msmc);
   XMueller(const int& nAnt);
 
@@ -61,8 +63,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "X Mueller"; };
-  virtual casacore::String longTypeName() { return "X Mueller (baseline-based)"; };
+  virtual std::string typeName()     { return "X Mueller"; };
+  virtual std::string longTypeName() { return "X Mueller (baseline-based)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Mueller::MuellerType muellerType() { return Mueller::Diagonal; };
@@ -116,7 +118,7 @@ public:
 
   // Constructor
   XJones(VisSet& vs);
-  XJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  XJones(std::string msname,int MSnAnt,int MSnSpw);
   XJones(const MSMetaInfoForCal& msmc);
   XJones(const int& nAnt);
 
@@ -127,8 +129,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "X Jones"; };
-  virtual casacore::String longTypeName() { return "X Jones (antenna-based)"; };
+  virtual std::string typeName()     { return "X Jones"; };
+  virtual std::string longTypeName() { return "X Jones (antenna-based)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -189,7 +191,7 @@ public:
 
   // Constructor
   XfJones(VisSet& vs);
-  XfJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  XfJones(std::string msname,int MSnAnt,int MSnSpw);
   XfJones(const MSMetaInfoForCal& msmc);
   XfJones(const int& nAnt);
 
@@ -199,8 +201,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Xf Jones"; };
-  virtual casacore::String longTypeName() { return "Xf Jones (antenna-based)"; };
+  virtual std::string typeName()     { return "Xf Jones"; };
+  virtual std::string longTypeName() { return "Xf Jones (antenna-based)"; };
 
   // This is the freq-dep version of X 
   //   (this is the ONLY fundamental difference from X)
@@ -222,7 +224,7 @@ public:
 
   // Constructor
   XparangJones(VisSet& vs);
-  XparangJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  XparangJones(std::string msname,int MSnAnt,int MSnSpw);
   XparangJones(const MSMetaInfoForCal& msmc);
   XparangJones(const int& nAnt);
 
@@ -232,8 +234,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Xparang Jones"; };
-  virtual casacore::String longTypeName() { return "Xparang Jones (parang-dep X)"; };
+  virtual std::string typeName()     { return "Xparang Jones"; };
+  virtual std::string longTypeName() { return "Xparang Jones (parang-dep X)"; };
 
   // Local setapply  (unsets calWt)
   using SolvableVisJones::setApply;
@@ -291,7 +293,7 @@ public:
 
   // Constructor
   XfparangJones(VisSet& vs);
-  XfparangJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  XfparangJones(std::string msname,int MSnAnt,int MSnSpw);
   XfparangJones(const MSMetaInfoForCal& msmc);
   XfparangJones(const int& nAnt);
 
@@ -299,8 +301,8 @@ public:
   virtual ~XfparangJones();
   // Return type name as string
   // Return type name as string
-  virtual casacore::String typeName()     { return "Xfparang Jones"; };
-  virtual casacore::String longTypeName() { return "Xfparang Jones (X-Y phase)"; };
+  virtual std::string typeName()     { return "Xfparang Jones"; };
+  virtual std::string longTypeName() { return "Xfparang Jones (X-Y phase)"; };
 
   // This is the freq-dep version of XparangJones
   //   (this is the ONLY fundamental difference from XparangJones)
@@ -318,7 +320,7 @@ public:
 
   // Constructor
   PosAngJones(VisSet& vs);
-  PosAngJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  PosAngJones(std::string msname,int MSnAnt,int MSnSpw);
   PosAngJones(const MSMetaInfoForCal& msmc);
   PosAngJones(const int& nAnt);
 
@@ -331,8 +333,8 @@ public:
   virtual Type type() { return VisCal::C; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "PosAng Jones"; };
-  virtual casacore::String longTypeName() { return "PosAng Jones (antenna-based)"; };
+  virtual std::string typeName()     { return "PosAng Jones"; };
+  virtual std::string longTypeName() { return "PosAng Jones (antenna-based)"; };
 
   // Type of Jones matrix (basis-sensitive)
   virtual Jones::JonesType jonesType() { return jonestype_; };
@@ -415,7 +417,7 @@ public:
 
   // Constructor
   GlinXphJones(VisSet& vs);
-  GlinXphJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  GlinXphJones(std::string msname,int MSnAnt,int MSnSpw);
   GlinXphJones(const MSMetaInfoForCal& msmc);
   GlinXphJones(const int& nAnt);
 
@@ -425,8 +427,8 @@ public:
   virtual Type type() { return VisCal::X; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "GlinXph Jones"; };
-  virtual casacore::String longTypeName() { return "GlinXph Jones (X-Y phase)"; };
+  virtual std::string typeName()     { return "GlinXph Jones"; };
+  virtual std::string longTypeName() { return "GlinXph Jones (X-Y phase)"; };
 
   // Local setapply  (unsets calWt)
   using SolvableVisJones::setApply;
@@ -472,7 +474,7 @@ public:
 
   // Constructor
   GlinXphfJones(VisSet& vs);
-  GlinXphfJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  GlinXphfJones(std::string msname,int MSnAnt,int MSnSpw);
   GlinXphfJones(const MSMetaInfoForCal& msmc);
   GlinXphfJones(const int& nAnt);
 
@@ -480,8 +482,8 @@ public:
   virtual ~GlinXphfJones();
   // Return type name as string
   // Return type name as string
-  virtual casacore::String typeName()     { return "GlinXphf Jones"; };
-  virtual casacore::String longTypeName() { return "GlinXphf Jones (X-Y phase)"; };
+  virtual std::string typeName()     { return "GlinXphf Jones"; };
+  virtual std::string longTypeName() { return "GlinXphf Jones (X-Y phase)"; };
 
   // This is the freq-dep version of GlinXphJones
   //   (this is the ONLY fundamental difference from GlinXphJones)

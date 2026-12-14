@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <flagging/Flagging/FlagAgentTimeFreqCrop.h>
 
 // Polynomial-fitting classes
@@ -234,23 +235,23 @@ FlagAgentTimeFreqCrop::computeAntennaPairFlags(const vi::VisBuffer2 & /*visBuffe
                                                vector<unsigned int> & /*rows*/)
 {
 	// Call 'fltBaseAndFlag' as specified by the user.
-	if(flagDimension_p == String("time"))
+	if(flagDimension_p == std::string("time"))
 	  {
-	    fitBaseAndFlag(timeFitType_p,String("time"),visibilities,flags);
+	    fitBaseAndFlag(timeFitType_p,std::string("time"),visibilities,flags);
 	  }
-	else if( flagDimension_p == String("freq") )
+	else if( flagDimension_p == std::string("freq") )
 	  {
-	    fitBaseAndFlag(freqFitType_p,String("freq"),visibilities,flags);
+	    fitBaseAndFlag(freqFitType_p,std::string("freq"),visibilities,flags);
 	  }
-	else if( flagDimension_p == String("timefreq") )
+	else if( flagDimension_p == std::string("timefreq") )
 	  {
-	    fitBaseAndFlag(timeFitType_p,String("time"),visibilities,flags);
-	    fitBaseAndFlag(freqFitType_p,String("freq"),visibilities,flags);
+	    fitBaseAndFlag(timeFitType_p,std::string("time"),visibilities,flags);
+	    fitBaseAndFlag(freqFitType_p,std::string("freq"),visibilities,flags);
 	  }
 	else // freqtime (default)
 	  {
-	    fitBaseAndFlag(freqFitType_p,String("freq"),visibilities,flags);
-	    fitBaseAndFlag(timeFitType_p,String("time"),visibilities,flags);
+	    fitBaseAndFlag(freqFitType_p,std::string("freq"),visibilities,flags);
+	    fitBaseAndFlag(timeFitType_p,std::string("time"),visibilities,flags);
 	  }
 
 	return false;
@@ -262,7 +263,7 @@ FlagAgentTimeFreqCrop::computeAntennaPairFlags(const vi::VisBuffer2 & /*visBuffe
 // Average the data along the axis not-specified by 'direction' to generate a vector along 'direction'.
 // Fit a piece-wise polynomial of type 'fittype' along the axis specified by 'direction'
 // Divide the unaveraged data by this fit, and iteratively flag outliers - use flags.applyFlag()
-void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, VisMapper &visibilities,FlagMapper &flags)
+void FlagAgentTimeFreqCrop :: fitBaseAndFlag(std::string fittype, std::string direction, VisMapper &visibilities,FlagMapper &flags)
 {    
   // Get shapes
   IPosition flagCubeShape = visibilities.shape();
@@ -277,12 +278,12 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
   int mcnt=0;
   
   // Decide which direction to fit the base polynomial
-  if(direction==String("freq"))
+  if(direction==std::string("freq"))
     { 
       mind[0]=nChannels;  mind[1]=nTimes;
       tol=freq_cutoff_p;
     }
-  else if(direction==String("time") )
+  else if(direction==std::string("time") )
     { 
       mind[0]=nTimes;  mind[1]=nChannels;
       tol=time_cutoff_p;
@@ -344,7 +345,7 @@ void FlagAgentTimeFreqCrop :: fitBaseAndFlag(String fittype, String direction, V
     {
       // Fit a piece-wise polynomial across axis0 (or do a line)
       // This fit is done to the average computed in the previous step.
-      if(fittype == String("poly"))	  // Piecewise Poly Fit
+      if(fittype == std::string("poly"))	  // Piecewise Poly Fit
 	{
 	  fitPiecewisePoly(avgDat,avgFlag,avgFit,maxNPieces_p,4);	
 	}

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <nrao/VLA/VLASourceFilter.h>
 #include <nrao/VLA/VLALogicalRecord.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -42,7 +43,7 @@ VLASourceFilter::VLASourceFilter()
   DebugAssert(ok(), AipsError);
 }
 
-VLASourceFilter::VLASourceFilter(const String& sourceName,
+VLASourceFilter::VLASourceFilter(const std::string& sourceName,
 				 const int sourceQual,
 				 const bool keepblanks) 
   :itsSource(sourceName),
@@ -79,7 +80,7 @@ VLASourceFilter& VLASourceFilter::operator=(const VLASourceFilter& other) {
 bool VLASourceFilter::passThru(const VLALogicalRecord& record) const {
 //   cerr << "This record source name: |" << record.SDA().sourceName()
 //        << "| \trequired source name: |" << itsSource << "|";
-  String sourceName = record.SDA().sourceName();
+  std::string sourceName = record.SDA().sourceName();
   //cerr  << sourceName << " "<< itsSource.empty()  << " " << itsKeepBlanks << " " << sourceName.length() << " " << sourceName.matches(RXwhite) << endl;
   if(!itsKeepBlanks && (sourceName.empty() || casacore::RegexMatches(sourceName, RXwhite)))
     return false;

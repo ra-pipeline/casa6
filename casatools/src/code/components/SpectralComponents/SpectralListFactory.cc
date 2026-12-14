@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <components/SpectralComponents/SpectralListFactory.h>
 
 #include <components/SpectralComponents/GaussianSpectralElement.h>
@@ -112,7 +113,7 @@ SpectralList SpectralListFactory::create(
 		);
 	}
 	for (unsigned int i=0; i<mynpcf; i++) {
-		String func(myfunc[i]);
+		std::string func(myfunc[i]);
 		casacore::ToUpperCaseInPlace(func);
 		bool doGauss = func.starts_with("G");
 		bool doLorentz = func.starts_with("L");

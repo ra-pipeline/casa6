@@ -4,7 +4,6 @@
 
 namespace casacore{
 
-  class String;
   class Record;
   class Measure;
   class MDirection;

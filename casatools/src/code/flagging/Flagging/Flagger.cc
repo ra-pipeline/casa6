@@ -258,7 +258,7 @@ bool Flagger::attach( MeasurementSet &mset, bool setAgentDefaults )
 	const MSAntenna msant( ms.antenna() );
 	nant = msant.nrow();
 	nifr = nant*(nant+1)/2; // cheap & dirty
-	ScalarColumn<String> names(msant,"NAME");
+	ScalarColumn<std::string> names(msant,"NAME");
 	antnames.resize();
 	antnames = names.getColumn();
 	antnames.apply(stringUpper);
@@ -313,10 +313,10 @@ void Flagger::detach()
 /* return: true iff succesful
  */
 bool Flagger::selectdata(bool useoriginalms,
-		String field, String spw, String array,
-		String feed, String scan,
-		String baseline, String uvrange, String time,
-		String correlation, String intent, String observation)
+		std::string field, std::string spw, std::string array,
+		std::string feed, std::string scan,
+		std::string baseline, std::string uvrange, std::string time,
+		std::string correlation, std::string intent, std::string observation)
 {
 	if (dbg) cout << "selectdata: "
 			<< "useoriginalms=" << useoriginalms
@@ -355,10 +355,10 @@ bool Flagger::selectdata(bool useoriginalms,
 	/* Row-Selection */
 
 	if (spw.length() == 0 && uvrange.length() > 0) {
-		spw = String("*");
+		spw = std::string("*");
 	}
 
-	const String dummyExpr = String("");
+	const std::string dummyExpr = std::string("");
 	if (msselection_p) {
 		delete msselection_p;
 		msselection_p = NULL;
@@ -367,17 +367,17 @@ bool Flagger::selectdata(bool useoriginalms,
 	}
 	msselection_p = new MSSelection(*tms,
 			MSSelection::PARSE_NOW,
-			(const String)time,
-			(const String)baseline,
-			(const String)field,
-			(const String)spw,
-			(const String)uvrange,
+			(const std::string)time,
+			(const std::string)baseline,
+			(const std::string)field,
+			(const std::string)spw,
+			(const std::string)uvrange,
 			dummyExpr, // taqlExpr
 			dummyExpr, // corrExpr
-			(const String)scan,
-			(const String)array,
-			(const String)intent,
-			(const String)observation);
+			(const std::string)scan,
+			(const std::string)array,
+			(const std::string)intent,
+			(const std::string)observation);
 	spw_selection = ((spw != "" && spw != "*") || uvrange.length() > 0);
 	// multiple spw agents are also needed for uvrange selections...
 
@@ -424,7 +424,7 @@ bool Flagger::selectdata(bool useoriginalms,
 	Regex delim("(,| )+");
 	int ncorr = split(correlation, tcorr, 50, delim);
 	correlations_p.resize(ncorr);
-	for(int i=0;i<ncorr;i++) correlations_p[i] = upcase(String(tcorr[i]));
+	for(int i=0;i<ncorr;i++) correlations_p[i] = upcase(std::string(tcorr[i]));
 
 	if (dbg) cout << "Correlations : " << correlations_p << endl;
 
@@ -433,10 +433,10 @@ bool Flagger::selectdata(bool useoriginalms,
 }
 
 bool Flagger::setdata(
-		String field, String spw, String array,
-		String feed, String scan,
-		String baseline,  String uvrange,  String time,
-		String correlation, String intent, String observation)
+		std::string field, std::string spw, std::string array,
+		std::string feed, std::string scan,
+		std::string baseline,  std::string uvrange,  std::string time,
+		std::string correlation, std::string intent, std::string observation)
 {
 	if (dbg) cout << "setdata: "
 			<< " field=" << field << " spw=" << spw
@@ -458,7 +458,7 @@ bool Flagger::setdata(
 	}
 
 	/* Parse selection parameters */
-	if (!spw.length()) spw = String("*");
+	if (!spw.length()) spw = std::string("*");
 
 	if (!selectdata(true,field,spw,array,feed,scan, baseline,uvrange,time,correlation,intent,observation))
 	{
@@ -470,7 +470,7 @@ bool Flagger::setdata(
 	/* Create selected reference MS */
 	MeasurementSet mssel_p2(*originalms_p);
 
-	msselection_p->getSelectedMS(mssel_p2, String(""));
+	msselection_p->getSelectedMS(mssel_p2, std::string(""));
 
 	if (dbg) cout << "Original ms has nrows : " << originalms.nrow() << LogIO::POST;
 	if (dbg) cout << "Selected ms has " << mssel_p2.nrow() << " rows." << LogIO::POST;
@@ -487,7 +487,7 @@ bool Flagger::setdata(
 			mssel_p = new MeasurementSet(mssel_p2);
 		}
 		if (dbg)cout << "assigned new MS to mssel_p" << endl;
-		ScalarColumn<String> fname( mssel_p->field(),"NAME" );
+		ScalarColumn<std::string> fname( mssel_p->field(),"NAME" );
 		if (dbg)cout << "fields : " << fname.getColumn() << endl;
 
 		//mssel_p->rename("selectedms",Table::New);
@@ -743,15 +743,15 @@ bool Flagger::fillSelections(Record &rec)
 
 bool Flagger::setmanualflags(bool autocorr,
 		bool unflag,
-		String clipexpr,
+		std::string clipexpr,
 		Vector<double> cliprange,
-		String clipcolumn,
+		std::string clipcolumn,
 		bool outside,
 		bool channel_average,
 		double quackinterval,
-		String quackmode,
+		std::string quackmode,
 		bool quackincrement,
-		String opmode,
+		std::string opmode,
 		double diameter,
 		double lowerlimit,
 		double upperlimit)
@@ -819,7 +819,7 @@ bool Flagger::setmanualflags(bool autocorr,
 		if ((upcase(opmode) == "FLAG") ||
 				(upcase(opmode) == "SHADOW") ||
 				(upcase(opmode) == "ELEVATION")) {
-			selrec.define("id", String("select"));
+			selrec.define("id", std::string("select"));
 
 			if ((upcase(opmode) == "SHADOW")) {
 				selrec.define(RF_DIAMETER, double(diameter));
@@ -830,7 +830,7 @@ bool Flagger::setmanualflags(bool autocorr,
 			}
 		}
 		else if ((upcase(opmode) == "SUMMARY")) {
-			selrec.define("id", String("flagexaminer"));
+			selrec.define("id", std::string("flagexaminer"));
 		}
 		else {
 			throw AipsError("Unknown mode " + upcase(opmode));
@@ -992,7 +992,7 @@ bool Flagger::setmanualflags(bool autocorr,
 			}
 
 			/* clip column */
-			if (!clipcolumn.length()) clipcolumn=String("DATA");
+			if (!clipcolumn.length()) clipcolumn=std::string("DATA");
 			RecordDesc flagDesc2;
 			flagDesc2.addField(RF_COLUMN, TpString);
 			Record flagRec2(flagDesc2);
@@ -1046,7 +1046,7 @@ bool Flagger::setmanualflags(bool autocorr,
 	return true;
 }
 
-bool Flagger::setautoflagparams(String algorithm,Record &parameters)
+bool Flagger::setautoflagparams(std::string algorithm,Record &parameters)
 {
 	LogIO os(LogOrigin("Flagger", "setautoflagparams()", WHERE));
 	if (ms.isNull()) {
@@ -1070,13 +1070,13 @@ bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 		/* Get the "fitspwchan" string" */
 		/* Pass this through the msselection parser and getChanList */
 		/* Construct a list of regions records from this list */
-		String fitspwchan;
+		std::string fitspwchan;
 		selrec.get(RecordFieldId("fitspwchan"),fitspwchan);
 
 		if (fitspwchan.length())
 		{
 			/* Parse it */
-			const String dummy("");
+			const std::string dummy("");
 			MSSelection tmpmss(*mssel_p,MSSelection::PARSE_NOW,
 					dummy,dummy, dummy, fitspwchan, dummy,
 					dummy, dummy, dummy, dummy);
@@ -1086,7 +1086,7 @@ bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 			/* Create region record template */
 			RecordDesc regdesc;
 			for(unsigned int i=0;i<spwlist.nelements();i++)
-				regdesc.addField(String(1, i),TpRecord);
+				regdesc.addField(std::string(1, i),TpRecord);
 			Record regions(regdesc);
 
 			/* reform chan ranges */
@@ -1121,7 +1121,7 @@ bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 
 				/* create a single region record */
 				/* add this to the list of region records */
-				regions.defineRecord(String(1, i),spwRec);
+				regions.defineRecord(std::string(1, i),spwRec);
 			}
 
 			/* Attach the list of region records */
@@ -1136,7 +1136,7 @@ bool Flagger::setautoflagparams(String algorithm,Record &parameters)
 }
 
 
-Record Flagger::getautoflagparams(String algorithm)
+Record Flagger::getautoflagparams(std::string algorithm)
 {
 	LogIO os(LogOrigin("Flagger", "getautoflagparams()", WHERE));
 
@@ -1280,7 +1280,7 @@ const RecordInterface & Flagger::setupAgentDefaults ()
 // Flagger::createAgent
 // Creates flagging agent based on name
 // -----------------------------------------------------------------------
-std::shared_ptr<RFABase> Flagger::createAgent (const String &id,
+std::shared_ptr<RFABase> Flagger::createAgent (const std::string &id,
 		RFChunkStats &chunk,
 		const RecordInterface &parms,
 		bool &only_selector)
@@ -1318,7 +1318,7 @@ void Flagger::summary( const RecordInterface &agents )
 		if (agents.dataType(i) != TpRecord){
 			os << "Unrecognized field: " << agents.name(i) << LogIO::EXCEPTION;
 		}
-		String agent_id(downcase(agents.name(i)));
+		std::string agent_id(downcase(agents.name(i)));
 		// cerr << i << " " << agent_id << endl;
 		printAgentRecord(agent_id, i, agents.asRecord(i));
 	}
@@ -1336,7 +1336,7 @@ int Flagger::my_aipspp_sum(const Array<bool> &a)
 			std::accumulate(a.begin(),  a.end(),  0);
 }
 
-void Flagger::printAgentRecord(String &agent_id, unsigned int agentCount,
+void Flagger::printAgentRecord(std::string &agent_id, unsigned int agentCount,
 		const RecordInterface &agent_rec){
 	// but if an id field is set in the sub-record, use that instead
 	if ( agent_rec.isDefined("id") && agent_rec.dataType("id") == TpString ){
@@ -1344,7 +1344,7 @@ void Flagger::printAgentRecord(String &agent_id, unsigned int agentCount,
 	}
 	for(unsigned int i=0; i<agent_rec.nfields(); i++){
 		os << agent_id << "[" << agentCount+1 << "] : ";
-		String myName(agent_rec.name(i));
+		std::string myName(agent_rec.name(i));
 		os << myName << ": ";
 		switch(agent_rec.type(i)){
 		case TpRecord :
@@ -1513,7 +1513,7 @@ Record Flagger::run (bool trial, bool reset)
 
 			// normally, the field name itself is the agent ID
 
-			String agent_id( downcase(agents.name(i)) );
+			std::string agent_id( downcase(agents.name(i)) );
 
 			// but if an id field is set in the sub-record, use that instead
 			if ( agent_rec.isDefined("id") && agent_rec.dataType("id") == TpString )
@@ -1560,7 +1560,7 @@ Record Flagger::run (bool trial, bool reset)
 				os<<"Unrecognized method name '"<<agents.name(i)<<"'\n"<<LogIO::EXCEPTION;
 			agent->init();
 			agent->setNAgent(agents.nfields());
-			String inp,st;
+			std::string inp,st;
 			//    agent->logSink()<<agent->getDesc()<<endl<<LogIO::POST;
 			acc[nacc++] = agent;
 		}
@@ -1624,7 +1624,7 @@ Record Flagger::run (bool trial, bool reset)
 			// start executing passes
 			char subtitle[1024];
 			sprintf(subtitle,"Flagging %s chunk %d: ",ms.tableName().c_str(),nchunk+1);
-			String title(subtitle);
+			std::string title(subtitle);
 			//cout << "--------title=" << title << endl;
 
 			if ( !sum(active) )
@@ -2033,7 +2033,7 @@ void Flagger::printAgentReports( )
 }
 
 /* FLAG VERSION SUPPORT */
-bool Flagger::saveFlagVersion(String versionname, String comment, String merge )
+bool Flagger::saveFlagVersion(std::string versionname, std::string comment, std::string merge )
 {
 	try
 	{
@@ -2047,7 +2047,7 @@ bool Flagger::saveFlagVersion(String versionname, String comment, String merge )
 	}
 	return true;
 }
-bool Flagger::restoreFlagVersion(Vector<String> versionname, String merge )
+bool Flagger::restoreFlagVersion(Vector<std::string> versionname, std::string merge )
 {
 	try
 	{
@@ -2062,7 +2062,7 @@ bool Flagger::restoreFlagVersion(Vector<String> versionname, String merge )
 	}
 	return true;
 }
-bool Flagger::deleteFlagVersion(Vector<String> versionname)
+bool Flagger::deleteFlagVersion(Vector<std::string> versionname)
 {
 	try
 	{
@@ -2077,18 +2077,18 @@ bool Flagger::deleteFlagVersion(Vector<String> versionname)
 	}
 	return true;
 }
-bool Flagger::getFlagVersionList(Vector<String> &verlist)
+bool Flagger::getFlagVersionList(Vector<std::string> &verlist)
 {
 	try
 	{
 		verlist.resize(0);
 		int num;
 		FlagVersion fv(originalms.tableName(),"FLAG","FLAG_ROW");
-		Vector<String> vlist = fv.getVersionList();
+		Vector<std::string> vlist = fv.getVersionList();
 
 		num = verlist.nelements();
 		verlist.resize( num + vlist.nelements() + 1, true );
-		verlist[num] = String("\nMS : ") + originalms.tableName() + String("\n");
+		verlist[num] = std::string("\nMS : ") + originalms.tableName() + std::string("\n");
 		for(int j=0;j<(int)vlist.nelements();j++)
 			verlist[num+j+1] = vlist[j];
 	}

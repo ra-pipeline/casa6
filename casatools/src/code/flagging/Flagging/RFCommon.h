@@ -26,6 +26,8 @@
 //# $Id$
 #ifndef FLAGGING_RFCOMMON_H
 #define FLAGGING_RFCOMMON_H
+
+#include <string>
     
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -150,7 +152,7 @@ public:
 
 // short inline function for checking the type of a record field
 inline bool fieldType ( const casacore::RecordInterface &parm,
-                                  const casacore::String &id,casacore::DataType type,
+                                  const std::string &id,casacore::DataType type,
                                   casacore::DataType type2 = casacore::TpNumberOfTypes )
 {
   if( !parm.isDefined(id) || !parm.shape(id).product() )
@@ -160,7 +162,7 @@ inline bool fieldType ( const casacore::RecordInterface &parm,
 }
     
 // short inline function for checking a field's data type against some function
-inline bool isField ( const casacore::RecordInterface &parm,const casacore::String &id,bool (*func)(casacore::DataType) )
+inline bool isField ( const casacore::RecordInterface &parm,const std::string &id,bool (*func)(casacore::DataType) )
 {
   if( !parm.isDefined(id) )
     return false;
@@ -169,7 +171,7 @@ inline bool isField ( const casacore::RecordInterface &parm,const casacore::Stri
 }
 
 // short inline function for checking that a field is a non-empty record
-inline bool isValidRecord ( const casacore::RecordInterface &parm,const casacore::String &id)
+inline bool isValidRecord ( const casacore::RecordInterface &parm,const std::string &id)
 {
   if( !parm.isDefined(id) || parm.dataType(id) != casacore::TpRecord )
     return false;
@@ -178,7 +180,7 @@ inline bool isValidRecord ( const casacore::RecordInterface &parm,const casacore
     
 // casacore::Short inline function for checking if a record field is "set",
 // i.e. exists, and is not an empty array or a boolean false.
-inline bool isFieldSet ( const casacore::RecordInterface &parm,const casacore::String &id )
+inline bool isFieldSet ( const casacore::RecordInterface &parm,const std::string &id )
 {
   return parm.isDefined(id) && parm.shape(id).product() &&
           ( parm.dataType(id) != casacore::TpBool || parm.asBool(id) );
@@ -186,15 +188,15 @@ inline bool isFieldSet ( const casacore::RecordInterface &parm,const casacore::S
     
 // casacore::Short inline function for returning the number of elements in a field
 // (0 for no field, 1 for scalar, >1 for arrays)
-inline unsigned int fieldSize ( const casacore::RecordInterface &parm,const casacore::String &id )
+inline unsigned int fieldSize ( const casacore::RecordInterface &parm,const std::string &id )
 {
   return parm.isDefined(id) ? parm.shape(id).product() : 0;
 }
 
-// Basically just upcase(), but in a form suitable for casacore::Array::apply
-inline casacore::String stringUpper ( const casacore::String &in )
+// Basically just casacore::upcase(), but in a form suitable for casacore::Array::apply
+inline std::string stringUpper ( const std::string &in )
 {
-  return upcase(in);
+  return casacore::upcase(in);
 }
 
 // a debug-printf function, for printf-ing debug messages

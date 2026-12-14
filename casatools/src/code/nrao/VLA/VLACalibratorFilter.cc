@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <nrao/VLA/VLACalibratorFilter.h>
 #include <nrao/VLA/VLALogicalRecord.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -42,7 +43,7 @@ VLACalibratorFilter::VLACalibratorFilter()
 VLACalibratorFilter::VLACalibratorFilter(const char calcode) 
   :itsCode(calcode)
 {
-  itsCode = upcase(String(1, calcode)).at(std::string::size_type(0));
+  itsCode = upcase(std::string(1, calcode)).at(std::string::size_type(0));
   DebugAssert(ok(), AipsError);
 }
 
@@ -99,11 +100,11 @@ bool VLACalibratorFilter::ok() const {
   // where considered and rejected for this purpose.
   if (!VLAFilter::ok()) return false; 
   Regex allowedCodes("[[:upper:][:digit:] *#]");
-  if (!casacore::RegexMatches(String(1, itsCode), allowedCodes)) {
+  if (!casacore::RegexMatches(std::string(1, itsCode), allowedCodes)) {
     LogIO logErr(LogOrigin("VLACalibratorFilter", "ok()"));
     logErr << LogIO::SEVERE 
 	   << "The calibrator code is not one of the allowed values"
-	   << "It is:" << String(1, itsCode) << ":"
+	   << "It is:" << std::string(1, itsCode) << ":"
 	   << LogIO::POST;
     return false;
   }

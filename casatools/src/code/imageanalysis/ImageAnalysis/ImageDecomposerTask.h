@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEDECOMPOSERTASK_H
 #define IMAGEANALYSIS_IMAGEDECOMPOSERTASK_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/namespace.h>
@@ -29,7 +31,7 @@ public:
 	ImageDecomposerTask() = delete;
 
 	ImageDecomposerTask(
-		SPCIIT image, const casacore::Record *const region, const casacore::String& mask
+		SPCIIT image, const casacore::Record *const region, const std::string& mask
 	);
 
 	// destructor
@@ -37,7 +39,7 @@ public:
 
 	casacore::Matrix<T> decompose(casacore::Matrix<int>& blcs, casacore::Matrix<int>& trcs);
 
-	casacore::String getClass() const { const static casacore::String s = "ImageDecomposerTask"; return s; }
+	std::string getClass() const { const static std::string s = "ImageDecomposerTask"; return s; }
 
 	void setSimple(bool b) { _simple = b; }
 

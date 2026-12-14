@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -65,14 +66,14 @@ extern "C" {
    };
 
 void HogbomCleanImageSkyModelstopnow (int *yes) {
-  Vector<String> choices(2);
+  Vector<std::string> choices(2);
   choices(0)="Continue";
   choices(1)="Stop Now";
   LogMessage message(LogOrigin("HogbomCleanImageSkyModel","solve"));
   LogSink logSink;
   *yes=0;
   return;
-  String choice=Choice::choice("Clean iteration: do you want to continue or stop?", choices);
+  std::string choice=Choice::choice("Clean iteration: do you want to continue or stop?", choices);
   if (choice==choices(0)) {
     *yes=0;
   }

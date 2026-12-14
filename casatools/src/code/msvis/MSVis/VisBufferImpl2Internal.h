@@ -8,6 +8,8 @@
 #ifndef VISBUFFERIMPL2INTERNAL_H_
 #define VISBUFFERIMPL2INTERNAL_H_
 
+#include <string>
+
 #include <msvis/MSVis/ViImplementation2.h>
 #include <cassert>
 #include <sstream>
@@ -70,7 +72,7 @@ public:
     virtual bool isShapeOk () const = 0;
     virtual void resize (bool /*copyValues*/) {}
     virtual void setDirty () = 0;
-    virtual casacore::String shapeErrorMessage () const = 0;
+    virtual std::string shapeErrorMessage () const = 0;
 
 protected:
 
@@ -285,12 +287,12 @@ public:
         isDirty_p = true;
     }
 
-    virtual casacore::String
+    virtual std::string
     shapeErrorMessage () const
     {
         ThrowIf (true, "Scalar shapes should not have shape errors.");
 
-        return casacore::String();
+        return std::string();
     }
 
 protected:
@@ -554,7 +556,7 @@ public:
         VbCacheItem<T,IsComputed>::set (newItem);
     }
 
-    virtual casacore::String
+    virtual std::string
     shapeErrorMessage (const casacore::IPosition * badShape = 0) const
     {
 
@@ -564,7 +566,7 @@ public:
         ThrowIf (isShapeOk () && badShape == 0,
                  "Shape is OK so no error message.");
 
-        casacore::String badShapeString = (badShape != 0) ? badShape->toString()
+        std::string badShapeString = (badShape != 0) ? badShape->toString()
                                                 : this->getItem().shape().toString();
 
         std::ostringstream os;
@@ -738,7 +740,7 @@ public:
 protected:
 
 
-    virtual casacore::String
+    virtual std::string
     sizeErrorMessage (int badSize) const
     {
         std::ostringstream os;
@@ -925,7 +927,7 @@ public:
 
 protected:
 
-    virtual casacore::String
+    virtual std::string
     shapeErrorMessage (int i, const casacore::IPosition * badShape = 0) const
     {
 
@@ -935,7 +937,7 @@ protected:
         ThrowIf (isShapeOk () && badShape == 0,
                 "Shape is OK so no error message.");
 
-        casacore::String badShapeString = (badShape != 0) ? badShape->toString()
+        std::string badShapeString = (badShape != 0) ? badShape->toString()
                                                 : this->getItem()[i].shape().toString();
 
         std::ostringstream os;
@@ -950,7 +952,7 @@ protected:
         return os.str();
     }
 
-    virtual casacore::String
+    virtual std::string
     sizeErrorMessage (int badSize) const
     {
         std::ostringstream os;
@@ -1285,7 +1287,7 @@ public:
     bool isRekeyable_p;
     bool isWritable_p;
     int msId_p;
-    casacore::String msName_p;
+    std::string msName_p;
     bool newMs_p;
     mutable int pointingTableLastRow_p;
     Subchunk subchunk_p;

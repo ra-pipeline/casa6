@@ -15,27 +15,27 @@
 using namespace casacore;
 namespace casa {
 
-Vector<String> toVectorString(const std::vector<std::string> &theVec){
-       Vector<String> b(theVec.size());
+Vector<std::string> toVectorString(const std::vector<std::string> &theVec){
+       Vector<std::string> b(theVec.size());
        for(unsigned int i=0; i<theVec.size(); i++)
-          b[i] = String(theVec[i]);
+          b[i] = std::string(theVec[i]);
        return(b);
 }
 
-String toCasaString(const casac::variant& var){
+std::string toCasaString(const casac::variant& var){
 
-  String out;
+  std::string out;
   //Going around a bug of toString when its a string vector
   if(var.type()==::casac::variant::STRINGVEC){
-    Vector<String> outvec=toVectorString(var.toStringVec());
+    Vector<std::string> outvec=toVectorString(var.toStringVec());
     if(outvec.nelements() >0)
       out=outvec[0];
     for (unsigned int k =1; k < outvec.nelements(); ++k){
-      out=out+String(",")+outvec[k];
+      out=out+std::string(",")+outvec[k];
     }
   }
   else{
-    out=String(var.toString());
+    out=std::string(var.toString());
   }
   // [] protection
   if (out.length()>1 && out.at(std::string::size_type(0))=='[' && out.at(out.size() - 1)==']')
@@ -45,7 +45,7 @@ String toCasaString(const casac::variant& var){
 
 }
 
-std::vector<std::string> fromVectorString(const Vector<String> &theVec){
+std::vector<std::string> fromVectorString(const Vector<std::string> &theVec){
 	std::vector<std::string> b(theVec.size());
        for(unsigned int i=0; i<theVec.size(); i++)
           b[i] = theVec[i].c_str();
@@ -67,7 +67,7 @@ Quantity casaQuantity(const casac::Quantity &cquant){
 
 Quantity casaQuantity(const casac::variant &theVar){
    casacore::QuantumHolder qh;
-   String error;
+   std::string error;
 
    // Strange "defaults" like BOOLVECs can come in are expected to go out as
    // 0.0.  Therefore unhandled types should produce a default Quantity, not an
@@ -134,7 +134,7 @@ Quantum<Vector<double> > casaQuantumVector(const casac::variant& thevar){
   ::casac::variant localvar(thevar); //cause its const
   std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
   QuantumHolder qh;
-  String error;
+  std::string error;
   if(qh.fromRecord(error, *ptrRec)){
     try {
       if(qh.isQuantumVectorDouble()){
@@ -152,7 +152,7 @@ Quantum<Vector<double> > casaQuantumVector(const casac::variant& thevar){
 
 bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casacore::Quantity>& theQuants){
 
-  casacore::Vector<casacore::String> lesStrings;
+  casacore::Vector<std::string> lesStrings;
   if (theval.type()== ::casac::variant::STRING){
     sepCommaEmptyToVectorStrings(lesStrings, theval.toString());
   }
@@ -164,7 +164,7 @@ bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
   }
 
   casacore::QuantumHolder qh;
-  String error;
+  std::string error;
   theQuants.resize(lesStrings.nelements());
   for (unsigned int k=0; k < lesStrings.nelements(); ++k){
     //Drat QuantumHolder does not handle pix
@@ -193,7 +193,7 @@ bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
 {
   ::casac::record *r=0;
   try{
-    String error;
+    std::string error;
     Record R;
     if(QuantumHolder(q).toRecord(error, R))
       r = fromRecord(R);
@@ -213,7 +213,7 @@ bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
 {
   ::casac::record *r=0;
   try {
-    String error;
+    std::string error;
     casacore::Record R;
     if(QuantumHolder(q).toRecord(error, R))
       r = fromRecord(R);
@@ -382,10 +382,10 @@ bool toCasaVectorQuantity(const ::casac::variant& theval, casacore::Vector<casac
                break;
           case TpArrayString :
                {
-               Array<String> tmpArray = theRec.asArrayString(i);
+               Array<std::string> tmpArray = theRec.asArrayString(i);
                Vector<int> tmpShape = (tmpArray.shape()).asVector();
                std::vector<ssize_t> vecShape(tmpShape.begin( ),tmpShape.end( ));
-               std::vector<casacore::String> tmpVec;
+               std::vector<std::string> tmpVec;
                tmpArray.tovector(tmpVec);
 	       std::vector<std::string> dtmpVec(tmpVec.size());
 	       for(unsigned int j=0;j<tmpVec.size();j++)
@@ -522,7 +522,7 @@ Record *toRecord(const ::casac::record &theRec){
                {
                Vector<int> shapeVec((*rec_it).second.arrayshape());
                std::vector<std::string> tmp = (*rec_it).second.getStringVec();
-               const Array<String> &stringArr(toVectorString(tmp));
+               const Array<std::string> &stringArr(toVectorString(tmp));
                //stringArr.reform(IPosition(shapeVec));
                transcribedRec->define(RecordFieldId((*rec_it).first), stringArr);
 		 //transcribedRec->define((*rec_it).first, Vector<String>((*rec_it).second.getStringVec()));
@@ -698,10 +698,10 @@ casac::variant *fromValueHolder(const ValueHolder &theVH){
             case TpArrayString :
 	         {
 		         // Truly ugly...
-		    Array<String> tArr(theVH.asArrayString());
+		    Array<std::string> tArr(theVH.asArrayString());
 		    Vector<int> ts = tArr.shape().asVector();
 		    std::vector<ssize_t> tShape(ts.begin( ),ts.end( ));
-		    std::vector<String> tData;
+		    std::vector<std::string> tData;
 		    tArr.tovector(tData);
 	            std::vector<std::string> tData2(tData.size());
                     for(unsigned int i=0; i<tData.size(); i++)
@@ -807,13 +807,13 @@ ValueHolder *toValueHolder(const casac::variant &theV){
 			// Unclear whether this may leak
 			{
                         std::vector<std::string> tmp = theV.getStringVec();
-			Vector<String> stringArr(toVectorString(tmp));
+			Vector<std::string> stringArr(toVectorString(tmp));
 			Vector<int>shapeVec(theV.arrayshape());
                         IPosition tshape(shapeVec);
-                        Array<String> tVec(tshape);
+                        Array<std::string> tVec(tshape);
 			int i(0);
-			Array<String>::iterator tVecEnd = tVec.end();
-                        for(Array<String>::iterator iter = tVec.begin();
+			Array<std::string>::iterator tVecEnd = tVec.end();
+                        for(Array<std::string>::iterator iter = tVec.begin();
                                          iter != tVecEnd; ++iter)
                             *iter = stringArr[i++];
 			theVH = new ValueHolder(tVec);
@@ -831,7 +831,7 @@ bool casaMDirection(const ::casac::variant& theVar,
 
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
-  String error;
+  std::string error;
   if(theVar.type()== ::casac::variant::RECORD){
     ::casac::variant localvar(theVar); //cause its const
     std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
@@ -848,7 +848,7 @@ bool casaMDirection(const ::casac::variant& theVar,
   }
   if(theVar.type()== ::casac::variant::STRING ||
      theVar.type()== ::casac::variant::STRINGVEC){
-    Vector<String> str;
+    Vector<std::string> str;
     //In case of compound strings with commas or empty space
     if (theVar.type()== ::casac::variant::STRING){
       sepCommaEmptyToVectorStrings(str, theVar.toString());
@@ -902,7 +902,7 @@ bool casaMDirection(const ::casac::variant& theVar,
       int numAll;
       int numExtra;
       const unsigned int *dum;
-      const String *allTypes=MDirection::allMyTypes(numAll, numExtra, dum);
+      const std::string *allTypes=MDirection::allMyTypes(numAll, numExtra, dum);
       //if it is SUN moon etc
       if(MDirection::getType(ref,str[0])){
 
@@ -913,7 +913,7 @@ bool casaMDirection(const ::casac::variant& theVar,
 	return true;
       }
       if(!MDirection::getType(ref, str[0])){
-	Vector<String> all(numExtra);
+	Vector<std::string> all(numExtra);
         for(int k =0; k < numExtra; ++k){
 	  all[k]=*(allTypes+numAll-k-1);
 	}
@@ -947,7 +947,7 @@ bool ang_as_formatted_str(std::string& out, const casacore::Quantity& qang,
 
   try{
     //hms, dms, deg, rad, +deg.
-    casacore::String form(format);
+    std::string form(format);
     casacore::ToLowerCaseInPlace(form);
 
     int ndig=6+precision;
@@ -1017,7 +1017,7 @@ bool casaMFrequency(const ::casac::variant& theVar,
 		    MFrequency& theMeas){
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
-  String error;
+  std::string error;
   if(theVar.type()== ::casac::variant::RECORD){
     ::casac::variant localvar(theVar); //cause its const
     std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
@@ -1041,7 +1041,7 @@ bool casaMFrequency(const ::casac::variant& theVar,
   }
   if(theVar.type()== ::casac::variant::STRING ||
      theVar.type()== ::casac::variant::STRINGVEC){
-    Vector<String> str;
+    Vector<std::string> str;
     if (theVar.type()== ::casac::variant::STRING){
       sepCommaEmptyToVectorStrings(str, theVar.toString());
     }
@@ -1083,7 +1083,7 @@ bool casaMPosition(const ::casac::variant& theVar,
 		   MPosition& theMeas){
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
-  String error;
+  std::string error;
   if(theVar.type()== ::casac::variant::RECORD){
     ::casac::variant localvar(theVar); //cause its const
     std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
@@ -1100,7 +1100,7 @@ bool casaMPosition(const ::casac::variant& theVar,
   }
   if(theVar.type()== ::casac::variant::STRING ||
      theVar.type()== ::casac::variant::STRINGVEC){
-    Vector<String> str;
+    Vector<std::string> str;
     if (theVar.type()== ::casac::variant::STRING){
       sepCommaEmptyToVectorStrings(str, theVar.toString());
     }
@@ -1158,7 +1158,7 @@ bool casaMRadialVelocity(const ::casac::variant& theVar,
 			 MRadialVelocity& theMeas){
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
-  String error;
+  std::string error;
   if(theVar.type()== ::casac::variant::RECORD){
     ::casac::variant localvar(theVar); //cause its const
     std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
@@ -1182,7 +1182,7 @@ bool casaMRadialVelocity(const ::casac::variant& theVar,
   }
   if(theVar.type()== ::casac::variant::STRING ||
      theVar.type()== ::casac::variant::STRINGVEC){
-    Vector<String> str;
+    Vector<std::string> str;
     if (theVar.type()== ::casac::variant::STRING){
       sepCommaEmptyToVectorStrings(str, theVar.toString());
     }
@@ -1220,7 +1220,7 @@ bool casaMEpoch(const ::casac::variant& theVar,
 
   casacore::MeasureHolder mh;
   casacore::QuantumHolder qh;
-  String error;
+  std::string error;
   if(theVar.type()== ::casac::variant::RECORD){
     ::casac::variant localvar(theVar); //cause its const
     std::unique_ptr<Record> ptrRec(toRecord(localvar.asRecord()));
@@ -1244,7 +1244,7 @@ bool casaMEpoch(const ::casac::variant& theVar,
   }
   if(theVar.type()== ::casac::variant::STRING ||
      theVar.type()== ::casac::variant::STRINGVEC){
-    Vector<String> str;
+    Vector<std::string> str;
     if (theVar.type()== ::casac::variant::STRING){
       sepCommaEmptyToVectorStrings(str, theVar.toString());
     }
@@ -1279,13 +1279,13 @@ bool casaMEpoch(const ::casac::variant& theVar,
 
 
 }
-int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
+int sepCommaEmptyToVectorStrings(Vector<std::string>& lesStrings,
 				 const std::string& str){
 
-    casacore::String oneStr=String(str);
+    std::string oneStr=std::string(str);
     int nsep=0;
     // decide if its comma seperated or empty space seperated
-    casacore::String sep;
+    std::string sep;
     if((nsep=casacore::SubStringCount(oneStr, ",")) > 0){
       sep=",";
     }
@@ -1299,13 +1299,13 @@ int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
       nsep=1;
     }
     else{
-      String *splitstrings = new String[nsep+1];
+      std::string *splitstrings = new std::string[nsep+1];
       nsep=split(oneStr, splitstrings, nsep+1, sep);
       lesStrings.resize(nsep);
       int index=0;
       for (int k=0; k < nsep; ++k){
-	if((String(splitstrings[k]) == String(""))
-	   || (String(splitstrings[k]) == String(" "))){
+	if((std::string(splitstrings[k]) == std::string(""))
+	   || (std::string(splitstrings[k]) == std::string(" "))){
 	  lesStrings.resize(lesStrings.nelements()-1, true);
 	}
 	else{
@@ -1320,12 +1320,12 @@ int sepCommaEmptyToVectorStrings(Vector<String>& lesStrings,
 
 }
 
-int sepCommaToVectorStrings(Vector<String>& lesStrings,
+int sepCommaToVectorStrings(Vector<std::string>& lesStrings,
 				 const std::string& str){
 
-    casacore::String oneStr=String(str);
+    std::string oneStr=std::string(str);
     // decide if its comma seperated or empty space seperated
-    String sep=",";
+    std::string sep=",";
     int nsep=casacore::SubStringCount(oneStr, sep);
     if(nsep == 0){
       lesStrings.resize(1);
@@ -1333,13 +1333,13 @@ int sepCommaToVectorStrings(Vector<String>& lesStrings,
       nsep=1;
     }
     else{
-      String *splitstrings = new String[nsep+1];
+      std::string *splitstrings = new std::string[nsep+1];
       nsep=split(oneStr, splitstrings, nsep+1, sep);
       lesStrings.resize(nsep);
       int index=0;
       for (int k=0; k < nsep; ++k){
-	if((String(splitstrings[k]) == String(""))
-	   || (String(splitstrings[k]) == String(" "))){
+	if((std::string(splitstrings[k]) == std::string(""))
+	   || (std::string(splitstrings[k]) == std::string(" "))){
 	  lesStrings.resize(lesStrings.nelements()-1, true);
 	}
 	else{
@@ -1354,7 +1354,7 @@ int sepCommaToVectorStrings(Vector<String>& lesStrings,
 
 }
 
-vector<double> toVectorDouble(const casac::variant& v, const String& varName) {
+vector<double> toVectorDouble(const casac::variant& v, const std::string& varName) {
 	vector<double> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
@@ -1380,7 +1380,7 @@ vector<double> toVectorDouble(const casac::variant& v, const String& varName) {
 	}
 }
 
-vector<std::string> toVectorString(const ::casac::variant& v, const String& varName) {
+vector<std::string> toVectorString(const ::casac::variant& v, const std::string& varName) {
 	vector<std::string> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
@@ -1399,7 +1399,7 @@ vector<std::string> toVectorString(const ::casac::variant& v, const String& varN
 	}
 }
 
-vector<int> toVectorInt(const ::casac::variant& v, const String& varName) {
+vector<int> toVectorInt(const ::casac::variant& v, const std::string& varName) {
 	vector<int> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
@@ -1426,7 +1426,7 @@ vector<int> toVectorInt(const ::casac::variant& v, const String& varName) {
 	}
 }
 
-vector<bool> toVectorBool(const ::casac::variant& v, const String& varName) {
+vector<bool> toVectorBool(const ::casac::variant& v, const std::string& varName) {
 	vector<bool> ret(0);
 	switch (v.type()) {
 	case casac::variant::BOOLVEC:
@@ -1447,10 +1447,10 @@ vector<bool> toVectorBool(const ::casac::variant& v, const String& varName) {
 		throw AipsError(os.str());
 	}
 }
-Vector<String> toCasaVectorString(const vector<std::string>& vs) {
-	Vector<String> res(vs.size());
+Vector<std::string> toCasaVectorString(const vector<std::string>& vs) {
+	Vector<std::string> res(vs.size());
 	vector<std::string>::const_iterator vsiter = vs.begin();
-	Vector<String>::iterator resiter = res.begin();
+	Vector<std::string>::iterator resiter = res.begin();
 	vector<std::string>::const_iterator end = vs.end();
 	while (vsiter != end) {
 		*resiter = *vsiter;

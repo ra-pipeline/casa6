@@ -25,6 +25,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <msvis/MSVis/StatWT.h>
 //#include <msvis/MSVis/SubMS.h>
 #include <msvis/MSVis/VisBufferComponents.h>
@@ -40,8 +41,8 @@ namespace casa {
 
 StatWT::StatWT(const ROVisibilityIterator& vi,
                const MS::PredefinedColumns datacol,
-               const String& fitspw,
-               const String& outspw,
+               const std::string& fitspw,
+               const std::string& outspw,
                const bool dorms,
                const unsigned int minsamp,
                const vector<unsigned int> selcorrs) :

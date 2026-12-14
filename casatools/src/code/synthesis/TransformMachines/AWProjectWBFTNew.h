@@ -29,6 +29,8 @@
 
 #ifndef SYNTHESIS_AWPROJECTWBFTNEW_H
 #define SYNTHESIS_AWPROJECTWBFTNEW_H
+
+#include <string>
 #define DELTAPA 1.0
 #define MAGICPAVALUE -999.0
 
@@ -61,7 +63,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Copy constructor
     //AWProjectWBFTNew(const AWProjectWBFTNew &other):AWProjectWBFT() {operator=(other);};
 
-    virtual casacore::String name() const {return "AWProjectWBFTNew";};
+    virtual std::string name() const {return "AWProjectWBFTNew";};
     
     ~AWProjectWBFTNew(){};
 

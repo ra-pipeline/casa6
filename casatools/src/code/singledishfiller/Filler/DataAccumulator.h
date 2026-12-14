@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_DATAACCUMULATOR_H_
 #define SINGLEDISH_FILLER_DATAACCUMULATOR_H_
 
+#include <string>
+
 #include <vector>
 #include <cassert>
 #include <memory>
@@ -249,7 +251,7 @@ class DataChunk {
 public:
     friend DataAccumulator;
 
-    DataChunk(casacore::String const &poltype) :
+    DataChunk(std::string const &poltype) :
             num_pol_max_(4), num_chan_(0), data_(), flag_(), flag_row_(
                     num_pol_max_, false), tsys_(), tcal_(), weight_(
                     num_pol_max_, 1.0f), sigma_(weight_), poltype_(poltype), valid_pcorr_(), pcorr_type_(), get_chunk_(
@@ -264,11 +266,11 @@ public:
     virtual ~DataChunk() {
     }
 
-    casacore::String getPolType() const {
+    std::string getPolType() const {
         return poltype_;
     }
 
-    void resetPolType(casacore::String const &poltype) {
+    void resetPolType(std::string const &poltype) {
         initialize(num_chan_);
         setPolType(poltype);
     }
@@ -415,7 +417,7 @@ private:
     bool isValidRecord(DataRecord const &record) {
         return !record.data.empty() && !record.flag.empty();
     }
-    void setPolType(casacore::String const &poltype) {
+    void setPolType(std::string const &poltype) {
         POST_START;
 
         poltype_ = poltype;
@@ -451,7 +453,7 @@ private:
             valid_pcorr_[1] = casacore::Stokes::Pangle;
         } else {
             throw casacore::AipsError(
-                    casacore::String("Invalid poltype") + poltype);
+                    std::string("Invalid poltype") + poltype);
         }
 
         POST_END;
@@ -466,7 +468,7 @@ private:
     casacore::Vector<float> weight_;
     casacore::Vector<float> sigma_;
 
-    casacore::String poltype_;
+    std::string poltype_;
     casacore::Vector<int> valid_pcorr_;
     std::vector<casacore::Stokes::StokesTypes> pcorr_type_;
     std::function<bool(MSDataRecord &)> get_chunk_;
@@ -824,8 +826,8 @@ private:
         int field_id;
         int feed_id;
         int spw_id;
-        casacore::String pol_type;
-        casacore::String intent;
+        std::string pol_type;
+        std::string intent;
 
         template<class T, class C>
         bool comp(T const &a, T const &b, C const &c) const {
@@ -952,8 +954,8 @@ public:
         int feedid = record.feed_id;
         int scan = record.scan;
         int subscan = record.subscan;
-        casacore::String intent = record.intent;
-        casacore::String poltype = record.pol_type;
+        std::string intent = record.intent;
+        std::string poltype = record.pol_type;
         DataAccumulatorKey key;
         key.antenna_id = record.antenna_id;
         key.field_id = record.field_id;
@@ -1039,7 +1041,7 @@ public:
         return status;
     }
 
-    casacore::String getPolType(size_t ichunk) const {
+    std::string getPolType(size_t ichunk) const {
         assert(ichunk < pool_.size());
         return pool_[ichunk]->getPolType();
     }
@@ -1068,7 +1070,7 @@ private:
     std::vector<int> feed_id_;
     std::vector<int> scan_;
     std::vector<int> subscan_;
-    std::vector<casacore::String> intent_;
+    std::vector<std::string> intent_;
     std::vector<casacore::Matrix<double> > direction_;
     std::vector<double> interval_;
     std::vector<float> temperature_;

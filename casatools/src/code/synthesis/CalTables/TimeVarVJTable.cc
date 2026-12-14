@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/TimeVarVJTable.h>
 
 using namespace casacore;
@@ -53,7 +54,7 @@ TimeVarVisJonesTable::~TimeVarVisJonesTable()
 
 //----------------------------------------------------------------------------
 
-TimeVarVisJonesTable::TimeVarVisJonesTable (const String& tableName, 
+TimeVarVisJonesTable::TimeVarVisJonesTable (const std::string& tableName,
 					    Table::TableOption access) :
   itsTimeVarVisJonesDesc()
 {
@@ -94,7 +95,7 @@ PJonesTable::~PJonesTable()
 
 //----------------------------------------------------------------------------
 
-PJonesTable::PJonesTable (const String& tableName, 
+PJonesTable::PJonesTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsPJonesDesc()
 {
@@ -135,7 +136,7 @@ CJonesTable::~CJonesTable()
 
 //----------------------------------------------------------------------------
 
-CJonesTable::CJonesTable (const String& tableName, 
+CJonesTable::CJonesTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsCJonesDesc()
 {

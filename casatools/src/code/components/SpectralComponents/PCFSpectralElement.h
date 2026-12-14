@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_PCFSPECTRALELEMENT_H
 #define COMPONENTS_PCFSPECTRALELEMENT_H
 
+#include <string>
+
 #include <components/SpectralComponents/SpectralElement.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -123,7 +125,7 @@ public:
 
 	// fix parameters via encoded string. If s contains a, fix amplitude. If s contains f, fix width.
 	// If s contains c, fix center.
-	void fixByString(const casacore::String& s);
+	void fixByString(const std::string& s);
 	// </group>
 
 

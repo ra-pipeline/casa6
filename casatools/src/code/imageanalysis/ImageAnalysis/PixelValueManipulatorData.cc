@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/PixelValueManipulatorData.h>
 
 #include <casacore/casa/BasicSL/String.h>
@@ -6,18 +7,18 @@
 using namespace casacore;
 namespace casa {
 PixelValueManipulatorData::SpectralType PixelValueManipulatorData::spectralType(
-	const String& specString
+	const std::string& specString
 ) {
 
-	String spec = specString;
+	std::string spec = specString;
 	casacore::ToLowerCaseInPlace(spec);
-	static const String def = "default";
-	static const String optical = "optical velocity";
-	static const String radio = "radio velocity";
-	static const String wave = "wavelength";
-	static const String air = "air wavelength";
-	static const String rel = "relativistic velocity";
-	static const String beta = "beta";
+	static const std::string def = "default";
+	static const std::string optical = "optical velocity";
+	static const std::string radio = "radio velocity";
+	static const std::string wave = "wavelength";
+	static const std::string air = "air wavelength";
+	static const std::string rel = "relativistic velocity";
+	static const std::string beta = "beta";
 	ThrowIf (
 		spec == "r",
 		"Ambiguous, could be either radio or relativistic"

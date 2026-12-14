@@ -27,6 +27,8 @@
 //# $Id$
 #ifndef SYNTHESIS_CFSTORE2_H
 #define SYNTHESIS_CFSTORE2_H
+
+#include <string>
 #include <synthesis/TransformMachines/CFDefs.h>
 #include <synthesis/TransformMachines/CFBuffer.h>
 #include <synthesis/TransformMachines/CFCell.h>
@@ -97,8 +99,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				      const casacore::Quantity& paTol, 
 				      const int& ant1, const int& ant2);
     //-------------------------------------------------------------------------
-    void setCFCacheDir(const String& dir);
-    casacore::String getCFCacheDir() {return cfCacheDir_p;};
+    void setCFCacheDir(const std::string& dir);
+    std::string getCFCacheDir() {return cfCacheDir_p;};
     void setLazyFill(const bool& val) {lazyFillOn_p=val;}
     bool isLazyFillOn() {return lazyFillOn_p;}
     void invokeGC(const int& spwID);
@@ -142,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Vector<casacore::Quantity> pa_p;
     bool lazyFillOn_p;
     int mosPointingPos_p, currentSPWID_p;
-    casacore::String cfCacheDir_p;
+    std::string cfCacheDir_p;
 
     virtual void getIndex(const casacore::Quantity& pa, 
 			  const casacore::Quantity& paTol, 

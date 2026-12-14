@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_NEWMULTITERMFT_H
 #define SYNTHESIS_NEWMULTITERMFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -154,14 +156,14 @@ public:
   //  {throw(casacore::AipsError("NewMultiTermFT::getWeightImage() should not be called"));}
 
   // Save and restore the NewMultiTermFT to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, bool withImage=false,
-			const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec, bool withImage=false,
+			const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
 
   // Various small inline functions
   virtual bool isFourier() {return true;}
   virtual void setNoPadding(bool nopad){subftms_p[0]->setNoPadding(nopad);};
-  virtual casacore::String name()const {return machineName_p;};
+  virtual std::string name()const {return machineName_p;};
   virtual void setMiscInfo(const int qualifier){(void)qualifier;};
 
   void printFTTypes()
@@ -196,13 +198,13 @@ protected:
   // Make pixel-by-pixel matrices from pbcoeffs, invert, apply to residuals
   //  void normalizeWideBandPB2(casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec);
   //  void normalizeWideBandPB(casacore::PtrBlock<casacore::SubImage<casacore::Float> *> & resImageVec, casacore::PtrBlock<casacore::SubImage<casacore::Float> *>& scratchImageVec);
-  void applyWideBandPB(casacore::String action, casacore::Block<casacore::SubImage<float> *> & imageVec);
+  void applyWideBandPB(std::string action, casacore::Block<casacore::SubImage<float> *> & imageVec);
 
   void multiplyHMatrix( casacore::Matrix<double> &hmat, casacore::Block<casacore::SubImage<float>* > &invec,
-			casacore::Block<casacore::SubImage<float>* > &outvec, casacore::String saveImagePrefix );
+			casacore::Block<casacore::SubImage<float>* > &outvec, std::string saveImagePrefix );
 
   // Helper function to write ImageInterfaces to disk
-  bool storeAsImg(casacore::String fileName, casacore::ImageInterface<float> & theImg);
+  bool storeAsImg(std::string fileName, casacore::ImageInterface<float> & theImg);
 
 
   casacore::Cube<casacore::Complex> modviscube_p;
@@ -212,10 +214,10 @@ protected:
   bool donePSF_p, doingPSF_p;
   double reffreq_p;
   casacore::Matrix<float> imweights_p;
-  casacore::String machineName_p;
+  std::string machineName_p;
   float pblimit_p;
   bool doWideBandPBCorrection_p;
-  casacore::String cacheDir_p;
+  std::string cacheDir_p;
   bool donePBTaylor_p;
   bool useConjBeams_p;
 

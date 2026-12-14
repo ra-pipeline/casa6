@@ -8,6 +8,8 @@
 #ifndef MSVIS_SPECTRALWINDOW_H_
 #define MSVIS_SPECTRALWINDOW_H_
 
+#include <string>
+
 #include <casacore/casa/aipstype.h>
 #include <casacore/casa/BasicSL.h>
 #include <vector>
@@ -67,10 +69,10 @@ public:
     int id () const;
     bool isFlagged () const;
     int frequencyGroup () const;
-    casacore::String frequencyGroupName () const;
+    std::string frequencyGroupName () const;
     int frequencyMeasureReference () const;
     int ifConversionChain () const;
-    casacore::String name () const;
+    std::string name () const;
     int nChannels () const;
     int netSideband () const;
     double totalBandwidth () const;
@@ -89,11 +91,11 @@ private:
     Channels channels_p;
     bool flagged_p;
     int frequencyGroup_p;
-    casacore::String frequencyGroupName_p;
+    std::string frequencyGroupName_p;
     int frequencyMeasureReference_p;
     int id_p;
     int ifConversionChain_p;
-    casacore::String name_p;
+    std::string name_p;
     int nChannels_p;
     int netSideband_p;
     double totalBandwidth_p;

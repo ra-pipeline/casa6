@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALDESCBUFFER_H
 #define CALIBRATION_CALDESCBUFFER_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Matrix.h>
 #include <synthesis/CalTables/CalIterBase.h>
 #include <synthesis/CalTables/CalTable.h>
@@ -103,9 +105,9 @@ class CalDescBuffer
   casacore::Vector<int>& measFreqRef();
   casacore::Array<casacore::Quantity>& chanWidthQuant();
   casacore::Array<int>& chanRange();
-  casacore::Matrix<casacore::String>& polznType();
-  casacore::Vector<casacore::String>& jonesType();
-  casacore::Vector<casacore::String>& msName();
+  casacore::Matrix<std::string>& polznType();
+  casacore::Vector<std::string>& jonesType();
+  casacore::Vector<std::string>& msName();
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -135,9 +137,9 @@ class CalDescBuffer
   casacore::Vector<int> measFreqRef_p;
   casacore::Array<casacore::Quantity> chanWidthQuant_p;
   casacore::Array<int> chanRange_p;
-  casacore::Matrix<casacore::String> polznType_p;
-  casacore::Vector<casacore::String> jonesType_p;
-  casacore::Vector<casacore::String> msName_p;
+  casacore::Matrix<std::string> polznType_p;
+  casacore::Vector<std::string> jonesType_p;
+  casacore::Vector<std::string> msName_p;
 
   // Buffer field status flags
   bool numSpwOK_p;

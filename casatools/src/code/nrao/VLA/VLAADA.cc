@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <cstdint>
 #include <iomanip>
 #include <nrao/VLA/VLAADA.h>
@@ -94,11 +95,11 @@ unsigned int VLAADA::antId() const {
   return id;
 }
 
-String VLAADA::antName(bool newStyle) const {
+std::string VLAADA::antName(bool newStyle) const {
   DebugAssert(ok(), AipsError);
-  String antid=casacore::ValueToString(antId());
+  std::string antid=casacore::ValueToString(antId());
   if(antId() < 10)
-    antid=String("0")+antid;
+    antid=std::string("0")+antid;
   if(newStyle){
     std::int64_t where = itsOffset + 2*(1);
     itsRecord.seek(where);
@@ -111,13 +112,13 @@ String VLAADA::antName(bool newStyle) const {
     if (fiber)
       if (antId()==29)
 	// pie town is just an old VLA antenna in this context
-	antid=String("VA")+antid;
+	antid=std::string("VA")+antid;
       else
 	// evla
-	antid=String("EA")+antid;
+	antid=std::string("EA")+antid;
 	
     else
-      antid=String("VA")+antid;
+      antid=std::string("VA")+antid;
   
   }
   return antid;
@@ -210,12 +211,12 @@ Vector<double> VLAADA::pos() const {
   return pos;
 }
 
-String VLAADA::padName() const {
+std::string VLAADA::padName() const {
   DebugAssert(ok(), AipsError);
   const double x = bx();
   const unsigned int nPad = 74;
   static Block<double> padX(nPad);
-  static Block<String> padName(nPad);
+  static Block<std::string> padName(nPad);
   static bool init = false;
   if (!init) { // These are the nominal bx positions of the pads. This table
     // was extracted from the AIPS task FILLM
@@ -298,9 +299,9 @@ String VLAADA::padName() const {
     }
     init = true;
   }
-  String name;
+  std::string name;
   unsigned int i = 0;
-  String arrname=arrayName();
+  std::string arrname=arrayName();
   while (name.length() == 0 && i < nPad) {
     if (nearAbs(x, padX[i], 0.5)) { // This is nearly the largest slop
       // allowable as W1 is at 77*(0.3m/ns) and E3 is at 73.*(0.3m/ns)
@@ -399,7 +400,7 @@ bool VLAADA::nomSensApplied(VLAEnum::IF which,const unsigned int rev) const {
 
 }
 
-String VLAADA::arrayName() const {
+std::string VLAADA::arrayName() const {
   
   // For prepending to padName
 
@@ -416,14 +417,14 @@ String VLAADA::arrayName() const {
     // It is a VLBA antenna (e.g. PT)
     if (antId()>28)
       //      return String("VLBA:");
-      return String("VLA:_");
+      return std::string("VLA:_");
     else
       // evla
-      return String("EVLA:");
+      return std::string("EVLA:");
   }
   // Otherwise this is just the old VLA
   //  (the underscore is so string length same as above, for AIPS)
-  return String("VLA:_");
+  return std::string("VLA:_");
   
 }
 

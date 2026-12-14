@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# nPBWProjectFT.cc: Implementation of nPBWProjectFT class
@@ -143,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
 #define FUNC(a)  (((a)))
   nPBWProjectFT::nPBWProjectFT(int nWPlanes, long icachesize, 
-			       String& cfCacheDirName,
+			       std::string& cfCacheDirName,
 			       bool applyPointingOffset,
 			       bool doPBCorr,
 			       int itilesize, 
@@ -196,7 +197,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Construct from the input state record
     //
-    String error;
+    std::string error;
     
     if (!fromRecord(error, stateRec)) {
       throw (AipsError("Failed to create nPBWProjectFT: " + error));
@@ -310,19 +311,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   int nPBWProjectFT::getVisParams(const VisBuffer& vb)
   {
     double Freq;
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(unsigned int nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
-	    String mesg="pbwproject algorithm can handle only (E)VLA antennas for now.\n";
+	    std::string mesg="pbwproject algorithm can handle only (E)VLA antennas for now.\n";
 	    mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	    SynthesisError err(mesg);
 	    throw(err);
 	  }
 	if (telescopeNames(nt) != telescopeNames(0))
 	  {
-	    String mesg="pbwproject algorithm does not (yet) handle inhomogeneous arrays!\n";
+	    std::string mesg="pbwproject algorithm does not (yet) handle inhomogeneous arrays!\n";
 	    mesg += "Not yet a \"priority\"!!";
 	    SynthesisError err(mesg);
 	    throw(err);
@@ -525,7 +526,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // ...now make an object to hold the observatory position info...
     //
     MPosition pos;
-    String ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
+    std::string ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       throw(AipsError("Observatory position for "+ ObsName + " not found"));
@@ -1339,7 +1340,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	//
 	int maxMemoryMB=HostInfo::memoryTotal(true)/1024;
 	float memoryKB=0;
-	String unit(" KB");
+	std::string unit(" KB");
 	for(unsigned int iPA=0;iPA<convFuncCache.nelements();iPA++)
 	  {
 	    int volume=1;
@@ -3821,8 +3822,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //---------------------------------------------------------------
   //
-bool nPBWProjectFT::toRecord(String&, //error,
-			     RecordInterface& outRec, bool withImage, const String diskimage) 
+bool nPBWProjectFT::toRecord(std::string&, //error,
+			     RecordInterface& outRec, bool withImage, const std::string diskimage)
 {    
     // Save the current nPBWProjectFT object to an output state record
     bool retval = true;
@@ -3831,14 +3832,14 @@ bool nPBWProjectFT::toRecord(String&, //error,
     outRec.define("tile", tilesize);
     
     Vector<double> phaseValue(2);
-    String phaseUnit;
+    std::string phaseUnit;
     phaseValue=mTangent_p.getAngle().getValue();
     phaseUnit= mTangent_p.getAngle().getUnit();
     outRec.define("phasevalue", phaseValue);
     outRec.define("phaseunit", phaseUnit);
     
     Vector<double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     dirValue=mLocation_p.get("m").getValue();
     dirUnit=mLocation_p.get("m").getUnit();
     outRec.define("dirvalue", dirValue);
@@ -3860,7 +3861,7 @@ bool nPBWProjectFT::toRecord(String&, //error,
       if(diskimage==""){ 
 	ImageInterface<Complex>& tempimage(*image);
 	Record imageContainer;
-	String error;
+	std::string error;
 	retval = (retval || tempimage.toRecord(error, imageContainer));
 	outRec.defineRecord("image", imageContainer);
       }
@@ -3877,7 +3878,7 @@ bool nPBWProjectFT::toRecord(String&, //error,
 }
   //---------------------------------------------------------------
   //
-bool nPBWProjectFT::fromRecord(String&, //error,
+bool nPBWProjectFT::fromRecord(std::string&, //error,
 			       const RecordInterface& inRec)
 {
     bool retval = true;
@@ -3889,7 +3890,7 @@ bool nPBWProjectFT::fromRecord(String&, //error,
     
     Vector<double> phaseValue(2);
     inRec.get("phasevalue",phaseValue);
-    String phaseUnit;
+    std::string phaseUnit;
     inRec.get("phaseunit",phaseUnit);
     Quantity val1(phaseValue(0), phaseUnit);
     Quantity val2(phaseValue(1), phaseUnit); 
@@ -3900,7 +3901,7 @@ bool nPBWProjectFT::fromRecord(String&, //error,
     // expected to be specified in all meaningful cases.
     tangentSpecified_p=true;  
     Vector<double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     inRec.get("dirvalue", dirValue);
     inRec.get("dirunit", dirUnit);
     MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -3924,7 +3925,7 @@ bool nPBWProjectFT::fromRecord(String&, //error,
 	Record imageAsRec=inRec.asRecord("image");
 	if(!image) image= new TempImage<Complex>(); 
 	
-	String error;
+	std::string error;
 	retval = (retval || image->fromRecord(error, imageAsRec));    
 	
 	// Might be changing the shape of sumWeight
@@ -3956,7 +3957,7 @@ bool nPBWProjectFT::fromRecord(String&, //error,
 	AlwaysAssert(image, AipsError);
       }
     else if(inRec.isDefined("diskimage")){
-	String diskim;
+	std::string diskim;
 	inRec.get("diskimage", diskim);
 	image=new PagedImage<Complex>(diskim);
     }

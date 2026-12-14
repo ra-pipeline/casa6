@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/TwoPointCorrelator.h>
 
 #include <imageanalysis/ImageAnalysis/ImageTwoPtCorr.h>
@@ -6,8 +7,8 @@ namespace casa {
 
 template<class T> TwoPointCorrelator<T>::TwoPointCorrelator(
 	const SPCIIT image, const casacore::Record *const region,
-	const casacore::String& maskInp,
-	const casacore::String& outname, bool overwrite
+	const std::string& maskInp,
+	const std::string& outname, bool overwrite
 ) : ImageTask<T>(
 		image, region, maskInp, outname, overwrite
 ) {
@@ -19,7 +20,7 @@ template<class T> void TwoPointCorrelator<T>::setAxes(const casacore::IPosition&
 	ThrowIf(
 		! axes.empty() && *max_element(axes.begin(), axes.end()) >= (int)ndim,
 		"All axes must be less than the number of "
-		"axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
+		"axes in the image which is " + std::string(casacore::ValueToString(ndim))
 	);
 	_axes.resize(0);
 	_axes = axes;
@@ -41,7 +42,7 @@ template<class T> SPIIT TwoPointCorrelator<T>::correlate() {
 
 	// Create the output image and mask
 	casacore::TempImage<T> tmp(shapeOut, cSysIn);
-	casacore::String maskName("");
+	std::string maskName("");
 	ImageMaskAttacher::makeMask(tmp, maskName, true, true, *this->_getLog(), true);
 
 	// Do the work.  The Miscellaneous items and units are dealt with

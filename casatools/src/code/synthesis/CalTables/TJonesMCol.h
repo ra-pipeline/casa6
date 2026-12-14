@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_TJONESMCOL_H
 #define CALIBRATION_TJONESMCOL_H
 
+#include <string>
+
 #include <synthesis/CalTables/SolvableVJMCol.h>
 #include <synthesis/CalTables/TJonesTable.h>
 
@@ -81,15 +83,15 @@ class ROTJonesPolyMCol : public ROTJonesMCol
   virtual ~ROTJonesPolyMCol() {};
 
   // Read-only column accessors
-  const casacore::ScalarColumn<casacore::String>& polyType() const {return polyType_p;};
-  const casacore::ScalarColumn<casacore::String>& polyMode() const {return polyMode_p;};
+  const casacore::ScalarColumn<std::string>& polyType() const {return polyType_p;};
+  const casacore::ScalarColumn<std::string>& polyMode() const {return polyMode_p;};
   const casacore::ScalarColumn<casacore::Complex>& scaleFactor() const {return scaleFactor_p;};
   const casacore::ScalarColumn<int>& nPolyAmp() const {return nPolyAmp_p;};
   const casacore::ScalarColumn<int>& nPolyPhase() const {return nPolyPhase_p;};
   const casacore::ArrayColumn<double>& polyCoeffAmp() const {return polyCoeffAmp_p;};
   const casacore::ArrayColumn<double>& polyCoeffPhase() const 
     {return polyCoeffPhase_p;};
-  const casacore::ScalarColumn<casacore::String>& phaseUnits() const {return phaseUnits_p;};
+  const casacore::ScalarColumn<std::string>& phaseUnits() const {return phaseUnits_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -102,14 +104,14 @@ class ROTJonesPolyMCol : public ROTJonesMCol
   ROTJonesPolyMCol& operator= (const ROTJonesPolyMCol&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::String> polyType_p;
-  casacore::ScalarColumn<casacore::String> polyMode_p;
+  casacore::ScalarColumn<std::string> polyType_p;
+  casacore::ScalarColumn<std::string> polyMode_p;
   casacore::ScalarColumn<casacore::Complex> scaleFactor_p;
   casacore::ScalarColumn<int> nPolyAmp_p;
   casacore::ScalarColumn<int> nPolyPhase_p;
   casacore::ArrayColumn<double> polyCoeffAmp_p;
   casacore::ArrayColumn<double> polyCoeffPhase_p;
-  casacore::ScalarColumn<casacore::String> phaseUnits_p;
+  casacore::ScalarColumn<std::string> phaseUnits_p;
 };
 
 // <summary> 
@@ -158,14 +160,14 @@ class TJonesPolyMCol : public TJonesMCol
   virtual ~TJonesPolyMCol() {};
 
   // Read-write column accessors
-  casacore::ScalarColumn<casacore::String>& polyType() {return polyType_p;};
-  casacore::ScalarColumn<casacore::String>& polyMode() {return polyMode_p;};
+  casacore::ScalarColumn<std::string>& polyType() {return polyType_p;};
+  casacore::ScalarColumn<std::string>& polyMode() {return polyMode_p;};
   casacore::ScalarColumn<casacore::Complex>& scaleFactor() {return scaleFactor_p;};
   casacore::ScalarColumn<int>& nPolyAmp() {return nPolyAmp_p;};
   casacore::ScalarColumn<int>& nPolyPhase() {return nPolyPhase_p;};
   casacore::ArrayColumn<double>& polyCoeffAmp() {return polyCoeffAmp_p;};
   casacore::ArrayColumn<double>& polyCoeffPhase() {return polyCoeffPhase_p;};
-  casacore::ScalarColumn<casacore::String>& phaseUnits() {return phaseUnits_p;};
+  casacore::ScalarColumn<std::string>& phaseUnits() {return phaseUnits_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -178,14 +180,14 @@ class TJonesPolyMCol : public TJonesMCol
   TJonesPolyMCol& operator= (const TJonesPolyMCol&);
 
   // Private column accessors
-  casacore::ScalarColumn<casacore::String> polyType_p;
-  casacore::ScalarColumn<casacore::String> polyMode_p;
+  casacore::ScalarColumn<std::string> polyType_p;
+  casacore::ScalarColumn<std::string> polyMode_p;
   casacore::ScalarColumn<casacore::Complex> scaleFactor_p;
   casacore::ScalarColumn<int> nPolyAmp_p;
   casacore::ScalarColumn<int> nPolyPhase_p;
   casacore::ArrayColumn<double> polyCoeffAmp_p;
   casacore::ArrayColumn<double> polyCoeffPhase_p;
-  casacore::ScalarColumn<casacore::String> phaseUnits_p;
+  casacore::ScalarColumn<std::string> phaseUnits_p;
 };
 
 // <summary> 

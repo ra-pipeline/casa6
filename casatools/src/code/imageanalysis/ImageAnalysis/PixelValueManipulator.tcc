@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -37,12 +38,12 @@
 
 namespace casa {
 
-template<class T> const casacore::String PixelValueManipulator<T>::_className = "PixelValueManipulator";
+template<class T> const std::string PixelValueManipulator<T>::_className = "PixelValueManipulator";
 
 template<class T> PixelValueManipulator<T>::PixelValueManipulator(
     const SPCIIT image,
     const casacore::Record *const regionRec,
-    const casacore::String& mask, bool verboseDuringConstruction
+    const std::string& mask, bool verboseDuringConstruction
 ) : ImageTask<T>(
     image, "", regionRec, "", "", "",
     mask, "", false
@@ -51,11 +52,11 @@ template<class T> PixelValueManipulator<T>::PixelValueManipulator(
 }
 
 template<class T> void PixelValueManipulator<T>::addNoise(
-    SPIIT image, const String& type, const Record& region,
+    SPIIT image, const std::string& type, const Record& region,
     const Vector<double>& pars, bool zeroIt,
     const std::pair<int, int> *const &seeds
 ) {
-    String mask;
+    std::string mask;
     auto subImage = SubImageFactory<T>::createSubImageRW(
         *image, region, mask, nullptr
     );
@@ -75,7 +76,7 @@ template<class T> casacore::Record* PixelValueManipulator<T>::coordMeasures(
     casacore::Quantum<T>& intensity, casacore::Record& direction,
     casacore::Record& frequency, casacore::Record& velocity,
     SPCIIT image, const casacore::Vector<double>& pixel,
-    const casacore::String& dirFrame, const casacore::String& freqFrame
+    const std::string& dirFrame, const std::string& freqFrame
 ) {
     casacore::Record *r = nullptr;
 
@@ -83,7 +84,7 @@ template<class T> casacore::Record* PixelValueManipulator<T>::coordMeasures(
 
     casacore::Vector<double> vpixel = pixel.empty() ? cSys.referencePixel() : pixel;
 
-    casacore::String format("m");
+    std::string format("m");
     ImageMetaData<T> imd(image);
     r = new casacore::Record(imd.toWorld(vpixel, format, true, dirFrame, freqFrame));
 
@@ -123,14 +124,14 @@ template<class T> void PixelValueManipulator<T>::setAxes(
     ThrowIf(
         axes.nelements() > ndim,
         "Too many axes, image only has "
-        + casacore::String(casacore::ValueToString(ndim))
+        + std::string(casacore::ValueToString(ndim))
         + " dimensions"
     );
     if (! axes.empty()) {
         casacore::Vector<int> t = axes.asVector();
         ThrowIf(
             max(t) >= (int)ndim,
-            "image does not have axis " + casacore::String(casacore::ValueToString(max(t)))
+            "image does not have axis " + std::string(casacore::ValueToString(max(t)))
         );
         ThrowIf(
             min(t) < 0, "Axis cannot be negative"
@@ -167,10 +168,10 @@ template<class T> casacore::Record PixelValueManipulator<T>::get() const {
 
 template<class T> Record PixelValueManipulator<T>::getProfile(
     unsigned int axis, ImageCollapserData::AggregateType function,
-    const casacore::String& unit,
+    const std::string& unit,
     PixelValueManipulatorData::SpectralType specType,
     const casacore::Quantity *const restFreq,
-    const casacore::String& frame
+    const std::string& frame
 ) {
     return getProfile(
         axis, ImageCollapserData::minMatchMap()->at((unsigned int)function),
@@ -179,10 +180,10 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
 }
 
 template<class T> Record PixelValueManipulator<T>::getProfile(
-        unsigned int axis, const casacore::String& function,
-    const casacore::String& unit,
+        unsigned int axis, const std::string& function,
+    const std::string& unit,
     PixelValueManipulatorData::SpectralType specType,
-    const casacore::Quantity *const restFreq, const casacore::String& frame
+    const casacore::Quantity *const restFreq, const std::string& frame
 ) {
     SPIIT collapsed;
     Operator op = NONE;
@@ -278,7 +279,7 @@ template<class T> Record PixelValueManipulator<T>::getProfile(
 }
 
 template<class T> SPIIT PixelValueManipulator<T>::_doComposite(
-        unsigned int axis, const casacore::String& function, Operator op
+        unsigned int axis, const std::string& function, Operator op
 ) const {
     auto x = op == ADDITION ? "+"
         : op == SUBTRACTION ? "-"
@@ -286,9 +287,9 @@ template<class T> SPIIT PixelValueManipulator<T>::_doComposite(
                 : "/";
     // have to make a copy, because after not const :(
     auto f = function;
-    casacore::String func0 = std::string(casacore::GetStringUpToExcluding(f, x));
+    std::string func0 = std::string(casacore::GetStringUpToExcluding(f, x));
     casacore::TrimInPlace(func0);
-    casacore::String func1 = std::string(casacore::GetStringAfter(f, x));
+    std::string func1 = std::string(casacore::GetStringAfter(f, x));
     casacore::TrimInPlace(func1);
     auto im0 = _doSingle(axis, func0);
     auto im1 = func0 == func1 ? im0 : _doSingle(axis, func1);
@@ -323,7 +324,7 @@ template<class T> SPIIT PixelValueManipulator<T>::_doComposite(
 }
 
 template<class T> SPIIT PixelValueManipulator<T>::_doSingle(
-    unsigned int axis, const casacore::String& function
+    unsigned int axis, const std::string& function
 ) const {
     ImageCollapser<T> collapser(
         function, this->_getImage(), this->_getRegion(),
@@ -365,7 +366,7 @@ template<class T> casacore::Record* PixelValueManipulator<T>::getSlice(
     const casacore::Vector<double>& y,
     const casacore::Vector<int>& axes,
     const casacore::Vector<int>& coord, int npts,
-    const casacore::String& method
+    const std::string& method
 ) {
     casacore::Vector<float> xPos, yPos, distance;
     casacore::Vector<T> pixels;
@@ -429,9 +430,9 @@ template<class T> void PixelValueManipulator<T>::insert(
 }
 
 template<class T> casacore::Record PixelValueManipulator<T>::_doWorld(
-    SPIIT collapsed, const casacore::String& unit,
+    SPIIT collapsed, const std::string& unit,
     PixelValueManipulatorData::SpectralType specType,
-    const casacore::Quantity *const restFreq, const casacore::String& frame,
+    const casacore::Quantity *const restFreq, const std::string& frame,
     unsigned int axis
 ) const {
     // drop degenerate axes
@@ -442,7 +443,7 @@ template<class T> casacore::Record PixelValueManipulator<T>::_doWorld(
     );
     const casacore::CoordinateSystem csys = tmp->coordinates();
     casacore::Quantity t(0, unit);
-    casacore::String axisUnit = csys.worldAxisUnits()[0];
+    std::string axisUnit = csys.worldAxisUnits()[0];
     if (! unit.empty()) {
         _checkUnit(unit, csys, specType);
     }
@@ -502,9 +503,9 @@ template<class T> casacore::Record PixelValueManipulator<T>::_doWorld(
 
 template<class T> void PixelValueManipulator<T>::_doNoncomformantUnit(
     casacore::Vector<double>& coords,
-    const casacore::CoordinateSystem& csys, const casacore::String& unit,
+    const casacore::CoordinateSystem& csys, const std::string& unit,
     PixelValueManipulatorData::SpectralType specType,
-    const casacore::Quantity *const restFreq, const casacore::String& axisUnit
+    const casacore::Quantity *const restFreq, const std::string& axisUnit
 ) const {
     ThrowIf(
         ! csys.hasSpectralAxis(),
@@ -553,11 +554,11 @@ template<class T> void PixelValueManipulator<T>::_doNoncomformantUnit(
 }
 
 template<class T> void PixelValueManipulator<T>::_checkUnit(
-    const casacore::String& unit, const casacore::CoordinateSystem& csys,
+    const std::string& unit, const casacore::CoordinateSystem& csys,
     PixelValueManipulatorData::SpectralType specType
 ) const {
     casacore::Quantity t(0, unit);
-    casacore::String axisUnit = csys.worldAxisUnits()[0];
+    std::string axisUnit = csys.worldAxisUnits()[0];
     if (! t.isConform(axisUnit)) {
         if (csys.hasSpectralAxis()) {
             ThrowIf(
@@ -768,7 +769,7 @@ template<class T> bool PixelValueManipulator<T>::putRegion(
     // If our image doesn't have a mask, try and make it one.
     if (maskElements > 0) {
         if (! image->hasPixelMask()) {
-            casacore::String maskName("");
+            std::string maskName("");
             ImageMaskAttacher::makeMask(
                 *image, maskName, true, true, mylog, list
             );
@@ -927,7 +928,7 @@ template<class T> bool PixelValueManipulator<T>::putRegion(
 }
 
 template<class T> bool PixelValueManipulator<T>::set(
-    SPIIF image, const casacore::String& lespixels,
+    SPIIF image, const std::string& lespixels,
     const int pixelmask, casacore::Record& p_Region,
     const bool list
 ) {
@@ -945,7 +946,7 @@ template<class T> bool PixelValueManipulator<T>::set(
     casacore::Record tempRegions;
     // Try and make a mask if we need one.
     if (setMask && ! image->isMasked()) {
-        casacore::String maskName("");
+        std::string maskName("");
         ImageMaskAttacher::makeMask(*image, maskName, true, true, mylog, list);
     }
     // Make region and subimage
@@ -966,7 +967,7 @@ template<class T> bool PixelValueManipulator<T>::set(
             pixels.empty(), "You must specify an expression"
         );
         casacore::Block<casacore::LatticeExprNode> temps;
-        casacore::String exprName;
+        std::string exprName;
         casacore::Block<const casacore::ImageRegion*> tempRegs;
         makeRegionBlock(tempRegs, tempRegions);
         auto node = casacore::ImageExprParse::command(pixels, temps, tempRegs);
@@ -1039,7 +1040,7 @@ template<class T> casacore::Record PixelValueManipulator<T>::pixelValue(
     outRecDesc.addField("pixel", TpArrayInt);
     casacore::Record outRec(outRecDesc);
     outRec.define("mask", mask);
-    casacore::String error;
+    std::string error;
     casacore::QuantumHolder qh(value);
     casacore::Record qr;
     ThrowIf(

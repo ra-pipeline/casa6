@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEPROFILEFITTER_H
 #define IMAGES_IMAGEPROFILEFITTER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <components/SpectralComponents/GaussianMultipletSpectralElement.h>
@@ -92,19 +94,19 @@ public:
 	// constructor and you must set <src>ngauss</src> to zero. After construction,
 	// you must call setPolyOrder().
 	ImageProfileFitter(
-		const SPCIIF image, const casacore::String& region,
-		const casacore::Record *const &regionPtr, const casacore::String& box,
-		const casacore::String& chans, const casacore::String& stokes, const casacore::String& mask,
+		const SPCIIF image, const std::string& region,
+		const casacore::Record *const &regionPtr, const std::string& box,
+		const std::string& chans, const std::string& stokes, const std::string& mask,
 		const int axis, const unsigned int ngauss, bool overwrite=false
 	);
 
 	// Fit only Gaussian singlets and an optional polynomial. In this case, the number
 	// of Gaussian singlets is deduced from the specified estimates file.
 	ImageProfileFitter(
-		const SPCIIF image, const casacore::String& region,
-		const casacore::Record *const &regionPtr, const casacore::String& box,
-		const casacore::String& chans, const casacore::String& stokes, const casacore::String& mask,
-		const int axis, const casacore::String& estimatesFilename,
+		const SPCIIF image, const std::string& region,
+		const casacore::Record *const &regionPtr, const std::string& box,
+		const std::string& chans, const std::string& stokes, const std::string& mask,
+		const int axis, const std::string& estimatesFilename,
 		bool overwrite=false
 	);
 
@@ -112,9 +114,9 @@ public:
 	// All components to be fit (except a possible polynomial) must be represented
 	// with initial estimates in <src>spectralList</src>.
 	ImageProfileFitter(
-		const SPCIIF image, const casacore::String& region,
-		const casacore::Record *const &regionPtr, const casacore::String& box,
-		const casacore::String& chans, const casacore::String& stokes, const casacore::String& mask,
+		const SPCIIF image, const std::string& region,
+		const casacore::Record *const &regionPtr, const std::string& box,
+		const std::string& chans, const std::string& stokes, const std::string& mask,
 		const int axis, const SpectralList& spectralList, bool overwrite=false
 	);
 
@@ -127,7 +129,7 @@ public:
 	// get the fit results. If fit was run with doDetailedResults=false, an empty casacore::Record is returned
 	casacore::Record getResults() const;
 
-    inline casacore::String getClass() const { return _class; };
+    inline std::string getClass() const { return _class; };
 
     // set the order of a polynomial to be simultaneously fit.
     void setPolyOrder(int p);
@@ -147,38 +149,38 @@ public:
     // <group>
     // Solution images. Only written if _multifit is true
     // model image name
-    inline void setModel(const casacore::String& model) { _model = model; }
+    inline void setModel(const std::string& model) { _model = model; }
     // residual image name
-    inline void setResidual(const casacore::String& residual) { _residual = residual; }
+    inline void setResidual(const std::string& residual) { _residual = residual; }
     // gaussian amplitude image name
-    inline void setAmpName(const casacore::String& s) { _ampName = s; }
+    inline void setAmpName(const std::string& s) { _ampName = s; }
     // gaussian amplitude error image name
-    inline void setAmpErrName(const casacore::String& s) { _ampErrName = s; }
+    inline void setAmpErrName(const std::string& s) { _ampErrName = s; }
     // gaussian center image name
-    inline void setCenterName(const casacore::String& s) { _centerName = s; }
+    inline void setCenterName(const std::string& s) { _centerName = s; }
     // gaussian center error image name
-    inline void setCenterErrName(const casacore::String& s) { _centerErrName = s; }
+    inline void setCenterErrName(const std::string& s) { _centerErrName = s; }
     // gaussian fwhm image name
-    inline void setFWHMName(const casacore::String& s) { _fwhmName = s; }
+    inline void setFWHMName(const std::string& s) { _fwhmName = s; }
     // gaussian fwhm error image name
-    inline void setFWHMErrName(const casacore::String& s) { _fwhmErrName = s; }
+    inline void setFWHMErrName(const std::string& s) { _fwhmErrName = s; }
     // gaussian integral image name
-    inline void setIntegralName(const casacore::String& s) { _integralName = s; }
+    inline void setIntegralName(const std::string& s) { _integralName = s; }
     // gaussian integral error image name
-    inline void setIntegralErrName(const casacore::String& s) { _integralErrName = s; }
+    inline void setIntegralErrName(const std::string& s) { _integralErrName = s; }
     // </group>
 
     // set the name of the power logarithmic polynomial image.
-    inline void setPLPName(const casacore::String& s) { _plpName = s; }
+    inline void setPLPName(const std::string& s) { _plpName = s; }
 
     // set the name of the power logarithmic polynomial image.
-    inline void setPLPErrName(const casacore::String& s) { _plpErrName = s; }
+    inline void setPLPErrName(const std::string& s) { _plpErrName = s; }
 
     // set the name of the logarithmic transformed polynomial image.
-    inline void setLTPName(const casacore::String& s) { _ltpName = s; }
+    inline void setLTPName(const std::string& s) { _ltpName = s; }
 
     // set the name of the logarithmic transformed polynomial image.
-    inline void setLTPErrName(const casacore::String& s) { _ltpErrName = s; }
+    inline void setLTPErrName(const std::string& s) { _ltpErrName = s; }
 
     // set the range over which PFC amplitude solutions are valid
     void setGoodAmpRange(const double min, const double max);
@@ -195,7 +197,7 @@ public:
 
     void setSigma(const casacore::ImageInterface<float> *const &sigma);
 
-    inline void setOutputSigmaImage(const casacore::String& s) { _sigmaName = s; }
+    inline void setOutputSigmaImage(const std::string& s) { _sigmaName = s; }
     // </group>
 
     const casacore::Array<std::shared_ptr<ProfileFitResults> >& getFitters() const;
@@ -205,7 +207,7 @@ public:
     //with the specified casacore::MFrequency type, otherwise, it uses the spectral axis for
     //conversion.
     double getWorldValue(
-    	double pixelVal, const casacore::IPosition& imPos, const casacore::String& units,
+        double pixelVal, const casacore::IPosition& imPos, const std::string& units,
         bool velocity, bool wavelength, int tabularIndex=-1,
         casacore::MFrequency::Types type=casacore::MFrequency::DEFAULT
     ) const;
@@ -241,7 +243,7 @@ protected:
     inline bool _supportsMultipleRegions() const {return true;}
 
 private:
-	casacore::String _residual, _model, _xUnit,
+	std::string _residual, _model, _xUnit,
 		_centerName, _centerErrName, _fwhmName,
 		_fwhmErrName, _ampName, _ampErrName,
 		_integralName, _integralErrName, _plpName, _plpErrName,
@@ -259,7 +261,7 @@ private:
 	casacore::Record _results;
 	SpectralList _nonPolyEstimates;
 	std::unique_ptr<std::pair<double, double> > _goodAmpRange, _goodCenterRange, _goodFWHMRange;
-	casacore::Matrix<casacore::String> _worldCoords;
+	casacore::Matrix<std::string> _worldCoords;
 	std::shared_ptr<casacore::TempImage<float> > _sigma;
 	double _abscissaDivisor;
 	SPIIF _modelImage, _residImage;
@@ -267,7 +269,7 @@ private:
 	// originally used to support continuum subtraction
 	std::set<unsigned int> _goodPlanes;
 
-	const static casacore::String _class;
+	const static std::string _class;
 
 	mutable bool _haveWarnedAboutGuessingGaussians = false;
 

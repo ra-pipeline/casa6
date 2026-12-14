@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmBase.h>
@@ -208,7 +209,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
             }
             //os << LogIO::DEBUG1<<"loopcontrols.getCycleThreshold()="<<loopcontrols.getCycleThreshold()<<LogIO::POST;
             os << LogIO::NORMAL3<<"current CycleThreshold="<<loopcontrols.getCycleThreshold()<<" nsigma threshold="<<nsigmathresh<<LogIO::POST;
-            String thresholddesc = (thresholdtouse == loopcontrols.getCycleThreshold() ? "cyclethreshold" : "n-sigma");
+            std::string thresholddesc = (thresholdtouse == loopcontrols.getCycleThreshold() ? "cyclethreshold" : "n-sigma");
             os << LogIO::NORMAL3<< "thresholdtouse="<< thresholdtouse << "("<<thresholddesc<<")"<< LogIO::POST;
 
             if (thresholddesc=="n-sigma") {
@@ -337,7 +338,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	       os << LogIO::POST;
 	       
 	    int rank(0);
-	    String rankStr = EnvironmentVariable::get("OMPI_COMM_WORLD_RANK");
+	    std::string rankStr = EnvironmentVariable::get("OMPI_COMM_WORLD_RANK");
 	    if (!rankStr.empty()) {
 	      rank = stoi(rankStr);
 	    }
@@ -388,7 +389,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return mem;
   }
 
-  void SDAlgorithmBase::setRestoringBeam( GaussianBeam restbeam, String usebeam )
+  void SDAlgorithmBase::setRestoringBeam( GaussianBeam restbeam, std::string usebeam )
   {
     LogIO os( LogOrigin("SDAlgorithmBase","setRestoringBeam",WHERE) );
     itsRestoringBeam = restbeam;

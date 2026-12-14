@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEROTATOR_H
 #define IMAGES_IMAGEROTATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/aips.h>
@@ -69,13 +71,13 @@ namespace casa {
 template <class T> class ImageRotator : public ImageTask<T> {
 public:
 
-	const static casacore::String CLASS_NAME;
+	const static std::string CLASS_NAME;
 
 	ImageRotator() = delete;
 
 	ImageRotator(
 	    const SPCIIT image, const casacore::Record *const &regionPtr,
-	    const casacore::String& mask,const casacore::String& outname,
+	    const std::string& mask,const std::string& outname,
 	    bool overwrite
 	);
 	
@@ -85,7 +87,7 @@ public:
 
 	ImageRotator &operator=(const ImageRotator &other) = delete;
 
-	casacore::String getClass() const { return CLASS_NAME; }
+	std::string getClass() const { return CLASS_NAME; }
 
 	SPIIT rotate();
 
@@ -95,7 +97,7 @@ public:
 	void setDecimate(int d) { _decimate = d; }
 
 	// set the interpolation method
-	void setInterpolationMethod(const casacore::String& method) {
+	void setInterpolationMethod(const std::string& method) {
 	    _method = method;
 	    casacore::ToUpperCaseInPlace(_method);
 	}
@@ -119,7 +121,7 @@ protected:
 
 private:
     casacore::IPosition _shape;
-    casacore::String _method = "cubic";
+    std::string _method = "cubic";
     casacore::Quantity _angle = casacore::Quantity(0, "deg");
     int _decimate = 0;
     bool _replicate = false;

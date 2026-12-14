@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_SKYCOMPREP_H
 #define COMPONENTS_SKYCOMPREP_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/Flux.h>
@@ -202,8 +204,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual casacore::String& label();
-  virtual const casacore::String& label() const;
+  virtual std::string& label();
+  virtual const std::string& label() const;
   // </group>
 
   // See the corresponding functions in the
@@ -256,9 +258,9 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage, 
+  virtual bool fromRecord(std::string& errorMessage,
 			  const casacore::RecordInterface& record);
-  virtual bool toRecord(casacore::String& errorMessage, 
+  virtual bool toRecord(std::string& errorMessage,
 			casacore::RecordInterface& record) const;
   // </group>
 
@@ -340,7 +342,7 @@ private:
   std::shared_ptr<ComponentShape> itsShapePtr;
   std::shared_ptr<SpectralModel> itsSpectrumPtr;
   Flux<double> itsFlux;
-  casacore::String itsLabel;
+  std::string itsLabel;
   casacore::Vector<double> itsOptParms;
 
 

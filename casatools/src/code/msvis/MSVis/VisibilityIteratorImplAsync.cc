@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 /*
  * VisibilityIteratorAsync.cc
@@ -146,7 +147,7 @@ ViReadImplAsync::allBeamOffsetsZero () const
     return visBufferAsync_p -> getAllBeamOffsetsZero ();
 }
 
-const Vector<String> &
+const Vector<std::string> &
 ViReadImplAsync::antennaMounts () const
 {
     ThrowIf (visBufferAsync_p == NULL, "No attached VisBufferAsync");

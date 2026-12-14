@@ -27,6 +27,8 @@
 #ifndef PLOTOPERATION_H_
 #define PLOTOPERATION_H_
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <memory>
 
@@ -68,7 +70,7 @@ typedef std::shared_ptr<PlotMutex> PlotMutexPtr;
 class PlotOperation {    
 public:
     // Constructor which takes the operation name and a synchronization mutex.
-    PlotOperation(const casacore::String& name, PlotMutexPtr mutex);
+    PlotOperation(const std::string& name, PlotMutexPtr mutex);
     
     // Destructor.
     ~PlotOperation();
@@ -76,11 +78,11 @@ public:
     
     // Accessors (synchronized).
     // <group>
-    casacore::String name() const;    
+    std::string name() const;
     bool inProgress() const;    
     bool isFinished() const;    
     unsigned int currentProgress() const;    
-    casacore::String currentStatus() const;
+    std::string currentStatus() const;
     bool cancelRequested() const;
     // </group>
     
@@ -90,7 +92,7 @@ public:
     void setInProgress(bool inProgress);
     void setIsFinished(bool isFinished);
     void setCurrentProgress(unsigned int currentProgress);
-    void setCurrentStatus(const casacore::String& currentStatus);
+    void setCurrentStatus(const std::string& currentStatus);
     void setCancelRequested(bool cancel);
     // </group>
     
@@ -114,7 +116,7 @@ public:
     
 private:    
     // Name.
-    casacore::String m_name;
+    std::string m_name;
     
     // Flags.
     bool m_inProgress, m_isFinished;
@@ -123,7 +125,7 @@ private:
     unsigned int m_currentProgress;
     
     // Current status message.
-    casacore::String m_currentStatus;
+    std::string m_currentStatus;
     
     // Cancel requested flag.
     bool m_cancelRequested;

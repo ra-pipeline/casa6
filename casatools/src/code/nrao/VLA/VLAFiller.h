@@ -115,7 +115,7 @@ public:
   // works for dataset G192. But for dataset NGC7538, one has to give a tolerance
   // as larger as 60 times its channel width ( 60000000Hz ). For other dataset, the
   // user has to try out the proper tolerance.
-  VLAFiller(casacore::MeasurementSet& output, VLALogicalRecord& input, double freqTolerance=0.0, bool autocorr=false, const casacore::String& antnamescheme="new", const bool& applyTsys=true);
+  VLAFiller(casacore::MeasurementSet& output, VLALogicalRecord& input, double freqTolerance=0.0, bool autocorr=false, const std::string& antnamescheme="new", const bool& applyTsys=true);
 
   // Does nothing special
   ~VLAFiller();
@@ -155,7 +155,7 @@ public:
 			      const bool overwrite=false);
   
   // Set the stop Parameters for filling
-   void setStopParams(casacore::String &, casacore::String &);
+   void setStopParams(std::string &, std::string &);
 private:
   // Read one record from the input and copies it to the casacore::MS if it is not
   // filtered out. Returns false if a record could not be read.
@@ -208,7 +208,7 @@ private:
   void fixFieldDuplicates(casacore::MSField& msFld);
 
   //# Determine whether to stop the fill for on-line filling
-  casacore::String projectCode;
+  std::string projectCode;
   casacore::MVEpoch stopTime;
   bool checkStop;
   bool fillStarted;
@@ -297,7 +297,7 @@ private:
   casacore::Block<int> itsScan;
   //# A string, containing projkect names, that is accumulated when filling and
   //# written to the OBSERVATION subtable.
-  casacore::String itsProject;
+  std::string itsProject;
   //# The place to log messages
   casacore::LogIO itsLog;
 

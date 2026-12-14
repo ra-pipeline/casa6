@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SOLVABLEVISCAL_H
 #define SYNTHESIS_SOLVABLEVISCAL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -73,12 +75,12 @@ public:
 
   enum Type { MEAN, MEDIAN, UNKNOWN };
 
-  SolNorm(bool donorm=false, casacore::String normtype=casacore::String("mean"));
+  SolNorm(bool donorm=false, std::string normtype=std::string("mean"));
   SolNorm(const SolNorm& other);
 
   inline bool donorm() const { return donorm_; };
   inline Type normtype() const { return normtype_; };
-  inline casacore::String normtypeString() const { return normTypeAsString(normtype_); };
+  inline std::string normtypeString() const { return normTypeAsString(normtype_); };
 
   void report();
 
@@ -88,8 +90,8 @@ private:
   bool donorm_;
   Type normtype_;
 
-  static Type normTypeFromString(casacore::String name);
-  static casacore::String normTypeAsString(Type type);
+  static Type normTypeFromString(std::string name);
+  static std::string normTypeAsString(Type type);
 
   
 };
@@ -162,7 +164,7 @@ public:
 
   SolvableVisCal(VisSet& vs);
   
-  SolvableVisCal(casacore::String msname,int MSnAnt,int MSnSpw);
+  SolvableVisCal(std::string msname,int MSnAnt,int MSnSpw);
 
   SolvableVisCal(const MSMetaInfoForCal& msmc);
 
@@ -171,23 +173,23 @@ public:
   virtual ~SolvableVisCal();
 
   // Access to user-supplied parameters
-  inline casacore::String&      calTableName()   { return calTableName_; };
-  inline casacore::String&      calTableSelect() { return calTableSelect_; };
+  inline std::string&      calTableName()   { return calTableName_; };
+  inline std::string&      calTableSelect() { return calTableSelect_; };
   inline bool&        append()         { return append_; };
-  inline casacore::String&      tInterpType()    { return tInterpType_; };
-  inline casacore::String&      fInterpType()    { return fInterpType_; };
+  inline std::string&      tInterpType()    { return tInterpType_; };
+  inline std::string&      fInterpType()    { return fInterpType_; };
   inline casacore::Vector<int>& spwMap()         { return spwMap_; };
-  inline casacore::String&      refantmode()     { return refantmode_; };
+  inline std::string&      refantmode()     { return refantmode_; };
   inline int&         refant()         { return refantlist()(0); };
   inline casacore::Vector<int>& refantlist()     { return urefantlist_; };
   inline int&         minblperant()    { return minblperant_; };
-  inline casacore::String&      apmode()         { return apmode_; };
-  inline casacore::String&      solmode()        { return solmode_; };
+  inline std::string&      apmode()         { return apmode_; };
+  inline std::string&      solmode()        { return solmode_; };
   inline casacore::Vector<float>& rmsthresh()      { return rmsthresh_; };
-  inline casacore::String&      solint()         { return solint_; };
-  inline casacore::String&      fsolint()        { return fsolint_; };
+  inline std::string&      solint()         { return solint_; };
+  inline std::string&      fsolint()        { return fsolint_; };
   inline double&      preavg()         { return preavg_; };
-  inline casacore::String&      corrcomb()       { return corrcomb_; };
+  inline std::string&      corrcomb()       { return corrcomb_; };
   inline const SolNorm&         solNorm()        { return solnorm_;};
   inline bool         solnorm()        { return solnorm_.donorm();};
   inline float&       minSNR()         { return minSNR_; };
@@ -195,11 +197,11 @@ public:
   inline int&         numBins()        { return numbins_; };
   inline float&       closureThreshold()  { return closurethreshold_; };
 
-  inline casacore::String&      combine()        { return combine_; };
-  inline bool         combspw()        { return casacore::StringContains(upcase(combine_), "SPW"); };
-  inline bool         combfld()        { return casacore::StringContains(upcase(combine_), "FIELD"); };
-  inline bool         combscan()       { return casacore::StringContains(upcase(combine_), "SCAN"); };
-  inline bool         combobs()        { return casacore::StringContains(upcase(combine_), "OBS"); };
+  inline std::string&      combine()        { return combine_; };
+  inline bool         combspw()        { return casacore::StringContains(casacore::upcase(combine_), "SPW"); };
+  inline bool         combfld()        { return casacore::StringContains(casacore::upcase(combine_), "FIELD"); };
+  inline bool         combscan()       { return casacore::StringContains(casacore::upcase(combine_), "SCAN"); };
+  inline bool         combobs()        { return casacore::StringContains(casacore::upcase(combine_), "OBS"); };
 
   // Total number of (complex) parameters per solve
   //  (specialize to jive with ant- or bln-basedness, etc.)
@@ -253,23 +255,23 @@ public:
   virtual void setApply(const casacore::Record& apply);
   virtual void setCallib(const casacore::Record& callib,const casacore::MeasurementSet& selms);
 
-  virtual void setModel(const casacore::String& )
+  virtual void setModel(const std::string& )
   {throw(SynthesisError("Internal error: setModel() not yet supported for non EPJones type."));};
 
   // Report apply info/params, e.g. for logging
-  virtual casacore::String applyinfo();
+  virtual std::string applyinfo();
 
   // Set the solving parameters
   virtual void setSolve();
   virtual void setSolve(const casacore::Record& solve);
 
   // Report solve info/params, e.g., for logging
-  virtual casacore::String solveinfo();
+  virtual std::string solveinfo();
 
   // Arrange for accumulation
   virtual void setAccumulate(VisSet& vs,
-			     const casacore::String& table,
-			     const casacore::String& select,
+			     const std::string& table,
+			     const std::string& select,
 			     const double& t,
 			     const int& refAnt=-1);
 
@@ -339,7 +341,7 @@ public:
   inline casacore::Vector<casacore::Complex>& srcPolPar() { return srcPolPar_; };
     
   // get antenna map
-  virtual std::map<int, std::map<casacore::String, casacore::Vector<int>>> getAntennaMap() {return antennaMap_;};
+  virtual std::map<int, std::map<std::string, casacore::Vector<int>>> getAntennaMap() {return antennaMap_;};
   virtual std::map<int, std::map<int, casacore::Vector<float>>> getAntennaNormMap() {return antennaNormMap_;};
   // get refant map
   virtual std::map<int, std::map<int, int>> getRefantMap() {return refantMap_;};
@@ -423,7 +425,7 @@ public:
 			  const casacore::Vector<int>& fields)=0;
 
   virtual void smooth(casacore::Vector<int>& fields,
-		      const casacore::String& smtype,
+		      const std::string& smtype,
 		      const double& smtime,
           const bool ratesmooth);
 
@@ -436,9 +438,9 @@ public:
   virtual void keep1(int ichan);
   virtual void keepNCT();
   virtual void storeNCT();
-  void storeNCT(const casacore::String& tableName,const bool& append);
+  void storeNCT(const std::string& tableName,const bool& append);
 
-  virtual void loadMemCalTable(casacore::String ctname,casacore::String field="");
+  virtual void loadMemCalTable(std::string ctname,std::string field="");
 
   // New spwOK
   virtual bool spwOK(int ispw);
@@ -463,17 +465,17 @@ public:
   virtual casacore::Record makeNormRecord();
 
   // Determine and apply flux density scaling
-  virtual void fluxscale(const casacore::String& outfile,
+  virtual void fluxscale(const std::string& outfile,
                          const casacore::Vector<int>& refFieldIn,
 			 const casacore::Vector<int>& tranFieldIn,
 			 const casacore::Vector<int>& inRefSpwMap,
-			 const casacore::Vector<casacore::String>& fldNames,
+			 const casacore::Vector<std::string>& fldNames,
                          const float& inGainThres,
-                         const casacore::String& antSel,
-                         const casacore::String& timerangeSel,
-                         const casacore::String& scanSel,
+                         const std::string& antSel,
+                         const std::string& timerangeSel,
+                         const std::string& scanSel,
 			 fluxScaleStruct& oFluxScaleStruct,
-			 const casacore::String& oListFile,
+			 const std::string& oListFile,
                          const bool& incremental,
                          const int& fitorder,
                          const bool& display)=0;
@@ -487,7 +489,7 @@ public:
 
   virtual void listCal(const casacore::Vector<int> ufldids, const casacore::Vector<int> uantids,
 		       const casacore::Matrix<int> uchanids,  //const casacore::Int& spw, const casacore::Int& chan,
-		       const casacore::String& listfile="",const int& pagerows=50)=0;
+		       const std::string& listfile="",const int& pagerows=50)=0;
 
   // Handle external channel mask
   inline void setChanMask(casacore::Block<casacore::Vector<bool>*>& chanmask) { chanmask_=&chanmask; };
@@ -508,10 +510,10 @@ public:
   virtual void createCorruptor(const VisIter& vi,const casacore::Record& simpar, const int nSim);
 
   // access to simulation variables that are general to all VisCals
-  inline casacore::String& simint() { return simint_; };
+  inline std::string& simint() { return simint_; };
 
   // Simulation info/params, suitable for logging
-  virtual casacore::String siminfo();
+  virtual std::string siminfo();
 
   // Is this calibration simulated?
   inline bool isSimulated() {return simulated_;};
@@ -616,7 +618,7 @@ protected:
   casacore::LogIO& logSink() { return logsink_p; };
 
   // Check if a cal table is appropriate
-  void verifyCalTable(const casacore::String& caltablename);
+  void verifyCalTable(const std::string& caltablename);
 
   void sortVisSet(VisSet& vs, const bool verbose=false);
 
@@ -665,19 +667,19 @@ private:
   virtual CTTIFactoryPtr cttifactoryptr() { return &CTTimeInterp1::factory; };
 
   // Cal table name
-  casacore::String calTableName_;
-  casacore::String calTableSelect_;
+  std::string calTableName_;
+  std::string calTableSelect_;
   bool append_;
 
   // Interpolation types
-  casacore::String tInterpType_;
-  casacore::String fInterpType_;
+  std::string tInterpType_;
+  std::string fInterpType_;
 
   // Spw mapping
   casacore::Vector<int> spwMap_;
 
   // Refant mode
-  casacore::String refantmode_;
+  std::string refantmode_;
 
   // Refant
   casacore::Vector<int> urefantlist_;
@@ -692,23 +694,23 @@ private:
   bool byCallib_;
 
   // Solving mode
-  casacore::String apmode_;
+  std::string apmode_;
 
   // Solver iteration mode
-  casacore::String solmode_;
+  std::string solmode_;
   casacore::Vector<float> rmsthresh_;
 
   // User-specified full solint string
-  casacore::String usolint_;
+  std::string usolint_;
 
   // User-specified time-dep solint (string)
-  casacore::String solint_;
+  std::string solint_;
 
   // Derived time-dep solution interval (s) (VI2)
   double solTimeInterval_;
 
   // User-specified freq-dep solint info
-  casacore::String fsolint_;
+  std::string fsolint_;
 
   // Derived frequency intervals
   double fintervalHz_;
@@ -722,7 +724,7 @@ private:
   double preavg_;
 
   // Combine polarizations
-  casacore::String corrcomb_;
+  std::string corrcomb_;
   
   // Do solution normalization after a solve
   SolNorm solnorm_;
@@ -740,7 +742,7 @@ private:
   float closurethreshold_;
 
   // axes to combine for solve
-  casacore::String combine_;
+  std::string combine_;
 
   // In-focus channel for single-chan solves on multi-chan data
   int focusChan_;
@@ -767,7 +769,7 @@ private:
     
   // Map for antenna information
   // ANT KEY VALUE
-  std::map<int, std::map<casacore::String, casacore::Vector<int>>> antennaMap_;
+  std::map<int, std::map<std::string, casacore::Vector<int>>> antennaMap_;
   // SPW ANT VALUE
   std::map<int, std::map<int, casacore::Vector<float>>> antennaNormMap_;
   // Map for refant information SPW || ANT || VAL
@@ -783,7 +785,7 @@ private:
   bool simulated_;
 
   // simulation interval
-  casacore::String simint_;
+  std::string simint_;
 
   bool onthefly_;  
 
@@ -802,7 +804,7 @@ public:
 
   SolvableVisMueller(VisSet& vs);
 
-  SolvableVisMueller(casacore::String msname,int MSnAnt,int MSnSpw);
+  SolvableVisMueller(std::string msname,int MSnAnt,int MSnSpw);
 
   SolvableVisMueller(const MSMetaInfoForCal& msmc);
 
@@ -841,17 +843,17 @@ public:
 			  const casacore::Vector<int>& ) { throw(casacore::AipsError("NYI")); };
 
   // Scale solutions
-  virtual void fluxscale(const casacore::String&,
+  virtual void fluxscale(const std::string&,
                          const casacore::Vector<int>& ,
 			 const casacore::Vector<int>& ,
 			 const casacore::Vector<int>& ,
-			 const casacore::Vector<casacore::String>& ,
+			 const casacore::Vector<std::string>& ,
                          const float& ,
-                         const casacore::String& ,
-                         const casacore::String& ,
-                         const casacore::String& ,
+                         const std::string& ,
+                         const std::string& ,
+                         const std::string& ,
 			 SolvableVisCal::fluxScaleStruct&,
-			 const casacore::String&,
+			 const std::string&,
                          const bool&,
                          const int&,
                          const bool&)
@@ -867,9 +869,9 @@ public:
   virtual void listCal(const casacore::Vector<int> ,
                        const casacore::Vector<int> ,
                        const casacore::Matrix<int> ,
-   		               const casacore::String& ,
+                               const std::string& ,
                        const int& )
-  { throw(casacore::AipsError(casacore::String("Calibration listing not supported for "+typeName()))); };
+  { throw(casacore::AipsError(std::string("Calibration listing not supported for "+typeName()))); };
 
 protected:
 
@@ -953,7 +955,7 @@ public:
 
   SolvableVisJones(VisSet& vs);
 
-  SolvableVisJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  SolvableVisJones(std::string msname,int MSnAnt,int MSnSpw);
 
   SolvableVisJones(const int& nAnt);
 
@@ -995,17 +997,17 @@ public:
   virtual void applyRefAnt();
 
   // Fluxscale is implemented here
-  void fluxscale(const casacore::String& outfile,
+  void fluxscale(const std::string& outfile,
                  const casacore::Vector<int>& refFieldIn,
 		 const casacore::Vector<int>& tranFieldIn,
 		 const casacore::Vector<int>& inRefSpwMap,
-		 const casacore::Vector<casacore::String>& fldNames,
+		 const casacore::Vector<std::string>& fldNames,
                  const float& inGainThres,
-                 const casacore::String& antSel,
-                 const casacore::String& timerangeSel,
-                 const casacore::String& scanSel,
+                 const std::string& antSel,
+                 const std::string& timerangeSel,
+                 const std::string& scanSel,
 		 SolvableVisCal::fluxScaleStruct& oFluxScaleStruct,
-		 const casacore::String& oListFile,
+		 const std::string& oListFile,
                  const bool& incremental=false,
                  const int& fitorder=1,
                  const bool& display=false);
@@ -1019,7 +1021,7 @@ public:
   // Write calibration solutions to the terminal
   virtual void listCal(const casacore::Vector<int> ufldids, const casacore::Vector<int> uantids,
                        const casacore::Matrix<int> uchanids,
-                       const casacore::String& listfile="",const int& pagerows=50);
+                       const std::string& listfile="",const int& pagerows=50);
 
   // Write header for listCal output
   int writeHeader(const unsigned int numAntCols, 
@@ -1031,7 +1033,7 @@ public:
 
   //plotting historgram
   void setupPlotter();
-  void plotHistogram(const casacore::String& title, const int index,
+  void plotHistogram(const std::string& title, const int index,
                      const casacore::Vector<double>& data, const int nbin);
 
 protected:
@@ -1118,7 +1120,7 @@ private:
 // Global methods
 
 // Discern cal table type from the table itself
-casacore::String calTableType(const casacore::String& tablename);
+std::string calTableType(const std::string& tablename);
 
 } //# NAMESPACE CASA - END
 

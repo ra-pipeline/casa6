@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_SCANTABLEITERATOR_H_
 #define SINGLEDISH_FILLER_SCANTABLEITERATOR_H_
 
+#include <string>
+
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Utilities/Compare.h>
 #include <casacore/casa/Utilities/Sort.h>
@@ -153,7 +155,7 @@ public:
     }
     casacore::ArrayColumn<unsigned char> flag_column(subtable, "FLAGTRA");
     int num_chan = flag_column.shape(0)[0];
-    casacore::String freq_frame = sub_table_.keywordSet().asString("BASEFRAME");
+    std::string freq_frame = sub_table_.keywordSet().asString("BASEFRAME");
     casacore::MFrequency::Types frame_type;
     bool status = casacore::MFrequency::getType(frame_type, freq_frame);
     if (!status) {
@@ -195,14 +197,14 @@ private:
 };
 
 class ScantableFieldIterator final :
-  public ScantableIteratorInterface<std::map<casacore::String, int>, sdfiller::FieldRecord> {
+  public ScantableIteratorInterface<std::map<std::string, int>, sdfiller::FieldRecord> {
 public:
   ScantableFieldIterator(casacore::Table const &table) :
       ScantableIteratorInterface(table), row_list_(), is_reserved_(), field_column_(
           main_table_, "FIELDNAME"), source_column_(main_table_, "SRCNAME"), time_column_(
           main_table_, "TIME"), direction_column_(main_table_, "SRCDIRECTION"), scanrate_column_(
           main_table_, "SCANRATE"), direction_storage_(2, 2, 0.0) {
-    casacore::Vector < casacore::String > field_name_list = field_column_.getColumn();
+    casacore::Vector < std::string > field_name_list = field_column_.getColumn();
     casacore::Sort sorter;
     sorter.sortKey(field_name_list.data(), TpString);
     unsigned int n = sorter.sort(row_list_, field_name_list.size(),
@@ -217,7 +219,7 @@ public:
 
   void getEntry(Record &record) override {
     unsigned int const irow = row_list_[current_iter_];
-    casacore::String field_name_with_id = field_column_(irow);
+    std::string field_name_with_id = field_column_(irow);
     auto pos = field_name_with_id.find("__");
     auto defaultFieldId =
         [&]() {
@@ -231,7 +233,7 @@ public:
           is_reserved_[my_field_id] = true;
           return my_field_id;
         };
-    if (pos != casacore::String::npos) {
+    if (pos != std::string::npos) {
       record.name = field_name_with_id.substr(0, pos);
       int field_id = casacore::StringToInt(field_name_with_id.substr(pos + 2));
       if (field_id < 0 || (unsigned int) field_id >= is_reserved_.size()) {
@@ -279,8 +281,8 @@ public:
 private:
   casacore::Vector<unsigned int> row_list_;
   casacore::Vector<bool> is_reserved_;
-  casacore::ScalarColumn<casacore::String> field_column_;
-  casacore::ScalarColumn<casacore::String> source_column_;
+  casacore::ScalarColumn<std::string> field_column_;
+  casacore::ScalarColumn<std::string> source_column_;
   casacore::ScalarColumn<double> time_column_;
   casacore::ArrayColumn<double> direction_column_;
   casacore::ArrayColumn<double> scanrate_column_;
@@ -300,7 +302,7 @@ public:
     molecules_table_ = header.asTable("MOLECULES");
     restfrequency_column_.attach(molecules_table_, "RESTFREQUENCY");
     molecule_name_column_.attach(molecules_table_, "NAME");
-    casacore::Vector < casacore::String > source_name_list = name_column_.getColumn();
+    casacore::Vector < std::string > source_name_list = name_column_.getColumn();
     casacore::Vector < unsigned int > ifno_list = ifno_column_.getColumn();
     casacore::Sort sorter;
     sorter.sortKey(source_name_list.data(), TpString);
@@ -331,12 +333,12 @@ public:
 
     // generate sorted_index_
     unsigned int nrow_main = main_table_.nrow();
-    casacore::ScalarColumn < casacore::String > srcname_column(main_table_, "SRCNAME");
+    casacore::ScalarColumn < std::string > srcname_column(main_table_, "SRCNAME");
     casacore::ScalarColumn < unsigned int > ifno_column(main_table_, "IFNO");
     casacore::ScalarColumn < double > time_column(main_table_, "TIME");
     casacore::ScalarColumn < double > &interval_column = time_column;
     casacore::Sort sorter3;
-    casacore::Vector < casacore::String > srcname_list = srcname_column.getColumn();
+    casacore::Vector < std::string > srcname_list = srcname_column.getColumn();
     casacore::Vector < double > time_list = time_column.getColumn();
     sorter3.sortKey(srcname_list.data(), TpString, 0, casacore::Sort::Ascending);
     sorter3.sortKey(ifno_list.data(), TpUInt, 0, casacore::Sort::Ascending);
@@ -346,9 +348,9 @@ public:
 
     std::vector<size_t> srcname_boundary;
     srcname_boundary.push_back(0u);
-    casacore::String current = srcname_list[index_list[0]];
+    std::string current = srcname_list[index_list[0]];
     for (unsigned int i = 1; i < nrow_main; ++i) {
-      casacore::String name = srcname_list[index_list[i]];
+      std::string name = srcname_list[index_list[i]];
       if (current != name) {
         srcname_boundary.push_back(i);
         current = name;
@@ -360,7 +362,7 @@ public:
     interval_column.attach(main_table_, "INTERVAL");
     time_range_.clear();
     for (size_t i = 0; i < srcname_boundary.size() - 1; ++i) {
-      casacore::String name = srcname_list[index_list[srcname_boundary[i]]];
+      std::string name = srcname_list[index_list[srcname_boundary[i]]];
       size_t start = srcname_boundary[i];
       size_t end = srcname_boundary[i + 1];
       std::map<unsigned int, casacore::Block<double> > range;
@@ -460,7 +462,7 @@ public:
   }
 
 private:
-  casacore::ScalarColumn<casacore::String> name_column_;
+  casacore::ScalarColumn<std::string> name_column_;
   casacore::ArrayColumn<double> direction_column_;
   casacore::ArrayColumn<double> proper_motion_column_;
   casacore::ScalarColumn<double> sysvel_column_;
@@ -469,12 +471,12 @@ private:
   casacore::ScalarColumn<double> time_column_;
   casacore::ScalarColumn<double> interval_column_;
   casacore::ArrayColumn<double> restfrequency_column_;
-  casacore::ArrayColumn<casacore::String> molecule_name_column_;
+  casacore::ArrayColumn<std::string> molecule_name_column_;
   casacore::Table molecules_table_;
   casacore::Vector<unsigned int> row_list_;
-  std::map<casacore::String, int> source_id_map_;
+  std::map<std::string, int> source_id_map_;
   std::map<unsigned int, unsigned int> molecule_id_map_;
-  std::map<casacore::String, std::map<unsigned int, casacore::Block<double> > > time_range_;
+  std::map<std::string, std::map<unsigned int, casacore::Block<double> > > time_range_;
 };
 
 } //# NAMESPACE CASA - END

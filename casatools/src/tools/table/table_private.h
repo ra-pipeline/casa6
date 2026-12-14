@@ -26,7 +26,7 @@ table(TableHandle *myTable);
 casacore::TableLock *getLockOptions(casac::record &lockoptions);
 
 void _checkCorner(
-    const std::vector<long>& corner, const casacore::String& name,
+    const std::vector<long>& corner, const std::string& name,
     const casacore::IPosition& shape,
     const std::pair<std::vector<long>, std::vector<long>> *const &blctrc=nullptr
 );

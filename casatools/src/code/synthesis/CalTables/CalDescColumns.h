@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALDESCCOLUMNS_H
 #define CALIBRATION_CALDESCCOLUMNS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/MFrequency.h>
 #include <casacore/tables/Tables/TableColumn.h>
@@ -100,9 +102,9 @@ class ROCalDescColumns
   const casacore::ROArrayQuantColumn<double>& chanWidthQuant() const {
     return chanWidthQuant_p;}
   const casacore::ArrayColumn<int>& chanRange() const {return chanRange_p;}
-  const casacore::ArrayColumn<casacore::String>& polznType() const {return polznType_p;}
-  const casacore::ScalarColumn<casacore::String>& jonesType() const {return jonesType_p;};
-  const casacore::ScalarColumn<casacore::String>& msName() const {return msName_p;};
+  const casacore::ArrayColumn<std::string>& polznType() const {return polznType_p;}
+  const casacore::ScalarColumn<std::string>& jonesType() const {return jonesType_p;};
+  const casacore::ScalarColumn<std::string>& msName() const {return msName_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -139,9 +141,9 @@ class ROCalDescColumns
   casacore::ArrayColumn<double> chanWidth_p;
   casacore::ROArrayQuantColumn<double> chanWidthQuant_p;
   casacore::ArrayColumn<int> chanRange_p;
-  casacore::ArrayColumn<casacore::String> polznType_p;
-  casacore::ScalarColumn<casacore::String> jonesType_p;
-  casacore::ScalarColumn<casacore::String> msName_p;
+  casacore::ArrayColumn<std::string> polznType_p;
+  casacore::ScalarColumn<std::string> jonesType_p;
+  casacore::ScalarColumn<std::string> msName_p;
 };
 
 // <summary> 
@@ -199,9 +201,9 @@ class CalDescColumns
   casacore::ArrayColumn<double>& chanWidth() {return chanWidth_p;}
   casacore::ArrayQuantColumn<double>& chanWidthQuant() {return chanWidthQuant_p;}
   casacore::ArrayColumn<int>& chanRange() {return chanRange_p;}
-  casacore::ArrayColumn<casacore::String>& polznType() {return polznType_p;}
-  casacore::ScalarColumn<casacore::String>& jonesType() {return jonesType_p;};
-  casacore::ScalarColumn<casacore::String>& msName() {return msName_p;};
+  casacore::ArrayColumn<std::string>& polznType() {return polznType_p;}
+  casacore::ScalarColumn<std::string>& jonesType() {return jonesType_p;};
+  casacore::ScalarColumn<std::string>& msName() {return msName_p;};
 
  protected:
   // Prohibit public use of the null constructor, which
@@ -237,9 +239,9 @@ class CalDescColumns
   casacore::ArrayColumn<double> chanWidth_p;
   casacore::ArrayQuantColumn<double> chanWidthQuant_p;
   casacore::ArrayColumn<int> chanRange_p;
-  casacore::ArrayColumn<casacore::String> polznType_p;
-  casacore::ScalarColumn<casacore::String> jonesType_p;
-  casacore::ScalarColumn<casacore::String> msName_p;
+  casacore::ArrayColumn<std::string> polznType_p;
+  casacore::ScalarColumn<std::string> jonesType_p;
+  casacore::ScalarColumn<std::string> msName_p;
 };
 
 

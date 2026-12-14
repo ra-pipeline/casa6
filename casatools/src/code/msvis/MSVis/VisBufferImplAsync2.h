@@ -8,6 +8,8 @@
 #ifndef VISIBILITYBUFFERASYNC2_H_
 #define VISIBILITYBUFFERASYNC2_H_
 
+#include <string>
+
 #include <msvis/MSVis/VisBufferImpl2.h>
 
 namespace casa {
@@ -24,11 +26,11 @@ public:
     void fill (const casacore::MSIter & msIter);
 
     bool allBeamOffsetsZero () const;
-    casacore::Vector<casacore::String>  & antennaMounts () const;
+    casacore::Vector<std::string>  & antennaMounts () const;
     int arrayId () const;
     int dataDescriptionId () const;
     int fieldId () const;
-    casacore::String fieldName () const;
+    std::string fieldName () const;
     const casacore::MFrequency & frequency0 () const;
     const casacore::Vector<double> & getBeamOffsets () const;
     bool more () const;
@@ -43,7 +45,7 @@ public:
     int polFrame () const;
     int polarizationId () const;
     const casacore::Matrix<double> & receptorAngle () const;
-    const casacore::String & sourceName () const;
+    const std::string & sourceName () const;
     int spectralWindowId () const;
     const casacore::MPosition & telescopePosition () const;
 
@@ -51,11 +53,11 @@ public:
 private:
 
     bool allBeamOffsetsZero_p;
-    casacore::Vector<casacore::String>  antennaMounts_p;
+    casacore::Vector<std::string>  antennaMounts_p;
     int arrayId_p;
     int dataDescriptionId_p;
     int fieldId_p;
-    casacore::String fieldName_p;
+    std::string fieldName_p;
     casacore::MFrequency frequency0_p;
     casacore::Vector<double> getBeamOffsets_p;
     bool more_p;
@@ -70,7 +72,7 @@ private:
     int polFrame_p;
     int polarizationId_p;
     casacore::Matrix<double> receptorAngle_p;
-    casacore::String sourceName_p;
+    std::string sourceName_p;
     int spectralWindowId_p;
     casacore::MPosition telescopePosition_p;
 
@@ -165,7 +167,7 @@ private:
 //    casacore::Cube <casacore::Double> fillReceptorAngles ();
 
     bool                           allBeamOffsetsZero_p;
-    casacore::Vector<casacore::String>                 antennaMounts_p;
+    casacore::Vector<std::string>                 antennaMounts_p;
     mutable casacore::Vector<casacore::MDirection>     azelCached_p;      // mutable because it is a cached value
     mutable double                 azelCachedTime_p;  // mutable because it is a cached value
     casacore::Cube<casacore::RigidVector<double, 2> >  beamOffsets_p;

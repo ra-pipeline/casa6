@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_MSMETAINFOFORCAL_H
 #define SYNTHESIS_MSMETAINFOFORCAL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <iostream>
 #include <casacore/casa/BasicSL/String.h>
@@ -48,12 +50,12 @@ public:
 
   // Construct from the filename of an MS
   //  (If the MS doesn't exist, services will be trivialized)
-  MSMetaInfoForCal(casacore::String msname);
+  MSMetaInfoForCal(std::string msname);
 
   // Construct from a supplied MS object
   MSMetaInfoForCal(const casacore::MeasurementSet& ms);
   MSMetaInfoForCal(const casacore::MeasurementSet& ms,
-		   casacore::String msname);
+		   std::string msname);
 
   // Construct from nAnt,nSpw
   MSMetaInfoForCal(unsigned int nAnt,unsigned int nSpw,unsigned int nFld);
@@ -66,7 +68,7 @@ public:
   ~MSMetaInfoForCal();
 
   // The MS name
-  casacore::String msname() const { return msname_; };
+  std::string msname() const { return msname_; };
 
   // Signal if a real MS was specified in ctor
   bool msOk() const { return msOk_; };
@@ -82,25 +84,25 @@ public:
   unsigned int nAnt() const { return nAnt_;};
 
   // Antenna name, by index
-  casacore::String antennaName(unsigned int iant) const;
+  std::string antennaName(unsigned int iant) const;
 
   // All antenna names, as vector
-  void antennaNames(casacore::Vector<casacore::String>& antnames) const;
+  void antennaNames(casacore::Vector<std::string>& antnames) const;
 
   // The number of spws
   unsigned int nSpw() const { return nSpw_;};
 
   // Spw name, by index
-  casacore::String spwName(unsigned int ispw) const;
+  std::string spwName(unsigned int ispw) const;
 
   // The number of fields
   unsigned int nFld() const { return nFld_;};
 
   // Field name, by index
-  casacore::String fieldName(unsigned int ifld) const;
+  std::string fieldName(unsigned int ifld) const;
 
   // All field names, as vector
-  void fieldNames(casacore::Vector<casacore::String>& fldnames) const;
+  void fieldNames(casacore::Vector<std::string>& fldnames) const;
 
   // Field id at time
   int fieldIdAtTime(double time) const;
@@ -115,7 +117,7 @@ public:
 private:
 
   // The supplied MS name
-  casacore::String msname_;
+  std::string msname_;
 
   // Is the MS available (else spoof)
   bool msOk_;

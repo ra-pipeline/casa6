@@ -24,6 +24,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <casacore/lattices/Lattices/LatticeLocker.h>
 #include <synthesis/ImagerObjects/CubeMinorCycleAlgorithm.h>
 #include <synthesis/ImagerObjects/SynthesisDeconvolver.h>
@@ -213,7 +214,7 @@ void CubeMinorCycleAlgorithm::task(){
         
        	status_p = true;
 }
-String&	CubeMinorCycleAlgorithm::name(){
+std::string&	CubeMinorCycleAlgorithm::name(){
 	return myName_p;
 }
 
@@ -228,7 +229,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
 	int chanEnd=0;
 	chanBeg=chanRange_p[0];
 	chanEnd=chanRange_p[1];
-	casacore::String imageName = decPars_p.imageName;
+	std::string imageName = decPars_p.imageName;
 	//cerr << "chanBeg " << chanBeg << " chanEnd " << chanEnd << " imId " << imId << endl;
         
 	
@@ -257,7 +258,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
 	//cerr << "subimagestor TYPE" << subimstor->getType() << endl;
 	return subimstor;
 }
-  void CubeMinorCycleAlgorithm::makeTempImage(std::shared_ptr<ImageInterface<float> >& outptr,  const String& imagename, const int chanBeg, const int chanEnd, const bool writelock){
+  void CubeMinorCycleAlgorithm::makeTempImage(std::shared_ptr<ImageInterface<float> >& outptr,  const std::string& imagename, const int chanBeg, const int chanEnd, const bool writelock){
     //For testing that locks are placed in the right places use userlocking
     PagedImage<float> im(imagename, writelock ? TableLock::UserLocking : TableLock::UserNoReadLocking);
     //PagedImage<Float> im(imagename, writelock ? TableLock::AutoLocking : TableLock::AutoNoReadLocking);
@@ -320,7 +321,7 @@ std::shared_ptr<SIImageStore> CubeMinorCycleAlgorithm::subImageStore(){
     
     im.unlock();
   }
- void CubeMinorCycleAlgorithm::writeBackToFullImage(const String imagename, const int chanBeg, const int chanEnd, std::shared_ptr<ImageInterface<float> > subimptr){
+ void CubeMinorCycleAlgorithm::writeBackToFullImage(const std::string imagename, const int chanBeg, const int chanEnd, std::shared_ptr<ImageInterface<float> > subimptr){
    PagedImage<float> im(imagename, TableLock::UserLocking);
    //PagedImage<Float> im(imagename, TableLock::AutoLocking);
     SubImage<float> *tmpptr=nullptr; 

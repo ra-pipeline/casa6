@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_PBMATHINTERFACE_H
 #define SYNTHESIS_PBMATHINTERFACE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/TransformMachines/BeamSquint.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -43,7 +45,6 @@ class Table;
 class MDirection;
 class CoordinateSystem;
 class ImageRegion;
-class String;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -215,10 +216,10 @@ public:
   virtual PBClass whichPBClass() = 0;
   
   // Convert PBClass enumeration into PBClass String
-  void namePBClass(casacore::String & name);
+  void namePBClass(std::string & name);
 
   // Convert enumeration into a string
-  static void namePBClass(const PBMathInterface::PBClass iPB,  casacore::String & str);
+  static void namePBClass(const PBMathInterface::PBClass iPB,  std::string & str);
 
   // Fit an azimuthally symmetric beam to the squinted or otherwise 2-D beam
   // for casacore::Stokes I?
@@ -254,7 +255,7 @@ public:
   // Is state of PBMath object OK?
   virtual bool ok()=0;
 
-  virtual void setBandOrFeedName(const casacore::String elnamo){
+  virtual void setBandOrFeedName(const std::string elnamo){
 	 bandOrFeedName_p=elnamo; 
   };
 protected:
@@ -328,7 +329,7 @@ protected:
   // Otherwise, use squinted beam; if no squint, no difference
   bool useSymmetricBeam_p;
   
-  casacore::String bandOrFeedName_p;
+  std::string bandOrFeedName_p;
 
 private:
 

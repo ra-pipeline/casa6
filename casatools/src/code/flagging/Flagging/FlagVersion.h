@@ -35,6 +35,8 @@
 #ifndef FLAGVERSION_H
 #define FLAGVERSION_H
 
+#include <string>
+
 //# Includes
 
 #include <casacore/casa/OS/Timer.h>
@@ -111,7 +113,7 @@ class FlagVersion
 {
    public:
       // Constructor
-      FlagVersion(casacore::String intab, casacore::String dataflagcolname, casacore::String rowflagcolname);  
+      FlagVersion(std::string intab, std::string dataflagcolname, std::string rowflagcolname);
 
       // Destructor
       virtual ~FlagVersion();
@@ -121,47 +123,47 @@ class FlagVersion
       FlagVersion& operator=(const FlagVersion&){return *this;}
       
       // Get a list of entries from the version-list file for this table 
-      casacore::Vector<casacore::String> getVersionList();
+      casacore::Vector<std::string> getVersionList();
 
       // Specify the casacore::Table column names to use as flag columns.
       // For example, for a casacore::MS, they are "FLAG" and "FLAG_ROW". 
-      bool attachFlagColumns(casacore::String version, casacore::ScalarColumn<bool> &rowflag, 
+      bool attachFlagColumns(std::string version, casacore::ScalarColumn<bool> &rowflag,
                  casacore::ArrayColumn<bool> &flags, casacore::Table &subtab);
 
       // Save current main table flags into a separate version 
       // These keeps a copy in the main table too. 
       // "merge" can be one of 'or','and','replace'
-      bool saveFlagVersion( casacore::String versionname, casacore::String comment, 
-                  casacore::String merge=casacore::String("replace") );
+      bool saveFlagVersion( std::string versionname, std::string comment,
+                  std::string merge=std::string("replace") );
 
       // Copy flags from a flag version, into the main table 
-      bool restoreFlagVersion(casacore::String versionname, 
-                     casacore::String merge=casacore::String("replace") );
+      bool restoreFlagVersion(std::string versionname,
+                     std::string merge=std::string("replace") );
 
       // Delete a version. This does not touch or update the main table 
-      bool deleteFlagVersion( casacore::String versionname );
+      bool deleteFlagVersion( std::string versionname );
 
       // Clear all main table flags 
       bool clearAllFlags();
 
    private:
-      void FlagVersionError( casacore::String msg );
+      void FlagVersionError( std::string msg );
       
       bool readVersionList();
       bool saveFlagsInto(casacore::Table &fromFTab, casacore::Table &toFTab, 
-                casacore::String merge = casacore::String("replace"));
-      bool doesVersionExist( casacore::String versionname );
+                std::string merge = std::string("replace"));
+      bool doesVersionExist( std::string versionname );
 
       /* Variables to be maintained for the root casacore::Table */
-      casacore::String verlistfile_p;
-      casacore::String flagtablename_p;
-      casacore::String dataflagcolname_p;
-      casacore::String rowflagcolname_p;
+      std::string verlistfile_p;
+      std::string flagtablename_p;
+      std::string dataflagcolname_p;
+      std::string rowflagcolname_p;
 
       casacore::Table tab_p;
-      casacore::String tabname_p;
-      casacore::Vector<casacore::String> versionlist_p;
-      casacore::Vector<casacore::String> commentlist_p;
+      std::string tabname_p;
+      casacore::Vector<std::string> versionlist_p;
+      casacore::Vector<std::string> commentlist_p;
       bool fcol_p, frcol_p;
       unsigned nrows_p;
 
@@ -170,7 +172,7 @@ class FlagVersion
       casacore::File file_p;
       
       SLog* log;
-      static casacore::String clname;
+      static std::string clname;
 };
 
 } //# NAMESPACE CASA - END 

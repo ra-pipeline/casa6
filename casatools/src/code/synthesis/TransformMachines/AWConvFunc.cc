@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# AWConvFunc.cc: Implementation of the AWConvFunc class
@@ -135,7 +136,7 @@ namespace casa{
   {
     LogIO log_l(LogOrigin("AWConvFunc", "makeConjPolAxis[R&D]"));
     IPosition dummy;
-    Vector<String> csList;
+    Vector<std::string> csList;
     Vector<int> stokes, conjStokes;
 
     // cout << "CoordSys: ";
@@ -490,9 +491,9 @@ namespace casa{
 		    SynthesisUtils::makeFTCoordSys(cs_l, cfWtBuf.shape()(0), ftRef, ftCoords);
 		    std::shared_ptr<CFCell> cfCellPtr;
 		    cfWtb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
-		                    freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
+		                    freqValues(inu), std::string(""), wValues(iw), muellerElements(imx)(imy),
 		                    ftCoords, samplingWt, xSupportWt, ySupportWt,
-		                    String(""), // Default ==> don't set it in the CFCell
+		                    std::string(""), // Default ==> don't set it in the CFCell
 		                    conjFreq, conjPol[0]);
 		    cfCellPtr = cfWtb.getCFCellPtr(freqValues(inu), wValues(iw), 
 						   muellerElements(imx)(imy));
@@ -554,9 +555,9 @@ namespace casa{
 		    SynthesisUtils::makeFTCoordSys(cs_l, cfBuf.shape()(0), ftRef, ftCoords);
 
 		    cfb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
-				  freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
+				  freqValues(inu), std::string(""), wValues(iw), muellerElements(imx)(imy),
 				  ftCoords, sampling, xSupport, ySupport,
-				  String(""), // Default ==> Don't set in the CFCell
+				  std::string(""), // Default ==> Don't set in the CFCell
 				  conjFreq, conjPol[0]);
 		    cfCellPtr=cfb.getCFCellPtr(freqValues(inu), wValues(iw), 
 					       muellerElements(imx)(imy));
@@ -694,7 +695,7 @@ namespace casa{
   Vector<double> AWConvFunc::makeFreqValList(double &dNU,
 					     const VisBuffer& vb, 
 					     const ImageInterface<Complex>& uvGrid,
-					     Vector<String>& bandNames)
+					     Vector<std::string>& bandNames)
   {
     (void)uvGrid; (void)dNU; (void)vb;
     Vector<double> fValues;
@@ -722,7 +723,7 @@ namespace casa{
 	fValues.resize(nSpw);
 	bandNames.resize(nSpw);
 	//	dNU = (spwFreqSelection_p(0,1) - spwFreqSelection_p(0,2));
-	ScalarColumn<String> spwNames=vb.msColumns().spectralWindow().name();
+	ScalarColumn<std::string> spwNames=vb.msColumns().spectralWindow().name();
 	for(int i=0;i<nSpw;i++) 
 	  {
 	    int s=spwFreqSelection_p(i,0);
@@ -911,7 +912,7 @@ namespace casa{
     // const Matrix<Int> muellerMatrix=pOP.getPolMap();
     
     Vector<double> wValues    = makeWValList(wScale, wConvSize);
-    Vector<String> bandNames;
+    Vector<std::string> bandNames;
     Vector<double> freqValues = makeFreqValList(freqScale,vb,image,bandNames);
     log_l << "Making " << wValues.nelements() << " w plane(s). " << LogIO::POST;
     log_l << "Making " << freqValues.nelements() << " frequency plane(s)." << LogIO::POST;
@@ -1349,7 +1350,7 @@ namespace casa{
   {
     LogIO log_l(LogOrigin("AWConvFunc", "normalizeAvgPB[R&D]"));
     
-    String name("avgpb.im");
+    std::string name("avgpb.im");
     storeImg(name,inImage);
     IPosition inShape(inImage.shape()),ndx(4,0,0,0,0);
     Vector<Complex> peak(inShape(2));
@@ -1820,7 +1821,7 @@ namespace casa{
   //
   //----------------------------------------------------------------------
   //
-  void AWConvFunc::makeConvFunction2(const String& cfCachePath,
+  void AWConvFunc::makeConvFunction2(const std::string& cfCachePath,
 				     const Vector<double>& uvScale, const Vector<double>& uvOffset,
 				     const Matrix<double>& ,//vbFreqSelection,
 				     CFStore2& cfs2,
@@ -1835,7 +1836,7 @@ namespace casa{
     //  
     // Get the coordinate system
     //
-    const String uvGridDiskImage=cfCachePath+"/"+"uvgrid.im";
+    const std::string uvGridDiskImage=cfCachePath+"/"+"uvgrid.im";
     PagedImage<Complex> image_l(uvGridDiskImage);//cfs2.getCacheDir()+"/uvgrid.im");
     CoordinateSystem coords(image_l.coordinates());
     

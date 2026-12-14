@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SKYMODEL_H
 #define SYNTHESIS_SKYMODEL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/MeasurementEquations/Iterate.h>
 #include <synthesis/TransformMachines/StokesImageUtil.h>
@@ -213,16 +215,16 @@ public:
   virtual int getModelIndex(unsigned int field=0, unsigned int taylor=0) = 0;
 
   //set Algorithm (e.g clean, mem, nnls)
-  void setAlgorithm(const casacore::String& alg) {itsAlgorithm = alg;}
+  void setAlgorithm(const std::string& alg) {itsAlgorithm = alg;}
     
   // get  Algorithm
-  const casacore::String getAlgorithm() { return itsAlgorithm; }
+  const std::string getAlgorithm() { return itsAlgorithm; }
 
   // set Sub Algorithm
-  void setSubAlgorithm(const casacore::String& alg) { itsSubAlgorithm = alg; }
+  void setSubAlgorithm(const std::string& alg) { itsSubAlgorithm = alg; }
 
   // get Sub Algorithm
-  const casacore::String getSubAlgorithm() { return itsSubAlgorithm; }
+  const std::string getSubAlgorithm() { return itsSubAlgorithm; }
 
   // Set the imageregion that will be used for the next XFR generation
   // <group>
@@ -239,8 +241,8 @@ public:
   virtual bool getMemoryUse()=0;
   
 protected:
-  casacore::String itsAlgorithm;
-  casacore::String itsSubAlgorithm;
+  std::string itsAlgorithm;
+  std::string itsSubAlgorithm;
   // this casacore::ImageRegion is used to suggest the shape for the
   // XFR.  If null, then just use the shape of image(model)
   casacore::ImageRegion *imageRegion_p;

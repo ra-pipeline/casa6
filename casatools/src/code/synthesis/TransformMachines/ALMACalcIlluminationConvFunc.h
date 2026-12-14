@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_ALMACALCILLUMINATIONCONVFUNC_H
 #define SYNTHESIS_ALMACALCILLUMINATIONCONVFUNC_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/IlluminationConvFunc.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
 #include <synthesis/TransformMachines/ALMAAperture.h>
@@ -54,13 +56,13 @@ namespace casa{
 
     void setBandID(int /*bandID*/) {/*ap.band=(ALMABeamCalcBandCode)bandID;*/}
 
-    void setAntRayPath(const casacore::String& antRayPath) {otherAntRayPath_p = antRayPath;}
+    void setAntRayPath(const std::string& antRayPath) {otherAntRayPath_p = antRayPath;}
 
-    void loadFromImage(casacore::String &fileName);
+    void loadFromImage(std::string &fileName);
     void getIdealConvFunc(casacore::Array<casacore::Complex>& buf);
     void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
-    void storePB(casacore::String& fileName);
+    void storePB(std::string& fileName);
 
     bool pbReady() {return pbRead_p;}
 
@@ -81,7 +83,7 @@ namespace casa{
     void regridAperture(casacore::CoordinateSystem& skyCS, 
 			casacore::IPosition& skyShape, 
 			casacore::TempImage<casacore::Complex>& uvGrid, 
-			const casacore::String& telescope,
+			const std::string& telescope,
 			const casacore::MVFrequency& freqQ,
 			float pa = 0.,
 			bool doSquint=true,
@@ -94,20 +96,20 @@ namespace casa{
 		 const VisBuffer& vb, bool doSquint=true, int cfKey=0);
 
     void applyPB(casacore::ImageInterface<float>& pbImage, 
-		 const casacore::String& telescope, const casacore::MEpoch& obsTime, 
-		 const casacore::String& antType0, const casacore::String& antType1,
+		 const std::string& telescope, const casacore::MEpoch& obsTime,
+		 const std::string& antType0, const std::string& antType1,
 		 const casacore::MVFrequency& freqQ, double pa=0.,
 		 bool doSquint=false);
 
     void applyPB(casacore::ImageInterface<casacore::Complex>& pbImage, 
-		 const casacore::String& telescope, const casacore::MEpoch& obsTime,
-		 const casacore::String& antType0, const casacore::String& antType1,
+		 const std::string& telescope, const casacore::MEpoch& obsTime,
+		 const std::string& antType0, const std::string& antType1,
 		 const casacore::MVFrequency& freqQ, double pa=0.,
 		 bool doSquint=true);
 
     void applyVP(casacore::ImageInterface<casacore::Complex>& pbImage, 
-		 const casacore::String& telescope, const casacore::MEpoch& obsTime,
-		 const casacore::String& antType0, const casacore::String& antType1,
+		 const std::string& telescope, const casacore::MEpoch& obsTime,
+		 const std::string& antType0, const std::string& antType1,
 		 const casacore::MVFrequency& freqQ, double pa=0.,
 		 bool doSquint=true);
 
@@ -132,7 +134,7 @@ namespace casa{
 
     bool haveCannedResponses;
 
-    casacore::String otherAntRayPath_p;
+    std::string otherAntRayPath_p;
   };
 
 };

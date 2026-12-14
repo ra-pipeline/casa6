@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_SPECTRALINDEX_H
 #define COMPONENTS_SPECTRALINDEX_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/SpectralModel.h>
@@ -37,7 +39,6 @@ namespace casacore{
 
 class MFrequency;
 class RecordInterface;
-class String;
 
 }
 
@@ -267,8 +268,8 @@ public:
   // the record is malformed and append an error message to the supplied string
   // giving the reason.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record);
-  virtual bool toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const;
+  virtual bool fromRecord(std::string& errorMessage, const casacore::RecordInterface& record);
+  virtual bool toRecord(std::string& errorMessage, casacore::RecordInterface& record) const;
   // </group>
 
   // Convert the parameters of the spectral index object to the specified
@@ -277,7 +278,7 @@ public:
   // index field is specified it must have the empty string as its value.  This
   // function always returns true unless the index field is specified and does
   // not contain an empty string.
-  virtual bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const casacore::RecordInterface& record);
 
   // casacore::Function which checks the internal data of this class for consistant

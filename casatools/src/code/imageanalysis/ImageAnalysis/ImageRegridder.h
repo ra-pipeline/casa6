@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEREGRIDDER_H
 #define IMAGEANALYSIS_IMAGEREGRIDDER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageRegridderBase.h>
 
 #include <casacore/casa/namespace.h>
@@ -75,7 +77,7 @@ public:
 
 	ImageRegridder(
 		const SPCIIT image, const casacore::Record *const regionRec,
-		const casacore::String& maskInp, const casacore::String& outname,
+		const std::string& maskInp, const std::string& outname,
 		bool overwrite, const casacore::CoordinateSystem& csysTo,
 		const casacore::IPosition& axes, const casacore::IPosition& shape
 	);
@@ -83,11 +85,11 @@ public:
 	// FIXME Add support to allow image and templateIm to be of different data
 	// types
 	ImageRegridder(
-		const SPCIIT image, const casacore::String& outname,
+		const SPCIIT image, const std::string& outname,
 		const SPCIIT templateIm,
 		const casacore::IPosition& axes=casacore::IPosition(),
 		const casacore::Record *const regionRec=0,
-		const casacore::String& maskInp="", bool overwrite=false,
+		const std::string& maskInp="", bool overwrite=false,
 		const casacore::IPosition& shape=casacore::IPosition()
 	);
 	// </group>
@@ -98,14 +100,14 @@ public:
 	// perform the regrid.
 	SPIIT regrid() const;
 
-	inline casacore::String getClass() const { return _class; }
+	inline std::string getClass() const { return _class; }
 
 	void setDebug(int debug) { _debug = debug; }
 
 private:
 	mutable SPIIT _subimage;
 	int _debug;
-	static const casacore::String _class;
+	static const std::string _class;
 
 	SPIIT _regrid() const;
 

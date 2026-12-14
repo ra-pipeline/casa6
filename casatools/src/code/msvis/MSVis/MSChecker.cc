@@ -26,6 +26,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <msvis/MSVis/MSChecker.h>
 
 #include <casacore/tables/Tables/ConcatScalarColumn.h>
@@ -36,7 +37,7 @@ MSChecker::MSChecker(const MeasurementSet& ms) : _ms(ms) {}
 
 void MSChecker::checkReferentialIntegrity() const {
     int nrows = 0;
-    String colname, tablename;
+    std::string colname, tablename;
     unsigned int nAnts = _ms.antenna().nrow();
     for (unsigned int i=0; i<5; ++i) {
         switch (i) {
@@ -72,9 +73,9 @@ void MSChecker::checkReferentialIntegrity() const {
         ScalarColumn<int>(_ms, colname).getColumn(data);
         ThrowIf(
             anyGE(data, nrows),
-            "Illegal " + colname + " value " + casacore::String(casacore::ValueToString(max(data)))
+            "Illegal " + colname + " value " + std::string(casacore::ValueToString(max(data)))
             + " found in main table. " + tablename + " only has "
-            + casacore::String(casacore::ValueToString(nrows)) + " rows (IDs)"
+            + std::string(casacore::ValueToString(nrows)) + " rows (IDs)"
         );
     }
 }

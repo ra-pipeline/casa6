@@ -86,7 +86,7 @@ std::string
 measures::show(const ::casac::record& v, const bool refcode)
 {
   std::string outStr("");
-  String error;
+  std::string error;
   try {
     MeasureHolder mh_v;
     Record *inrec = toRecord(v);
@@ -149,7 +149,7 @@ measures::show(const ::casac::record& v, const bool refcode)
       if (refcode) os << " " << (mh_v.asMeasure()).getRefString();
       outStr = os.str();
     } else {
-      error += String ("Non-measure input\n");
+      error += std::string ("Non-measure input\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
     }
     delete inrec;
@@ -168,7 +168,7 @@ is_MEpoch(const ::casac::record& a)
   try{
     Record *p_a = toRecord(a);
     if (p_a->isDefined("type")) {
-      String error;
+      std::string error;
       MeasureHolder mh;
       if (mh.fromRecord(error,*p_a))
 	rstat = (mh.isMeasure() && mh.isMEpoch());
@@ -186,7 +186,7 @@ measures::epoch(const std::string& rf, const ::casac::variant& v0, const ::casac
 {
   ::casac::record *retval(0);
   try {
-    String error("");
+    std::string error("");
 
     casacore::Quantity q0(casaQuantityFromVar(v0));
     //kludge since cannot pass meaningful default paramters
@@ -229,7 +229,7 @@ measures::direction(const std::string& rf, const ::casac::variant& v0, const ::c
 {
   ::casac::record *retval = 0;
   try{
-    String error;
+    std::string error;
     casacore::Quantity q0(casaQuantityFromVar(v0));
     casacore::Quantity q1(casaQuantityFromVar(v1));
     //kludge since cannot pass meaningful default paramters
@@ -250,12 +250,12 @@ measures::direction(const std::string& rf, const ::casac::variant& v0, const ::c
       MeasureHolder doff;
       if ((doff.fromRecord(error,*pOff)) && doff.isMeasure()) {
 	if (!d.setOffset(doff.asMeasure())) {
-	  error += String ("Non-matching measure offset\n");
+	  error += std::string ("Non-matching measure offset\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";
 	}
       } else {
-	error += String ("Non-measure type offset in measure conversion\n");
+	error += std::string ("Non-measure type offset in measure conversion\n");
 	*itsLog << LogIO::WARN << error << LogIO::POST;
 	error = "";
       }
@@ -264,7 +264,7 @@ measures::direction(const std::string& rf, const ::casac::variant& v0, const ::c
     MeasureHolder out;
     MeasureHolder in(d);
     if (! measures::measure(error, out, in, rf, *pOff)) {
-      error += String("Call to measures::measure() failed\n");
+      error += std::string("Call to measures::measure() failed\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pOff;
       return retval;
@@ -275,7 +275,7 @@ measures::direction(const std::string& rf, const ::casac::variant& v0, const ::c
     if (out.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate direction return value.\n");
+      error += std::string("Failed to generate direction return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
     };
   } catch (AipsError(x)) {
@@ -289,7 +289,7 @@ measures::direction(const std::string& rf, const ::casac::variant& v0, const ::c
 measures::getvalue(const ::casac::record& v)
 {
   casac::record* retval=0;
-  String error;
+  std::string error;
 
   try {
     MeasureHolder mh;
@@ -327,7 +327,7 @@ measures::gettype(const ::casac::record& v)
   std::string retval("");
 
   try {
-    String error;
+    std::string error;
     MeasureHolder mh;
     Record *pV = toRecord(v);
     if ((mh.fromRecord(error,*pV)) && mh.isMeasure()) {
@@ -351,7 +351,7 @@ measures::getref(const ::casac::record& v)
   std::string retval("");
 
   try {
-    String error;
+    std::string error;
     MeasureHolder mh;
     Record *pV = toRecord(v);
     if ((mh.fromRecord(error,*pV)) && mh.isMeasure()) {
@@ -375,7 +375,7 @@ measures::getoffset(const ::casac::record& v)
   ::casac::record *retval(0);
 
   try {
-    String error;
+    std::string error;
     MeasureHolder mh;
     Record *pV = toRecord(v);
     if (! (mh.fromRecord(error, *pV) && mh.isMeasure()) ) {
@@ -427,12 +427,12 @@ measures::comettype()
   try {
     if (pcomet_p) {
       if (pcomet_p->getType() == casacore::MDirection::TOPO) {
-	return String("TOPO");
+	return std::string("TOPO");
       } else {
-	return String("APP");
+	return std::string("APP");
       };
     } else {
-      return String("none");
+      return std::string("none");
     };
   } catch (AipsError(x)) {
     *itsLog << LogIO::SEVERE << "Exception Reports: " << x.getMesg() << LogIO::POST;
@@ -446,7 +446,7 @@ measures::comettopo()
 {
   std::vector<double> retval(1);
   retval[0]=0;
-  String unit("");
+  std::string unit("");
 
   try {
     Vector<double> returnval;
@@ -543,12 +543,12 @@ measures::position(const std::string& rf, const ::casac::variant& v0, const ::ca
  
   try{
     
-    String error;
+    std::string error;
     Quantum<Vector<double> > q0v=casaQuantumVector(v0);
     Record mpos_rec;
     mpos_rec.define("type", "position");
-    mpos_rec.define("refer", String(rf));
-     String err;
+    mpos_rec.define("refer", std::string(rf));
+     std::string err;
     //If its  quanta vectors
     if(q0v.getValue().nelements() != 0){
       Quantum<Vector<double> > q1v=casaQuantumVector(v1);
@@ -606,7 +606,7 @@ measures::position(const std::string& rf, const ::casac::variant& v0, const ::ca
       throw(AipsError("Could not convert input into a Position Measure \n" + err));
     Record *pOff = toRecord(off);
     if (! measures::measure(error, out, in, rf, *pOff)) {
-      error += String("Call to measures::measure() failed\n");
+      error += std::string("Call to measures::measure() failed\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pOff;
       return retval;
@@ -617,7 +617,7 @@ measures::position(const std::string& rf, const ::casac::variant& v0, const ::ca
     if (out.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate position measure return value.\n");
+      error += std::string("Failed to generate position measure return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     };
@@ -633,10 +633,10 @@ measures::observatory(const std::string& name)
 {
   ::casac::record *retval(0);
   try {
-    String error;
+    std::string error;
     casacore::MPosition returnval;
 
-    if (!MeasTable::Observatory(returnval, String(name))) {
+    if (!MeasTable::Observatory(returnval, std::string(name))) {
       *itsLog << LogIO::SEVERE << "Unknown observatory asked for\n"
 	      << LogIO::POST;
       return retval;
@@ -662,7 +662,7 @@ measures::obslist()
 {
   std::vector<std::string> rstat ;
   try {
-    const Vector<String> &lst = MeasTable::Observatories();
+    const Vector<std::string> &lst = MeasTable::Observatories();
     if (lst.nelements() > 0) {
       rstat = fromVectorString(lst);
     }
@@ -683,15 +683,15 @@ measures::linelist()
 	<< LogIO::POST;
   try {
 
-    const Vector<String> &lst = MeasTable::Lines();
-    String returnval = String();
+    const Vector<std::string> &lst = MeasTable::Lines();
+    std::string returnval = std::string();
     if (lst.nelements() > 0) {
       // Note in next one the const throw away, since join does not accept
       // const String src[]
       bool deleteIt; 
-      String *storage = const_cast<String *>(lst.getStorage(deleteIt));
-      const String *cstorage = storage;
-      returnval = join(storage, lst.nelements(), String(" "));
+      std::string *storage = const_cast<std::string *>(lst.getStorage(deleteIt));
+      const std::string *cstorage = storage;
+      returnval = join(storage, lst.nelements(), std::string(" "));
       lst.freeStorage(cstorage, deleteIt);
     };
     return returnval;
@@ -709,12 +709,12 @@ measures::spectralline(const std::string& name)
 		<< "in the near future. Please use the spectral line (sl) tool and/or related tasks instead"
 		<< LogIO::POST;
   ::casac::record *retval = 0;
-  String error;
+  std::string error;
 
   try {
     MFrequency returnval;
 
-    if (!MeasTable::Line(returnval, String(name))) {
+    if (!MeasTable::Line(returnval, std::string(name))) {
       *itsLog << LogIO::SEVERE <<"Unknown spectral line asked for\n" << LogIO::POST;
       return retval;
     };
@@ -739,16 +739,16 @@ measures::sourcelist()
 {
   std::string emptyStr("");
   try {
-    String returnval;
-    const Vector<String> &lst = MeasTable::Sources();
-    returnval = String();
+    std::string returnval;
+    const Vector<std::string> &lst = MeasTable::Sources();
+    returnval = std::string();
     if (lst.nelements() > 0) {
       // Note in next one the const throw away, since join does not accept
       // const String src[]
       bool deleteIt; 
-      String *storage = const_cast<String *>(lst.getStorage(deleteIt));
-      const String *cstorage = storage;
-      returnval = join(storage, lst.nelements(), String(" "));
+      std::string *storage = const_cast<std::string *>(lst.getStorage(deleteIt));
+      const std::string *cstorage = storage;
+      returnval = join(storage, lst.nelements(), std::string(" "));
       lst.freeStorage(cstorage, deleteIt);
     };
     return returnval;
@@ -764,7 +764,7 @@ measures::source(const ::casac::variant& name)
 {
   ::casac::record *retval(0);
   try {
-    String error;
+    std::string error;
     casacore::MDirection returnval;
 
     if (!casaMDirection(name, returnval)) {
@@ -795,7 +795,7 @@ measures::frequency(const std::string& rf, const ::casac::variant& v0, const ::c
 {
   ::casac::record *retval(0);
   try{
-    String error;
+    std::string error;
     casacore::Quantity q0(casaQuantityFromVar(v0));
     //kludge since cannot pass meaningful default paramters
     if (q0.getValue() == 0 && q0.getUnit() == "") {
@@ -811,12 +811,12 @@ measures::frequency(const std::string& rf, const ::casac::variant& v0, const ::c
       MeasureHolder foff;
       if ((foff.fromRecord(error,*pOff)) && foff.isMeasure()) {
 	if (!f.setOffset(foff.asMeasure())) {
-	  error += String ("Illegal offset type specified, not used\n");
+	  error += std::string ("Illegal offset type specified, not used\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";
 	}
       } else {
-	error += String ("Non-measure type offset in measure conversion\n");
+	error += std::string ("Non-measure type offset in measure conversion\n");
 	*itsLog << LogIO::WARN << error << LogIO::POST;
 	error = "";
       }
@@ -825,7 +825,7 @@ measures::frequency(const std::string& rf, const ::casac::variant& v0, const ::c
     MeasureHolder out;
     MeasureHolder in(f);
     if (! measures::measure(error, out, in, rf, *pOff)) {
-      error += String("Call to measures::measure() failed\n");
+      error += std::string("Call to measures::measure() failed\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pOff;
       return retval;
@@ -836,7 +836,7 @@ measures::frequency(const std::string& rf, const ::casac::variant& v0, const ::c
     if (out.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate frequency measure return value.\n");
+      error += std::string("Failed to generate frequency measure return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     };
@@ -860,7 +860,7 @@ record* measures::shift(const record& v, const variant& offset, const variant& p
 		);
 		MeasureHolder in;
 		std::unique_ptr<Record> x(toRecord(v));
-		String error;
+		std::string error;
 		ThrowIf(
 			!in.fromRecord(error, *x),
 			"v is not a valid measure"
@@ -890,7 +890,7 @@ measures::doppler(const std::string& rf, const ::casac::variant& v0, const ::cas
 {
   ::casac::record *retval(0);
   try{
-    String error;
+    std::string error;
     casacore::Quantity q0(casaQuantityFromVar(v0));
     //kludge since cannot pass meaningful default paramters
     if (q0.getValue() == 0 && q0.getUnit() == "") {
@@ -906,12 +906,12 @@ measures::doppler(const std::string& rf, const ::casac::variant& v0, const ::cas
       MeasureHolder mqoff;
       if ((mqoff.fromRecord(error,*pOff)) && mqoff.isMeasure()) {
 	if (!mq.setOffset(mqoff.asMeasure())) {
-	  error += String ("Illegal offset type specified, not used\n");
+	  error += std::string ("Illegal offset type specified, not used\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";
 	}
       } else {
-	error += String ("Non-measure type offset in measure conversion\n");
+	error += std::string ("Non-measure type offset in measure conversion\n");
 	*itsLog << LogIO::WARN << error << LogIO::POST;
 	error = "";
       }
@@ -920,7 +920,7 @@ measures::doppler(const std::string& rf, const ::casac::variant& v0, const ::cas
     MeasureHolder out;
     MeasureHolder in(mq);
     if (! measures::measure(error, out, in, rf, *pOff)) {
-      error += String("Call to measures::measure() failed\n");
+      error += std::string("Call to measures::measure() failed\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pOff;
       return retval;
@@ -931,7 +931,7 @@ measures::doppler(const std::string& rf, const ::casac::variant& v0, const ::cas
     if (out.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate doppler measure return value.\n");
+      error += std::string("Failed to generate doppler measure return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     };
@@ -948,7 +948,7 @@ measures::radialvelocity(const std::string& rf, const ::casac::variant& v0, cons
 {
   ::casac::record *retval(0);
   try{
-    String error;
+    std::string error;
     casacore::Quantity q0(casaQuantityFromVar(v0));
     //kludge since cannot pass meaningful default paramters
     if (q0.getValue() == 0 && q0.getUnit() == "") {
@@ -964,12 +964,12 @@ measures::radialvelocity(const std::string& rf, const ::casac::variant& v0, cons
       MeasureHolder mqoff;
       if ((mqoff.fromRecord(error,*pOff)) && mqoff.isMeasure()) {
 	if (!mq.setOffset(mqoff.asMeasure())) {
-	  error += String ("Illegal offset type specified, not used\n");
+	  error += std::string ("Illegal offset type specified, not used\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";
 	}
       } else {
-	error += String ("Non-measure type offset in measure conversion\n");
+	error += std::string ("Non-measure type offset in measure conversion\n");
 	*itsLog << LogIO::WARN << error << LogIO::POST;
 	error = "";
       }
@@ -981,7 +981,7 @@ measures::radialvelocity(const std::string& rf, const ::casac::variant& v0, cons
     if (mh.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate radialvelocity measure return value.\n");
+      error += std::string("Failed to generate radialvelocity measure return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     };
@@ -999,14 +999,14 @@ measures::uvw(const std::string& rf, const ::casac::variant& v0, const ::casac::
 {
   ::casac::record *retval(0);
   try{
-    String error;
+    std::string error;
     
 
     Quantum<Vector<double> > q0v=casaQuantumVector(v0);
     Record muvw_rec;
     muvw_rec.define("type", "uvw");
-    muvw_rec.define("refer", String(rf));
-    String err;
+    muvw_rec.define("refer", std::string(rf));
+    std::string err;
     //If its  quanta vectors
     if(q0v.getValue().nelements() != 0){
       Quantum<Vector<double> > q1v=casaQuantumVector(v1);
@@ -1064,7 +1064,7 @@ measures::uvw(const std::string& rf, const ::casac::variant& v0, const ::casac::
     if (pOff->nfields() > 0) {
       MeasureHolder mqoff;
       if ((mqoff.fromRecord(error,*pOff)) && mqoff.isMuvw()) {
-	  error += String ("Illegal offset type specified, not used\n");
+	  error += std::string ("Illegal offset type specified, not used\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  delete pOff;
 	  pOff=new Record();
@@ -1078,7 +1078,7 @@ measures::uvw(const std::string& rf, const ::casac::variant& v0, const ::casac::
     if(!in.isMuvw())
       throw(AipsError("Could not convert input into a uvw Measure \n" + err));
     if (! measures::measure(error, out, in, rf, *pOff)) {
-      error += String("Call to measures::measure() failed\n");
+      error += std::string("Call to measures::measure() failed\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pOff;
       return retval;
@@ -1089,7 +1089,7 @@ measures::uvw(const std::string& rf, const ::casac::variant& v0, const ::casac::
     if (out.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate uvw measure return value.\n");
+      error += std::string("Failed to generate uvw measure return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     };
@@ -1119,13 +1119,13 @@ record2MeasureHolder(String& error, MeasureHolder& mh, const ::casac::record &r)
 ::casac::record*
 measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::record& dotOut )
 {
-  String error;
+  std::string error;
   ::casac::record *retval(0);
   try {
     MeasureHolder in;
     Record *pV = toRecord(v);
     if (!in.fromRecord(error,*pV)) {
-      error += String ("Non-measure type v in measure conversion\n");
+      error += std::string ("Non-measure type v in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete pV;
       return retval;
@@ -1201,7 +1201,7 @@ measures::touvw(const ::casac::record& v, ::casac::record& xyzOut, ::casac::reco
 
 // Expand positions to baselines
 bool
-expand2(String &error, MeasureHolder &out, Vector<double> &xyz,
+expand2(std::string &error, MeasureHolder &out, Vector<double> &xyz,
        const MeasureHolder &in) {
   if (!in.isMuvw()) {
     error += "Trying to expand non-baseline type\n";
@@ -1240,7 +1240,7 @@ MeasureHolder
 expand(Quantum<Vector<double> > &xyzres, MeasureHolder &val) {
   MeasureHolder returnval;
   Vector<double> xres;
-  String err;
+  std::string err;
   if (expand2(err, returnval, xres, val)) {
     xyzres = Quantum<Vector<double> >(xres, "m");
   }
@@ -1251,13 +1251,13 @@ expand(Quantum<Vector<double> > &xyzres, MeasureHolder &val) {
 ::casac::record*
 measures::expand(const ::casac::record& v, ::casac::record& xyzres )
 {
-  String error;
+  std::string error;
   ::casac::record *retval= 0;
 
   try {
     Record *pRec = toRecord(v);
-    String origType="uvw";
-    String origRefer="J2000";
+    std::string origType="uvw";
+    std::string origRefer="J2000";
     if (pRec->isDefined("type") && pRec->isDefined("refer")) {
       pRec->get("type", origType);
       pRec->get("refer", origRefer);
@@ -1283,8 +1283,8 @@ measures::expand(const ::casac::record& v, ::casac::record& xyzres )
 
     MeasureHolder in;
     if (!in.fromRecord(error, *pRec)) {
-      error += String("Non-measure input to expand()\n");
-      error += String("Can only expand baselines, positions, or uvw\n");
+      error += std::string("Non-measure input to expand()\n");
+      error += std::string("Can only expand baselines, positions, or uvw\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pRec;
       return retval;
@@ -1323,7 +1323,7 @@ measures::earthmagnetic(const std::string& rf, const ::casac::variant& v0, const
 {
   ::casac::record *retval(0);
   try{
-    String error;
+    std::string error;
     casacore::Quantity q0(casaQuantityFromVar(v0));
     casacore::Quantity q1(casaQuantityFromVar(v1));
     casacore::Quantity q2(casaQuantityFromVar(v2));
@@ -1347,12 +1347,12 @@ measures::earthmagnetic(const std::string& rf, const ::casac::variant& v0, const
       MeasureHolder mqoff;
       if ((mqoff.fromRecord(error,*pOff)) && mqoff.isMeasure()) {
 	if (!mq.setOffset(mqoff.asMeasure())) {
-	  error += String ("Illegal offset type specified, not used\n");
+	  error += std::string ("Illegal offset type specified, not used\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";
 	}
       } else {
-	error += String ("Non-measure type offset in measure conversion, not used\n");
+	error += std::string ("Non-measure type offset in measure conversion, not used\n");
 	*itsLog << LogIO::WARN << error << LogIO::POST;
 	error = "";
       }
@@ -1361,7 +1361,7 @@ measures::earthmagnetic(const std::string& rf, const ::casac::variant& v0, const
     MeasureHolder out;
     MeasureHolder in(mq);
     if (! measures::measure(error, out, in, rf, *pOff)) {
-      error += String("Call to measures::measure() failed\n");
+      error += std::string("Call to measures::measure() failed\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pOff;
       return retval;
@@ -1372,7 +1372,7 @@ measures::earthmagnetic(const std::string& rf, const ::casac::variant& v0, const
     if (out.toRecord(error, outRec)) {
       retval = fromRecord(outRec);
     } else {
-      error += String("Failed to generate EarthMagnetic measure return value.\n");
+      error += std::string("Failed to generate EarthMagnetic measure return value.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     };
@@ -1392,12 +1392,12 @@ measures::baseline(const std::string& rf, const ::casac::variant& v0, const ::ca
 
 
 
-    String error;
+    std::string error;
     Quantum<Vector<double> > q0v=casaQuantumVector(v0);
     Record mbas_rec;
     mbas_rec.define("type", "baseline");
-    mbas_rec.define("refer", String(rf));
-     String err;
+    mbas_rec.define("refer", std::string(rf));
+     std::string err;
     //If its  quanta vectors
     if(q0v.getValue().nelements() != 0){
       Quantum<Vector<double> > q1v=casaQuantumVector(v1);
@@ -1452,7 +1452,7 @@ measures::baseline(const std::string& rf, const ::casac::variant& v0, const ::ca
     if (pOff->nfields() > 0) {
       MeasureHolder mqoff;
       if (!((mqoff.fromRecord(error,*pOff)) && mqoff.isMBaseline())) {
-	  error += String ("Illegal offset type specified, not used\n");
+	  error += std::string ("Illegal offset type specified, not used\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";	
 	  delete pOff;
@@ -1468,7 +1468,7 @@ measures::baseline(const std::string& rf, const ::casac::variant& v0, const ::ca
 
     MeasureHolder mhout;
     if (!measures::measure(error,mhout,mhin,rf,*pOff)) {
-      error += String("Failed to convert to Baseline measure.\n");
+      error += std::string("Failed to convert to Baseline measure.\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       error = "";
     } else {
@@ -1476,7 +1476,7 @@ measures::baseline(const std::string& rf, const ::casac::variant& v0, const ::ca
       if (mhout.toRecord(error, outRec)) {
 	retval = fromRecord(outRec);
       } else {
-	error += String("Failed to generate Baseline measure return value.\n");
+	error += std::string("Failed to generate Baseline measure return value.\n");
 	*itsLog << LogIO::SEVERE << error << LogIO::POST;
 	error = "";
       };
@@ -1513,9 +1513,9 @@ measures::asbaseline(const ::casac::record& pos)
   */
   ::casac::record *retval = 0;
   try {
-    String error("");
+    std::string error("");
     Record *pPos = toRecord(pos);
-    String tp;
+    std::string tp;
     Record outRec;
     pPos->get(RecordFieldId("type"), tp);
     casacore::ToLowerCaseInPlace(tp);
@@ -1534,7 +1534,7 @@ measures::asbaseline(const ::casac::record& pos)
 	delete pPos;
 	return retval;
       }
-      String err;
+      std::string err;
       if(mh_pos.isMPosition()){
 	Record tempRec, off;
 	MeasureHolder tmpmh;
@@ -1542,7 +1542,7 @@ measures::asbaseline(const ::casac::record& pos)
 	  *itsLog << LogIO::SEVERE << "Error in position conversion: " << err
 		  << LogIO::POST;
 	tmpmh.toRecord(err, tempRec);
-	tempRec.define("type", String("baseline"));
+	tempRec.define("type", std::string("baseline"));
 	mh_pos.fromRecord(err, tempRec);
 	MeasureHolder mh_out; 
 	if(!measures::measure(err, mh_out, mh_pos, "j2000", off))
@@ -1561,7 +1561,7 @@ measures::asbaseline(const ::casac::record& pos)
        retval=fromRecord(outRec);
       return retval;
     } else {
-      error += String ("Non-measure type for asbaseline input\n");
+      error += std::string ("Non-measure type for asbaseline input\n");
       *itsLog << LogIO::WARN << error << LogIO::POST;
       delete pPos;
       return retval;
@@ -1578,12 +1578,12 @@ measures::listcodes(const ::casac::record& ms)
 {
   ::casac::record *retval(0);
   try {
-    String error;
+    std::string error;
 
     Record *p_ms = toRecord(ms);
     MeasureHolder mh_ms;
     if (!mh_ms.fromRecord(error,*p_ms)) {
-      error += String ("Non-measure type ms in measure conversion\n");
+      error += std::string ("Non-measure type ms in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_ms;
       return retval;
@@ -1592,9 +1592,9 @@ measures::listcodes(const ::casac::record& ms)
 
     int nall, nex;
     const unsigned int *typ;
-    const String *tall = mh_ms.asMeasure().allTypes(nall, nex, typ);
-    Vector<String> tcod(nall-nex);
-    Vector<String> text(nex);
+    const std::string *tall = mh_ms.asMeasure().allTypes(nall, nex, typ);
+    Vector<std::string> tcod(nall-nex);
+    Vector<std::string> text(nex);
     for (int i=0; i<nall; i++) {
       if (i<nall-nex) tcod(i) = tall[i];
       else text(i-nall+nex) = tall[i];
@@ -1604,8 +1604,8 @@ measures::listcodes(const ::casac::record& ms)
     rd.addField("normal",TpArrayString);
     rd.addField("extra",TpArrayString);
     Record returnval(rd);
-    RecordFieldPtr<Array<String> > normal(returnval, "normal");
-    RecordFieldPtr<Array<String> > extra(returnval, "extra");
+    RecordFieldPtr<Array<std::string> > normal(returnval, "normal");
+    RecordFieldPtr<Array<std::string> > extra(returnval, "extra");
     normal.define(tcod);
     extra.define(text);
     retval = fromRecord(returnval);
@@ -1616,8 +1616,8 @@ measures::listcodes(const ::casac::record& ms)
 }
 
 // Convert measures
-bool measures::measure(String &error, MeasureHolder &out,
-		       const MeasureHolder &in, const String &outref,
+bool measures::measure(std::string &error, MeasureHolder &out,
+		       const MeasureHolder &in, const std::string &outref,
 		       const Record &off) {
   MeasureHolder mo;
   try {
@@ -1637,7 +1637,7 @@ bool measures::measure(String &error, MeasureHolder &out,
     if (in.isMEpoch()) {
       casacore::MEpoch::Ref outRef;
       casacore::MEpoch::Types tp;
-      String x = outref;
+      std::string x = outref;
       bool raze = false;
       if (x.substr(0, 2) == "r_" || x.substr(0, 2) == "R_") {
 	raze = true;
@@ -1868,11 +1868,11 @@ bool measures::measure(String &error, MeasureHolder &out,
 ::casac::record*
 measures::measure(const ::casac::record& v, const std::string& rf, const ::casac::record& off)
 {
-  String error;
+  std::string error;
   ::casac::record *retval(0);
   try {
-    String outref(rf);
-    String error;
+    std::string outref(rf);
+    std::string error;
 
 
     Record *pOff = toRecord(off);
@@ -1880,7 +1880,7 @@ measures::measure(const ::casac::record& v, const std::string& rf, const ::casac
       MeasureHolder mo;
       if (pOff->isDefined("offset")) {
 	if (!mo.fromRecord(error, *pOff)) {
-	  error += String("Non-measure type offset in measure conversion\n");
+	  error += std::string("Non-measure type offset in measure conversion\n");
 	  *itsLog << LogIO::WARN << error << LogIO::POST;
 	  error = "";
 	} else {
@@ -1892,7 +1892,7 @@ measures::measure(const ::casac::record& v, const std::string& rf, const ::casac
     MeasureHolder in;
     Record *pV = toRecord(v);
     if (! (in.fromRecord(error, *pV) && in.isMeasure()) ) {
-      error += String("Non-measure type in measure conversion\n");
+      error += std::string("Non-measure type in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete pV;
       delete pOff;
@@ -1929,8 +1929,8 @@ measures::measure(const ::casac::record& v, const std::string& rf, const ::casac
 
 
 bool 
-measures::doframe(const String &in) {
-  String error;
+measures::doframe(const std::string &in) {
+  std::string error;
   try {
     pcomet_p.reset(nullptr);
     if (in.empty()) {
@@ -1964,7 +1964,7 @@ measures::doframe(const String &in) {
 bool
 measures::doframe(const ::casac::record& v)
 {
-  String error;
+  std::string error;
   try {
 
   /*  if (ismeasure(v)) {
@@ -1980,7 +1980,7 @@ measures::doframe(const ::casac::record& v)
     MeasureHolder in;
     Record *pV = toRecord(v);
     if (!in.fromRecord(error,*pV)) {
-      error += String ("Non-measure type v in measure conversion\n");
+      error += std::string ("Non-measure type v in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete pV;
       return false;
@@ -2056,7 +2056,7 @@ measures::showframe()
 }
 
 casacore::MeasureHolder
-measures::doptorv(const casacore::String &rf, const casacore::MeasureHolder &v)
+measures::doptorv(const std::string &rf, const casacore::MeasureHolder &v)
 {
   MeasureHolder returnval;
   try {
@@ -2092,12 +2092,12 @@ measures::toradialvelocity(const std::string& rf, const ::casac::record& v0)
 {
   try {
     ::casac::record *retval(0);
-    String error;
+    std::string error;
 
     MeasureHolder in;
     Record *pV = toRecord(v0);
     if (!in.fromRecord(error,*pV)) {
-      error += String ("Non-measure type v0 in measure conversion\n");
+      error += std::string ("Non-measure type v0 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete pV;
       return 0;
@@ -2127,7 +2127,7 @@ measures::toradialvelocity(const std::string& rf, const ::casac::record& v0)
 }
 
 casacore::MeasureHolder
-measures::doptofreq(const casacore::String &rf, const casacore::MeasureHolder &v,
+measures::doptofreq(const std::string &rf, const casacore::MeasureHolder &v,
 		    const casacore::Quantity &rfq)
 {
   MeasureHolder returnval;
@@ -2167,7 +2167,7 @@ measures::tofrequency(const std::string& rf, const ::casac::record& v0, const ::
 {
   try {
     ::casac::record *retval(0);
-    String error;
+    std::string error;
 
     //deal with rest frequency given as frequency measure or frequency quantity
     Record *p_rfq = toRecord(rfq);
@@ -2193,7 +2193,7 @@ measures::tofrequency(const std::string& rf, const ::casac::record& v0, const ::
     MeasureHolder mh_v0;
     Record *p_v0 = toRecord(v0);
     if (!mh_v0.fromRecord(error,*p_v0)) {
-      error += String ("Non-measure type v0 in measure conversion\n");
+      error += std::string ("Non-measure type v0 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_v0;
       return retval;
@@ -2229,7 +2229,7 @@ measures::tofrequency(const std::string& rf, const ::casac::record& v0, const ::
 
 
 MeasureHolder
-todop(String error, MeasureHolder v0, casacore::Quantity rfq) {
+todop(std::string error, MeasureHolder v0, casacore::Quantity rfq) {
   MeasureHolder returnval;
   error = "";
 
@@ -2276,7 +2276,7 @@ measures::todoppler(const std::string& rf, const ::casac::record& v0, const ::ca
 
   try {
 
-  String error;
+  std::string error;
   casacore::Quantity q_rfq;
   casacore::MFrequency m_rfq;
   try{
@@ -2311,7 +2311,7 @@ measures::todoppler(const std::string& rf, const ::casac::record& v0, const ::ca
   MeasureHolder mh_v;
   Record *p_v0 = toRecord(v0);
   if (!mh_v.fromRecord(error,*p_v0)) {
-    error += String ("Non-measure type radvel/freq in measure conversion\n");
+    error += std::string ("Non-measure type radvel/freq in measure conversion\n");
     *itsLog << LogIO::SEVERE << error << LogIO::POST;
     delete p_v0;
     return retval;
@@ -2365,13 +2365,13 @@ measures::todoppler(const std::string& rf, const ::casac::record& v0, const ::ca
 measures::torestfrequency(const ::casac::record& v0, const ::casac::record& d0)
 {
   try {
-    String error;
+    std::string error;
     ::casac::record *retval(0);
 
     MeasureHolder mh_v0;
     Record *p_v0 = toRecord(v0);
     if (!mh_v0.fromRecord(error,*p_v0)) {
-      error += String ("Non-measure type v0 in measure conversion\n");
+      error += std::string ("Non-measure type v0 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_v0;
       return 0;
@@ -2381,7 +2381,7 @@ measures::torestfrequency(const ::casac::record& v0, const ::casac::record& d0)
     Record *p_d0 = toRecord(d0);
     MeasureHolder mh_d0;
     if (!mh_d0.fromRecord(error,*p_d0)) {
-      error += String ("Non-measure type d0 in measure conversion\n");
+      error += std::string ("Non-measure type d0 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_d0;
       return 0;
@@ -2439,11 +2439,11 @@ measures::torestfrequency(const ::casac::record& v0, const ::casac::record& d0)
 measures::rise(const ::casac::variant& crd, const ::casac::variant& ev)
 {
   ::casac::record * rstat = new ::casac::record();
-  String error;
+  std::string error;
   try {
     Record outrec;
     casacore::Quantity elev;
-    if(toCasaString(ev)==String("")){
+    if(toCasaString(ev)==std::string("")){
       elev=casacore::Quantity(0.0, "deg");
     }
     else{
@@ -2481,7 +2481,7 @@ measures::rise(const ::casac::variant& crd, const ::casac::variant& ev)
 	  double a= acos(ct);
 	  //	Double appRa=MVAngle(c.getAngle("rad").getValue()(0)).binorm(0.0).get("rad").getValue();
 	  double appRa=c.getAngle("rad").getValue()(0);
-	  String err;
+	  std::string err;
 	  Record riserec;
        	  QuantumHolder(casacore::Quantity(appRa-a, "rad")).toRecord(err, riserec);
 	  outrec.defineRecord("rise", riserec);
@@ -2537,7 +2537,7 @@ measures::rise(const ::casac::variant& crd, const ::casac::variant& ev)
 measures::riseset(const ::casac::variant& crd, const ::casac::variant& ev)
 {
   ::casac::record *rstat = 0;
-  String error;
+  std::string error;
   try {
     
     
@@ -2549,7 +2549,7 @@ measures::riseset(const ::casac::variant& crd, const ::casac::variant& ev)
       }
       double riseLAST;
       Record tmprec;
-      String err;
+      std::string err;
       tmprec=recRise->asRecord("rise");
       QuantumHolder qh;
       qh.fromRecord(err, tmprec);
@@ -2669,15 +2669,15 @@ measures::posangle (const casacore::MDirection& md1, const casacore::MDirection&
 measures::posangle(const ::casac::record& m1, const ::casac::record& m2)
 {
   Vector<double> retval(1);
-  String unit("deg");
+  std::string unit("deg");
   retval[0]=0;
-  String error;
+  std::string error;
 
   try {
     MeasureHolder in1;
     Record *p_m1 = toRecord(m1);
     if (!in1.fromRecord(error,*p_m1)) {
-      error += String("Non-measure type m1 in measure conversion\n");
+      error += std::string("Non-measure type m1 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m1;
       return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
@@ -2693,7 +2693,7 @@ measures::posangle(const ::casac::record& m1, const ::casac::record& m2)
     MeasureHolder in2;
     Record *p_m2 = toRecord(m2);
     if (!in2.fromRecord(error,*p_m2)) {
-      error += String("Non-measure type m2 in measure conversion\n");
+      error += std::string("Non-measure type m2 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m2;
       return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
@@ -2729,15 +2729,15 @@ measures::posangle(const ::casac::record& m1, const ::casac::record& m2)
 measures::separation(const ::casac::record& m1, const ::casac::record& m2)
 {
   Vector<double> retval(1);
-  String unit("deg");
+  std::string unit("deg");
   retval[0]=0;
-  String error;
+  std::string error;
 
   try {
     MeasureHolder in1;
     Record *p_m1 = toRecord(m1);
     if (!in1.fromRecord(error,*p_m1)) {
-      error += String("Non-measure type m1 in measure conversion\n");
+      error += std::string("Non-measure type m1 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m1;
       return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
@@ -2753,7 +2753,7 @@ measures::separation(const ::casac::record& m1, const ::casac::record& m2)
     MeasureHolder in2;
     Record *p_m2 = toRecord(m2);
     if (!in2.fromRecord(error,*p_m2)) {
-      error += String("Non-measure type m2 in measure conversion\n");
+      error += std::string("Non-measure type m2 in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_m2;
       return recordFromQuantity(Quantum<Vector<double> >(retval,unit));
@@ -2790,12 +2790,12 @@ measures::addxvalue(const ::casac::record& a)
   ::casac::record* retval=0;
 
   try{
-    String error;
+    std::string error;
     MeasureHolder val;
 
     Record *p_a = toRecord(a);
     if (!val.fromRecord(error,*p_a)) {
-      error += String ("Non-measure type a in measure conversion\n");
+      error += std::string ("Non-measure type a in measure conversion\n");
       *itsLog << LogIO::SEVERE << error << LogIO::POST;
       delete p_a;
       return retval;
@@ -2843,7 +2843,7 @@ measures::ismeasure(const ::casac::record& a)
   bool retval(false);
 
   try{
-    String error;
+    std::string error;
     MeasureHolder val;
 
     Record *p_a = toRecord(a);
@@ -2869,7 +2869,7 @@ measures::casaQuantityFromVar(const ::casac::variant& theVar){
   casacore::Quantity retval;
   try {
     casacore::QuantumHolder qh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!qh.fromString(error, theVar.toString())){
@@ -2901,7 +2901,7 @@ casacore::MeasureHolder
 measures::casaMeasureHolderFromVar(const ::casac::variant& theVar){
   casacore::MeasureHolder mh;
   try {
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -2931,7 +2931,7 @@ measures::casacRec2MeasureHolder(casacore::MeasureHolder& mh,
 				   const ::casac::record& theRec){
   bool rstat(false);
   try {
-    String error;
+    std::string error;
     Record * ptrRec = toRecord(theRec);
     if(!mh.fromRecord(error, *ptrRec)){
       *itsLog << LogIO::SEVERE << "Error [" << error
@@ -2952,7 +2952,7 @@ measures::casaMDirectionFromVar(const ::casac::variant& theVar){
   casacore::MDirection retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -2984,7 +2984,7 @@ measures::casaMDopplerFromVar(const ::casac::variant& theVar){
   casacore::MDoppler retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3016,7 +3016,7 @@ measures::casaMEpochFromVar(const ::casac::variant& theVar){
   casacore::MEpoch retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3048,7 +3048,7 @@ measures::casaMFrequencyFromVar(const ::casac::variant& theVar){
   casacore::MFrequency retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3080,7 +3080,7 @@ measures::casaMPositionFromVar(const ::casac::variant& theVar){
   casacore::MPosition retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3112,7 +3112,7 @@ measures::casaMRadialVelocityFromVar(const ::casac::variant& theVar){
   casacore::MRadialVelocity retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3144,7 +3144,7 @@ measures::casaMBaselineFromVar(const ::casac::variant& theVar){
   casacore::MBaseline retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3176,7 +3176,7 @@ measures::casaMuvwFromVar(const ::casac::variant& theVar){
   casacore::Muvw retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){
@@ -3208,7 +3208,7 @@ measures::casaMEarthMagneticFromVar(const ::casac::variant& theVar){
   casacore::MEarthMagnetic retval;
   try {
     casacore::MeasureHolder mh;
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ||
        theVar.type()== ::casac::variant::STRINGVEC){
       if(!mh.fromString(error, theVar.toString())){

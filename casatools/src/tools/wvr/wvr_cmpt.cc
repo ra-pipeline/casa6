@@ -60,12 +60,12 @@ int parseWVRInt(const std::string &text)
     antenna numbers or names and always return as a sequence of
     antenna numbers.
  */						   
-std::vector<size_t> getAntParsV(const casacore::String &s,
+std::vector<size_t> getAntParsV(const std::string &s,
 				const casacore::MeasurementSet &ms)
 {
   using namespace LibAIR2;
   aname_t anames=getAName(ms);
-  casacore::Vector<casacore::String> pars = stringToVector(s, ',');
+  casacore::Vector<std::string> pars = casacore::stringToVector(s, ',');
   std::vector<size_t> res;
 
   for (size_t i=0; i<pars.size(); ++i)
@@ -110,7 +110,7 @@ std::vector<size_t> getAntParsV(const casacore::String &s,
   return res;
 }
 
-LibAIR2::AntSet getAntPars(const casacore::String &s,
+LibAIR2::AntSet getAntPars(const std::string &s,
 			   const casacore::MeasurementSet &ms)
 {
   std::vector<size_t> resv = getAntParsV(s, ms);

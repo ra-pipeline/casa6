@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# ImagerMultiMS.cc: Implementation of ImagerMultiMS.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -85,23 +86,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   }
 
-  bool ImagerMultiMS::setDataToMemory(const String& msname, 
-                                      const String& /*mode*/, 
+  bool ImagerMultiMS::setDataToMemory(const std::string& msname,
+                                      const std::string& /*mode*/,
 				   const Vector<int>& nchan, 
 				   const Vector<int>& start,
 				   const Vector<int>& step,
                                       const Vector<int>& /*spectralwindowids*/,
 				   const Vector<int>& /*fieldids*/,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
                                       const Vector<int>& /*antIndex*/,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-				      const String& scan,
-                                      const String& intent,
-                                      const String& obs){
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+				      const std::string& scan,
+                                      const std::string& intent,
+                                      const std::string& obs){
     useModelCol_p=false;
     LogIO os(LogOrigin("imager", "setDataToMemory()"), logSink_p);
     if(!Table::isReadable(msname)){
@@ -132,22 +133,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool ImagerMultiMS::setDataPerMS(const String& msname, const String& mode, 
+  bool ImagerMultiMS::setDataPerMS(const std::string& msname, const std::string& mode,
 				   const Vector<int>& nchan, 
 				   const Vector<int>& start,
 				   const Vector<int>& step,
 				   const Vector<int>& spectralwindowids,
 				   const Vector<int>& fieldids,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const Vector<int>& antIndex,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-                                   const String& scan,
-                                   const String& intent,
-                                   const String& obs,
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+                                   const std::string& scan,
+                                   const std::string& intent,
+                                   const std::string& obs,
                                    const bool useModel, 
 				   const bool readonly){
     useModelCol_p=useModel;
@@ -183,22 +184,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 
-  bool ImagerMultiMS::setDataOnThisMS(MeasurementSet& thisms, const String& mode, 
+  bool ImagerMultiMS::setDataOnThisMS(MeasurementSet& thisms, const std::string& mode,
 				   const Vector<int>& nchan, 
 				   const Vector<int>& start,
 				   const Vector<int>& step,
 				   const Vector<int>& spectralwindowids,
 				   const Vector<int>& fieldids,
-				   const String& msSelect,
-				   const String& timerng,
-				   const String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const Vector<int>& antIndex,
-				   const String& antnames,
-				   const String& spwstring,
-				   const String& uvdist,
-                                      const String& scan,
-                                      const String& intent,
-                                      const String& obs){
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+                                      const std::string& scan,
+                                      const std::string& intent,
+                                      const std::string& obs){
     LogIO os(LogOrigin("imager", "setDataOnThisMS()"), logSink_p);  
 
 
@@ -292,7 +293,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	os << "Selecting on antenna ids : " << antIndex << LogIO::POST;	
       }
       if(antnames != ""){
-	Vector<String> antNames(1, antnames);
+	Vector<std::string> antNames(1, antnames);
 	// thisSelection.setAntennaExpr(MSSelection::nameExprStr( antNames));
 	thisSelection.setAntennaExpr(antnames);
 	os << "Selecting on antenna names : " << antnames << LogIO::POST;
@@ -609,11 +610,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 bool ImagerMultiMS::setimage(const int nx, const int ny,
 			     const Quantity& cellx, const Quantity& celly,
-			     const String& stokes,
+			     const std::string& stokes,
 			     bool doShift,
 			     const MDirection& phaseCenter, 
 			     const Quantity& shiftx, const Quantity& shifty,
-			     const String& mode, const int nchan,
+			     const std::string& mode, const int nchan,
 			     const int start, const int step,
 			     const MRadialVelocity& mStart, 
 			     const MRadialVelocity& mStep,
@@ -838,8 +839,8 @@ bool ImagerMultiMS::setimage(const int nx, const int ny,
             name = 0.0; \
         } \
     } while (false)
- bool ImagerMultiMS::mapExtent(const String &referenceFrame, const String &movingSource,
-          const String &pointingColumn, Vector<double> &center, Vector<double> &blc,
+ bool ImagerMultiMS::mapExtent(const std::string &referenceFrame, const std::string &movingSource,
+          const std::string &pointingColumn, Vector<double> &center, Vector<double> &blc,
           Vector<double> &trc, Vector<double> &extent) {
       // initialize if necessary
       INITIALIZE_DIRECTION_VECTOR(center);

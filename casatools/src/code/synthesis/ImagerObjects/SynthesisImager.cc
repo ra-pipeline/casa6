@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SynthesisImager.cc: Implementation of SynthesisImager.h
 //# Copyright (C) 1997-2016
@@ -145,19 +146,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   
-  bool SynthesisImager::selectData(const String& msname, 
-				   const String& spw, 
-				   const String& freqBeg, 
-				   const String& freqEnd, 
+  bool SynthesisImager::selectData(const std::string& msname,
+				   const std::string& spw,
+				   const std::string& freqBeg,
+				   const std::string& freqEnd,
 				   const MFrequency::Types freqframe, 
-				   const String& field, 
-				   const String& antenna, 
-				   const String& timestr,
-				   const String& scan, 
-				   const String& obs, 
-				   const String& state,
-				   const String& uvdist, 
-				   const String& taql,
+				   const std::string& field,
+				   const std::string& antenna,
+				   const std::string& timestr,
+				   const std::string& scan,
+				   const std::string& obs,
+				   const std::string& state,
+				   const std::string& uvdist,
+				   const std::string& taql,
 				   const bool usescratch, 
 				   const bool readonly, 
 				   const bool incrModel)
@@ -181,7 +182,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     pars.incrmodel=incrModel;
 
 
-    String err = pars.verify();
+    std::string err = pars.verify();
 
     if( err.length()>0 ) throw(AipsError("Invalid Selection parameters : " + err));
 
@@ -233,7 +234,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       thisSelection.setSpwExpr("*");
     
     if(selpars.antenna != ""){
-      Vector<String> antNames(1, selpars.antenna);
+      Vector<std::string> antNames(1, selpars.antenna);
       // thisSelection.setAntennaExpr(MSSelection::nameExprStr( antNames));
       thisSelection.setAntennaExpr(selpars.antenna);
       os << "Selecting on antenna names : " << selpars.antenna << " | " ;//LogIO::POST;
@@ -593,9 +594,9 @@ bool SynthesisImager::unlockImages()
   }
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  bool SynthesisImager::defineImage(const String& imagename, const int nx, const int ny,
+  bool SynthesisImager::defineImage(const std::string& imagename, const int nx, const int ny,
 				    const Quantity& cellx, const Quantity& celly,
-				    const String& stokes,
+				    const std::string& stokes,
 				    const MDirection& phaseCenter, 
 				    const int nchan,
 				    const Quantity&freqStart,
@@ -603,7 +604,7 @@ bool SynthesisImager::unlockImages()
 				    const Vector<Quantity>& restFreq,
 				    const int facets,
 				    //s				    const Int chanchunks,
-				    const String ftmachine, 
+				    const std::string ftmachine,
 				    const int nTaylorTerms,
 				    const Quantity& refFreq,
 				    const Projection& projection,
@@ -616,15 +617,15 @@ bool SynthesisImager::unlockImages()
 				    const bool useAutocorr, 
 				    const bool useDoublePrec, 
 				    const int wprojplanes, 
-				    const String convFunc, 
+				    const std::string convFunc,
 				    //				    const String vpTable,
-				    const String startmodel,
+				    const std::string startmodel,
 				    // The extra params for WB-AWP
 				    const bool aTermOn,//    = true,
 				    const bool psTermOn,//   = true,
 				    const bool mTermOn,//    = false,
 				    const bool wbAWP,//      = true,
-				    const String cfCache,//  = "",
+				    const std::string cfCache,//  = "",
 				    const bool usePointing,// = false,
 				    const bool doPBCorr,//   = true,
 				    const bool conjBeams,//  = true,
@@ -632,7 +633,7 @@ bool SynthesisImager::unlockImages()
 				    const float rotatePAStep          //=5.0
 				    )
 {
-  String err("");
+  std::string err("");
   LogIO os( LogOrigin("SynthesisImager","defineImage",WHERE) );
   SynthesisParamsImage impars;
   impars.imageName=imagename;
@@ -792,7 +793,7 @@ bool SynthesisImager::unlockImages()
   }
   
   bool SynthesisImager::defineImage(std::shared_ptr<SIImageStore> imstor,
-				    const String& ftmachine)
+				    const std::string& ftmachine)
   {
     std::shared_ptr<FTMachine> ftm, iftm;
 
@@ -856,7 +857,7 @@ bool SynthesisImager::unlockImages()
 	   double freq1=cs.toWorld(pix)[3];
 	   pix[3]=double(nchannel)+0.5;
 	   double freq2=cs.toWorld(pix)[3];
-	   String units=cs.worldAxisUnits()[3];
+	   std::string units=cs.worldAxisUnits()[3];
 	   if(freq2 < freq1){
 		   double tmp=freq1;
 		   freq1=freq2;
@@ -865,8 +866,8 @@ bool SynthesisImager::unlockImages()
 	   //String freqbeg=casacore::String(casacore::ValueToString(freq1))+units;
 	   //String freqend=casacore::String(casacore::ValueToString(freq2))+units;
 	   // casacore::ValueToString drops the digits for double precision
-	   String freqbeg=doubleToString(freq1)+units;
-	   String freqend=doubleToString(freq2)+units;
+	   std::string freqbeg=doubleToString(freq1)+units;
+	   std::string freqend=doubleToString(freq2)+units;
 	   //Record outRec=SynthesisUtilMethods::cubeDataPartition(selpars, 1, freq1, freq2);
 	   //Record partRec=outRec.asRecord("0");
 
@@ -900,7 +901,7 @@ bool SynthesisImager::unlockImages()
    ///////////////////////////////////////////////////////////////////////////////////////////
   ///////////////////////////////////////////////////////////////////////////////////////////
   void SynthesisImager::setComponentList(const ComponentList& cl, bool sdgrid){
-	  String cft="SimpleComponentFTMachine";
+	  std::string cft="SimpleComponentFTMachine";
 	  if(sdgrid)
 		  cft="SimpCompGridFTMachine";
 	  std::shared_ptr<SIMapper> sm(new SIMapper(cl, cft));
@@ -992,13 +993,13 @@ bool SynthesisImager::unlockImages()
 	
 	}
 	if(lastcycle){
-	  String mess="In Major Cycle";
+	  std::string mess="In Major Cycle";
 	  if(controlRecord.isDefined("usemask")  && casacore::StringContains(controlRecord.asString("usemask"), "auto")){
 	    mess="\nFor Automasking most  major cycles may appear wrongly as  the last one ";
 	  }
 
-	  std::vector<String> tmpfiles=itsMappers.cleanupTempFiles(mess);
-	  outRec.define("tempfilenames", Vector<String>(tmpfiles));
+	  std::vector<std::string> tmpfiles=itsMappers.cleanupTempFiles(mess);
+	  outRec.define("tempfilenames", Vector<std::string>(tmpfiles));
 	}
 	itsMappers.releaseImageLocks();
 
@@ -1049,9 +1050,9 @@ bool SynthesisImager::unlockImages()
 	}
 	//	makeImage();
 
-	String mess("PSF wieghting scheme");
-	std::vector<String> tmpfiles=itsMappers.cleanupTempFiles(mess);
-	outRec.define("tempfilenames", Vector<String>(tmpfiles));
+	std::string mess("PSF wieghting scheme");
+	std::vector<std::string> tmpfiles=itsMappers.cleanupTempFiles(mess);
+	outRec.define("tempfilenames", Vector<std::string>(tmpfiles));
     	  itsMappers.releaseImageLocks();
 
       }
@@ -1076,12 +1077,12 @@ bool SynthesisImager::unlockImages()
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  bool SynthesisImager::weight(const String& type, const String& rmode,
+  bool SynthesisImager::weight(const std::string& type, const std::string& rmode,
 			       const Quantity& noise, const double robust,
 			       const Quantity& fieldofview,
 			       const int npixels, const bool multiField,
 			       const bool /*useCubeBriggs*/,
-			       const String& filtertype, const Quantity& filterbmaj,
+			       const std::string& filtertype, const Quantity& filterbmaj,
 			       const Quantity& filterbmin, const Quantity& filterbpa, double /*fracBW*/   )
   {
     LogIO os(LogOrigin("SynthesisImager", "weight()", WHERE));
@@ -1127,7 +1128,7 @@ bool SynthesisImager::unlockImages()
     		  if(!imageDefined_p) throw(AipsError("Please define image first"));
     		  Quantity actualFieldOfView_x(fieldofview), actualFieldOfView_y(fieldofview) ;
     		  int actualNPixels_x(npixels),actualNPixels_y(npixels) ;
-    		  String wtype;
+                  std::string wtype;
     		  if(type=="briggs") {
     			  wtype = "Briggs";
     		  }
@@ -1235,9 +1236,9 @@ bool SynthesisImager::unlockImages()
   //// Get/Set Weight Grid.... write to disk and read
 
   /// todo : do for full mapper list, and taylor terms.
-  String SynthesisImager::getWeightDensity( )
+  std::string SynthesisImager::getWeightDensity( )
   {
-    String outname("");
+    std::string outname("");
     LogIO os(LogOrigin("SynthesisImager", "getWeightDensity()", WHERE));
     try
       {
@@ -1270,7 +1271,7 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /// todo : do for full mapper list, and taylor terms.
   
-  bool SynthesisImager::setWeightDensity(const String& weightimagename)
+  bool SynthesisImager::setWeightDensity(const std::string& weightimagename)
   {
     LogIO os(LogOrigin("SynthesisImager", "setWeightDensity()", WHERE));
     try
@@ -1309,18 +1310,18 @@ bool SynthesisImager::unlockImages()
 
   // This should be called  at each defineimage
   std::shared_ptr<SIImageStore> SynthesisImager::createIMStore(
-    String imageName,
+    std::string imageName,
     CoordinateSystem& cSys,
     IPosition imShape,
     const bool overwrite,
     MSColumns& msc,
-    String mappertype,
+    std::string mappertype,
     unsigned int ntaylorterms,
     Quantity distance,
     const TcleanProcessingInfo& procInfo,
     unsigned int facets,
     bool useweightimage,
-    const Vector<String> &startmodel,
+    const Vector<std::string> &startmodel,
     const bool makeSingleDishStore)
   {
     LogIO os( LogOrigin("SynthesisImager","createIMStore",WHERE) );
@@ -1370,7 +1371,7 @@ bool SynthesisImager::unlockImages()
 
       // Get polRep from 'msc' here, and send to imstore.
       StokesImageUtil::PolRep polRep(StokesImageUtil::CIRCULAR);
-      Vector<String> polType=msc.feed().polarizationType()(0);
+      Vector<std::string> polType=msc.feed().polarizationType()(0);
       if (polType(0) != "X" and polType(0) != "Y" and
           polType(0) != "R" and polType(0) != "L") {
         os << LogIO::WARN << "Unknown stokes types in feed table: ["
@@ -1431,7 +1432,7 @@ bool SynthesisImager::unlockImages()
     return imstor;
   }
   
-  std::shared_ptr<SIMapper> SynthesisImager::createSIMapper(String mappertype,
+  std::shared_ptr<SIMapper> SynthesisImager::createSIMapper(std::string mappertype,
 							   std::shared_ptr<SIImageStore> imagestore,
 							   std::shared_ptr<FTMachine> ftmachine,
 							   std::shared_ptr<FTMachine> iftmachine,
@@ -1590,7 +1591,7 @@ bool SynthesisImager::unlockImages()
   
   
   
-  void SynthesisImager::appendToMapperList(String imagename,  
+  void SynthesisImager::appendToMapperList(std::string imagename,
 					   CoordinateSystem& csys, 
 					   IPosition imshape,
 					   std::shared_ptr<FTMachine>& ftm,
@@ -1599,10 +1600,10 @@ bool SynthesisImager::unlockImages()
 					   int facets,
 					   int chanchunks,
 					   const bool overwrite,
-					   String mappertype,
+					   std::string mappertype,
 					   float padding,
 					   unsigned int ntaylorterms,
-					   const Vector<String> &startmodel)
+					   const Vector<std::string> &startmodel)
     {
       LogIO log_l(LogOrigin("SynthesisImager", "appendToMapperList(ftm)"));
       //---------------------------------------------
@@ -1757,33 +1758,33 @@ bool SynthesisImager::unlockImages()
   // Make the FT-Machine and related objects (cfcache, etc.)
   void SynthesisImager::createFTMachine(std::shared_ptr<FTMachine>& theFT,
 					std::shared_ptr<FTMachine>& theIFT,
-					const String& ftname,
+					const std::string& ftname,
 					const unsigned int nTaylorTerms,
-					const String mType,
+					const std::string mType,
 					const int facets,            //=1
 					//------------------------------
 					const int wprojplane,        //=1,
 					const float padding,         //=1.0,
 					const bool useAutocorr,      //=false,
 					const bool useDoublePrec,    //=true,
-					const String gridFunction,   //=String("SF"),
+					const std::string gridFunction,   //=String("SF"),
 					//------------------------------
 					const bool aTermOn,          //= true,
 					const bool psTermOn,         //= true,
 					const bool mTermOn,          //= false,
 					const bool wbAWP,            //= true,
-					const String cfCache,        //= "",
+					const std::string cfCache,        //= "",
 					const bool usePointing,       //= false,
 					const bool doPBCorr,         //= true,
 					const bool conjBeams,        //= true,
 					const float computePAStep,         //=360.0
 					const float rotatePAStep,          //=5.0
-					const String interpolation,  //="linear"
+					const std::string interpolation,  //="linear"
 					const bool freqFrameValid, //=true
 					const int cache,             //=1000000000,
 					const int tile,               //=16
-					const String stokes, //=I
-					const String imageNamePrefix
+					const std::string stokes, //=I
+					const std::string imageNamePrefix
 					)
 
   {
@@ -1896,20 +1897,20 @@ bool SynthesisImager::unlockImages()
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   void SynthesisImager::createAWPFTMachine(std::shared_ptr<FTMachine>& theFT, std::shared_ptr<FTMachine>& theIFT,
-					   const String&,// ftmName,
+					   const std::string&,// ftmName,
 					   const int,// facets,            //=1
 					   //------------------------------
 					   const int wprojPlane,        //=1,
 					   const float,// padding,         //=1.0,
 					   const bool,// useAutocorr,      //=false,
 					   const bool useDoublePrec,    //=true,
-					   const String,// gridFunction,   //=String("SF"),
+					   const std::string,// gridFunction,   //=String("SF"),
 					   //------------------------------
 					   const bool aTermOn,          //= true,
 					   const bool psTermOn,         //= true,
 					   const bool mTermOn,          //= false,
 					   const bool wbAWP,            //= true,
-					   const String cfCache,        //= "",
+					   const std::string cfCache,        //= "",
 					   const bool usePointing,       //= false,
 					   const bool doPBCorr,         //= true,
 					   const bool conjBeams,        //= true,
@@ -1917,7 +1918,7 @@ bool SynthesisImager::unlockImages()
 					   const float rotatePAStep,    //=5.0
 					   const int cache,             //=1000000000,
 					   const int tile,               //=16
-					   const String imageNamePrefix
+					   const std::string imageNamePrefix
 					)
 
   {
@@ -1961,7 +1962,7 @@ bool SynthesisImager::unlockImages()
     //   awConvFunc = new AWConvFunc(apertureFunction,psTerm,wTerm,wbAWP);
 
     MSObservationColumns msoc(mss4vi_p[0].observation());
-    String telescopeName=msoc.telescopeName()(0);
+    std::string telescopeName=msoc.telescopeName()(0);
     std::shared_ptr<ConvolutionFunction> awConvFunc (AWProjectFT::makeCFObject(telescopeName,
 									   aTermOn,
 									   psTermOn, (wprojPlane > 1),
@@ -2051,7 +2052,7 @@ bool SynthesisImager::unlockImages()
     if (!isATermOn) return new NoOpATerm();
     
     MSObservationColumns msoc(ms.observation());
-    String ObsName=msoc.telescopeName()(0);
+    std::string ObsName=msoc.telescopeName()(0);
     if ((ObsName == "EVLA") || (ObsName == "VLA"))
       return new EVLAAperture();
     else
@@ -2066,12 +2067,12 @@ bool SynthesisImager::unlockImages()
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  void SynthesisImager::getVPRecord(Record &rec, PBMath::CommonPB &kpb, String telescop)
+  void SynthesisImager::getVPRecord(Record &rec, PBMath::CommonPB &kpb, std::string telescop)
   {
     LogIO os(LogOrigin("SynthesisImager", "getVPRecord",WHERE));
 
     VPManager *vpman=VPManager::Instance();
-    if( itsVpTable != String("") )  
+    if( itsVpTable != std::string("") )
       {
 	os << "Loading Voltage Pattern information from " << itsVpTable << LogIO::POST;
 	vpman->loadfromtable(itsVpTable);
@@ -2113,13 +2114,13 @@ bool SynthesisImager::unlockImages()
   }// get VPRecord
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  void SynthesisImager:: createMosFTMachine(std::shared_ptr<FTMachine>& theFT,std::shared_ptr<FTMachine>&  theIFT, const float /*padding*/, const bool useAutoCorr, const bool useDoublePrec, const float rotatePAStep, const String stokes, const bool /*doConjBeam*/){
+  void SynthesisImager:: createMosFTMachine(std::shared_ptr<FTMachine>& theFT,std::shared_ptr<FTMachine>&  theIFT, const float /*padding*/, const bool useAutoCorr, const bool useDoublePrec, const float rotatePAStep, const std::string stokes, const bool /*doConjBeam*/){
     
     LogIO os(LogOrigin("SynthesisImager", "createMosFTMachine",WHERE));
    
     rvi_p->originChunks();
     MSColumns msc(rvi_p->ms());
-    String telescop=msc.observation().telescopeName()(0);
+    std::string telescop=msc.observation().telescopeName()(0);
     ///Multi ms with different telescop
     bool multiTel=false;
     for(rvi_p->originChunks(); rvi_p->moreChunks(); rvi_p->nextChunk()){
@@ -2168,7 +2169,7 @@ bool SynthesisImager::unlockImages()
     }
     else{
       PBMath myPB(rec);
-      String whichPBMath;
+      std::string whichPBMath;
       PBMathInterface::namePBClass(myPB.whichPBClass(), whichPBMath);
       os  << "Using the PB defined by " << whichPBMath << " for beam calculation for telescope " << telescop << LogIO::POST;
       vps= new VPSkyJones(telescop, myPB, Quantity(rotatePAStep, "deg"), BeamSquint::GOFIGURE, Quantity(360.0, "deg"));
@@ -2505,7 +2506,7 @@ bool SynthesisImager::unlockImages()
     	rvi_p->origin();
 
 	ProgressMeter pm(1.0, double(vb->numberCoh()), 
-			 String(1, datacol_p), "","","",true);
+			 std::string(1, datacol_p), "","","",true);
 	int cohDone=0;
 
     	itsMappers.initializeGrid(*vb,dopsf);
@@ -2528,7 +2529,7 @@ bool SynthesisImager::unlockImages()
   }// end makeSdImage
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  void SynthesisImager::makeImage(String type, const String& imagename, const String& complexImage, const int whichModel)
+  void SynthesisImager::makeImage(std::string type, const std::string& imagename, const std::string& complexImage, const int whichModel)
   {
     LogIO os( LogOrigin("SynthesisImager","makeImage",WHERE) );
 
@@ -2593,8 +2594,8 @@ bool SynthesisImager::unlockImages()
     }
 
 
-    String imageName=(itsMappers.imageStore(whichModel))->getName();
-    String cImageName(complexImage);
+    std::string imageName=(itsMappers.imageStore(whichModel))->getName();
+    std::string cImageName(complexImage);
     bool keepComplexImage=(complexImage!="")||(casacore::StringContains(type, "holography"));
     if(complexImage=="") {
       cImageName=imageName+".compleximage";
@@ -2638,14 +2639,14 @@ bool SynthesisImager::unlockImages()
   // If someone can get me (SB) out of the horrible statc_casts in the
   // code below, I will be most grateful (we are out of it! :-)).
   //
-  void SynthesisImager::dryGridding(const Vector<String>& cfList)
+  void SynthesisImager::dryGridding(const Vector<std::string>& cfList)
   {
     LogIO os( LogOrigin("SynthesisImager","dryGridding",WHERE) );
     int cohDone=0, whichFTM=0;
     (void)cfList;
     // If not an AWProject-class FTM, make this call a NoOp.  Might be
     // useful to extend it to other projection FTMs -- but later.
-    String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
+    std::string ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
 
     if (!((itsMappers.getFTM(whichFTM,true))->isUsingCFCache())) return;
 
@@ -2713,9 +2714,9 @@ bool SynthesisImager::unlockImages()
   // in the FTM) and call it's makeConvFunction2() to fill the CF.
   // Finally, unset the dry-run mode of the FTM.
   //
-  void SynthesisImager::fillCFCache(const Vector<String>& cfList,
-				    const String& ftmName,
-				    const String& cfcPath,
+  void SynthesisImager::fillCFCache(const Vector<std::string>& cfList,
+				    const std::string& ftmName,
+				    const std::string& cfcPath,
 				    const bool& psTermOn,
 				    const bool& aTermOn,
 				    const bool& conjBeams)
@@ -2745,8 +2746,8 @@ bool SynthesisImager::unlockImages()
 	  //Vector<String> wtCFList; wtCFList.resize(cfList.nelements());
 	  //for (Int i=0; i<wtCFList.nelements(); i++) wtCFList[i] = "WT"+cfList[i];
 	  //Directory dir(path);
-	  Vector<String> cfList_p=cfList;//dir.find(Regex(Regex::fromPattern("CFS*")));
-	  Vector<String> wtCFList_p;
+	  Vector<std::string> cfList_p=cfList;//dir.find(Regex(Regex::fromPattern("CFS*")));
+	  Vector<std::string> wtCFList_p;
 	  wtCFList_p.resize(cfList_p.nelements());
 	  for (int i=0; i<(int)wtCFList_p.nelements(); i++) wtCFList_p[i]="WT"+cfList_p[i];
 
@@ -2777,7 +2778,7 @@ bool SynthesisImager::unlockImages()
 	  // This is a global methond in AWConvFunc.  Does not require
 	  // FTM to be constructed (which can be expensive in terms of
 	  // memory footprint).
-	  AWConvFunc::makeConvFunction2(String(cfcPath), uvScale, uvOffset, vbFreqSelection,
+	  AWConvFunc::makeConvFunction2(std::string(cfcPath), uvScale, uvOffset, vbFreqSelection,
 					*cfs2, *cfwts2, psTermOn, aTermOn, conjBeams);
       	}
       //cerr << "Mem used = " << itsMappers.getFTM(whichFTM)->getCFCache()->memCache2_p[0].memUsage() << endl;
@@ -2789,12 +2790,12 @@ bool SynthesisImager::unlockImages()
   {
       LogIO os( LogOrigin("SynthesisImager","reloadCFCache",WHERE) );
       int whichFTM=0;
-      String ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
+      std::string ftmName = ((*(itsMappers.getFTM(whichFTM)))).name();
       if (!casacore::StringContains(ftmName, "AWProject")) return;
 
       os << "-------------------------------------------- reloadCFCache ---------------------------------------------" << LogIO::POST;
-      String path = itsMappers.getFTM(whichFTM)->getCacheDir();
-      String imageNamePrefix=itsMappers.getFTM(whichFTM)->getCFCache()->getWtImagePrefix();
+      std::string path = itsMappers.getFTM(whichFTM)->getCacheDir();
+      std::string imageNamePrefix=itsMappers.getFTM(whichFTM)->getCFCache()->getWtImagePrefix();
 
       std::shared_ptr<CFCache> cfCacheObj (new CFCache());
       cfCacheObj->setCacheDir(path.data());
@@ -2812,7 +2813,7 @@ bool SynthesisImager::unlockImages()
 
   //Utility function to properly convert Double to String.
   //With C++11 we can probably use STL to_string() function instead...
-  String SynthesisImager::doubleToString(const double& df) {
+  std::string SynthesisImager::doubleToString(const double& df) {
     std::ostringstream ss;
     ss.precision(std::numeric_limits<double>::digits10+2);
     ss << df;
@@ -2838,7 +2839,7 @@ bool SynthesisImager::unlockImages()
 	  bool doDefaultVP = itsVpTable.length()>0 ? false : true;
 
 	  CoordinateSystem coordsys=itsMappers.imageStore(0)->getCSys();
-	  String telescope=coordsys.obsInfo().telescope();
+	  std::string telescope=coordsys.obsInfo().telescope();
 	  
 	  if (doDefaultVP) {
 	    
@@ -2858,7 +2859,7 @@ bool SynthesisImager::unlockImages()
       return false;
   }
   
-  bool SynthesisImager::makePBImage(const String& telescopeName,
+  bool SynthesisImager::makePBImage(const std::string& telescopeName,
 				    bool useSymmetricBeam, double diam){
     
     LogIO os(LogOrigin("SynthesisImager", "makePBImage()", WHERE));
@@ -2871,7 +2872,7 @@ bool SynthesisImager::unlockImages()
   int spectralIndex=imageCoord.findCoordinate(Coordinate::SPECTRAL);
   SpectralCoordinate
     spectralCoord=imageCoord.spectralCoordinate(spectralIndex);
-  Vector<String> units(1); units = "Hz";
+  Vector<std::string> units(1); units = "Hz";
   spectralCoord.setWorldAxisUnits(units);	
   Vector<double> spectralWorld(1);
   Vector<double> spectralPixel(1);
@@ -2879,7 +2880,7 @@ bool SynthesisImager::unlockImages()
   spectralCoord.toWorld(spectralWorld, spectralPixel);  
   double freq  = spectralWorld(0);
   Quantity qFreq( freq, "Hz" );
-  String telName=telescopeName;
+  std::string telName=telescopeName;
   if(telName=="ALMA" &&  diam < 12.0)
     telName="ACA";
   //cerr << "Telescope Name is " << telName<< endl;
@@ -2902,7 +2903,7 @@ bool SynthesisImager::unlockImages()
   return makePrimaryBeam(myPB );
 }
 
-  bool SynthesisImager::makePBImage(const String telescop){
+  bool SynthesisImager::makePBImage(const std::string telescop){
 
   /*
   ScalarColumn<TableRecord> recCol(vpTable, (String)"pbdescription");
@@ -2960,7 +2961,7 @@ bool SynthesisImager::unlockImages()
   }// end makePB
 
   /////===========
-  void SynthesisImager::setMovingSource(const String& movingSource){
+  void SynthesisImager::setMovingSource(const std::string& movingSource){
     movingSource_p=movingSource;
   }
   

@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# FlagReport.cc: This file contains the implementation of the FlagReport class.
 //#
@@ -32,8 +33,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 ////////////////////////////////////
 
 // All FlagReports must have 'type' and 'name' defined.
-FlagReport::FlagReport(String type,String name, String title, String xlabel, 
-        String ylabel):Record(),logger_p()
+FlagReport::FlagReport(std::string type,std::string name, std::string title, std::string xlabel,
+        std::string ylabel):Record(),logger_p()
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
 
@@ -67,7 +68,7 @@ FlagReport::FlagReport(String type,String name, String title, String xlabel,
 
 }
 
-FlagReport::FlagReport(String type, String name, const Record &other)
+FlagReport::FlagReport(std::string type, std::string name, const Record &other)
 {
 
     assign(other);
@@ -132,7 +133,7 @@ FlagReport::addReport(FlagReport inpReport)
     }
 
     // Reports can be added only to flagreports of type 'list'
-    if( reportType() != String("list"))
+    if( reportType() != std::string("list"))
     {
         logger_p << LogIO::WARN << "Current FlagReport must be of type 'list' " << LogIO::POST;
         return false;
@@ -142,9 +143,9 @@ FlagReport::addReport(FlagReport inpReport)
     int numReport = nReport();
 
     // React to different types of input FlagReports
-    if( inpReport.reportType() != String("list")) // It's not a list.
+    if( inpReport.reportType() != std::string("list")) // It's not a list.
     {
-        if ( inpReport.reportType() != String("none") ) // It's not empty either. Add as a subRecord.
+        if ( inpReport.reportType() != std::string("none") ) // It's not empty either. Add as a subRecord.
         {
             defineRecord( RecordFieldId("report"+casacore::ValueToString(numReport)) , inpReport );
             define( RecordFieldId("nreport") , (int)(numReport+1) );
@@ -169,7 +170,7 @@ FlagReport::addData(Array<float> data)
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
 
-    String thisType = reportType();
+    std::string thisType = reportType();
     bool retval = true;
 
     if( thisType != "plotraster" )
@@ -201,11 +202,11 @@ FlagReport::addData(Array<float> data)
 
 //----------------------------------------------------------------------------------------------
 bool
-FlagReport::addData(String plottype, Vector<float> xdata, Vector<float> ydata, String errortype, Vector<float> error, String label)
+FlagReport::addData(std::string plottype, Vector<float> xdata, Vector<float> ydata, std::string errortype, Vector<float> error, std::string label)
 {
     logger_p.origin(LogOrigin("FlagReport",__FUNCTION__,WHERE));
 
-    String thisType = reportType();
+    std::string thisType = reportType();
     if( thisType != "plotpoints" )
     {
         logger_p << LogIO::WARN << "Current FlagReport must be of type 'plotpoints' " << LogIO::POST;
@@ -234,10 +235,10 @@ FlagReport::addData(String plottype, Vector<float> xdata, Vector<float> ydata, S
 //----------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------
 
-String
+std::string
 FlagReport::reportType()
 {
-    String thisType;
+    std::string thisType;
     if( ! isDefined("type") )
     {
         std::ostringstream xxx;
@@ -266,7 +267,7 @@ FlagReport::nReport()
 int
 FlagReport::nData()
 {
-    String thisType = reportType();
+    std::string thisType = reportType();
 
     if( thisType != "plotraster" &&  thisType != "plotpoints" )
     {
@@ -299,7 +300,7 @@ FlagReport::accessReport(int index, FlagReport &outReport)
         return false;
     }
 
-    String repName("report"+casacore::ValueToString(index));
+    std::string repName("report"+casacore::ValueToString(index));
     outReport = subRecord( RecordFieldId(repName) );
     return true;
 }
@@ -320,7 +321,7 @@ FlagReport::verifyFields()
     }
 
     // Read type of current record
-    String thisType;
+    std::string thisType;
     get( RecordFieldId("type") , thisType );
 
     // For a FlagReport of type "list", check that nreport exists and is correct.
@@ -337,7 +338,7 @@ FlagReport::verifyFields()
             get( RecordFieldId("nreport") , nReps );
             for(int rep=0; rep<nReps; rep++)
             {
-                String repname = "report"+casacore::ValueToString(rep);
+                std::string repname = "report"+casacore::ValueToString(rep);
                 if( ! isDefined(repname) )
                 {
                     logger_p << LogIO::WARN << "Report : " << repname << " is not defined" << LogIO::POST;

@@ -32,6 +32,7 @@
 #define SAS_H
 
 
+#include <string>
 #include <casacore/casa/aips.h>
 
 #include <casacore/tables/Tables/SetupNewTab.h>
@@ -113,7 +114,7 @@ public:
    casacore::Vector<double> aveFreqs;
    casacore::Vector<int> aveChans;
    casacore::Vector<int> sxsChans;
-   casacore::Vector<casacore::String> aveChanNames; 
+   casacore::Vector<std::string> aveChanNames;
    casacore::Matrix<int> aveChanMaps; 
 
    //velocity depends on both freq and field and
@@ -126,9 +127,9 @@ public:
    static void averageVelocity(bool &sorry,
                                casacore::MS*, casacore::Vector<SAS>& sp, casacore::Vector<double>& velo,
                                const int& spwidx, const int& filed = 0,
-                               const casacore::String& restfreq = "",
-                               const casacore::String& frame = "",
-                               const casacore::String& doppler = "");
+                               const std::string& restfreq = "",
+                               const std::string& frame = "",
+                               const std::string& doppler = "");
    static void showSASC(const casacore::Vector<SAS>& sp);
    static void chanMap(casacore::Matrix<int>& cmap, const casacore::Vector<SAS>& sp);
    static void showSASC();

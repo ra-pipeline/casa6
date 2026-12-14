@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMASKHANDLER_H
 #define IMAGEANALYSIS_IMAGEMASKHANDLER_H
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Record.h>
@@ -43,26 +45,26 @@ public:
     ~ImageMaskHandler();
 
     // set default mask. Empty string means unset default mask.
-    void set(const casacore::String& name);
+    void set(const std::string& name);
 
     // return the default mask name
-    casacore::String defaultMask() const;
+    std::string defaultMask() const;
 
     // delete specified masks
-    void deleteMasks(const std::set<casacore::String>& masks);
+    void deleteMasks(const std::set<std::string>& masks);
 
     // rename a mask
-    void rename(const casacore::String& oldName, const casacore::String& newName);
+    void rename(const std::string& oldName, const std::string& newName);
 
     // get all mask names
-    casacore::Vector<casacore::String> get() const;
+    casacore::Vector<std::string> get() const;
 
     // copy mask
-    void copy(const casacore::String& currentName, const casacore::String& newName);
+    void copy(const std::string& currentName, const std::string& newName);
 
     void calcmask(
-    	const casacore::String& mask, casacore::Record& regions,
-		const casacore::String& name, bool asdefault=true
+        const std::string& mask, casacore::Record& regions,
+		const std::string& name, bool asdefault=true
     );
 
     // copy the mask from the specified lattice to the image's (default) mask. The mask
@@ -74,7 +76,7 @@ private:
 
     void _calcmask(
     	const casacore::LatticeExprNode& node,
-		const casacore::String& name, const bool makedefault
+		const std::string& name, const bool makedefault
     );
 
     // Make a block of regions from a Record

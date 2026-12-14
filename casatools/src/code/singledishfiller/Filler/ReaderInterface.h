@@ -75,7 +75,7 @@ public:
   // getDataUnit should return a string representing the unit
   // of the data. If physical unit is not yet set (e.g. before
   // calibration), please return empty sting.
-  virtual casacore::String getDataUnit() const = 0;
+  virtual std::string getDataUnit() const = 0;
 
   // isFloatData should return
   // *True* if resulting MS should have FLOAT_DATA column, while

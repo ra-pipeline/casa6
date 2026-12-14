@@ -27,6 +27,8 @@
 
 #ifndef CALTABLES_CALSET_H
 #define CALTABLES_CALSET_H
+
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -69,8 +71,8 @@ public:
   // From existing CalTable
   //   (apply context)
   //   (for now, we will verify that filled solutions match nPar,nElem,nSpw)
-  CalSet(const casacore::String& calTableName,
-	 const casacore::String& select,
+  CalSet(const std::string& calTableName,
+	 const std::string& select,
 	 const int& nSpw,
 	 const int& nPar,
 	 const int& nElem);
@@ -120,8 +122,8 @@ public:
   casacore::Vector<double>& stopTime(const int& spw)     { return *MJDStop_[spw]; };
   casacore::Vector<double>& time(const int& spw)         { return *MJDTimeStamp_[spw]; };
   casacore::Vector<int>&    fieldId(const int& spw)      { return *fieldId_[spw]; };
-  casacore::Vector<casacore::String>& fieldName(const int& spw)    { return *fieldName_[spw]; };
-  casacore::Vector<casacore::String>& sourceName(const int& spw)   { return *sourceName_[spw]; };
+  casacore::Vector<std::string>& fieldName(const int& spw)    { return *fieldName_[spw]; };
+  casacore::Vector<std::string>& sourceName(const int& spw)   { return *sourceName_[spw]; };
   casacore::Array<T>&       par(const int& spw)          { return *par_[spw]; };
   casacore::Array<bool>&    parOK(const int& spw)        { return *parOK_[spw]; };
   casacore::Array<float>&   parErr(const int& spw)       { return *parErr_[spw]; };
@@ -137,13 +139,13 @@ public:
 
   // Store/Retrieve solutions to/from a table.
   //  (will evolve to use table iteration)
-  virtual void initCalTableDesc(const casacore::String& type, const int& parType);
+  virtual void initCalTableDesc(const std::string& type, const int& parType);
   virtual void attach();
-  virtual void store(const casacore::String& file, const casacore::String& type, const bool& append,
-		     const casacore::String& msname="");
+  virtual void store(const std::string& file, const std::string& type, const bool& append,
+		     const std::string& msname="");
 //   virtual void store(const casacore::String& file, const casacore::String& type, 
 // 		     const casacore::String& msname, const casacore::Bool& append);
-  virtual void load(const casacore::String& file, const casacore::String& select);
+  virtual void load(const std::string& file, const std::string& select);
 
 protected:
 
@@ -156,7 +158,7 @@ private:
 
 
   // casacore::Table name
-  casacore::String calTableName_;
+  std::string calTableName_;
 
   // Number of Spectral windows
   int nSpw_;
@@ -185,8 +187,8 @@ private:
   casacore::Block<casacore::Vector<double>*> MJDStop_;        // (nSpw_)(numberSlots_)
   casacore::Block<casacore::Vector<double>*> MJDTimeStamp_;   // (nSpw_)(numberSlots_)
   casacore::Block<casacore::Vector<int>*>    fieldId_;        // (nSpw_)(numberSlots_)
-  casacore::Block<casacore::Vector<casacore::String>*> fieldName_;      // (nSpw_)(numberSlots_)
-  casacore::Block<casacore::Vector<casacore::String>*> sourceName_;     // (nSpw_)(numberSlots_)
+  casacore::Block<casacore::Vector<std::string>*> fieldName_;      // (nSpw_)(numberSlots_)
+  casacore::Block<casacore::Vector<std::string>*> sourceName_;     // (nSpw_)(numberSlots_)
 
   // Per spw, per channel, per element, per slot solution generic PARAMETER storage  
   casacore::Block<casacore::Array<T>*>      par_;    // (nSpw_)(nPar_,nSolnChan_,nElem_,numberSlots_)
@@ -216,7 +218,7 @@ private:
 
 // casacore::Smooth the solutions in a CalSet
   void smooth(CalSet<casacore::Complex>& cs,
-	      const casacore::String& smtype,
+	      const std::string& smtype,
 	      const double& smtime,
 	      casacore::Vector<int> selfields);
 

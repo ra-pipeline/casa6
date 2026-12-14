@@ -17,6 +17,8 @@
 #ifndef REGIONS_ANNREGION_H
 #define REGIONS_ANNREGION_H
 
+#include <string>
+
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <imageanalysis/Annotations/AnnotationBase.h>
 #include <casacore/images/Regions/WCBox.h>
@@ -89,8 +91,8 @@ public:
 	bool setFrequencyLimits(
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq
 	);
 
@@ -115,13 +117,13 @@ protected:
 	// CAS-12631: added for CARTA, which can import regions outside an image.
 	AnnRegion(
 		const Type shape,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,
@@ -179,7 +181,7 @@ private:
 	casacore::IPosition _imShape;
 	std::vector<double> _spectralPixelRange;
 
-	static const casacore::String _class;
+	static const std::string _class;
 
 	casacore::WCBox _makeExtensionBox(
 		const casacore::Vector<casacore::Quantity>& freqRange,
@@ -196,7 +198,7 @@ private:
 // Just need a identifable expection class, compiler can generate implementation implicitly
 class ToLCRegionConversionError : public casacore::AipsError {
 public:
-	ToLCRegionConversionError(casacore::String msg) : casacore::AipsError(msg) {}
+	ToLCRegionConversionError(std::string msg) : casacore::AipsError(msg) {}
 };
 
 }

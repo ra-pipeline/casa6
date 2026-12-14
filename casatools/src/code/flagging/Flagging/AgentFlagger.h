@@ -27,6 +27,8 @@
 #ifndef FLAGGING_FLAGGER_H
 #define FLAGGING_FLAGGER_H
 
+#include <string>
+
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Record.h>
@@ -214,28 +216,28 @@ protected:
 	static casacore::LogIO os;
 
 	// variables used to initialize the FlagDataHandler
-	casacore::String msname_p;
+	std::string msname_p;
 	unsigned short iterationApproach_p;
 	double timeInterval_p;
 	bool isMS_p;
 
 
 	// members to parse to selectData
-	casacore::String spw_p;
-	casacore::String scan_p;
-	casacore::String field_p;
-	casacore::String antenna_p;
-	casacore::String timerange_p;
-	casacore::String correlation_p;
-	casacore::String intent_p;
-	casacore::String feed_p;
-	casacore::String array_p;
-	casacore::String uvrange_p;
-	casacore::String observation_p;
+	std::string spw_p;
+	std::string scan_p;
+	std::string field_p;
+	std::string antenna_p;
+	std::string timerange_p;
+	std::string correlation_p;
+	std::string intent_p;
+	std::string feed_p;
+	std::string array_p;
+	std::string uvrange_p;
+	std::string observation_p;
 	casacore::Record dataselection_p;
 
 	// agent's members
-	casacore::String mode_p;
+	std::string mode_p;
 	casacore::Record agentParams_p;
 	FlagAgentSummary *summaryAgent_p;
 	bool combinescans_p;
@@ -264,18 +266,18 @@ public:
 	void done();
 
 	// configure the tool, open the MS
-	bool open(casacore::String msname, double ntime);
+	bool open(std::string msname, double ntime);
 
 	// parse the data selection
 	bool selectData(casacore::Record selrec);
-	bool selectData(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
-		       	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,
-		       	    casacore::String correlation, casacore::String intent, casacore::String observation="");
+	bool selectData(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+                            std::string antenna, std::string uvrange, std::string timerange,
+                            std::string correlation, std::string intent, std::string observation="");
 
 	// parse the parameters of the agent
 	bool parseAgentParameters(casacore::Record agent_params);
-	casacore::String getExpressionFunction(casacore::String expression);
-	bool isExpressionPolarizationAll(casacore::String expression);
+	std::string getExpressionFunction(std::string expression);
+	bool isExpressionPolarizationAll(std::string expression);
 
         // initialize the agents list
         void checkAveragingConfig(const std::string &mode, const casacore::Record &agent_rec,
@@ -288,68 +290,68 @@ public:
 
 	// Flag backup methods
 	bool printFlagSelections();
-	bool saveFlagVersion(casacore::String versionname, casacore::String comment, casacore::String merge);
-	bool restoreFlagVersion(casacore::Vector<casacore::String> versionname, casacore::String merge);
-	bool deleteFlagVersion(casacore::Vector<casacore::String> versionname);
-	bool getFlagVersionList(casacore::Vector<casacore::String> &verlist);
+	bool saveFlagVersion(std::string versionname, std::string comment, std::string merge);
+	bool restoreFlagVersion(casacore::Vector<std::string> versionname, std::string merge);
+	bool deleteFlagVersion(casacore::Vector<std::string> versionname);
+	bool getFlagVersionList(casacore::Vector<std::string> &verlist);
 
 	// Agent's specific parsing methods (for convenience only)
 	// Parse parameters for manual
-	bool parseManualParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
-       	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, bool autocorr, bool apply);
+	bool parseManualParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+            std::string antenna, std::string uvrange, std::string timerange,std::string correlation,
+            std::string intent, std::string observation, bool autocorr, bool apply);
 
 	// Parse parameters for clip
-	bool parseClipParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
-       	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::String datacolumn,
+	bool parseClipParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+            std::string antenna, std::string uvrange, std::string timerange,std::string correlation,
+            std::string intent, std::string observation, std::string datacolumn,
        	    casacore::Vector<double> clipminmax, bool clipoutside, bool channelavg, casac::variant chanbin, bool timeavg,
-       	    casacore::String timebin, bool clipzeros, bool apply);
+            std::string timebin, bool clipzeros, bool apply);
 
 	// Parse parameters for quack
-	bool parseQuackParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
-       	    casacore::String antenna, casacore::String uvrange, casacore::String timerange,casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, casacore::String quackmode, double quackinterval,
+	bool parseQuackParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+            std::string antenna, std::string uvrange, std::string timerange,std::string correlation,
+            std::string intent, std::string observation, std::string quackmode, double quackinterval,
        	    bool quackincrement, bool apply);
 
 	// Parse parameters for elevation
-	bool parseElevationParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed,
-			casacore::String scan, casacore::String antenna, casacore::String uvrange, casacore::String timerange, casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, double lowerlimit, double upperlimit,
+	bool parseElevationParameters(std::string field, std::string spw, std::string array, std::string feed,
+			std::string scan, std::string antenna, std::string uvrange, std::string timerange, std::string correlation,
+            std::string intent, std::string observation, double lowerlimit, double upperlimit,
        	    bool apply);
 
 	// Parse parameters for tfcrop
-	bool parseTfcropParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed,
-			casacore::String scan, casacore::String antenna, casacore::String uvrange, casacore::String timerange, casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, double ntime, bool combinescans,
-       	    casacore::String datacolumn, double timecutoff, double freqcutoff, casacore::String timefit,
-       	    casacore::String freqfit, int maxnpieces, casacore::String flagdimension, casacore::String usewindowstats,
+	bool parseTfcropParameters(std::string field, std::string spw, std::string array, std::string feed,
+			std::string scan, std::string antenna, std::string uvrange, std::string timerange, std::string correlation,
+            std::string intent, std::string observation, double ntime, bool combinescans,
+            std::string datacolumn, double timecutoff, double freqcutoff, std::string timefit,
+            std::string freqfit, int maxnpieces, std::string flagdimension, std::string usewindowstats,
        	    int halfwin, bool extendflags, bool apply, bool channelavg, casac::variant chanbin, bool timeavg,
-       	    casacore::String timebin);
+            std::string timebin);
 
 	// Parse parameters for the 'antint' mode (antenna integrations)
-	bool parseAntIntParameters(casacore::String field, casacore::String spw,
-				   casacore::String array, casacore::String feed,
-				   casacore::String scan, casacore::String antenna,
-				   casacore::String uvrange, casacore::String timerange, 
-				   casacore::String correlation, casacore::String intent,
-				   casacore::String observation,
-				   casacore::String antint_ref_antenna,
+	bool parseAntIntParameters(std::string field, std::string spw,
+				   std::string array, std::string feed,
+				   std::string scan, std::string antenna,
+				   std::string uvrange, std::string timerange,
+				   std::string correlation, std::string intent,
+				   std::string observation,
+				   std::string antint_ref_antenna,
 				   double minchanfrac,
 				   bool verbose, bool apply);
 
 	// Parse parameters for extend
-	bool parseExtendParameters(casacore::String field="", casacore::String spw="", casacore::String array="", casacore::String feed="",
-			casacore::String scan="", casacore::String antenna="", casacore::String uvrange="", casacore::String timerange="", casacore::String correlation="",
-       	    casacore::String intent="", casacore::String observation="", double ntime=0.0, bool combinescans=false,
+	bool parseExtendParameters(std::string field="", std::string spw="", std::string array="", std::string feed="",
+			std::string scan="", std::string antenna="", std::string uvrange="", std::string timerange="", std::string correlation="",
+            std::string intent="", std::string observation="", double ntime=0.0, bool combinescans=false,
        	    bool extendpols=true, double growtime=50.0, double growfreq=50.0, bool growaround=false,
        	    bool flagneartime=false, bool flagnearfreq=false, bool apply=true);
 
 	// Parse parameters for summary
-	bool parseSummaryParameters(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed,
-			casacore::String scan, casacore::String antenna, casacore::String uvrange, casacore::String timerange, casacore::String correlation,
-       	    casacore::String intent, casacore::String observation, bool spwchan, bool spwcorr, bool basecnt, bool fieldcnt,
-       	    casacore::String name);
+	bool parseSummaryParameters(std::string field, std::string spw, std::string array, std::string feed,
+			std::string scan, std::string antenna, std::string uvrange, std::string timerange, std::string correlation,
+            std::string intent, std::string observation, bool spwchan, bool spwcorr, bool basecnt, bool fieldcnt,
+            std::string name);
 
 private:
 
@@ -361,9 +363,9 @@ private:
 	void getMax(double value);
 
 	// Check if mode is valid against a list of known modes
-	bool isModeValid(casacore::String mode);
+	bool isModeValid(std::string mode);
 
-	bool validateDataColumn(casacore::String datacol);
+	bool validateDataColumn(std::string datacol);
 
 	// Sink used to store history
 	casacore::LogSink logSink_p;

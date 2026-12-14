@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/EJones.h>
 
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -72,7 +73,7 @@ EGainCurve::EGainCurve(VisSet& vs) :
   if (prtlev()>2) cout << "EGainCurve::EGainCurve(vs)" << endl;
 }
 
-EGainCurve::EGainCurve(String msname,int MSnAnt,int MSnSpw) :
+EGainCurve::EGainCurve(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   SolvableVisJones(msname,MSnAnt,MSnSpw),
@@ -103,7 +104,7 @@ void EGainCurve::setApply(const Record& applypar) {
   LogMessage message;
 
   // Extract user's table name
-  String usertab("");
+  std::string usertab("");
   if (applypar.isDefined("table")) {
     usertab=applypar.asString("table");
   }
@@ -120,7 +121,7 @@ void EGainCurve::setApply(const Record& applypar) {
       logSink().post(message);
     }
 
-    String tempname="temporary.gaincurve";
+    std::string tempname="temporary.gaincurve";
 
     // Generate automatically via specify mechanism
     Record specpar;
@@ -182,7 +183,7 @@ void EGainCurve::setSpecify(const Record& specify) {
   // Observation info
   const MSObservationColumns& obscol(mscol.observation());
 
-  String telescope(obscol.telescopeName()(0));
+  std::string telescope(obscol.telescopeName()(0));
 
   // Parse infile
   if (specify.isDefined("infile"))
@@ -215,7 +216,7 @@ void EGainCurve::setSpecify(const Record& specify) {
     for (unsigned int iant=0;iant<antnames_.nelements();++iant) {
       int matchLength = 0;
       const auto numberStart = RXint.search(antnames_(iant).c_str(), antnames_(iant).size(), matchLength);
-      antnames_(iant) = numberStart == String::npos ? String() : antnames_(iant).substr(numberStart);
+      antnames_(iant) = numberStart == std::string::npos ? std::string() : antnames_(iant).substr(numberStart);
       if (antnames_(iant).find('0')==0)
 	antnames_(iant)=std::string(casacore::GetStringAfter(antnames_(iant), "0"));
     }
@@ -232,11 +233,11 @@ void EGainCurve::setSpecify(const Record& specify) {
   spwfreqs_.resize(nSpw());
   spwfreqs_.set(0.0);
   spwbands_.resize(nSpw());
-  spwbands_.set(String("?"));
+  spwbands_.set(std::string("?"));
   for (int ispw=0;ispw<nSpw();++ispw) {
     Vector<double> chanfreqs=spwcol.chanFreq()(ispw);
     spwfreqs_(ispw)=chanfreqs(chanfreqs.nelements()/2);
-    String bname=spwcol.name()(ispw);
+    std::string bname=spwcol.name()(ispw);
     if (casacore::StringContains(bname, "EVLA")) {
       const auto band = casacore::GetStringUpToExcluding(bname, "#");
       spwbands_(ispw) = std::string(casacore::GetStringAfter(band, "EVLA_"));
@@ -325,7 +326,7 @@ void EGainCurve::specify(const Record& specify) {
   bool doeff(false);
   bool dogc(false);
   if (specify.isDefined("caltype")) {
-    String caltype=specify.asString("caltype");
+    std::string caltype=specify.asString("caltype");
     //cout << "caltype=" << caltype  << endl;
     doeff = (casacore::StringContains(caltype, "eff"));
     dogc = (casacore::StringContains(caltype, "gc"));
@@ -558,7 +559,7 @@ EPowerCurve::EPowerCurve(VisSet& vs) :
   if (prtlev()>2) cout << "EPowerCurve::EPowerCurve(vs)" << endl;
 }
 
-EPowerCurve::EPowerCurve(String msname,int MSnAnt,int MSnSpw) :
+EPowerCurve::EPowerCurve(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   EGainCurve(msname,MSnAnt,MSnSpw),
@@ -642,7 +643,7 @@ void EPowerCurve::specify(const Record& specify) {
     ScalarColumn<double> intervalCol(itab, "INTERVAL");
     ScalarColumn<int> antCol(itab,"ANTENNA_ID");
     ScalarColumn<int> spwCol(itab,"SPECTRAL_WINDOW_ID");
-    ScalarColumn<String> typeCol(itab,"TYPE");
+    ScalarColumn<std::string> typeCol(itab,"TYPE");
     ScalarColumn<int> numPolyCol(itab, "NUM_POLY");
     ArrayColumn<float> gainCol(itab, "GAIN");
     ArrayColumn<float> sensCol(itab, "SENSITIVITY");

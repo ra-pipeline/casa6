@@ -15,6 +15,7 @@
 //#
 
 
+#include <string>
 #include <imageanalysis/Annotations/AnnPolyline.h>
 
 #include <casacore/images/Regions/WCPolygon.h>
@@ -25,13 +26,13 @@ namespace casa {
 AnnPolyline::AnnPolyline(
 	const Vector<Quantity>& xPositions,
 	const Vector<Quantity>& yPositions,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrameString,
-	const String& dopplerString,
+	const std::string& freqRefFrameString,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,
@@ -91,8 +92,8 @@ ostream& AnnPolyline::print(ostream &os) const {
 void AnnPolyline::worldVertices(vector<Quantity>& x, vector<Quantity>& y) const {
 	const CoordinateSystem csys = getCsys();
 	const IPosition dirAxes = _getDirectionAxes();
-	String xUnit = csys.worldAxisUnits()[dirAxes[0]];
-	String yUnit = csys.worldAxisUnits()[dirAxes[1]];
+	std::string xUnit = csys.worldAxisUnits()[dirAxes[0]];
+	std::string yUnit = csys.worldAxisUnits()[dirAxes[1]];
 	Vector<MDirection> corners = getConvertedDirections();
 	x.resize(corners.size());
 	y.resize(corners.size());
@@ -109,8 +110,8 @@ void AnnPolyline::pixelVertices(vector<double>& x, vector<double>& y) const {
 	const CoordinateSystem csys = getCsys();
 	Vector<double> world = csys.referenceValue();
 	const IPosition dirAxes = _getDirectionAxes();
-	String xUnit = csys.worldAxisUnits()[dirAxes[0]];
-	String yUnit = csys.worldAxisUnits()[dirAxes[1]];
+	std::string xUnit = csys.worldAxisUnits()[dirAxes[0]];
+	std::string yUnit = csys.worldAxisUnits()[dirAxes[1]];
 
 	x.resize(xx.size());
 	y.resize(xx.size());
@@ -126,7 +127,7 @@ void AnnPolyline::pixelVertices(vector<double>& x, vector<double>& y) const {
 }
 
 void AnnPolyline::_init() {
-	String preamble(String(__FUNCTION__) + ": ");
+	std::string preamble(std::string(__FUNCTION__) + ": ");
 	if (_origXPos.size() != _origYPos.size()) {
 		throw AipsError(
 			preamble + "x and y vectors are not the same length but must be."
@@ -137,7 +138,7 @@ void AnnPolyline::_init() {
 		corners[i].first = _origXPos[i];
 		corners[i].second = _origYPos[i];
 	}
-	_checkAndConvertDirections(String(__FUNCTION__), corners);
+	_checkAndConvertDirections(std::string(__FUNCTION__), corners);
 	Vector<double> xv(_origXPos.size()), yv(_origYPos.size());
 	for (unsigned int i=0; i<xv.size(); i++) {
 		Vector<double> coords = getConvertedDirections()[i].getAngle("rad").getValue();

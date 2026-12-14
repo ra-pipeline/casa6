@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_IMAGERMULTIMS_H
 #define SYNTHESIS_IMAGERMULTIMS_H
 
+#include <string>
+
 #include <synthesis/MeasurementEquations/Imager.h>
 
 namespace casa {
@@ -41,39 +43,39 @@ namespace casa {
       ImagerMultiMS();
       //Copy the sub ms to memory useful when imaging only 
       //a few channels 
-      virtual bool setDataToMemory(const casacore::String& msname, const casacore::String& mode, 
+      virtual bool setDataToMemory(const std::string& msname, const std::string& mode,
 				   const casacore::Vector<int>& nchan, 
 				   const casacore::Vector<int>& start,
 				   const casacore::Vector<int>& step,
 				   const casacore::Vector<int>& spectralwindowids,
 				   const casacore::Vector<int>& fieldids,
-				   const casacore::String& msSelect,
-				   const casacore::String& timerng,
-				   const casacore::String& fieldnames,
+				   const std::string& msSelect,
+				   const std::string& timerng,
+				   const std::string& fieldnames,
 				   const casacore::Vector<int>& antIndex,
-				   const casacore::String& antnames,
-				   const casacore::String& spwstring,
-				   const casacore::String& uvdist,
-				   const casacore::String& scan,
-                                   const casacore::String& intent="", 
-                                   const casacore::String& obs="");  // select by obs ID
+				   const std::string& antnames,
+				   const std::string& spwstring,
+				   const std::string& uvdist,
+				   const std::string& scan,
+                                   const std::string& intent="",
+                                   const std::string& obs="");  // select by obs ID
       // Set the data selection on for each ms seperately
-      virtual  bool setDataPerMS(const casacore::String& msname, const casacore::String& mode, 
+      virtual  bool setDataPerMS(const std::string& msname, const std::string& mode,
 				 const casacore::Vector<int>& nchan, 
 				 const casacore::Vector<int>& start,
 				 const casacore::Vector<int>& step,
 				 const casacore::Vector<int>& spectralwindowids,
 				 const casacore::Vector<int>& fieldids,
-				 const casacore::String& msSelect="",
-				 const casacore::String& timerng="",
-				 const casacore::String& fieldnames="",
+				 const std::string& msSelect="",
+				 const std::string& timerng="",
+				 const std::string& fieldnames="",
 				 const casacore::Vector<int>& antIndex=casacore::Vector<int>(),
-				 const casacore::String& antnames="",
-				 const casacore::String& spwstring="",
-				 const casacore::String& uvdist="",
-                                 const casacore::String& scan="",
-                                 const casacore::String& intent="",
-                                 const casacore::String& obs="",
+				 const std::string& antnames="",
+				 const std::string& spwstring="",
+				 const std::string& uvdist="",
+                                 const std::string& scan="",
+                                 const std::string& intent="",
+                                 const std::string& obs="",
                                  const bool useModel=false,
 				 const bool msreadonly=false);
 
@@ -81,11 +83,11 @@ namespace casa {
        // Set image construction parameters
       virtual bool setimage(const int nx, const int ny,
 		const casacore::Quantity& cellx, const casacore::Quantity& celly,
-		const casacore::String& stokes,
+		const std::string& stokes,
                 bool doShift,
 		const casacore::MDirection& phaseCenter, 
                 const casacore::Quantity& shiftx, const casacore::Quantity& shifty,
-		const casacore::String& mode, const int nchan,
+		const std::string& mode, const int nchan,
                 const int start, const int step,
 		const casacore::MRadialVelocity& mStart, const casacore::MRadialVelocity& mStep,
 		const casacore::Vector<int>& spectralwindowids, const int fieldid,
@@ -104,8 +106,8 @@ namespace casa {
       virtual bool openSubTables();
       
       // @copydoc Imager::mapExtent()
-      virtual bool mapExtent(const casacore::String &referenceFrame, const casacore::String &movingSource,
-              const casacore::String &pointingColumn, casacore::Vector<double> &center, casacore::Vector<double> &blc,
+      virtual bool mapExtent(const std::string &referenceFrame, const std::string &movingSource,
+              const std::string &pointingColumn, casacore::Vector<double> &center, casacore::Vector<double> &blc,
               casacore::Vector<double> &trc, casacore::Vector<double> &extent);
 
     protected:
@@ -115,22 +117,22 @@ namespace casa {
       casacore::Block<casacore::Vector<int> > blockStep_p;
       casacore::Block<casacore::Vector<int> > blockSpw_p;
       casacore::Block<casacore::MeasurementSet> blockMSSel_p;
-      bool setDataOnThisMS(casacore::MeasurementSet& ms, const casacore::String& mode="none", 
+      bool setDataOnThisMS(casacore::MeasurementSet& ms, const std::string& mode="none",
 			   const casacore::Vector<int>& nchan=casacore::Vector<int>(0), 
 			   const casacore::Vector<int>& start=casacore::Vector<int>(1,0),
 			   const casacore::Vector<int>& step=casacore::Vector<int>(1,1),
 			   const casacore::Vector<int>& spectralwindowids=casacore::Vector<int>(0),
 			   const casacore::Vector<int>& fieldids=casacore::Vector<int>(0),
-			   const casacore::String& msSelect="",
-			   const casacore::String& timerng="",
-			   const casacore::String& fieldnames="",
+			   const std::string& msSelect="",
+			   const std::string& timerng="",
+			   const std::string& fieldnames="",
 			   const casacore::Vector<int>& antIndex=casacore::Vector<int>(),
-			   const casacore::String& antnames="",
-			   const casacore::String& spwstring="",
-			   const casacore::String& uvdist="",
-			   const casacore::String& scan="",
-                           const casacore::String& intent="",
-                           const casacore::String& obs="");
+			   const std::string& antnames="",
+			   const std::string& spwstring="",
+			   const std::string& uvdist="",
+			   const std::string& scan="",
+                           const std::string& intent="",
+                           const std::string& obs="");
       bool dataSet_p;
 
       

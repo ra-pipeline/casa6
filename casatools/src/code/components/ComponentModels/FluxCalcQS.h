@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_FLUXCALCQS_H
 #define COMPONENTS_FLUXCALCQS_H
 
+#include <string>
+
 #include <components/ComponentModels/FluxStandard.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -87,8 +89,8 @@ class FluxCalcQS
 {
 public:
   typedef FluxCalcQS FCQS;
-  typedef casacore::RigidVector<casacore::String, 4> RVS4;
-  typedef casacore::RigidVector<casacore::String, 5> RVS5;
+  typedef casacore::RigidVector<std::string, 4> RVS4;
+  typedef casacore::RigidVector<std::string, 5> RVS5;
 
   // Source identifiers.
   enum Source {
@@ -115,11 +117,11 @@ public:
 
   // If a FS::Source enum matches srcName, returns the enum.
   // Otherwise, FCQS::UNKNOWN_SOURCE.
-  FCQS::Source srcNameToEnum(const casacore::String& srcName) const;
+  FCQS::Source srcNameToEnum(const std::string& srcName) const;
 
   // Sets srcEnum_p = srcNameToEnum(sourceName), and returns
   // srcEnum_p != FCQS::UNKNOWN_SOURCE
-  virtual bool setSource(const casacore::String& sourceName);
+  virtual bool setSource(const std::string& sourceName);
 
   FCQS::Source getSrcEnum();
 
@@ -132,7 +134,7 @@ private:
   FCQS::Source srcEnum_p;       // The source identifier.
 
   // A map from an FS::Source enum to a list of recognized names for it.
-  std::map<FCQS::Source, casacore::Vector<casacore::String> > names_p;
+  std::map<FCQS::Source, casacore::Vector<std::string> > names_p;
 
   // A map from an FS::Source enum to its J2000 direction.
   std::map<FCQS::Source, casacore::MDirection> directions_p;

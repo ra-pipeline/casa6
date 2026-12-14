@@ -23,6 +23,8 @@
 #ifndef HanningSmoothTVI_H_
 #define HanningSmoothTVI_H_
 
+#include <string>
+
 // Base class
 #include <mstransform/TVI/ConvolutionTVI.h>
 
@@ -43,7 +45,7 @@ public:
 	HanningSmoothTVI(	ViImplementation2 * inputVii);
 
 	// Report the the ViImplementation type
-	virtual casacore::String ViiType() const { return casacore::String("HanningSmooth( ")+getVii()->ViiType()+" )"; };
+	virtual std::string ViiType() const { return std::string("HanningSmooth( ")+getVii()->ViiType()+" )"; };
 
 protected:
 

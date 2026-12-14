@@ -25,6 +25,7 @@
 //#
 //#   $Id: ImageFit1D.tcc 20652 2009-07-06 05:04:32Z Malte.Marquarding $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageFit1D.h>
 
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -332,19 +333,19 @@ bool ImageFit1D<T>::converged() const {
 
 template <class T>
 bool ImageFit1D<T>::setAbcissaState (
-	casacore::String& errMsg, ImageFit1D<T>::AbcissaType& type,
-    casacore::CoordinateSystem& cSys, const casacore::String& xUnit,
-    const casacore::String& doppler, unsigned int pixelAxis
+	std::string& errMsg, ImageFit1D<T>::AbcissaType& type,
+    casacore::CoordinateSystem& cSys, const std::string& xUnit,
+    const std::string& doppler, unsigned int pixelAxis
 ) {
 	if (xUnit == "native") {
 		type = ImageFit1D<T>::IM_NATIVE;
 		return true;
 	}
-   if (casacore::StringContains(xUnit, casacore::String("pix"))) {
+   if (casacore::StringContains(xUnit, std::string("pix"))) {
       type = ImageFit1D<T>::PIXEL;
       return true;
    }
-   casacore::Unit unitKMS(casacore::String("km/s"));
+   casacore::Unit unitKMS(std::string("km/s"));
 
    auto isSpectral = cSys.spectralAxisNumber(false) == (int)pixelAxis;
 
@@ -356,7 +357,7 @@ bool ImageFit1D<T>::setAbcissaState (
       ok = casacore::CoordinateUtil::setSpectralState (errMsg, cSys, xUnit, doppler);
       type = ImageFit1D<T>::VELOCITY;
    } else {
-      casacore::Vector<casacore::String> units = cSys.worldAxisUnits().copy();
+      casacore::Vector<std::string> units = cSys.worldAxisUnits().copy();
       units(pixelAxis) = xUnit;
       ok = cSys.setWorldAxisUnits(units);
       if (!ok) errMsg = cSys.errorMessage();

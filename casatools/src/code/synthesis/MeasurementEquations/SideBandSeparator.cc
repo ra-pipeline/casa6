@@ -6,6 +6,7 @@
  */
 
 // STL
+#include <string>
 #include <ctype.h>
 
 // cascore
@@ -783,7 +784,7 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
     sigImg->putSlice(sigSpec.reform(specArrayShape), start, stride);
     /*** need to create a pixel mask if not any (data model dependent) ***/
     if (! sigImg->hasPixelMask()) {
-        casacore::String maskName("");
+        std::string maskName("");
         ImageMaskAttacher::makeMask(*sigImg, maskName, true, true, os, true);
     }
     sigImg->pixelMask().putSlice(sigMask.reform(specArrayShape), start, stride);
@@ -793,7 +794,7 @@ void SideBandSeparatorII::separate(const string& outfile, const bool overwrite)
     	imgImg->putSlice(imgSpec.reform(specArrayShape), start, stride);
         /*** need to create a pixel mask if not any  (data model dependent) ***/
         if (! imgImg->hasPixelMask()) {
-            casacore::String maskName("");
+            std::string maskName("");
             ImageMaskAttacher::makeMask(*imgImg, maskName, true, true, os, true);
         }
     	imgImg->pixelMask().putSlice(imgMask.reform(specArrayShape), start, stride);

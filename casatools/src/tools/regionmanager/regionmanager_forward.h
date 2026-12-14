@@ -7,7 +7,6 @@ namespace casacore{
 
 	class LogIO;
 	class LatticeExprNode;
-	class String;
 	class DirectionCoordinate;
 }
 

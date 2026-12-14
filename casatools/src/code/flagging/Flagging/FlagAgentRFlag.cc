@@ -67,7 +67,7 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 	int exists;
 
 	// Determine if we have to apply the flags in the modified flag cube
-	String display("none");
+	std::string display("none");
 	exists = config.fieldNumber ("display");
 	if (exists >= 0)
 	{
@@ -80,7 +80,7 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 	}
 
 	// Determine if we have to generate plot reports.
-	if ( (display == String("report")) or (display == String("both")) )
+	if ( (display == std::string("report")) or (display == std::string("both")) )
 	{
 		doplot_p = true;
 	}
@@ -102,7 +102,7 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 		*logger_p << LogIO::NORMAL << " writeflags is: " << writeflags << LogIO::POST;
 	}
 
-	if( (writeflags == true) or (display == String("data")) or (display == String("both")) )
+	if( (writeflags == true) or (display == std::string("data")) or (display == std::string("both")) )
 	{
 		doflag_p = true;
 		*logger_p << LogIO::NORMAL << " (writeflags OR display)=(" <<  writeflags << "," << display << "), will apply flags on modified flag cube " << LogIO::POST;
@@ -167,7 +167,7 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 	*logger_p << logLevel_p << " spectralmin is " << spectralmin_p << LogIO::POST;
 
 	// AIPS RFlag OPTYPE (type of operation for spectral analysis)
-	String optype("MEDIAN");
+	std::string optype("MEDIAN");
 	optype_p = MEDIAN;
 	spectralAnalysis_p = &FlagAgentRFlag::simpleMedian;
 	exists = config.fieldNumber ("optype");
@@ -181,23 +181,23 @@ void FlagAgentRFlag::setAgentParameters(Record config)
 		optype = config.asString("optype");
 		casacore::ToUpperCaseInPlace(optype);
 
-		if (optype == String("MEDIAN"))
+		if (optype == std::string("MEDIAN"))
 		{
 			optype_p = MEDIAN;
 			spectralAnalysis_p = &FlagAgentRFlag::simpleMedian;
 			*logger_p << LogIO::NORMAL << " optype for spectral analysis is simple median" << LogIO::POST;
 		}
-		else if (optype == String("RMEDIAN"))
+		else if (optype == std::string("RMEDIAN"))
 		{
 			optype_p = ROBUST_MEDIAN;
 			*logger_p << LogIO::NORMAL << " optype for spectral analysis is robust median" << LogIO::POST;
 		}
-		else if (optype == String("MEAN"))
+		else if (optype == std::string("MEAN"))
 		{
 			optype_p = MEAN;
 			*logger_p << LogIO::NORMAL << " optype for spectral analysis is simple mean" << LogIO::POST;
 		}
-		else if (optype == String("RMEAN"))
+		else if (optype == std::string("RMEAN"))
 		{
 			optype_p = ROBUST_MEAN;
 			spectralAnalysis_p = &FlagAgentRFlag::robustMean;
@@ -501,13 +501,13 @@ double FlagAgentRFlag::computeThreshold(vector<double> &data,vector<double> &/*d
  */
 FlagReport FlagAgentRFlag::getReport()
 {
-    FlagReport totalRep(String("list"),agentName_p);
+    FlagReport totalRep(std::string("list"),agentName_p);
 
     if (doflag_p) {
         return totalRep;
     }
 
-    FlagReport plotRepCont(String("list"),agentName_p);
+    FlagReport plotRepCont(std::string("list"),agentName_p);
 
     // Calculate thresholds
     generateThresholds(	field_spw_noise_histogram_sum_p,
@@ -621,7 +621,7 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<int,int>,vector<double> > &d
     // Now iterate over the field-frequency-spw map, and sort it on the fly
     int field,spw;
     double spwStd;
-    String fieldName;
+    std::string fieldName;
     for (auto field_freq_spw_iter = field_spw_order.begin();
 	 field_freq_spw_iter != field_spw_order.end();
 	 ++field_freq_spw_iter)
@@ -631,7 +631,7 @@ FlagReport FlagAgentRFlag::getReportCore(	map< pair<int,int>,vector<double> > &d
     	fieldName = flagDataHandler_p->fieldNames_p->operator()(field);
 
     	// Create specific report per field
-    	FlagReport fieldReport = FlagReport("plotpoints",agentName_p,fieldName + String(" - ") + String(label), "Frequency (GHz)", "Deviation");
+        FlagReport fieldReport = FlagReport("plotpoints",agentName_p,fieldName + std::string(" - ") + std::string(label), "Frequency (GHz)", "Deviation");
 
     	// Sort SPWs by ascending frequency
     	sort(field_freq_spw_iter->second.begin(),field_freq_spw_iter->second.end());

@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <string>
 #include <cstdint>
 #include <map>
 #include <cstring>
@@ -80,12 +81,12 @@ namespace casac {
     PY_NUM_SCALAR( casacore::DComplex, NPY_COMPLEX128 )
 
     // convert a string to a PyObject
-    inline PyObject *toPy( const casacore::String &s ) { return PyUnicode_FromString(s.c_str( )); }
+    inline PyObject *toPy( const std::string &s ) { return PyUnicode_FromString(s.c_str( )); }
 
     // convert an array of strings to a PyObject
-    inline PyObject *toPy( const casacore::Array<casacore::String> &a ) {
+    inline PyObject *toPy( const casacore::Array<std::string> &a ) {
         auto shape = a.shape( );
-        size_t stringlen = std::accumulate( a.begin( ), a.end( ), (size_t) 0, []( size_t tally, const casacore::String &s ) { return s.size( ) > tally ? s.length( ) : tally; } );
+        size_t stringlen = std::accumulate( a.begin( ), a.end( ), (size_t) 0, []( size_t tally, const std::string &s ) { return s.size( ) > tally ? s.length( ) : tally; } );
         size_t memlen = a.nelements( ) * non_zero(stringlen) * sizeof(uint32_t);
         void *mem = PyDataMem_NEW(memlen);
         uint32_t *ptr = reinterpret_cast<uint32_t*>(mem);

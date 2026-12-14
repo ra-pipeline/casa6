@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_DJONES_H
 #define SYNTHESIS_DJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -51,7 +53,7 @@ public:
 
   // Constructor
   DJones(VisSet& vs);
-  DJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  DJones(std::string msname,int MSnAnt,int MSnSpw);
   DJones(const MSMetaInfoForCal& msmc);
   DJones(const int& nAnt);
 
@@ -69,8 +71,8 @@ public:
   virtual Type type() { return VisCal::D; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Dgen Jones"; };
-  virtual casacore::String longTypeName() { return "Dgen Jones (instrumental polarization"; };
+  virtual std::string typeName()     { return "Dgen Jones"; };
+  virtual std::string longTypeName() { return "Dgen Jones (instrumental polarization"; };
 
   // Type of Jones matrix according to nPar()
   //   Do GENERAL matrix algebra
@@ -146,15 +148,15 @@ public:
 
   // Constructor
   DfJones(VisSet& vs);
-  DfJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  DfJones(std::string msname,int MSnAnt,int MSnSpw);
   DfJones(const MSMetaInfoForCal& msmc);
   DfJones(const int& nAnt);
 
   virtual ~DfJones();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Dfgen Jones"; };
-  virtual casacore::String longTypeName() { return "Dfgen Jones (frequency-dependent instrumental polarization"; };
+  virtual std::string typeName()     { return "Dfgen Jones"; };
+  virtual std::string longTypeName() { return "Dfgen Jones (frequency-dependent instrumental polarization"; };
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
@@ -173,15 +175,15 @@ public:
 
   // Constructor
   DlinJones(VisSet& vs);
-  DlinJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  DlinJones(std::string msname,int MSnAnt,int MSnSpw);
   DlinJones(const MSMetaInfoForCal& msmc);
   DlinJones(const int& nAnt);
 
   virtual ~DlinJones();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "D Jones"; };
-  virtual casacore::String longTypeName() { return "D Jones (instrumental polarization"; };
+  virtual std::string typeName()     { return "D Jones"; };
+  virtual std::string longTypeName() { return "D Jones (instrumental polarization"; };
 
   // Type of Jones matrix according to nPar()
   //  Do linearized matrix algebra
@@ -198,15 +200,15 @@ public:
 
   // Constructor
   DflinJones(VisSet& vs);
-  DflinJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  DflinJones(std::string msname,int MSnAnt,int MSnSpw);
   DflinJones(const MSMetaInfoForCal& msmc);
   DflinJones(const int& nAnt);
 
   virtual ~DflinJones();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Df Jones"; };
-  virtual casacore::String longTypeName() { return "Df Jones (frequency-dependent instrumental polarization"; };
+  virtual std::string typeName()     { return "Df Jones"; };
+  virtual std::string longTypeName() { return "Df Jones (frequency-dependent instrumental polarization"; };
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)
@@ -224,7 +226,7 @@ public:
 
   // Constructor
   DllsJones(VisSet& vs);
-  DllsJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  DllsJones(std::string msname,int MSnAnt,int MSnSpw);
   DllsJones(const MSMetaInfoForCal& msmc);
   DllsJones(const int& nAnt);
 
@@ -232,8 +234,8 @@ public:
   virtual ~DllsJones();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "DLLS Jones"; };
-  virtual casacore::String longTypeName() { return "DLLS Jones (instrumental polarization)"; };
+  virtual std::string typeName()     { return "DLLS Jones"; };
+  virtual std::string longTypeName() { return "DLLS Jones (instrumental polarization)"; };
 
   // Type of Jones matrix 
   virtual Jones::JonesType jonesType() { return Jones::General; };
@@ -269,15 +271,15 @@ public:
 
   // Constructor
   DfllsJones(VisSet& vs);
-  DfllsJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  DfllsJones(std::string msname,int MSnAnt,int MSnSpw);
   DfllsJones(const MSMetaInfoForCal& msmc);
   DfllsJones(const int& nAnt);
 
   virtual ~DfllsJones();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "DfLLS Jones"; };
-  virtual casacore::String longTypeName() { return "DfLLS Jones (frequency-dependent instrumental polarization"; };
+  virtual std::string typeName()     { return "DfLLS Jones"; };
+  virtual std::string longTypeName() { return "DfLLS Jones (frequency-dependent instrumental polarization"; };
 
   // This is the freq-dep version of D 
   //   (this is the ONLY fundamental difference from D)

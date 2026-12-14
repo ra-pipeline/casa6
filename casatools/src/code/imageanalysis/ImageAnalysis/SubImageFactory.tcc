@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 //# Copyright (C) 1998,1999,2000,2001,2003
@@ -50,7 +51,7 @@ namespace casa {
 template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::createSubImageRW(
     std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
     casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-    const casacore::String& mask, casacore::LogIO *const &os,
+    const std::string& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
     bool extendMask, bool preserveAxesOrder
 ) {
@@ -106,7 +107,7 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
 
 template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::createSubImageRW(
     casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-    const casacore::String& mask, casacore::LogIO *const &os,
+    const std::string& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
     bool extendMask, bool preserveAxesOrder
 ) {
@@ -122,7 +123,7 @@ template<class T> std::shared_ptr<casacore::SubImage<T> > SubImageFactory<T>::cr
 template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<T>::createSubImageRO(
     std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
     const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-    const casacore::String& mask, casacore::LogIO *const &os,
+    const std::string& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
     bool extendMask, bool preserveAxesOrder
 ) {
@@ -179,7 +180,7 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
 
 template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<T>::createSubImageRO(
     const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-    const casacore::String& mask, casacore::LogIO *const &os,
+    const std::string& mask, casacore::LogIO *const &os,
     const casacore::AxesSpecifier& axesSpecifier,
     bool extendMask, bool preserveAxesOrder
 ) {
@@ -194,8 +195,8 @@ template<class T> std::shared_ptr<const casacore::SubImage<T> > SubImageFactory<
 
 template<class T> SPIIT SubImageFactory<T>::createImage(
     const casacore::ImageInterface<T>& image,
-    const casacore::String& outfile, const casacore::Record& region,
-    const casacore::String& mask, bool dropDegenerateAxes,
+    const std::string& outfile, const casacore::Record& region,
+    const std::string& mask, bool dropDegenerateAxes,
     bool overwrite, bool list, bool extendMask, bool attachMask,
     const casacore::Lattice<T> *const data
 ) {
@@ -207,8 +208,8 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
 
 template<class T> SPIIT SubImageFactory<T>::createImage(
     const casacore::ImageInterface<T>& image,
-    const casacore::String& outfile, const casacore::Record& region,
-    const casacore::String& mask, const casacore::AxesSpecifier& axesSpec,
+    const std::string& outfile, const casacore::Record& region,
+    const std::string& mask, const casacore::AxesSpecifier& axesSpec,
     bool overwrite, bool list, bool extendMask, bool attachMask,
     const casacore::Lattice<T> *const data
 ) {
@@ -218,7 +219,7 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
     // Verify output file
     if (! overwrite && ! outfile.empty()) {
         casacore::NewFile validfile;
-        casacore::String errmsg;
+        std::string errmsg;
         if(! validfile.valueOK(outfile, errmsg)) {
             // CAS-8715 users want a nicer error message in this case
             if (casacore::File(outfile).exists()) {
@@ -254,7 +255,7 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
         // be present, attach it. This needs to be done prior to the copyDataAndMask() call
         // because in that implementation, the image to which the mask is to be copied must
         // have already have a mask; that call does not create one if it does not exist.
-        casacore::String maskName = "";
+        std::string maskName = "";
         ImageMaskAttacher::makeMask(*outImage, maskName, false, true, log, list);
         if (data) {
             ImageMaskHandler<T> imh(outImage);
@@ -272,11 +273,11 @@ template<class T> SPIIT SubImageFactory<T>::createImage(
 }
 
 template<class T> void SubImageFactory<T>::_getMask(
-    std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
+    std::shared_ptr<casacore::ImageRegion>& outMask, const std::string& mask,
     bool extendMask, const casacore::IPosition& imageShape,
     const casacore::CoordinateSystem& csys
 ) {
-    casacore::String mymask = mask;
+    std::string mymask = mask;
     for (unsigned int i=0; i<2; i++) {
         try {
             outMask.reset(casacore::ImageRegion::fromLatticeExpression(mymask));
@@ -312,7 +313,7 @@ template<class T> void SubImageFactory<T>::_getMask(
                 outMask = std::make_shared<casacore::ImageRegion>(casacore::LCMask(exIm));
             }
             catch ( const std::exception &x ) {
-                ThrowCc( String("Unable to extend mask: ") + x.what() );
+                ThrowCc( std::string("Unable to extend mask: ") + x.what() );
             }
         }
     }

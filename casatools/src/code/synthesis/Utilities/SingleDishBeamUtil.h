@@ -30,6 +30,8 @@
 #ifndef SINGLEDISH_BEAM_UTIL_H
 #define SINGLEDISH_BEAM_UTIL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -44,10 +46,10 @@ class SingleDishBeamUtil
 {
  public:
   SingleDishBeamUtil(const casacore::MeasurementSet &ms,
-		     const casacore::String &referenceFrame,
-		     const casacore::String &movingSource,
-		     const casacore::String &pointingColumn,
-		     const casacore::String &antenna);
+		     const std::string &referenceFrame,
+		     const std::string &movingSource,
+		     const std::string &pointingColumn,
+		     const std::string &antenna);
   /* 
    * Return pointing sampling of map
    */
@@ -62,10 +64,10 @@ class SingleDishBeamUtil
   bool getMapPointings(
 		       casacore::Matrix<double> &pointingList);
   std::shared_ptr<casacore::MeasurementSet> ms_;
-  const casacore::String referenceFrame_;
-  const casacore::String movingSource_;
-  const casacore::String pointingColumn_;
-  const casacore::String antSel_;
+  const std::string referenceFrame_;
+  const std::string movingSource_;
+  const std::string pointingColumn_;
+  const std::string antSel_;
   casacore::Unit directionUnit_;
 
 };

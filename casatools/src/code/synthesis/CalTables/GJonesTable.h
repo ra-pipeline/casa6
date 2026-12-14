@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_GJONESTABLE_H
 #define CALIBRATION_GJONESTABLE_H
 
+#include <string>
+
 #include <synthesis/CalTables/SolvableVJTable.h>
 #include <synthesis/CalTables/GJonesDesc.h>
 
@@ -79,7 +81,7 @@ class GJonesPolyTable : public GJonesTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   GJonesPolyTable (const casacore::String& tableName, 
+   GJonesPolyTable (const std::string& tableName,
 		      casacore::Table::TableOption access = casacore::Table::Old);
 
  private:
@@ -131,7 +133,7 @@ class GJonesSplineTable : public GJonesPolyTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   GJonesSplineTable (const casacore::String& tableName, 
+   GJonesSplineTable (const std::string& tableName,
 		      casacore::Table::TableOption access = casacore::Table::Old);
 
  private:

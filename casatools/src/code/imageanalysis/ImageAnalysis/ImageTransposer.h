@@ -29,6 +29,8 @@
 #ifndef IMAGETRANSPOSER_H_
 #define IMAGETRANSPOSER_H_
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <memory>
 
@@ -63,19 +65,19 @@ public:
 	// not allow inverting.
 	ImageTransposer(
 			const SPCIIF image,
-		unsigned int order, const casacore::String& outputImage
+		unsigned int order, const std::string& outputImage
 	);
 
 	// This constructor allows both transposing and inverting of axes
 	ImageTransposer(
 			const SPCIIF image,
-		const casacore::String& order, const casacore::String& outputImage
+		const std::string& order, const std::string& outputImage
 	);
 
 	// This constructor allows both transposing and inverting of axes
 	ImageTransposer(
 			const SPCIIF image,
-		const casacore::Vector<casacore::String> order, const casacore::String& outputImage
+		const casacore::Vector<std::string> order, const std::string& outputImage
 	);
 	// destructor
 	~ImageTransposer();
@@ -83,7 +85,7 @@ public:
 	// transpose the axes and write the output image. Returns the associated casacore::PagedImage object.
 	SPIIF transpose() const;
 
-	inline casacore::String getClass() const {
+	inline std::string getClass() const {
 		return _class;
 	}
 
@@ -99,11 +101,11 @@ protected:
 private:
 	casacore::Vector<int> _order;
 	casacore::IPosition _reverse;
-	static const casacore::String _class;
+	static const std::string _class;
 
 	casacore::Vector<int> _getOrder(unsigned int order) const;
 
-	casacore::Vector<int> _getOrder(const casacore::String& order);
+	casacore::Vector<int> _getOrder(const std::string& order);
 };
 }
 

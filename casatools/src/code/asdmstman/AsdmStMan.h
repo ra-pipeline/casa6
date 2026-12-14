@@ -30,6 +30,8 @@
 #ifndef ASDM_ASDMSTMAN_H
 #define ASDM_ASDMSTMAN_H
 
+#include <string>
+
 //# Includes
 #include <cstdint>
 #include <asdmstman/AsdmIndex.h>
@@ -125,11 +127,11 @@ class AsdmStMan : public casacore::DataManager
 public:
     // Create a Asdm storage manager with the given name.
     // If no name is used, it is set to "AsdmStMan"
-  explicit AsdmStMan (const casacore::String& dataManagerName = "AsdmStMan");
+  explicit AsdmStMan (const std::string& dataManagerName = "AsdmStMan");
 
   // Create a Asdm storage manager with the given name.
   // The specifications are part of the record (as created by dataManagerSpec).
-  AsdmStMan (const casacore::String& dataManagerName, const casacore::Record& spec);
+  AsdmStMan (const std::string& dataManagerName, const casacore::Record& spec);
   
   ~AsdmStMan();
 
@@ -137,10 +139,10 @@ public:
   virtual casacore::DataManager* clone() const;
   
   // Get the type name of the data manager (i.e. AsdmStMan).
-  virtual casacore::String dataManagerType() const;
+  virtual std::string dataManagerType() const;
   
   // Get the name given to the storage manager (in the constructor).
-  virtual casacore::String dataManagerName() const;
+  virtual std::string dataManagerName() const;
   
   // casacore::Record a record containing data manager specifications.
   virtual casacore::Record dataManagerSpec() const;
@@ -165,7 +167,7 @@ public:
   // Make the object from the type name string.
   // This function gets registered in the casacore::DataManager "constructor" map.
   // The caller has to delete the object.
-  static casacore::DataManager* makeObject (const casacore::String& aDataManType,
+  static casacore::DataManager* makeObject (const std::string& aDataManType,
                                   const casacore::Record& spec);
 
   // Register the class name and the static makeObject "constructor".
@@ -186,11 +188,11 @@ public:
     { return itsVersion; }
 
   // access the references to the ASDM BDFs
-  void getBDFNames(casacore::Block<casacore::String>& bDFNames);
+  void getBDFNames(casacore::Block<std::string>& bDFNames);
 
   // overwrite the BDFNames (casacore::Block needs to have same size as original,
   // returns false otherwise)
-  bool setBDFNames(casacore::Block<casacore::String>& bDFNames);
+  bool setBDFNames(casacore::Block<std::string>& bDFNames);
 
   // overwrite the index with the information presently stored in the
   // data manager
@@ -252,17 +254,17 @@ private:
   // The caller has to delete the newly created object.
   // <group>
   // Create a scalar column.
-  virtual casacore::DataManagerColumn* makeScalarColumn (const casacore::String& aName,
+  virtual casacore::DataManagerColumn* makeScalarColumn (const std::string& aName,
 					       int aDataType,
-					       const casacore::String& aDataTypeID);
+					       const std::string& aDataTypeID);
   // Create a direct array column.
-  virtual casacore::DataManagerColumn* makeDirArrColumn (const casacore::String& aName,
+  virtual casacore::DataManagerColumn* makeDirArrColumn (const std::string& aName,
 					       int aDataType,
-					       const casacore::String& aDataTypeID);
+					       const std::string& aDataTypeID);
   // Create an indirect array column.
-  virtual casacore::DataManagerColumn* makeIndArrColumn (const casacore::String& aName,
+  virtual casacore::DataManagerColumn* makeIndArrColumn (const std::string& aName,
 					       int aDataType,
-					       const casacore::String& aDataTypeID);
+					       const std::string& aDataTypeID);
   // </group>
 
   // Initialize by reading the index file and opening the BDFs.
@@ -293,10 +295,10 @@ private:
 
   //# Declare member variables.
   // Name of data manager.
-  casacore::String itsDataManName;
+  std::string itsDataManName;
   // The column objects.
   std::vector<AsdmColumn*>    itsColumns;
-  casacore::Block<casacore::String>          itsBDFNames;
+  casacore::Block<std::string>          itsBDFNames;
   casacore::FiledesIO*             itsBDF;
   int                    itsFD;
   int                    itsOpenBDF;

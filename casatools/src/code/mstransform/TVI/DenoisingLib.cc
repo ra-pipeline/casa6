@@ -21,6 +21,7 @@
 //# $Id: $
 
 #include <mstransform/TVI/DenoisingLib.h>
+#include <casacore/casa/BasicSL/String.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 

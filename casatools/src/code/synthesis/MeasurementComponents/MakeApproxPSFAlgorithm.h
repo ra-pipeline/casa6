@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_MAKEAPPROXPSFALGORITHM_H
 #define SYNTHESIS_MAKEAPPROXPSFALGORITHM_H
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
@@ -89,13 +91,13 @@ public:
   void put();
 
   // Return the name of the algorithm
-  casacore::String &name();
+  std::string &name();
 
  private:
   // Local copies of the data and input parameters
   casacore::TempImage<casacore::Complex> *cImage_p;
-  casacore::String myName_p;
-  casacore::String msFileName_p;
+  std::string myName_p;
+  std::string msFileName_p;
 
   casacore::TempImage<float> *psf_p;
   casacore::Matrix<float> weight_p;

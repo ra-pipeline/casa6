@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <iostream>
 #include <sstream>
@@ -113,39 +114,39 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     try
       {
-	if(decpars.algorithm==String("hogbom"))
+	if(decpars.algorithm==std::string("hogbom"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmHogbomClean());
 	  }
-	else if(decpars.algorithm==String("mtmfs"))
+	else if(decpars.algorithm==std::string("mtmfs"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMSMFS( decpars.nTaylorTerms, decpars.scales, decpars.scalebias ));
 	  }
-	else if(decpars.algorithm==String("clark_exp"))
+	else if(decpars.algorithm==std::string("clark_exp"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmClarkClean("clark"));
 	  }
-	else if(decpars.algorithm==String("clarkstokes_exp"))
+	else if(decpars.algorithm==std::string("clarkstokes_exp"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmClarkClean("clarkstokes"));
 	  }
-	else if(decpars.algorithm==String("clark"))
+	else if(decpars.algorithm==std::string("clark"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmClarkClean2("clark"));
 	  }
-	else if(decpars.algorithm==String("clarkstokes"))
+	else if(decpars.algorithm==std::string("clarkstokes"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmClarkClean2("clarkstokes"));
 	  }
-	else if(decpars.algorithm==String("multiscale"))
+	else if(decpars.algorithm==std::string("multiscale"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMSClean( decpars.scales, decpars.scalebias ));
 	  }
-	else if(decpars.algorithm==String("mem"))
+	else if(decpars.algorithm==std::string("mem"))
 	  {
 	    itsDeconvolver.reset(new SDAlgorithmMEM( "entropy" ));
 	  }
-	else if (decpars.algorithm==String("asp"))
+	else if (decpars.algorithm==std::string("asp"))
 	  {
             /*bool isSingle = false;
             if (decpars.specmode == String("mfs"))
@@ -417,7 +418,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         //Float nsigmathresh = nsigma * (Float)robustrms(IPosition(1,0));
         //nsigmathresh = itsNsigma * (Float)maxrobustrms;
-        String msg="";
+        std::string msg="";
         if (useautomask) {
           nsigmathresh = (float)(medians(maxpos)) + itsNsigma * (float)maxval;
           msg+=" (nsigma*rms + median)";
@@ -532,8 +533,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       if( ! itsImages ) itsImages = makeImageStore( itsImageName, itsNoRequireSumwt );
 
       //      SDMaskHandler masker;
-      String strthresh = casacore::ValueToString(threshold)+"Jy";
-      String strcycthresh = casacore::ValueToString(cyclethreshold)+"Jy";
+      std::string strthresh = casacore::ValueToString(threshold)+"Jy";
+      std::string strcycthresh = casacore::ValueToString(cyclethreshold)+"Jy";
 
       if( itsMaskString.length()>0 ) {
 	  itsMaskHandler->fillMask( itsImages, itsMaskString );
@@ -668,14 +669,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           Vector<int> startchans;
           Vector<int> endchans;
           int numblocks=numblockchans(startchans, endchans);
-          String psfname=itsImages->psf()->name();
+          std::string psfname=itsImages->psf()->name();
 
           float psfsidelobelevel=itsImages->getPSFSidelobeLevel();
-          String residualname=itsImages->residual()->name();
-          String maskname=itsImages->mask()->name();
-          String modelname=itsImages->model()->name();
+          std::string residualname=itsImages->residual()->name();
+          std::string maskname=itsImages->mask()->name();
+          std::string modelname=itsImages->model()->name();
           ////Need the pb too as calcrobustrms in SynthesisDeconvolver uses it
-          String pbname="";
+          std::string pbname="";
           if(itsImages->hasPB())
             pbname=itsImages->pb()->name();
           itsImages->releaseLocks();
@@ -686,7 +687,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           ///from record has a check that has to be bypassed for just the
           /// usage as a = operator
           {
-            String tempMaskString= itsDecPars.maskString;
+            std::string tempMaskString= itsDecPars.maskString;
             itsDecPars.maskString="";
             decpars.fromRecord(itsDecPars.toRecord());
             //return itsDecPars back to its original state
@@ -984,7 +985,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   ////    Internal Functions start here.  These are not visible to the tool layer.
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( String imagename, bool noRequireSumwt )
+  std::shared_ptr<SIImageStore> SynthesisDeconvolver::makeImageStore( std::string imagename, bool noRequireSumwt )
   {
     std::shared_ptr<SIImageStore> imstore;
     if( itsDeconvolver->getAlgorithmName() == "mtmfs" )
@@ -1177,7 +1178,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     double beammaj = beam.getMajor(Unit("arcsec"));
     double beammin = beam.getMinor(Unit("arcsec"));
     if (std::isinf(beammaj) || std::isinf(beammin)) {
-      String msg;
+      std::string msg;
       if (itsUseBeam=="common") {
         msg+="Bad restoring beam using the common beam (at least one of the beam axes has an infinite size)  ";
         throw(AipsError(msg));
@@ -1211,7 +1212,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  auto key2Mat = [](const Record& rec, const String& key, const int npol) {
+  auto key2Mat = [](const Record& rec, const std::string& key, const int npol) {
      Matrix<double> tmp;
      //cerr << "KEY2mat " << key <<"  "<< rec.asArrayDouble(key).shape() << endl;
      if(rec.asArrayDouble(key).shape().nelements()==1){
@@ -1239,7 +1240,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(itsRobustStats.nfields()==0)
       return outRec;
     Matrix<double> tmp;
-    std::vector<String> keys={"min", "max", "rms", "medabsdevmed", "med", "robustrms", "median"};
+    std::vector<std::string> keys={"min", "max", "rms", "medabsdevmed", "med", "robustrms", "median"};
     for (auto it = keys.begin() ; it != keys.end(); ++it){
       if(itsRobustStats.isDefined(*it)){
 	tmp.resize();
@@ -1276,7 +1277,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(inrec.nfields()==0)
       return ;
     Matrix<double> tmp;
-    std::vector<String> keys={"min", "max", "rms", "medabsdevmed", "med", "robustrms", "median"};
+    std::vector<std::string> keys={"min", "max", "rms", "medabsdevmed", "med", "robustrms", "median"};
 
     for (auto it = keys.begin() ; it != keys.end(); ++it){
       if(inrec.isDefined(*it)){

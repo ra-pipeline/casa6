@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CTEnums.h>
 
 using namespace casacore;
@@ -34,7 +35,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //----------------------------------------------------------------------------
 
 // Static data initialization
-std::map <int, String> CTEnums::theirFieldMap;
+std::map <int, std::string> CTEnums::theirFieldMap;
 std::map <int, DataType> CTEnums::theirTypeMap;
 
 //----------------------------------------------------------------------------
@@ -97,7 +98,7 @@ void CTEnums::initMaps ()
 
 //----------------------------------------------------------------------------
 
-String CTEnums::fieldName (int enumField)
+std::string CTEnums::fieldName (int enumField)
 {
 // Static function to look up the field name:
 // Inputs:
@@ -116,7 +117,7 @@ String CTEnums::fieldName (int enumField)
 
 //----------------------------------------------------------------------------
 
-Block<String> CTEnums::fieldNames (const Vector<int>& enumFields)
+Block<std::string> CTEnums::fieldNames (const Vector<int>& enumFields)
 {
 // Static function to look up a set of field names:
 // Inputs:
@@ -128,7 +129,7 @@ Block<String> CTEnums::fieldNames (const Vector<int>& enumFields)
 //
   // Return the column names
   unsigned int nFields = enumFields.nelements();
-  Block<String> names(nFields);
+  Block<std::string> names(nFields);
   for (unsigned int i=0; i < nFields; i++) {
     names[i] = fieldName (enumFields(i));
   };

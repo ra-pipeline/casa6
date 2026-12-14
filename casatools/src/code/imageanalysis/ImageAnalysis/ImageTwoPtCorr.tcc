@@ -26,6 +26,7 @@
 //# $Id: ImageTwoPtCorr.tcc 19940 2007-02-27 05:35:22Z Malte.Marquarding $
 
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageTwoPtCorr.h>
 
 #include <casacore/casa/Exceptions/Error.h>
@@ -147,17 +148,17 @@ void ImageTwoPtCorr<T>::setCoordinateSystem (casacore::ImageInterface<T>& out,
 
 // Replace DC by a LC
 
-      casacore::String error;
+      std::string error;
       int dC;
       casacore::Vector<int> pixelAxes, worldAxes;
       casacore::CoordinateUtil::findSky (error, dC, pixelAxes, worldAxes, cSys);
       casacore::DirectionCoordinate dCoord = cSys.directionCoordinate(dC);
 //
-      casacore::Vector<casacore::String> names(2);
-      names(0) = casacore::String("Lag-") + dCoord.worldAxisNames()(0);
-      names(1) = casacore::String("Lag-") + dCoord.worldAxisNames()(1);
+      casacore::Vector<std::string> names(2);
+      names(0) = std::string("Lag-") + dCoord.worldAxisNames()(0);
+      names(1) = std::string("Lag-") + dCoord.worldAxisNames()(1);
 //
-      casacore::Vector<casacore::String> units(dCoord.worldAxisUnits().copy());
+      casacore::Vector<std::string> units(dCoord.worldAxisUnits().copy());
 //
       casacore::Vector<double> refVal(2);
       refVal = 0.0;
@@ -198,7 +199,7 @@ IPosition ImageTwoPtCorr<T>::setUpAxes (const casacore::IPosition& axes,
 
 // Find the Sky
 
-   casacore::String error;
+   std::string error;
    int dC;
    casacore::Vector<int> pixelAxes, worldAxes;
    bool foundSky = casacore::CoordinateUtil::findSky(error, dC, pixelAxes, worldAxes, cSys);

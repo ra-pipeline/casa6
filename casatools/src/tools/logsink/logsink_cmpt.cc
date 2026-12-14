@@ -310,8 +310,8 @@ bool logsink::setlogfile(const std::string& filename)
 
    std::string tmpname = filename ;
    if(!filename.size()){
-      String logfileKey="logfile.no.default";
-      String logname2;
+      std::string logfileKey="logfile.no.default";
+      std::string logname2;
       if(!Aipsrc::find(logname2, logfileKey)){
          tmpname = "casa.log";
       } else {

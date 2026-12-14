@@ -25,6 +25,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <flagging/Flagging/RFFlagCube.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -109,7 +110,7 @@ unsigned int RFFlagCube::estimateMemoryUse ( const RFChunkStats &ch )
 }
 
 // creates flag cube for a given visibility chunk
-void RFFlagCube::init( RFlagWord corrmsk, unsigned int nAgent, bool only_selector, const String &name) 
+void RFFlagCube::init( RFlagWord corrmsk, unsigned int nAgent, bool only_selector, const std::string &name)
 {
     if (dbg) cout << "name=" << name << endl;
 
@@ -240,7 +241,7 @@ void RFFlagCube::reset ()
     return;
 }
 
-String RFFlagCube::getSummary ()
+std::string RFFlagCube::getSummary ()
 {
   char s[128];
   sprintf(s, "%d pixel flags, %d row flags",

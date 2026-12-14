@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGECONCATENATOR_H
 #define IMAGEANALYSIS_IMAGECONCATENATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <casacore/casa/namespace.h>
 
@@ -70,8 +72,8 @@ public:
     */
 
     ImageConcatenator(
-        std::vector<casacore::String>& images,
-        const casacore::String& outname, bool overwrite
+        std::vector<std::string>& images,
+        const std::string& outname, bool overwrite
     );
 
 
@@ -90,13 +92,13 @@ public:
 
 	void setTempClose(bool b) { _tempClose = b; }
 
-    void setMode(const casacore::String& mymode);
+    void setMode(const std::string& mymode);
 
 	void setRelax(bool b) { _relax = b; }
 
 	void setReorder(bool b) { _reorder = b; }
 
-	casacore::String getClass() const;
+	std::string getClass() const;
 
 protected:
     enum MODE{
@@ -107,15 +109,15 @@ protected:
     };
 
 private:
-    std::vector<casacore::String> _imageNames;
-    casacore::String _outname;
+    std::vector<std::string> _imageNames;
+    std::string _outname;
     bool _overwrite;
     int _axis = -1;
     bool _tempClose = false;
     bool _relax = false;
     bool _reorder = false;
     MODE _mode = PAGED;
-    static const casacore::String _class;
+    static const std::string _class;
 
     // returns true if world coordinate values increase
     // with pixel coordinate values
@@ -126,7 +128,7 @@ private:
 
     void _addImage(
 	    std::shared_ptr<casacore::ImageConcat<T>> pConcat,
-	    const casacore::String& name, bool first
+	    const std::string& name, bool first
 	) const;
 
 };

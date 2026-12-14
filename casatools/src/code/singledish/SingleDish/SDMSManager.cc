@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SDMSManager.cc: this defines single dish MS transform manager
 //#                inheriting MSTransformManager.
@@ -304,12 +305,12 @@ void SDMSManager::setIterationApproach() {
 
   using ColumnId = MSMainEnums::PredefinedColumns;
   struct CheckItem {
-    CheckItem(ColumnId const &id, String const &name, String const &type, bool const &remove)
+    CheckItem(ColumnId const &id, std::string const &name, std::string const &type, bool const &remove)
         : columnId{id}, columnName{name}, paramType{type}, removeIt{remove}, addIt{!remove}
     {}
     ColumnId columnId;
-    String columnName;
-    String paramType;
+    std::string columnName;
+    std::string paramType;
     bool removeIt;
     bool addIt;
   };

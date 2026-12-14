@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_EVLAAPERTURE_H
 #define SYNTHESIS_EVLAAPERTURE_H
 
+#include <string>
+
 #include <casacore/images/Images/ImageInterface.h>
 //#include <synthesis/MeasurementComponents/ATerm.h>
 #include <synthesis/TransformMachines/AzElAperture.h>
@@ -56,7 +58,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Overload these functions.  They are pure virtual in the base class (ATerm).
     //
-    virtual casacore::String name() {return casacore::String("EVLA Aperture");};
+    virtual std::string name() {return std::string("EVLA Aperture");};
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage,
 			       const VisBuffer& vb,
@@ -81,10 +83,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  const int& muellerTerm,
 			  const double freqVal=-1.0);
 
-    void cacheVBInfo(const casacore::String& telescopeName, const float& diameter);
+    void cacheVBInfo(const std::string& telescopeName, const float& diameter);
     void cacheVBInfo(const VisBuffer& vb);
-    int getBandID(const double& freq, const casacore::String& telescopeName,
-			    const casacore::String& bandName);
+    int getBandID(const double& freq, const std::string& telescopeName,
+			    const std::string& bandName);
 
     virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique)
     {casacore::Vector<int> tmp; tmp.resize(vb.nRow()); tmp=0; nUnique=1; return tmp;}
@@ -100,7 +102,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   protected:
     int getVisParams(const VisBuffer& vb,const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
     bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
-    int getVLABandID(double& freq,casacore::String&telescopeName, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
+    int getVLABandID(double& freq,std::string&telescopeName, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem());
     int makePBPolnCoords(const VisBuffer&vb,
 			 const int& convSize,
 			 const int& convSampling,

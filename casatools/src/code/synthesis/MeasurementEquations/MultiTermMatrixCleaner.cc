@@ -29,6 +29,7 @@
 // https://www.aanda.org/articles/aa/pdf/2011/08/aa17104-11.pdf
 
 // Same include list as in MatrixCleaner.cc
+#include <string>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -1519,10 +1520,10 @@ int MultiTermMatrixCleaner::checkConvergence(int /*criterion*/, float &fluxlimit
 
 
 /* Save a matrix to disk */
-int MultiTermMatrixCleaner::writeMatrixToDisk(String imagename, Matrix<float>& themat)
+int MultiTermMatrixCleaner::writeMatrixToDisk(std::string imagename, Matrix<float>& themat)
 {
-  TabularCoordinate tab1(0, 1.0, 0, String("deg"), String("axis1"));
-  TabularCoordinate tab2(0, 1.0, 0, String("deg"), String("axis2"));
+  TabularCoordinate tab1(0, 1.0, 0, std::string("deg"), std::string("axis1"));
+  TabularCoordinate tab2(0, 1.0, 0, std::string("deg"), std::string("axis2"));
       CoordinateSystem csys;
       csys.addCoordinate(tab1);
       csys.addCoordinate(tab2);

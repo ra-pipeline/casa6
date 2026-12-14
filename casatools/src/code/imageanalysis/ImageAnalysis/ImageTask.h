@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGETASK_H
 #define IMAGEANALYSIS_IMAGETASK_H
 
+#include <string>
+
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/lattices/Lattices/Lattice.h>
 #include <imageanalysis/ImageTypedefs.h>
@@ -59,18 +61,18 @@ public:
 
     virtual ~ImageTask();
 
-    virtual casacore::String getClass() const = 0;
+    virtual std::string getClass() const = 0;
 
     inline void setStretch(const bool stretch) { _stretch = stretch;}
 
     // tacitly does nothing if <src>lf</src> is the empty string.
-    void setLogfile(const casacore::String& lf);
+    void setLogfile(const std::string& lf);
 
     void setLogfileAppend(const bool a);
 
     void setRegion(const casacore::Record& region);
 
-    void setMask(const casacore::String& mask) { _mask = mask; }
+    void setMask(const std::string& mask) { _mask = mask; }
 
     void setVerbosity(Verbosity verbosity) { _verbosity = verbosity; }
 
@@ -81,17 +83,17 @@ public:
     // The second is the associated message. If this method is called more than once
     // on the same object, messages from subsequent calls are appended to the
     // end of messages set in prior calls.
-    void addHistory(const std::vector<std::pair<casacore::String, casacore::String> >& msgs) const;
+    void addHistory(const std::vector<std::pair<std::string, std::string> >& msgs) const;
 
-    void addHistory(const casacore::LogOrigin& origin, const casacore::String& msg) const;
+    void addHistory(const casacore::LogOrigin& origin, const std::string& msg) const;
 
-    void addHistory(const casacore::LogOrigin& origin, const std::vector<casacore::String>& msgs) const;
+    void addHistory(const casacore::LogOrigin& origin, const std::vector<std::string>& msgs) const;
 
     // This adds standard history messages regarding the task that was run and
     // input parameters used. The vectors must have the same length
     void addHistory(
-        const casacore::LogOrigin& origin, const casacore::String& taskname,
-        const std::vector<casacore::String>& paramNames, const std::vector<casac::variant>& paramValues
+        const casacore::LogOrigin& origin, const std::string& taskname,
+        const std::vector<std::string>& paramNames, const std::vector<casac::variant>& paramValues
     ) const;
     // </group>
 
@@ -101,7 +103,7 @@ public:
 
     // get the history associated with the task. Does not include the
     // history of the input image.
-    std::vector<std::pair<casacore::String, casacore::String> > getHistory() {return _newHistory;}
+    std::vector<std::pair<std::string, std::string> > getHistory() {return _newHistory;}
 
     void setDropDegen(bool d) { _dropDegen = d; }
 
@@ -112,16 +114,16 @@ protected:
     // if <src>overwrite</src> is False, if image already exists exception will be thrown
     ImageTask(
         const SPCIIT image,
-        const casacore::String& region, const casacore::Record *const &regionPtr,
-        const casacore::String& box, const casacore::String& chanInp,
-        const casacore::String& stokes, const casacore::String& maskInp,
-        const casacore::String& outname, bool overwrite
+        const std::string& region, const casacore::Record *const &regionPtr,
+        const std::string& box, const std::string& chanInp,
+        const std::string& stokes, const std::string& maskInp,
+        const std::string& outname, bool overwrite
     );
 
     ImageTask(
         const SPCIIT image, const casacore::Record *const &regionPtr,
-        const casacore::String& mask,
-        const casacore::String& outname, bool overwrite
+        const std::string& mask,
+        const std::string& outname, bool overwrite
     );
 
     virtual CasacRegionManager::StokesControl _getStokesControl() const = 0;
@@ -135,17 +137,17 @@ protected:
 
     inline const SPCIIT _getImage() const {return _image;}
 
-    inline const casacore::String& _getMask() const {return _mask;}
+    inline const std::string& _getMask() const {return _mask;}
 
     inline const casacore::Record* _getRegion() const {return &_regionRecord;}
 
-    inline void _setStokes(const casacore::String& stokes) { _stokesString = stokes; }
+    inline void _setStokes(const std::string& stokes) { _stokesString = stokes; }
 
-    inline const casacore::String& _getStokes() const {return _stokesString;}
+    inline const std::string& _getStokes() const {return _stokesString;}
 
-    inline const casacore::String& _getChans() const {return _chan;}
+    inline const std::string& _getChans() const {return _chan;}
 
-    inline const casacore::String& _getOutname() const {return _outname; }
+    inline const std::string& _getOutname() const {return _outname; }
 
     // Represents the minimum set of coordinates necessary for the
     // task to function.
@@ -159,10 +161,10 @@ protected:
     // if warnOnly is true, log a warning message if file exists and
     // overwrite is true, else throw an exception.
     void _removeExistingFileIfNecessary(
-        const casacore::String& filename, const bool overwrite, bool warnOnly=false
+        const std::string& filename, const bool overwrite, bool warnOnly=false
     ) const;
 
-    casacore::String _summaryHeader() const;
+    std::string _summaryHeader() const;
 
     inline const std::shared_ptr<casacore::LogIO> _getLog() const {return _log;}
 
@@ -177,7 +179,7 @@ protected:
     const std::shared_ptr<LogFile> _getLogFile() const;
 
     bool _writeLogfile(
-        const casacore::String& output, const bool open=true,
+        const std::string& output, const bool open=true,
         const bool close=true
     );
 
@@ -203,7 +205,7 @@ protected:
         const casacore::ImageInterface<T>& image, const casacore::Array<T> *const values,
         const casacore::ArrayLattice<bool> *const mask=nullptr,
         const casacore::IPosition *const outShape=nullptr, const casacore::CoordinateSystem *const coordsys=nullptr,
-        const casacore::String *const outname=nullptr, bool overwrite=false, bool dropDegen=false
+        const std::string *const outname=nullptr, bool overwrite=false, bool dropDegen=false
     ) const;
 
     SPIIT _prepareOutputImage(
@@ -213,7 +215,7 @@ protected:
     // if warnOnly is true, only log a warning message if the file exists and
     // overwrite is true, else throw an excepction
     SPIIT _prepareOutputImage(
-        const casacore::ImageInterface<T>& image, const casacore::String& outname,
+        const casacore::ImageInterface<T>& image, const std::string& outname,
         bool overwrite, bool warnOnly
     ) const;
 
@@ -246,12 +248,12 @@ private:
     mutable std::shared_ptr<casacore::LogIO> _log = std::shared_ptr<casacore::LogIO>(new casacore::LogIO());
     const casacore::Record *const _regionPtr;
     casacore::Record _regionRecord;
-    casacore::String _region = "";
-    casacore::String _box = "";
-    casacore::String _chan = "";
-    casacore::String _stokesString = "";
-    casacore::String _mask = "";
-    casacore::String _outname = "";
+    std::string _region = "";
+    std::string _box = "";
+    std::string _chan = "";
+    std::string _stokesString = "";
+    std::string _mask = "";
+    std::string _outname = "";
     bool _overwrite = false;
     bool _stretch = false;
     bool _logfileAppend = false;
@@ -260,7 +262,7 @@ private:
     std::unique_ptr<casacore::FiledesIO> _logFileIO;
     Verbosity _verbosity = NORMAL;
     std::shared_ptr<LogFile> _logfile;
-    mutable std::vector<std::pair<casacore::String, casacore::String> > _newHistory;
+    mutable std::vector<std::pair<std::string, std::string> > _newHistory;
 
     mutable C11Timer _timer;
 };

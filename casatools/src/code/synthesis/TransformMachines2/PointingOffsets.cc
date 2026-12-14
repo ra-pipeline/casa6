@@ -27,6 +27,7 @@
 //# $Id$
 //
 
+#include <string>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <casacore/measures/Measures/MeasTable.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -243,7 +244,7 @@ namespace casa{
 	directionIndex_p=coordIndex;
 	dc_p=csys_p.directionCoordinate(directionIndex_p);
 	ObsInfo imInfo=csys_p.obsInfo();
-	String tel= imInfo.telescope();
+	std::string tel= imInfo.telescope();
 	MPosition pos;
 	ROMSColumns mscol(vb.ms());
 	if (vb.subtableColumns().observation().nrow() > 0) 

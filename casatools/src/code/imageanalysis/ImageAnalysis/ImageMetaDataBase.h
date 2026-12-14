@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMETADATABASE_H
 #define IMAGEANALYSIS_IMAGEMETADATABASE_H
 
+#include <string>
+
 #include <casacore/images/Images/ImageInterface.h>
 #include <imageanalysis/ImageTypedefs.h>
 #include <casacore/casa/aips.h>
@@ -61,9 +63,9 @@ namespace casa {
 
 class ImageMetaDataConstants {
 public:
-    const static casacore::String MASKS;
+    const static std::string MASKS;
     
-    const static casacore::String _BEAMMAJOR, _BEAMMINOR, _BEAMPA, _BMAJ, _BMIN, _BPA,
+    const static std::string _BEAMMAJOR, _BEAMMINOR, _BEAMPA, _BMAJ, _BMIN, _BPA,
         _BUNIT, _CDELT, _CRPIX, _CRVAL, _CTYPE, _CUNIT, _DATAMAX, _DATAMIN,
         _EPOCH, _EQUINOX, _IMTYPE, _MAXPIXPOS, _MAXPOS, _MINPIXPOS,
         _MINPOS, _OBJECT, _OBSDATE, _OBSERVER, _PROJECTION,
@@ -95,18 +97,18 @@ public:
     // inclusive. Return -1 if the specified stokes parameter is not present or
     // if this image does not have a polarization axis.
  
-    int stokesPixelNumber(const casacore::String& stokesString) const;
+    int stokesPixelNumber(const std::string& stokesString) const;
 
     // get the stokes parameter at the specified pixel value on the polarization axis.
     // returns "" if the specified pixel is out of range or if no polarization axis.
 
-    casacore::String stokesAtPixel(const unsigned int pixel) const;
+    std::string stokesAtPixel(const unsigned int pixel) const;
 
     // Get the number of stokes parameters in this image.
     unsigned int nStokes() const;
 
     // is the specified stokes parameter present in the image?
-    bool isStokesValid(const casacore::String& stokesString) const;
+    bool isStokesValid(const std::string& stokesString) const;
 
     // Get the shape of the direction axes. Returns a two element
     // casacore::Vector if there is a direction coordinate, if not returns a zero element
@@ -118,7 +120,7 @@ public:
     // error notification is returned in the form of an in-out parameter
     //if one or both of these is invalid.
     bool areChannelAndStokesValid(
-        casacore::String& message, const unsigned int chan, const casacore::String& stokesString
+        std::string& message, const unsigned int chan, const std::string& stokesString
     ) const;
 
     // get the bounding box in the image for the specified region.
@@ -128,7 +130,7 @@ public:
     virtual casacore::Record toRecord(bool verbose) const = 0;
 
     // get the value of the datum corresponding to the given casacore::FITS keyword.
-    casacore::ValueHolder getFITSValue(const casacore::String& key) const;
+    casacore::ValueHolder getFITSValue(const std::string& key) const;
 
     // if doVelocity=true, compute spectral velocities as well as frequencies, if false, only
     // compute frequencies.
@@ -138,9 +140,9 @@ public:
     // "cl" for the conversion layer frame, or any valid frame string from casacore::MDirection::showType()
     // or casacore::MFrequency::showType().
     casacore::Record toWorld(
-        const casacore::Vector<double>& value, const casacore::String& format = "n",
-        bool doVelocity=true, const casacore::String& dirFrame="cl",
-        const casacore::String& freqFrame="cl"
+        const casacore::Vector<double>& value, const std::string& format = "n",
+        bool doVelocity=true, const std::string& dirFrame="cl",
+        const std::string& freqFrame="cl"
     ) const;
 
 protected:
@@ -152,33 +154,33 @@ protected:
 
     virtual const casacore::CoordinateSystem& _getCoords() const = 0;
 
-    virtual casacore::Vector<casacore::String> _getAxisNames() const = 0;
+    virtual casacore::Vector<std::string> _getAxisNames() const = 0;
 
-    virtual casacore::Vector<casacore::String> _getAxisUnits() const = 0;
+    virtual casacore::Vector<std::string> _getAxisUnits() const = 0;
 
     virtual casacore::GaussianBeam _getBeam() const = 0;
 
-    virtual casacore::String _getBrightnessUnit() const = 0;
+    virtual std::string _getBrightnessUnit() const = 0;
 
-    virtual casacore::String _getImType() const = 0;
+    virtual std::string _getImType() const = 0;
 
     virtual std::vector<casacore::Quantity> _getIncrements() const = 0;
 
-    virtual casacore::Vector<casacore::String> _getMasks() const = 0;
+    virtual casacore::Vector<std::string> _getMasks() const = 0;
 
-    virtual casacore::String _getObject() const = 0;
+    virtual std::string _getObject() const = 0;
 
-    virtual casacore::String _getEquinox() const = 0;
+    virtual std::string _getEquinox() const = 0;
 
     virtual casacore::MEpoch _getObsDate() const = 0;
 
-    casacore::String _getEpochString() const;
+    std::string _getEpochString() const;
 
-    virtual casacore::String _getObserver() const = 0;
+    virtual std::string _getObserver() const = 0;
 
-    virtual casacore::String _getProjection() const;
+    virtual std::string _getProjection() const;
 
-    virtual casacore::String _getRefFreqType() const = 0;
+    virtual std::string _getRefFreqType() const = 0;
 
     virtual casacore::Vector<double> _getRefPixel() const = 0;
 
@@ -190,13 +192,13 @@ protected:
 
     virtual casacore::Record _getStatistics() const = 0;
 
-    virtual casacore::String _getTelescope() const = 0;
+    virtual std::string _getTelescope() const = 0;
 
     casacore::Record _makeHeader() const;
 
     void _toLog(const casacore::Record& header) const;
 
-    unsigned int _getAxisNumber(const casacore::String& key) const;
+    unsigned int _getAxisNumber(const std::string& key) const;
 
     casacore::Record _calcStats() const;
 
@@ -204,7 +206,7 @@ protected:
 
     unsigned int _ndim() const;
 
-    virtual casacore::Vector<casacore::String> _getStokes() const = 0;
+    virtual casacore::Vector<std::string> _getStokes() const = 0;
 
 private:
     SPCIIT _image;
@@ -212,9 +214,9 @@ private:
     mutable casacore::IPosition _shape;
 
     // precision < 0 => use default precision when printing numbers
-    void _fieldToLog(const casacore::Record& header, const casacore::String& field, int precision=-1) const;
+    void _fieldToLog(const casacore::Record& header, const std::string& field, int precision=-1) const;
 
-    casacore::String _doStandardFormat(double value, const casacore::String& unit) const;
+    std::string _doStandardFormat(double value, const std::string& unit) const;
 
     casacore::Record _calcStatsT(
         std::shared_ptr<const casacore::ImageInterface<T> > image
@@ -222,7 +224,7 @@ private:
 
     static casacore::Record _worldVectorToRecord(
         const casacore::CoordinateSystem& csys, const casacore::Vector<double>& world, int c,
-        const casacore::String& format,
+        const std::string& format,
         bool isAbsolute, bool showAsAbsolute, bool doVelocity,
         casacore::MDirection::Types dirFrame, casacore::MFrequency::Types freqFrame
     );

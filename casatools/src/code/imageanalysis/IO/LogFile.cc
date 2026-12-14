@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/IO/LogFile.h>
 
 #include <casacore/casa/Exceptions/Error.h>
@@ -38,7 +39,7 @@
 using namespace casacore;
 namespace casa {
 
-LogFile::LogFile(const String& filename) :
+LogFile::LogFile(const std::string& filename) :
 	_filename(filename), _append(false), _fileHandle(-1),
 	_fileIO() {
 	ThrowIf(
@@ -72,7 +73,7 @@ bool LogFile::open() {
 	case File::CREATABLE:
 		if (status == File::CREATABLE || ! _append) {
 			// can fall throw from previous case block so status can be File::OVERWRITABLE
-			String action = (status == File::OVERWRITABLE) ? "Overwrote" : "Created";
+			std::string action = (status == File::OVERWRITABLE) ? "Overwrote" : "Created";
 			_fileHandle = FiledesIO::create(_filename.c_str());
 		}
 		break;
@@ -93,7 +94,7 @@ void LogFile::close() const {
 }
 
 bool LogFile::write(
-	const String& output, const bool openFile, const bool closeFile
+	const std::string& output, const bool openFile, const bool closeFile
 ) {
 	if (openFile) {
 		if (! open()) {

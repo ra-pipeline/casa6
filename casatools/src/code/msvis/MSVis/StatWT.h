@@ -28,6 +28,8 @@
 #ifndef MSVIS_STATWT_H
 #define MSVIS_STATWT_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <msvis/MSVis/GroupWorker.h>
@@ -80,8 +82,8 @@ public:
   //
   StatWT(const ROVisibilityIterator& vi,
          const casacore::MS::PredefinedColumns datacol=casacore::MS::DATA,
-         const casacore::String& fitspw="*",
-         const casacore::String& outspw="*",
+         const std::string& fitspw="*",
+         const std::string& outspw="*",
          const bool dorms=false,
          const unsigned int minsamp=2,
          const std::vector<unsigned int> selcorrs=std::vector<unsigned int>());
@@ -133,8 +135,8 @@ private:
   // 4 and 2 are right out, and FLOAT_DATA isn't handled by this yet.
   casacore::MS::PredefinedColumns datacol_p;
 
-  casacore::String fitspw_p;      // Line-free channels used for the fit.  Can include ;
-  casacore::String outspw_p;      // Channels to write out.  Does not yet support ;.
+  std::string fitspw_p;      // Line-free channels used for the fit.  Can include ;
+  std::string outspw_p;      // Channels to write out.  Does not yet support ;.
   bool   dorms_p;       // If true, assume that the true mean is 0.
   unsigned int   rowsdone_p;    // How many rows have been written so far.
   std::set<int> outspws_p;  // Spws to reweight.

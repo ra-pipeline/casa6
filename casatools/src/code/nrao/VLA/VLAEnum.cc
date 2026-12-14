@@ -25,10 +25,11 @@
 //#
 //# $Id$
 
+#include <string>
 #include <nrao/VLA/VLAEnum.h>
 #include <casacore/casa/BasicSL/String.h>
 
-String VLAEnum::name(VLAEnum::CorrMode modeEnum) {
+std::string VLAEnum::name(VLAEnum::CorrMode modeEnum) {
   switch (modeEnum) {
   case VLAEnum::CONTINUUM: 
     return " ";
@@ -71,8 +72,8 @@ String VLAEnum::name(VLAEnum::CorrMode modeEnum) {
   };
 }
 
-VLAEnum::CorrMode VLAEnum::corrMode(const String& modeString) {
-  String canonicalCase(modeString);
+VLAEnum::CorrMode VLAEnum::corrMode(const std::string& modeString) {
+  std::string canonicalCase(modeString);
   casacore::ToUpperCaseInPlace(canonicalCase);
   VLAEnum::CorrMode m;
   for (unsigned int i = 0; i < NUMBER_MODES; i++) {

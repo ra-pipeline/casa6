@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# FTMachine.cc: Implementation of FTMachine class
 //# Copyright (C) 1997-2016
@@ -241,7 +242,7 @@ using namespace casa::vi;
 
   FTMachine* FTMachine::cloneFTM(){
     Record rec;
-    String err;
+    std::string err;
     if(!(this->toRecord(err, rec)))
       throw(AipsError("Error in cloning FTMachine"));
     FTMachine* retval=VisModelData::NEW_FT(rec);
@@ -509,7 +510,7 @@ using namespace casa::vi;
     }
 
     if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
-    String observatory;
+    std::string observatory;
     if(vb.isAttached())
 	    observatory=(vb.subtableColumns().observation()).telescopeName()(0);
     else
@@ -530,12 +531,12 @@ using namespace casa::vi;
   void FTMachine::initBriggsWeightor(vi::VisibilityIterator2& vi){
     ///Lastly initialized Briggs cube weighting scheme
     if(briggsWeightor_p != nullptr){
-      String error;
+      std::string error;
       Record rec;
       AlwaysAssert(image, AipsError);
       if(!toRecord(error, rec))
         throw (AipsError("Could not initialize BriggsWeightor"));
-      String wgtcolname=briggsWeightor_p->initImgWeightCol(vi, *image, rec);
+      std::string wgtcolname=briggsWeightor_p->initImgWeightCol(vi, *image, rec);
       tempFileNames_p.resize(tempFileNames_p.nelements()+1, true);
       tempFileNames_p[tempFileNames_p.nelements()-1]=wgtcolname;
 
@@ -1129,7 +1130,7 @@ using namespace casa::vi;
       // will reproject to that plane iso the image plane
       if(doUVWRotation_p || fixMovingSource_p) {
 
-	String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
+	std::string observatory=(vb.subtableColumns().observation()).telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
 	if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
 		//Tangent specified is being wrongly used...it should be for a
@@ -1252,7 +1253,7 @@ using namespace casa::vi;
         // will reproject to that plane iso the image plane
         if(doUVWRotation_p || fixMovingSource_p) {
 
-	  String observatory=(vb.subtableColumns().observation()).telescopeName()(0);
+	  std::string observatory=(vb.subtableColumns().observation()).telescopeName()(0);
   	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
         if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
   		//Tangent specified is being wrongly used...it should be for a
@@ -1421,8 +1422,8 @@ using namespace casa::vi;
     AlwaysAssert(uvwMachine_p, AipsError);
   }
 
-  bool FTMachine::toRecord(String& error, RecordInterface& outRecord,
-			   bool withImage, const String diskimage) {
+  bool FTMachine::toRecord(std::string& error, RecordInterface& outRecord,
+			   bool withImage, const std::string diskimage) {
     // Save the FTMachine to a Record
     //
     outRecord.define("name", this->name());
@@ -1444,7 +1445,7 @@ using namespace casa::vi;
 	  imCopy.setCoordinateInfo(cs);
 	}
 	catch(...){
-	  throw(AipsError(String("Failed to save model image "+diskimage+String(" to disk"))));
+	  throw(AipsError(std::string("Failed to save model image "+diskimage+std::string(" to disk"))));
 	}
 	outRecord.define("diskimage", diskimage);
 
@@ -1467,7 +1468,7 @@ using namespace casa::vi;
     outRecord.define("lastfieldid", lastFieldId_p);
     outRecord.define("lastmsid", lastMSId_p);
     outRecord.define("tangentspecified", tangentSpecified_p);
-    saveMeasure(outRecord, String("mtangent_rec"), error, mTangent_p);
+    saveMeasure(outRecord, std::string("mtangent_rec"), error, mTangent_p);
     saveMeasure(outRecord, "mimage_rec", error, mImage_p);
     //mFrame_p not necessary to save as it is generated from mLocation_p
     outRecord.define("nx", nx);
@@ -1507,7 +1508,7 @@ using namespace casa::vi;
     return true;
   };
 
-  bool FTMachine::saveMeasure(RecordInterface& rec, const String& name, String& err, const Measure& meas){
+  bool FTMachine::saveMeasure(RecordInterface& rec, const std::string& name, std::string& err, const Measure& meas){
     Record tmprec;
     MeasureHolder mh(meas);
     if(mh.toRecord(err, tmprec)){
@@ -1517,7 +1518,7 @@ using namespace casa::vi;
     return false;
   }
 
-  bool FTMachine::fromRecord(String& error,
+  bool FTMachine::fromRecord(std::string& error,
 			     const RecordInterface& inRecord
 			     ) {
     // Restore an FTMachine from a Record
@@ -1542,15 +1543,15 @@ using namespace casa::vi;
 
     }
     else if(inRecord.isDefined("diskimage")){
-      String theDiskImage;
+      std::string theDiskImage;
       inRecord.get("diskimage", theDiskImage);
       try{
         File eldir(theDiskImage);
 	if(! eldir.exists()){
-	  String subPathname[30];
-	  String sep = "/";
+	  std::string subPathname[30];
+	  std::string sep = "/";
 	  unsigned int nw = split(theDiskImage, subPathname, 20, sep);
-	  String theposs=(subPathname[nw-1]);
+	  std::string theposs=(subPathname[nw-1]);
 	  bool isExistant=File(theposs).exists();
 	  if(isExistant)
 	    theDiskImage=theposs;
@@ -1569,7 +1570,7 @@ using namespace casa::vi;
 	image=&(*cmplxImage_p);
       }
       catch(...){
-	throw(AipsError(String("Failure to load ")+theDiskImage+String(" image from disk")));
+	throw(AipsError(std::string("Failure to load ")+theDiskImage+std::string(" image from disk")));
       }
     }
     if(toVis_p && cmplxImage_p != nullptr) {
@@ -1649,7 +1650,7 @@ using namespace casa::vi;
       return false;
     return true;
   };
-  bool FTMachine::storeMovingSourceState(String& error, RecordInterface& outRecord){
+  bool FTMachine::storeMovingSourceState(std::string& error, RecordInterface& outRecord){
 
     bool retval=true;
     retval=retval && saveMeasure(outRecord, "mlocation_rec", error, mLocation_p);
@@ -1659,12 +1660,12 @@ using namespace casa::vi;
     retval=retval && saveMeasure(outRecord, "firstmovingdir_rec", error, firstMovingDir_p);
     movingDirShift_p=MVDirection(0.0);
     if( mFrame_p.comet()){
-      String ephemTab=MeasComet(*(mFrame_p.comet())).getTablePath();
+      std::string ephemTab=MeasComet(*(mFrame_p.comet())).getTablePath();
       outRecord.define("ephemeristable",ephemTab);
     }
     return retval;
   }
-  bool FTMachine::recoverMovingSourceState(String& error, const RecordInterface& inRecord){
+  bool FTMachine::recoverMovingSourceState(std::string& error, const RecordInterface& inRecord){
     bool retval=true;
     inRecord.get("fixmovingsource", fixMovingSource_p);
     { const Record rec=inRecord.asRecord("firstmovingdir_rec");
@@ -1692,7 +1693,7 @@ using namespace casa::vi;
     }
     visPolMap_p.resize();
     if(inRecord.isDefined("ephemeristable")){
-      String ephemtab;
+      std::string ephemtab;
       inRecord.get("ephemeristable", ephemtab);
       MeasComet laComet;
       if(Table::isReadable(ephemtab, false)){
@@ -2031,7 +2032,7 @@ using namespace casa::vi;
     return true;
   }
 
-  Vector<String> FTMachine::cleanupTempFiles(const String& mess){
+  Vector<std::string> FTMachine::cleanupTempFiles(const std::string& mess){
     briggsWeightor_p=nullptr;
     for(unsigned int k=0; k < tempFileNames_p.nelements(); ++k){
       if(Table::isReadable(tempFileNames_p[k])){
@@ -2085,9 +2086,9 @@ using namespace casa::vi;
   }
 
 
-  void FTMachine::setMovingSource(const String& sname, const String& ephtab){
-    String sourcename=sname;
-    String ephemtab=ephtab;
+  void FTMachine::setMovingSource(const std::string& sname, const std::string& ephtab){
+    std::string sourcename=sname;
+    std::string ephemtab=ephtab;
     //if a table is given as sourcename...assume ephemerides
     if(Table::isReadable(sourcename, false)){
       sourcename="COMET";
@@ -2141,9 +2142,9 @@ using namespace casa::vi;
 
   }
 
-  void FTMachine::setFreqInterpolation(const String& method){
+  void FTMachine::setFreqInterpolation(const std::string& method){
 
-    String meth=method;
+    std::string meth=method;
     casacore::ToLowerCaseInPlace(meth);
     if(casacore::StringContains(meth, "linear")){
       freqInterpMethod_p=InterpolateArray1D<double,Complex>::linear;
@@ -2237,7 +2238,7 @@ using namespace casa::vi;
     in.freeStorage(pin,deleteIn);
   }
 
-  void FTMachine::setPointingDirColumn(const String& column){
+  void FTMachine::setPointingDirColumn(const std::string& column){
     pointingDirCol_p=column;
     casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
@@ -2249,7 +2250,7 @@ using namespace casa::vi;
     }
   }
 
-  String FTMachine::getPointingDirColumnInUse(){
+  std::string FTMachine::getPointingDirColumnInUse(){
 
     return pointingDirCol_p;
 

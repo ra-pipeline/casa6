@@ -1,3 +1,4 @@
+#include <string>
 #include <cstdint>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
@@ -43,13 +44,13 @@
 using namespace casacore;
 namespace casa {
 
-const String PVGenerator::_class = "PVGenerator";
+const std::string PVGenerator::_class = "PVGenerator";
 
 PVGenerator::PVGenerator(
     const SPCIIF image,
     const Record *const &regionRec,
-    const String& chanInp, const String& stokes,
-    const String& maskInp, const String& outname,
+    const std::string& chanInp, const std::string& stokes,
+    const std::string& maskInp, const std::string& outname,
     const bool overwrite
 ) : ImageTask<float>(
         image, "", regionRec, "", chanInp, stokes,
@@ -99,7 +100,7 @@ void PVGenerator::setEndpoints(
     (*_end)[1] = endy;
 }
 
-String PVGenerator::_pairToString(const std::pair<double, double>& p) {
+std::string PVGenerator::_pairToString(const std::pair<double, double>& p) {
     std::ostringstream os;
     os << "[" << p.first << ", " << p.second << "]";
     return os.str();
@@ -165,7 +166,7 @@ void PVGenerator::setEndpoints(
 
 Quantity PVGenerator::_increment() const {
     const DirectionCoordinate dc = _getImage()->coordinates().directionCoordinate();
-    Vector<String> units = dc.worldAxisUnits();
+    Vector<std::string> units = dc.worldAxisUnits();
     ThrowIf(
         units[0] != units[1],
         "Cannot calculate the direction pixel increment because the"
@@ -349,8 +350,8 @@ SPIIF PVGenerator::_doCollapse(
     // The new coordinate must have the same number of axes as the coordinate
     // it replaces, so 2 for the linear coordinate, we will remove the degenerate
     // axis later
-    Vector<String> axisName(2, "Offset");
-    Vector<String> axisUnit(2, _unit);
+    Vector<std::string> axisName(2, "Offset");
+    Vector<std::string> axisUnit(2, _unit);
     Vector<double> crval(2, 0);
     Vector<double> cdelt(2, separation.getValue(axisUnit[0])/dirShape[0]);
     Matrix<double> xform(2, 2, 1);
@@ -594,7 +595,7 @@ void PVGenerator::_checkWidthSanity(
     );
 }
 
-void PVGenerator::setOffsetUnit(const String& s) {
+void PVGenerator::setOffsetUnit(const std::string& s) {
     Quantity q(1, s);
     ThrowIf(
         ! q.isConform("rad"),
@@ -603,7 +604,7 @@ void PVGenerator::setOffsetUnit(const String& s) {
     _unit = s;
 }
 
-String PVGenerator::getClass() const {
+std::string PVGenerator::getClass() const {
     return _class;
 }
 

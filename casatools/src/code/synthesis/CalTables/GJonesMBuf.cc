@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/GJonesMBuf.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/tables/Tables/RefRows.h>
@@ -215,15 +216,15 @@ int GJonesPolyMBuf::nRow()
 //----------------------------------------------------------------------------
 
 bool GJonesPolyMBuf::fillMatchingRows (const Vector<int>& matchingRows,
-				       const String& sFreqGrpName,
-				       const String& sPolyType, 
-				       const String& sPolyMode,
+				       const std::string& sFreqGrpName,
+				       const std::string& sPolyType,
+				       const std::string& sPolyMode,
 				       const Complex& sScaleFactor,
 				       const int& sNPolyAmp, 
 				       const int& sNPolyPhase, 
 				       const Vector<double>& sPolyCoeffAmp,
 				       const Vector<double>& sPolyCoeffPhase,
-				       const String& sPhaseUnits,
+				       const std::string& sPhaseUnits,
 				       const MFrequency& sRefFreq,
 				       const int& sRefAnt)
 {
@@ -270,7 +271,7 @@ bool GJonesPolyMBuf::fillMatchingRows (const Vector<int>& matchingRows,
       polyType()(row) = sPolyType;
       
       // Check if the polynomial mode needs to be updated
-      String currMode = polyMode()(row);
+      std::string currMode = polyMode()(row);
       if ((casacore::StringContains(currMode, "AMP") && casacore::StringContains(sPolyMode, "PHAS")) ||
 	  (casacore::StringContains(currMode, "PHAS") && casacore::StringContains(sPolyMode, "AMP"))) {
 	polyMode()(row) = "A&P";
@@ -340,7 +341,7 @@ bool GJonesPolyMBuf::fillMatchingRows (const Vector<int>& matchingRows,
 
 //----------------------------------------------------------------------------
 
-Vector<String>& GJonesPolyMBuf::polyType()
+Vector<std::string>& GJonesPolyMBuf::polyType()
 {
 // POLY_TYPE data field accessor
 // Input from private data:
@@ -359,7 +360,7 @@ Vector<String>& GJonesPolyMBuf::polyType()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& GJonesPolyMBuf::polyMode()
+Vector<std::string>& GJonesPolyMBuf::polyMode()
 {
 // POLY_MODE data field accessor
 // Input from private data:
@@ -473,7 +474,7 @@ Array<double>& GJonesPolyMBuf::polyCoeffPhase()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& GJonesPolyMBuf::phaseUnits()
+Vector<std::string>& GJonesPolyMBuf::phaseUnits()
 {
 // PHASE_UNITS data field accessor
 // Input from private data:
@@ -698,15 +699,15 @@ int GJonesSplineMBuf::nRow()
 //----------------------------------------------------------------------------
 
 bool GJonesSplineMBuf::fillMatchingRows (const Vector<int>& matchingRows,
-					 const String& sFreqGrpName,
-					 const String& sPolyType, 
-					 const String& sPolyMode,
+					 const std::string& sFreqGrpName,
+					 const std::string& sPolyType,
+					 const std::string& sPolyMode,
 					 const Complex& sScaleFactor,
 					 const int& sNPolyAmp, 
 					 const int& sNPolyPhase, 
 					 const Vector<double>& sPolyCoeffAmp,
 					 const Vector<double>& sPolyCoeffPhase,
-					 const String& sPhaseUnits,
+					 const std::string& sPhaseUnits,
 					 const int& sNKnotsAmp,
 					 const int& sNKnotsPhase,
 					 const Vector<double>& sSplineKnotsAmp,

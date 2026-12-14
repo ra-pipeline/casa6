@@ -5,6 +5,7 @@
  *      Author: nakazato
  */
 
+#include <string>
 #include <synthesis/MeasurementComponents/SDDoubleCircleGainCal.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
@@ -67,7 +68,7 @@ inline NullLogger &operator<<(NullLogger &logger, T /*value*/) {
 #endif
 
 namespace {
-inline void fillNChanParList(casacore::String const &msName,
+inline void fillNChanParList(std::string const &msName,
 casacore::Vector<int> &nChanParList) {
   casacore::MeasurementSet const ms(msName);
   casacore::MSSpectralWindow const &msspw = ms.spectralWindow();
@@ -78,7 +79,7 @@ casacore::Vector<int> &nChanParList) {
 }
 
 template<class T>
-inline casacore::String toString(casacore::Vector<T> const &v) {
+inline std::string toString(casacore::Vector<T> const &v) {
   std::ostringstream oss;
   oss << "[";
   std::string delimiter = "";
@@ -90,10 +91,10 @@ inline casacore::String toString(casacore::Vector<T> const &v) {
   return oss.str();
 }
 
-inline casacore::String selectOnSourceAutoCorr(
+inline std::string selectOnSourceAutoCorr(
 casacore::MeasurementSet const &ms) {
   debuglog << "selectOnSource" << debugpost;
-  casacore::String taqlForState(
+  std::string taqlForState(
       "SELECT FLAG_ROW FROM $1 WHERE UPPER(OBS_MODE) ~ m/^OBSERVE_TARGET#ON_SOURCE/");
   casacore::Table stateSel = casacore::tableCommand(taqlForState, ms.state()).table();
   auto stateIdList = stateSel.rowNumbers();
@@ -108,7 +109,7 @@ casacore::MeasurementSet const &ms) {
 class DataColumnAccessor {
 public:
   DataColumnAccessor(casacore::Table const &ms,
-  casacore::String const colName = "DATA") :
+  std::string const colName = "DATA") :
       dataCol_(ms, colName) {
   }
   casacore::Matrix<float> operator()(size_t irow) {
@@ -140,7 +141,7 @@ private:
   casacore::ArrayColumn<float> dataCol_;
 };
 
-inline bool isEphemeris(casacore::String const &name) {
+inline bool isEphemeris(std::string const &name) {
   // Check if given name is included in MDirection types
   int nall, nextra;
   const unsigned int *typ;
@@ -206,9 +207,9 @@ void SDDoubleCircleGainCal::setSolve(const Record &solve) {
     smooth_ = solve.asBool("smooth");
   }
   if (solve.isDefined("radius")) {
-    String size_string = solve.asString("radius");
+    std::string size_string = solve.asString("radius");
     QuantumHolder qh;
-    String error;
+    std::string error;
     qh.fromString(error, size_string);
     Quantity q = qh.asQuantity();
     central_disk_size_ = q.getValue("rad");
@@ -230,7 +231,7 @@ void SDDoubleCircleGainCal::setSolve(const Record &solve) {
   solint() = "int";
 }
 
-String SDDoubleCircleGainCal::solveinfo() {
+std::string SDDoubleCircleGainCal::solveinfo() {
   std::ostringstream o;
   o << typeName() << ": " << calTableName() << " smooth="
       << (smooth_ ? "True" : "False") << endl << " radius="
@@ -266,7 +267,7 @@ void SDDoubleCircleGainCal::globalPostSolveTinker() {
 
   // sort caltable by TIME
   NewCalTable sorted(ct_->sort("TIME"));
-  Block<String> col(3);
+  Block<std::string> col(3);
   col[0] = "SPECTRAL_WINDOW_ID";
   col[1] = "FIELD_ID";
   col[2] = "ANTENNA1";
@@ -406,7 +407,7 @@ void SDDoubleCircleGainCal::selfGatherAndSolve(VisSet& vs,
   if (msOnSource.nrow() == 0) {
     throw AipsError("No reference integration in the data.");
   }
-  String dataColName =
+  std::string dataColName =
       (msOnSource.tableDesc().isColumn("FLOAT_DATA")) ? "FLOAT_DATA" : "DATA";
   logSink() << LogIO::DEBUGGING << "dataColName = " << dataColName
       << LogIO::POST;
@@ -500,9 +501,9 @@ void SDDoubleCircleGainCal::executeDoubleCircleGainCal(
       auto const &sourceTable = ms.source();
       ScalarColumn<int> idCol(sourceTable,
           sourceTable.columnName(MSSource::MSSourceEnums::SOURCE_ID));
-      ScalarColumn<String> nameCol(sourceTable,
+      ScalarColumn<std::string> nameCol(sourceTable,
           sourceTable.columnName(MSSource::MSSourceEnums::NAME));
-      std::map<int, String> sourceMap;
+      std::map<int, std::string> sourceMap;
       for (unsigned int irow = 0; irow < sourceTable.nrow(); ++irow) {
         auto sourceId = idCol(irow);
         if (sourceMap.find(sourceId) == sourceMap.end()) {

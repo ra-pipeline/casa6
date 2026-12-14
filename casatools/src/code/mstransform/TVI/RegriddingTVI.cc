@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <mstransform/TVI/RegriddingTVI.h>
 
 using namespace casacore;
@@ -40,13 +41,13 @@ RegriddingTVI::RegriddingTVI(	ViImplementation2 * inputVii,
 {
 	// Frequency specification parameters
 	nChan_p = -1;
-	mode_p = String("channel"); 					// Options are: channel, frequency, velocity
-	start_p = String("0");
-	width_p = String("1");								// -1 means use all the input channels
-	velocityType_p = String("radio");				// When mode is velocity options are: optical, radio
-	restFrequency_p = String("");
-	interpolationMethodPar_p = String("linear");	// Options are: nearest, linear, cubic, spline, fftshift
-	outputReferenceFramePar_p = String("");			// Options are: LSRK, LSRD, BARY, GALACTO, LGROUP, CMB, GEO, or TOPO
+	mode_p = std::string("channel"); 					// Options are: channel, frequency, velocity
+	start_p = std::string("0");
+	width_p = std::string("1");								// -1 means use all the input channels
+	velocityType_p = std::string("radio");				// When mode is velocity options are: optical, radio
+	restFrequency_p = std::string("");
+	interpolationMethodPar_p = std::string("linear");	// Options are: nearest, linear, cubic, spline, fftshift
+	outputReferenceFramePar_p = std::string("");			// Options are: LSRK, LSRD, BARY, GALACTO, LGROUP, CMB, GEO, or TOPO
 	phaseCenterPar_p = new casac::variant("");
 	regriddingMethod_p = linear;
 
@@ -98,7 +99,7 @@ bool RegriddingTVI::parseConfiguration(const Record &configuration)
         }
         else
         {
-        	String phaseCenter("");
+                std::string phaseCenter("");
     		configuration.get (exists, phaseCenter);
     		logger_p << LogIO::NORMAL << LogOrigin("RegriddingTVI", __FUNCTION__)
     				<< "Phase center is " << phaseCenter << LogIO::POST;
@@ -177,8 +178,8 @@ bool RegriddingTVI::parseConfiguration(const Record &configuration)
 
 		if ((mode_p == "frequency") or (mode_p == "velocity"))
 		{
-			start_p = String("");
-			width_p = String("");
+			start_p = std::string("");
+			width_p = std::string("");
 		}
 	}
 
@@ -258,7 +259,7 @@ void RegriddingTVI::initialize()
     // Determine observatory position from the first row in the observation sub-table of the output (selected) MS
     MSObservation observationTable = getVii()->ms().observation();
     MSObservationColumns observationCols(observationTable);
-    String observatoryName = observationCols.telescopeName()(0);
+    std::string observatoryName = observationCols.telescopeName()(0);
     MeasTable::Observatory(observatoryPosition_p,observatoryName);
 
     // jagonzal: This conversion is needed only for cosmetic reasons
@@ -298,7 +299,7 @@ void RegriddingTVI::initialize()
     }
     else
     {
-    	String phaseCenter = phaseCenterPar_p->toString(true);
+        std::string phaseCenter = phaseCenterPar_p->toString(true);
 
     	// Determine phase center from the first row in the FIELD sub-table of the output (selected) MS
     	if (phaseCenter.empty())
@@ -555,7 +556,7 @@ Vector<double> RegriddingTVI::getFrequencies (	double time,
 
 		// Use calcChanFreqs for re-gridding only (output frame = inputFrame)
 	    MFrequency::Types frameOfReferenceEnum = static_cast<MFrequency::Types> (frameOfReference);
-		String frameOfReferenceStr = MFrequency::showType(frameOfReferenceEnum);
+		std::string frameOfReferenceStr = MFrequency::showType(frameOfReferenceEnum);
 		MSTransformRegridder::calcChanFreqs(	logger_p,
 												outputFreq,
 												outputWidth,

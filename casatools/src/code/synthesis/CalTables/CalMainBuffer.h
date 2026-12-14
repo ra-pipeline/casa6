@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALMAINBUFFER_H
 #define CALIBRATION_CALMAINBUFFER_H
 
+#include <string>
+
 #include <synthesis/CalTables/CalDescBuffer.h>
 #include <synthesis/CalTables/CalHistoryBuffer.h>
 #include <synthesis/CalTables/CalTable.h>
@@ -132,11 +134,11 @@ class CalMainBuffer
   virtual casacore::Vector<int>& pulsarBin();
   virtual casacore::Vector<int>& pulsarGateId();
   virtual casacore::Vector<int>& freqGrp();
-  virtual casacore::Vector<casacore::String>& freqGrpName();
-  virtual casacore::Vector<casacore::String>& fieldName();
-  virtual casacore::Vector<casacore::String>& fieldCode();
-  virtual casacore::Vector<casacore::String>& sourceName();
-  virtual casacore::Vector<casacore::String>& sourceCode();
+  virtual casacore::Vector<std::string>& freqGrpName();
+  virtual casacore::Vector<std::string>& fieldName();
+  virtual casacore::Vector<std::string>& fieldCode();
+  virtual casacore::Vector<std::string>& sourceName();
+  virtual casacore::Vector<std::string>& sourceCode();
   virtual casacore::Vector<int>& calGrp();
   virtual casacore::Array<casacore::Complex>& gain();
   virtual casacore::Array<int>& refAnt();
@@ -155,7 +157,7 @@ class CalMainBuffer
 
   // Generic access to string columns by MSCalEnums enumeration. Throws
   // an exception if the column is not recognized or is not a string column.
-  virtual casacore::Vector<casacore::String>& asVecString (const MSCalEnums::colDef& calEnum);
+  virtual casacore::Vector<std::string>& asVecString (const MSCalEnums::colDef& calEnum);
 
   // Find the matching rows for a given antenna1 id.
   virtual casacore::Vector<int> matchAntenna1 (const int& antennaId);
@@ -166,7 +168,7 @@ class CalMainBuffer
 
   // Find the matching rows for a given antenna1 id. and freq. group name
   virtual casacore::Vector<int> matchAntenna1AndFreqGrp (const int& antennaId,
-					       const casacore::String& frqGrpName);
+					       const std::string& frqGrpName);
 
  protected:
   // Factory method to create a columns accessor object of the appropriate type
@@ -245,11 +247,11 @@ class CalMainBuffer
   casacore::Vector<int> pulsarBin_p;
   casacore::Vector<int> pulsarGateId_p;
   casacore::Vector<int> freqGrp_p;
-  casacore::Vector<casacore::String> freqGrpName_p;
-  casacore::Vector<casacore::String> fieldName_p;
-  casacore::Vector<casacore::String> fieldCode_p;
-  casacore::Vector<casacore::String> sourceName_p;
-  casacore::Vector<casacore::String> sourceCode_p;
+  casacore::Vector<std::string> freqGrpName_p;
+  casacore::Vector<std::string> fieldName_p;
+  casacore::Vector<std::string> fieldCode_p;
+  casacore::Vector<std::string> sourceName_p;
+  casacore::Vector<std::string> sourceCode_p;
   casacore::Vector<int> calGrp_p;
   casacore::Array<casacore::Complex> gain_p;
   casacore::Array<int> refAnt_p;

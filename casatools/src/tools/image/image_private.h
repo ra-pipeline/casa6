@@ -37,7 +37,7 @@ casa::SPIIDC _imageDC = casa::SPIIDC();
 std::unique_ptr<casa::ImageStatsCalculator<float>> _statsF;
 std::unique_ptr<casa::ImageStatsCalculator<double>> _statsD;
 
-static const casacore::String _class;
+static const std::string _class;
 
 template<class T> record* _boundingbox(
     SPIIT image, const variant& region
@@ -65,21 +65,21 @@ template<class T> image* _adddegaxes(
 );
 
 void _addHistory(
-    const casacore::String& method, const std::vector<casacore::String>& keys,
+    const std::string& method, const std::vector<std::string>& keys,
     const std::vector<casac::variant>& vals,
-    const std::vector<casacore::String>& appendMsgs=std::vector<casacore::String>(),
-    const std::set<casacore::String>& dontQuote=std::set<casacore::String>()
+    const std::vector<std::string>& appendMsgs=std::vector<std::string>(),
+    const std::set<std::string>& dontQuote=std::set<std::string>()
 );
 
 template <class T> void _addHistory(
-    SPIIT image, const casacore::String& method,
-    const std::vector<casacore::String>& keys,
+    SPIIT image, const std::string& method,
+    const std::vector<std::string>& keys,
     const std::vector<casac::variant>& vals,
-    const std::vector<casacore::String>& appendMsgs=std::vector<casacore::String>(),
-    const std::set<casacore::String>& dontQuote=std::set<casacore::String>()
+    const std::vector<std::string>& appendMsgs=std::vector<std::string>(),
+    const std::set<std::string>& dontQuote=std::set<std::string>()
 );
 
-static String _quantityRecToString(const Record& q);
+static std::string _quantityRecToString(const Record& q);
 
 template <class T> image* _boxcar(
 	SPCIIT myimage, const variant& region,
@@ -93,7 +93,7 @@ casacore::Quantity _casaQuantityFromVar(const ::casac::variant& theVar);
 template<class T> SPIIT _concat(
     const std::string& outfile, const variant& infiles, long axis, bool relax,
     bool tempclose, bool overwrite, bool reorder,
-    std::vector<casacore::String>& imageNames, const std::string& mode
+    std::vector<std::string>& imageNames, const std::string& mode
 );
 
 template<class T> image* _convolve(
@@ -116,7 +116,7 @@ template<class T> image* _decimate(
 	int factor, casa::ImageDecimatorData::Function f,
 	const std::shared_ptr<casacore::Record> region,
 	const std::string& mask, bool overwrite, bool stretch,
-	const vector<casacore::String>& msgs
+	const vector<std::string>& msgs
 ) const;
 
 template<class T> bool _fft(
@@ -150,15 +150,15 @@ template<class T> casacore::Record _getchunk(
 	bool list, bool dropdeg
 );
 
-static casacore::String _getMask(const casac::variant& mask);
+static std::string _getMask(const casac::variant& mask);
 
 template <class T> casacore::Record _getprofile(
-	SPCIIT myimage, int axis, const casacore::String& function,
-	const casacore::String& unit, const casacore::Record& region,
-	const casacore::String& mask, bool stretch,
-	const casacore::String& spectype, const casacore::Quantity* const &restfreq,
-	const casacore::String& frame, const casacore::String& logfile,
-	const casacore::String& regionName
+	SPCIIT myimage, int axis, const std::string& function,
+	const std::string& unit, const casacore::Record& region,
+	const std::string& mask, bool stretch,
+	const std::string& spectype, const casacore::Quantity* const &restfreq,
+	const std::string& frame, const std::string& logfile,
+	const std::string& regionName
 );
 
 std::shared_ptr<casacore::Record> _getRegion(
@@ -173,13 +173,13 @@ template<class T> variant* _getregion2(
 );
 
 template<class T> vector<std::string>  _handleMask(
-	SPIIT myimage, const casacore::String& op,
+	SPIIT myimage, const std::string& op,
 	const vector<std::string>& name
 );
 
 template <class T> image* _hanning(
 	SPCIIT image, std::shared_ptr<const casacore::Record> region,
-	const casacore::String& mask, const std::string& outfile, bool overwrite,
+	const std::string& mask, const std::string& outfile, bool overwrite,
 	bool stretch, int axis, bool drop,
 	casa::ImageDecimatorData::Function dFunction,
 	const std::vector<casac::variant> values
@@ -198,20 +198,20 @@ template<class T> SPIIT _imagecalc(
 
 const casacore::ImageInfo& _imageInfo() const;
 
-static casacore::String _inputsString(
-	const std::vector<std::pair<casacore::String, casac::variant> >& inputs,
-	const std::set<String>& dontQuote
+static std::string _inputsString(
+	const std::vector<std::pair<std::string, casac::variant> >& inputs,
+	const std::set<std::string>& dontQuote
 );
 
 static bool _isUnset(const variant& var);
 
 // because public method name() is not const
-casacore::String _name(bool strippath=false) const;
+std::string _name(bool strippath=false) const;
 
-static std::vector<casacore::String> _newHistory(
-	const std::string& method, const std::vector<casacore::String>& names,
+static std::vector<std::string> _newHistory(
+	const std::string& method, const std::vector<std::string>& names,
 	const std::vector<casac::variant>& values,
-	const std::set<String>& dontQuote=std::set<String>()
+	const std::set<std::string>& dontQuote=std::set<std::string>()
 );
 
 void _notSupported(const std::string& method) const;
@@ -220,7 +220,7 @@ void _notSupported(const std::string& method) const;
 // value of dir will be set
 void _processDirection(
 	casacore::Vector<double>& pixels, casacore::MDirection& dir,
-	const variant& inputDirection, const casacore::String& paramName
+	const variant& inputDirection, const std::string& paramName
 );
 
 template<class T> void _putchunk(
@@ -259,7 +259,7 @@ template <class T> image* _regrid(
 	bool doRefChange, bool forceRegrid,
 	bool specAsVelocity, bool stretch,
 	bool dropDegenerateAxes, const casacore::LogOrigin& lor,
-	const vector<casacore::String>& msgs
+	const vector<std::string>& msgs
 ) const;
 
 void _remove(bool verbose);
@@ -293,7 +293,7 @@ template <class T> record* _statistics(
 
 template<class T> image* _subimage(
 	std::shared_ptr<casacore::ImageInterface<T> > clone,
-	const casacore::String& outfile, const casac::variant& region,
+	const std::string& outfile, const casac::variant& region,
 	const casac::variant& vmask, bool dropDegenerateAxes, 	bool overwrite,
 	bool list, bool stretch, const vector<long>& keepaxes, bool wantReturn
 );
@@ -312,8 +312,8 @@ template <class T> casac::record* _toworld(
 
 template <class T> SPIIT _twopointcorrelation(
 	SPIIT myimage, const std::string& outfile,
-	std::shared_ptr<casacore::Record> region, const casacore::String& mask,
+	std::shared_ptr<casacore::Record> region, const std::string& mask,
 	const casacore::IPosition& axes, const std::string& method,
 	bool overwrite, bool stretch, const casacore::LogOrigin& origin,
-    const vector<casacore::String>& msgs
+    const vector<std::string>& msgs
 ) const;

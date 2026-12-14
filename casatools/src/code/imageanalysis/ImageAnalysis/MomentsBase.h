@@ -28,6 +28,8 @@
 #ifndef IMAGES_MOMENTSBASE_H
 #define IMAGES_MOMENTSBASE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <casacore/casa/Quanta/Quantum.h>
@@ -39,7 +41,6 @@
 namespace casacore{
 
 class IPosition;
-class String;
 class Unit;
 }
 
@@ -253,7 +254,7 @@ public:
     // to have access this to this image when trying to get the pixel
     // <src>include</src> or <src>exclude</src> range correct for the smooth-clip
     // method.  The default state of the class is to not output the smoothed image.
-    bool setSmoothOutName(const casacore::String& smOut);
+    bool setSmoothOutName(const std::string& smOut);
 
     // Set Velocity type.  This is used for moments for which the moment axis is
     // a spectral axis for which the coordinate is traditionally presented in
@@ -270,7 +271,7 @@ public:
     void resetError () {goodParameterStatus_p = true; error_p = "";};
 
     // Recover last error message
-    casacore::String errorMessage() const {return error_p;};
+    std::string errorMessage() const {return error_p;};
 
     // Get CoordinateSystem
     virtual const casacore::CoordinateSystem& coordinates() = 0;
@@ -281,7 +282,7 @@ public:
     // A new value is added to the output vector (which is resized appropriately) if any of the
     // substrings "window", "fit" or "interactive" (actually "win", "box" and
     // "inter" will do) is present.
-    static casacore::Vector<int> toMethodTypes (const casacore::String& methods);
+    static casacore::Vector<int> toMethodTypes (const std::string& methods);
 
     virtual casacore::IPosition getShape() const = 0;
 
@@ -305,8 +306,8 @@ protected:
     T stdDeviation_p {T(0)};
     T yMin_p {T(0)};
     T yMax_p {T(0)};
-    casacore::String out_p;
-    casacore::String smoothOut_p {};
+    std::string out_p;
+    std::string smoothOut_p {};
     bool goodParameterStatus_p {true};
     bool doWindow_p {false};
     bool doFit_p {false};
@@ -323,7 +324,7 @@ protected:
     casacore::Vector<T> selectRange_p {};
     casacore::Vector<int> smoothAxes_p {};
     bool overWriteOutput_p;
-    casacore::String error_p {};
+    std::string error_p {};
     bool convertToVelocity_p {false};
     casacore::MDoppler::Types velocityType_p {casacore::MDoppler::RADIO};
 
@@ -341,8 +342,8 @@ protected:
 
     // Set the output image suffixes and units
     bool _setOutThings(
-        casacore::String& suffix, casacore::Unit& momentUnits,
-        const casacore::Unit& imageUnits, const casacore::String& momentAxisUnits,
+        std::string& suffix, casacore::Unit& momentUnits,
+        const casacore::Unit& imageUnits, const std::string& momentAxisUnits,
         const int moment, bool convertToVelocity
     );
 

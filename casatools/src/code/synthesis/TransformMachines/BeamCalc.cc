@@ -28,6 +28,7 @@
 
 //#include <stdio.h>
 //#include <complex.h>
+#include <string>
 #include <cmath>
 #include <math.h>
 //#include <stdlib.h>
@@ -67,7 +68,7 @@ namespace casa{
 
   BeamCalc* BeamCalc::instance_p = 0;
 
-  BeamCalc::BeamCalc(const String repopath):
+  BeamCalc::BeamCalc(const std::string repopath):
     obsName_p(""),
     antType_p(""),
     obsTime_p(),
@@ -78,7 +79,7 @@ namespace casa{
     antRespPath_p(""), repoPath_p(repopath){
   }
 
-  BeamCalc* BeamCalc::Instance(const String repopath){
+  BeamCalc* BeamCalc::Instance(const std::string repopath){
     if(instance_p==0){
       instance_p = new BeamCalc(repopath);
     }
@@ -86,10 +87,10 @@ namespace casa{
   }
 
   // initialise the beam calculation parameters 
-  void BeamCalc::setBeamCalcGeometries(const String& obsName,
-				       const String& antType,
+  void BeamCalc::setBeamCalcGeometries(const std::string& obsName,
+				       const std::string& antType,
 				       const MEpoch& obsTime,
-				       const String& otherAntRayPath){
+				       const std::string& otherAntRayPath){
     
     Unit uS("s");
     bool verbose = false;
@@ -120,8 +121,8 @@ namespace casa{
     BeamCalcGeometries_p.resize(0);
     
     AntennaResponses aR;
-    String antRespPath;
-    String antRayPath = otherAntRayPath;
+    std::string antRespPath;
+    std::string antRayPath = otherAntRayPath;
 
     bool useInternal = false;
 
@@ -135,7 +136,7 @@ namespace casa{
       else{
 	if(!aR.init(antRespPath)){
 	  // init failed
-	  String mesg="Initialisation of antenna response parameters for observatory "
+	  std::string mesg="Initialisation of antenna response parameters for observatory "
 	    +obsName_p+" failed using path "+antRespPath;
 	  SynthesisError err(mesg);
 	  throw(err);
@@ -167,7 +168,7 @@ namespace casa{
       if(useInternal){
 
         bool found = false;
-        String fullFileName;
+        std::string fullFileName;
         const std::list<std::string> &data_path = AppStateSource::fetch( ).dataPath( );
         const std::string distrodata_path = repoPath_p.size()> 0 ? repoPath_p :  casatools::get_state().distroDataPath( );
          // The data path search need to be rewritten to adopt the recommanded
@@ -179,8 +180,8 @@ namespace casa{
              Path lpath = Path(*it);
              // os<<"Here to datapath="<<lpath<<LogIO::POST;
              // Path lpath = Path(data_path);
-             String slpath = lpath.absoluteName();
-             String subdirname;
+             std::string slpath = lpath.absoluteName();
+             std::string subdirname;
              if (obsName_p == "VLA" || obsName_p == "EVLA") {
                subdirname = "/nrao/VLA";
              } else if (obsName_p == "ALMA") {
@@ -266,7 +267,7 @@ namespace casa{
 	  antRespPath_p = fullFileName + "/alma/responses";
 	}
 	else{
-	  String mesg="We don't have any antenna ray tracing parameters available for observatory "
+	  std::string mesg="We don't have any antenna ray tracing parameters available for observatory "
 	    +obsName_p+", antenna type "+antType_p;
 	  SynthesisError err(mesg);
 	  throw(err);
@@ -280,12 +281,12 @@ namespace casa{
     
     try {
       // read temp table from ASCII file
-      TableProxy antParTab = TableProxy(antRayPath, String(""), String("tempRayTraceTab.tab"), 
+      TableProxy antParTab = TableProxy(antRayPath, std::string(""), std::string("tempRayTraceTab.tab"),
 					false, IPosition(), // autoheader, autoshape 
-					String(" "), // separator 
-					String("#"), // comment marker
+					std::string(" "), // separator
+					std::string("#"), // comment marker
 					0,-1, // first and last line 
-					Vector<String>(), Vector<String>());
+					Vector<std::string>(), Vector<std::string>());
 
       antParTab.deleteTable(true); // table will be deleted when it goes out of scope
       
@@ -340,7 +341,7 @@ namespace casa{
       }
 
     } catch (AipsError x) {
-      String mesg="Initialisation of antenna ray tracing parameters for observatory "+obsName_p
+      std::string mesg="Initialisation of antenna ray tracing parameters for observatory "+obsName_p
 	+" failed using path "+antRayPath+"\n with message "+x.getMesg();
       BeamCalcGeometries_p.resize(0);
       SynthesisError err(mesg);
@@ -361,11 +362,11 @@ namespace casa{
   }
 
   int BeamCalc::getBandID(double freq, // in Hz 
-			  const String& obsName,
-			  const String& bandName,
-			  const String& antType,
+			  const std::string& obsName,
+			  const std::string& bandName,
+			  const std::string& antType,
 			  const MEpoch& obsTime,
-			  const String& otherAntRayPath){
+			  const std::string& otherAntRayPath){
 
     setBeamCalcGeometries(obsName, antType, obsTime, otherAntRayPath); 
 
@@ -375,7 +376,7 @@ namespace casa{
     // have correct band names in the SPW sub-table.
     if (bandName != "")
       for(unsigned int i=0; i<BeamCalcGeometries_p.nelements(); i++)
-    	  if(String(BeamCalcGeometries_p[i].bandName)==bandName) return i;
+          if(std::string(BeamCalcGeometries_p[i].bandName)==bandName) return i;
 
     // If the control flow gets here, the given bandName did not match
     // in SPW names in the MS.  So use the fall-back option of using
@@ -402,14 +403,14 @@ namespace casa{
     int i;
     double d, r, m, z;
     FILE *in;
-    String fullFileName(antRespPath_p);
-    fullFileName = fullFileName + String("/") + geomfile;
+    std::string fullFileName(antRespPath_p);
+    fullFileName = fullFileName + std::string("/") + geomfile;
 
     in = fopen(fullFileName.c_str(), "r");
 
     if(!in)
       {
-	String msg = "File " + fullFileName 
+	std::string msg = "File " + fullFileName
 	  + " not found.\n   Did you forget to install package data repository?\n";
 	throw(SynthesisError(msg));
       }
@@ -665,7 +666,7 @@ namespace casa{
       //os << "Using antenna parameters for " << geom->bandName << " band" << LogIO::POST;
     }
     else{
-      SynthesisError err(String("Internal Error: attempt to access beam geometry for non-existing band."));
+      SynthesisError err(std::string("Internal Error: attempt to access beam geometry for non-existing band."));
       throw(err);
     }
     
@@ -2028,7 +2029,7 @@ namespace casa{
       else if (whichPoln==Stokes::LL)
 	{tmp=ap->aperture->getAt(pos);ap->aperture->putAt(tmp+ll,pos);}
       else {
-	SynthesisError err(String("BeamCalc::computePixelValues: Cannot handle Stokes ")+String(1, whichPoln));
+	SynthesisError err(std::string("BeamCalc::computePixelValues: Cannot handle Stokes ")+std::string(1, whichPoln));
 	throw(err);
       } 
 
@@ -2094,7 +2095,7 @@ namespace casa{
       pos(2)=2;
     }
     else {
-      SynthesisError err(String("BeamCalc::calculateApertureLinPol: Cannot handle Stokes ")+String(1, whichPoln));
+      SynthesisError err(std::string("BeamCalc::calculateApertureLinPol: Cannot handle Stokes ")+std::string(1, whichPoln));
       throw(err);
     } 
 

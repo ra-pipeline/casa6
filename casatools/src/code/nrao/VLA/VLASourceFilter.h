@@ -29,6 +29,8 @@
 #ifndef NRAO_VLASOURCEFILTER_H
 #define NRAO_VLASOURCEFILTER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <nrao/VLA/VLAFilter.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -90,7 +92,7 @@ public:
   // that matches (case insensitive) the specified source name. If a qualifier
   // is specified (and is not the magic value of INT_MIN), then the qualifier
   // also has to match.
-  VLASourceFilter(const casacore::String& sourceName, const int sourceQual=INT_MIN, const bool keepblanks=false);
+  VLASourceFilter(const std::string& sourceName, const int sourceQual=INT_MIN, const bool keepblanks=false);
 
   // The copy constructor uses copy semantics.
   VLASourceFilter(const VLASourceFilter& other);
@@ -117,7 +119,7 @@ public:
   virtual bool ok() const;
 
 private:
-  casacore::String itsSource;
+  std::string itsSource;
   int itsQual;
   bool itsKeepBlanks;
 };

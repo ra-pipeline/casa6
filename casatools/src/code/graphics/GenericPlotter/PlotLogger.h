@@ -27,6 +27,8 @@
 #ifndef PLOTLOGGER_H_
 #define PLOTLOGGER_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/PlotOptions.h>
 
 #include <casacore/casa/Logging/LogSinkInterface.h>
@@ -59,13 +61,13 @@ public:
     PlotLogMessage(int eventType = DEFAULT_EVENT_TYPE);
     
     // Constructor which takes the origin(s) and an optional priority.
-    PlotLogMessage(const casacore::String& origin1, const casacore::String& origin2,
+    PlotLogMessage(const std::string& origin1, const std::string& origin2,
             int eventType = DEFAULT_EVENT_TYPE);
     
     // Constructor which takes the origin(s), the message, and an optional
     // priority.
-    PlotLogMessage(const casacore::String& origin1, const casacore::String& origin2,
-            const casacore::String& message, int eventType = DEFAULT_EVENT_TYPE);
+    PlotLogMessage(const std::string& origin1, const std::string& origin2,
+            const std::string& message, int eventType = DEFAULT_EVENT_TYPE);
     
     // Copy constructor.
     PlotLogMessage(const PlotLogMessage& copy);
@@ -106,7 +108,7 @@ public:
     
     // Get a string representation of the given time unit.
     // <group>
-    static casacore::String timeUnits(TimeUnit t);   
+    static std::string timeUnits(TimeUnit t);
     // </group>
     
     
@@ -114,7 +116,7 @@ public:
     
     // Constructor which takes the origin(s), optional time
     // units, and an optional priority.  Also calls startMeasurement().
-    PlotLogMeasurement(const casacore::String& origin1, const casacore::String& origin2,
+    PlotLogMeasurement(const std::string& origin1, const std::string& origin2,
                        TimeUnit timeUnit = DEFAULT_TIME_UNIT,
                        int eventType = DEFAULT_EVENT_TYPE);
     
@@ -184,7 +186,7 @@ public:
     // deleted when this message is destroyed.  This should be used with care
     // if multiple PlotLogLocates using the same located indices are being
     // used.
-    PlotLogLocate(const casacore::String& origin1, const casacore::String& origin2,
+    PlotLogLocate(const std::string& origin1, const std::string& origin2,
             const PlotRegion& locateRegion,
             std::vector<std::vector<std::pair<unsigned int,unsigned int> > >* locatedIndices,
             int eventType = DEFAULT_EVENT_TYPE,
@@ -238,8 +240,8 @@ public:
     // Constructor which takes the class and method names, a flag for whether
     // the method is entering or exiting, and an optional additional message
     // and priority.
-    PlotLogMethod(const casacore::String& className, const casacore::String& methodName,
-            bool entering, const casacore::String& message = casacore::String(),
+    PlotLogMethod(const std::string& className, const std::string& methodName,
+            bool entering, const std::string& message = std::string(),
             int eventType = DEFAULT_EVENT_TYPE);
     
     // Destructor.
@@ -253,8 +255,8 @@ public:
     // Constructor which takes the class name and object address, a flag for
     // whether the object is being created or destroyed, and an optional
     // additional message and priority.
-    PlotLogObject(const casacore::String& className, void* address, bool creation,
-            const casacore::String& message = casacore::String(),
+    PlotLogObject(const std::string& className, void* address, bool creation,
+            const std::string& message = std::string(),
             int eventType = DEFAULT_EVENT_TYPE);
     
     // Destructor.
@@ -353,29 +355,29 @@ public:
     
     // Registers an extended event type with the given name and optional
     // priority and returns its value.
-    static int REGISTER_EVENT_TYPE(const casacore::String& name,
+    static int REGISTER_EVENT_TYPE(const std::string& name,
             casacore::LogMessage::Priority priority = casacore::LogMessage::NORMAL);
     
     // Unregisters the given extended event type.  If a priority has been set,
     // it is NOT removed.
     // <group>
     static void UNREGISTER_EVENT_TYPE(int event);
-    static void UNREGISTER_EVENT_TYPE(const casacore::String& name);
+    static void UNREGISTER_EVENT_TYPE(const std::string& name);
     // </group>
     
     // Returns all the event names.
-    static std::vector<casacore::String> EVENT_NAMES();
+    static std::vector<std::string> EVENT_NAMES();
     
     // Converts between an event type and its name.
     // <group>
-    static casacore::String EVENT(int type);
-    static int EVENT(const casacore::String& name);
+    static std::string EVENT(int type);
+    static int EVENT(const std::string& name);
     // </group>
     
     // Returns an event flag from the given vector.
     // <group>
     static int FLAG_FROM_EVENTS(const std::vector<int>& events);
-    static int FLAG_FROM_EVENTS(const std::vector<casacore::String>& names);
+    static int FLAG_FROM_EVENTS(const std::vector<std::string>& names);
     // </group>
     
     // Returns an event flag for all events that meet the given minimum
@@ -424,8 +426,8 @@ public:
     // Gets/Sets the log sink file location.  If the filename is empty, it
     // means the global sink.
     // <group>
-    const casacore::String& sinkLocation() const;
-    void setSinkLocation(const casacore::String& logFile);
+    const std::string& sinkLocation() const;
+    void setSinkLocation(const std::string& logFile);
     // </group>
     
     // Returns true if the logger is currently using the global sink, false
@@ -460,8 +462,8 @@ public:
     // Posts the given message to the underlying log sink.
     // <group>
     void postMessage(const PlotLogMessage& message);
-    void postMessage(const casacore::String& origin1, const casacore::String& origin2,
-                     const casacore::String& message,
+    void postMessage(const std::string& origin1, const std::string& origin2,
+                     const std::string& message,
                      int eventType = PlotLogMessage::DEFAULT_EVENT_TYPE);
     // </group>
     
@@ -471,7 +473,7 @@ public:
     // Marks the logger to begin a time measurement.  Measurement marks
     // can be recursive.  Returns a generic message saying that measurement has
     // begun, which will be also posted to the log if postStartMessage is true.
-    PlotLogMessage markMeasurement(const casacore::String& origin1,const casacore::String& origin2,
+    PlotLogMessage markMeasurement(const std::string& origin1,const std::string& origin2,
             int eventType = PlotLogMessage::DEFAULT_EVENT_TYPE,
             bool postStartMessage = true);
     
@@ -495,7 +497,7 @@ private:
     PlotLoggerFilter m_filter;
     
     // Log sink location.
-    casacore::String m_loggerLocation;
+    std::string m_loggerLocation;
     
     // Current measurement marks.
     std::vector<PlotLogMeasurement> m_measurements;
@@ -507,7 +509,7 @@ private:
     static std::vector<int> EXTENDED_TYPES;
     
     // Registered extended type names.
-    static std::vector<casacore::String> EXTENDED_NAMES;
+    static std::vector<std::string> EXTENDED_NAMES;
     
     // casacore::Map from log event to priority.
     static std::map<int, casacore::LogMessage::Priority> EVENT_PRIORITIES;

@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImagePrimaryBeamCorrector.h>
 
 #include <casacore/casa/OS/Directory.h>
@@ -48,13 +49,13 @@
 using namespace casacore;
 namespace casa {
 
-const String ImagePrimaryBeamCorrector::_class = "ImagePrimaryBeamCorrector";
+const std::string ImagePrimaryBeamCorrector::_class = "ImagePrimaryBeamCorrector";
 unsigned int _tempTableNumber = 0;
 
 ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
 	const SPCIIF image, const SPCIIF pbImage, const Record *const &regionPtr,
-	const String& region, const String& box, const String& chanInp,
-	const String& stokes, const String& maskInp, const String& outname,
+	const std::string& region, const std::string& box, const std::string& chanInp,
+	const std::string& stokes, const std::string& maskInp, const std::string& outname,
 	const bool overwrite, const float cutoff, const bool useCutoff,
 	const ImagePrimaryBeamCorrector::Mode mode
 ) : ImageTask<float>(
@@ -68,9 +69,9 @@ ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
 
 ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
 	const SPCIIF image, const Array<float>& pbArray,
-	const Record *const &regionPtr, const String& region, const String& box,
-	const String& chanInp, const String& stokes, const String& maskInp,
-	const String& outname, const bool overwrite, const float cutoff,
+	const Record *const &regionPtr, const std::string& region, const std::string& box,
+	const std::string& chanInp, const std::string& stokes, const std::string& maskInp,
+	const std::string& outname, const bool overwrite, const float cutoff,
 	const bool useCutoff, const ImagePrimaryBeamCorrector::Mode mode
 ) : ImageTask<float>(
 		image, region, regionPtr, box, chanInp, stokes, maskInp, outname, overwrite
@@ -122,7 +123,7 @@ ImagePrimaryBeamCorrector::ImagePrimaryBeamCorrector(
 
 ImagePrimaryBeamCorrector::~ImagePrimaryBeamCorrector() {}
 
-String ImagePrimaryBeamCorrector::getClass() const {
+std::string ImagePrimaryBeamCorrector::getClass() const {
 	return _class;
 }
 

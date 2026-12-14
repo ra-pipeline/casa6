@@ -28,6 +28,7 @@
 
 //# Includes
 
+#include <string>
 #include <cmath>
 
 #include <casacore/casa/Exceptions.h>
@@ -138,10 +139,10 @@ ExtendFlagger::ExtendFlagger()
    chanNum.resize(0);
 }
 
-ExtendFlagger::ExtendFlagger(MeasurementSet& ms, const String& exchan, 
-                const String& excorr, const String& exant, 
-                const String& exspw, const String& time,
-                const Vector<Vector<String> >& corrs, const Vector<int>& nchan) {
+ExtendFlagger::ExtendFlagger(MeasurementSet& ms, const std::string& exchan,
+                const std::string& excorr, const std::string& exant,
+                const std::string& exspw, const std::string& time,
+                const Vector<Vector<std::string> >& corrs, const Vector<int>& nchan) {
    initdata();
    clipexpr = "";
    cliprange.resize(0);
@@ -177,11 +178,11 @@ void ExtendFlagger::detach() {
 }
 
 // initialize flagging selection string 
-bool ExtendFlagger::initdata(const String& field, const String& spw, 
-            const String& array, const String& feed, 
-            const String& scan, const String& baseline,
-            const String& uvrange, const String& time, 
-            const String& correlation, const String& intent) {
+bool ExtendFlagger::initdata(const std::string& field, const std::string& spw,
+            const std::string& array, const std::string& feed,
+            const std::string& scan, const std::string& baseline,
+            const std::string& uvrange, const std::string& time,
+            const std::string& correlation, const std::string& intent) {
 
    this->field = field;
    this->spw = spw;
@@ -282,9 +283,9 @@ bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
          fid.bl = "";
       }
       else {
-         fid.bl = casacore::String(casacore::ValueToString(flagids(i).ant1)) +
-                  String("&") +
-                  casacore::String(casacore::ValueToString(flagids(i).ant2));
+         fid.bl = std::string(casacore::ValueToString(flagids(i).ant1)) +
+                  std::string("&") +
+                  std::string(casacore::ValueToString(flagids(i).ant2));
       }
 
       //set time
@@ -331,7 +332,7 @@ bool ExtendFlagger::extend2(const Vector<FlagID>& flagids) {
       // set spw:chan
       // need to be careful of the variable shape spws
       if (usFlag.chan.length() > 0) {
-         setSpw(usFlag.spw + String(":") + usFlag.chan); 
+         setSpw(usFlag.spw + std::string(":") + usFlag.chan);
       }
       else {
          setSpw(usFlag.spw);
@@ -378,12 +379,12 @@ bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
 
    bool ret = true;
    for (int i = 0; i < npts; i++) {
-      String chanstr = flagids(i).chan;
+      std::string chanstr = flagids(i).chan;
       if (!upcase(extendChan).compare("ALL")) {
           chanstr = "";
       }
 
-      String spwstr = casacore::ValueToString(flagids(i).spw);
+      std::string spwstr = casacore::ValueToString(flagids(i).spw);
       if (!upcase(extendSpw).compare("ALL")) {
          spwstr = ableSpw(flagids(i).spw);
       }
@@ -391,7 +392,7 @@ bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
       // set spw:chan
       // need to be careful of the variable shape spws
       if (chanstr.length() > 0) {
-         setSpw(spwstr + String(":") + chanstr); 
+         setSpw(spwstr + std::string(":") + chanstr);
       }
       else {
          setSpw(spwstr);
@@ -420,11 +421,11 @@ bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
       //                 String("&") +
       //               (antColumn.name())(flagids(i).ant2);
       
-      String blstr = "";
+      std::string blstr = "";
       try {
-         Vector<String> ants = flagger.antNames();
+         Vector<std::string> ants = flagger.antNames();
          blstr = ants(flagids(i).ant1) +
-                 String("&") +
+                 std::string("&") +
                  ants(flagids(i).ant2);
       }
       catch(...) {}
@@ -437,7 +438,7 @@ bool ExtendFlagger::extend(const Vector<FlagID>& flagids) {
       }
 
       //set time
-      String timestr = flagids(i).time;
+      std::string timestr = flagids(i).time;
       if (!upcase(extendTime).compare("ALL")) {
          setTime("");
       }
@@ -485,67 +486,67 @@ void ExtendFlagger::setUnflag(bool unflg) {
    this->unflag = unflg; 
 }
 
-void ExtendFlagger::setField(const String& field) {
+void ExtendFlagger::setField(const std::string& field) {
    this->field = field; 
 }
 
-void ExtendFlagger::setSpw(const String& spw) {
+void ExtendFlagger::setSpw(const std::string& spw) {
    this->spw = spw;
 }
 
-void ExtendFlagger::setArray(const String& array) {
+void ExtendFlagger::setArray(const std::string& array) {
    this->array = array;
 }
 
-void ExtendFlagger::setFeed(const String& feed) {
+void ExtendFlagger::setFeed(const std::string& feed) {
    this->feed = feed;
 }
 
-void ExtendFlagger::setScan(const String& scan) {
+void ExtendFlagger::setScan(const std::string& scan) {
    this->scan = scan;
 }
-void ExtendFlagger::setBaseline(const String& baseline) {
+void ExtendFlagger::setBaseline(const std::string& baseline) {
    this->baseline = baseline;
 }
 
-void ExtendFlagger::setUvrange(const String& uvrange) {
+void ExtendFlagger::setUvrange(const std::string& uvrange) {
    this->uvrange = uvrange;
 }
 
-void ExtendFlagger::setTime(const String& time) {
+void ExtendFlagger::setTime(const std::string& time) {
    this->time = time;
 }
 
-void ExtendFlagger::setCorrelation(const String& correlation) {
+void ExtendFlagger::setCorrelation(const std::string& correlation) {
    this->correlation = correlation;
 }
 
-void ExtendFlagger::setIntent(const String& intent) {
+void ExtendFlagger::setIntent(const std::string& intent) {
    this->intent = intent;
 }
 
-void ExtendFlagger::setExtendChan(const String& exchan) {
+void ExtendFlagger::setExtendChan(const std::string& exchan) {
    this->extendChan = exchan;
 }
 
-void ExtendFlagger::setExtendCorr(const String& excorr) {
+void ExtendFlagger::setExtendCorr(const std::string& excorr) {
    this->extendCorr = excorr;
 }
-void ExtendFlagger::setExtendAnt(const String& exant) {
+void ExtendFlagger::setExtendAnt(const std::string& exant) {
    this->extendAnt = exant;
 }
 
-void ExtendFlagger::setExtendSpw(const String& exspw) {
+void ExtendFlagger::setExtendSpw(const std::string& exspw) {
    this->extendSpw = exspw;
 }
 
-void ExtendFlagger::setExtendTime(const String& time) {
+void ExtendFlagger::setExtendTime(const std::string& time) {
    this->extendTime = time;
 }
 
-void ExtendFlagger::setExtend(const String& exchan, const String& excorr,
-                const String& exspw, const String& exant, const String& time,
-                const Vector<Vector<String> >& cname, const Vector<int>& nchan) {
+void ExtendFlagger::setExtend(const std::string& exchan, const std::string& excorr,
+                const std::string& exspw, const std::string& exant, const std::string& time,
+                const Vector<Vector<std::string> >& cname, const Vector<int>& nchan) {
    this->extendCorr = excorr;
    this->extendChan = exchan;
    this->extendAnt = exant;
@@ -555,7 +556,7 @@ void ExtendFlagger::setExtend(const String& exchan, const String& excorr,
    this->chanNum = nchan;
 }
 
-void ExtendFlagger::setAbleCorr(const Vector<Vector<String> >& corrName) {
+void ExtendFlagger::setAbleCorr(const Vector<Vector<std::string> >& corrName) {
    this->ableCorr = corrName;
 }
 
@@ -563,8 +564,8 @@ void ExtendFlagger::setChanNum(const Vector<int>& nchan) {
    this->chanNum = nchan;
 }
 
-String ExtendFlagger::halfExtendCorr(const String& corr, const unsigned int pid) {
-   String ex = corr;
+std::string ExtendFlagger::halfExtendCorr(const std::string& corr, const unsigned int pid) {
+   std::string ex = corr;
    if (ableCorr.size() > pid) {
       unsigned int corrCount = ableCorr[pid].nelements();
       if (corrCount == 2) {
@@ -603,8 +604,8 @@ String ExtendFlagger::halfExtendCorr(const String& corr, const unsigned int pid)
    return "";
 }
 
-String ExtendFlagger::ableSpw(const int spw) {
-   String ex = "";
+std::string ExtendFlagger::ableSpw(const int spw) {
+   std::string ex = "";
    int nspw = chanNum.nelements();
    if (nspw > spw) {
       int nchan = chanNum[spw];

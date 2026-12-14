@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# AWConvFunc.cc: Implementation of the AWConvFunc class
@@ -158,7 +159,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
   {
     //LogIO log_l(LogOrigin("AWConvFunc2", "makeConjPolAxis[R&D]"));
     IPosition dummy;
-    Vector<String> csList;
+    Vector<std::string> csList;
     Vector<int> stokes, conjStokes;
 
     // cout << "CoordSys: ";
@@ -234,7 +235,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
 		float sampling, samplingWt;
 		int xSupport, ySupport, xSupportWt, ySupportWt;
 		CoordinateSystem cs_l;
-		String bandName;
+		std::string bandName;
 		// Extract the parameters index by (MuellerElement, Freq, W)
 		cfWtb.getParams(cs_l, samplingWt, xSupportWt, ySupportWt, bandName,
 				freqValues(inu), 
@@ -578,9 +579,9 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
 		    
 		    std::shared_ptr<CFCell> cfCellPtr;
 		    cfWtb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
-				    freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
+				    freqValues(inu), std::string(""), wValues(iw), muellerElements(imx)(imy),
 				    ftCoords, samplingWt, xSupportWt, ySupportWt,
-				    String(""), // Default ==> don't set it in the CFCell
+				    std::string(""), // Default ==> don't set it in the CFCell
 				    conjFreq, conjPol[0]);
 		    
 		    cfCellPtr = cfWtb.getCFCellPtr(freqValues(inu), wValues(iw), 
@@ -655,9 +656,9 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
 		      SynthesisUtils::makeFTCoordSys(cs_l, cfBuf.shape()(0), ftRef, ftCoords);
 		      
 		    cfb.setParams(inu,iw,imx,imy,//muellerElements(imx)(imy),
-				  freqValues(inu), String(""), wValues(iw), muellerElements(imx)(imy),
+				  freqValues(inu), std::string(""), wValues(iw), muellerElements(imx)(imy),
 				  ftCoords, sampling, xSupport, ySupport,
-				  String(""), // Default ==> Don't set in the CFCell
+				  std::string(""), // Default ==> Don't set in the CFCell
 				  conjFreq, conjPol[0]);
 		    cfCellPtr=cfb.getCFCellPtr(freqValues(inu), wValues(iw), 
 					       muellerElements(imx)(imy));
@@ -792,7 +793,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
   Vector<double> AWConvFunc::makeFreqValList(double &dNU,
 					     const VisBuffer2& vb, 
 					     const ImageInterface<Complex>& uvGrid,
-					     Vector<String>& bandNames)
+					     Vector<std::string>& bandNames)
   {
     (void)uvGrid; (void)dNU; (void)vb;
     Vector<double> fValues;
@@ -811,7 +812,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
       }
     
     bandNames.resize(nSpw);
-    ScalarColumn<String> spwNames=vb.subtableColumns().spectralWindow().name();
+    ScalarColumn<std::string> spwNames=vb.subtableColumns().spectralWindow().name();
     for(int i=0;i<nSpw;i++) 
       {
 	int s=spwFreqSelection_p(i,0);
@@ -1002,7 +1003,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
     // const Matrix<Int> muellerMatrix=pOP.getPolMap();
     
     Vector<double> wValues    = makeWValList(wScale, wConvSize);
-    Vector<String> bandNames;
+    Vector<std::string> bandNames;
     Vector<double> freqValues = makeFreqValList(freqScale,vb,image,bandNames);
     log_l << "Making " << wValues.nelements() << " w plane(s). " << LogIO::POST;
     log_l << "Making " << freqValues.nelements() << " frequency plane(s)." << LogIO::POST;
@@ -1459,7 +1460,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
   {
     LogIO log_l(LogOrigin("AWConvFunc2", "normalizeAvgPB[R&D]"));
     
-    String name("avgpb.im");
+    std::string name("avgpb.im");
     storeImg(name,inImage);
     IPosition inShape(inImage.shape()),ndx(4,0,0,0,0);
     Vector<Complex> peak(inShape(2));
@@ -1617,7 +1618,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
       float sampling, samplingWt;
       int xSupport, ySupport, xSupportWt, ySupportWt;
       CoordinateSystem cs_l;
-      String bandName;
+      std::string bandName;
       // Extract the parameters index by (MuellerElement, Freq, W)
       cfWtb.getParams(cs_l, samplingWt, xSupportWt, ySupportWt, bandName,
 		      miscInfo.freqValue, miscInfo.wValue, //The address of CFCell as physical co-ords
@@ -1903,7 +1904,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
   //
   //----------------------------------------------------------------------
   //
-  void AWConvFunc::makeConvFunction2(const String& cfCachePath,
+  void AWConvFunc::makeConvFunction2(const std::string& cfCachePath,
 				     const Vector<double>&,// uvScale,
 				     const Vector<double>& uvOffset,
 				     const Matrix<double>& ,//vbFreqSelection,
@@ -1919,7 +1920,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
     //  
     // Get the coordinate system
     //
-    const String uvGridDiskImage=cfCachePath+"/"+"uvgrid.im";
+    const std::string uvGridDiskImage=cfCachePath+"/"+"uvgrid.im";
     PagedImage<Complex> skyImage_l(uvGridDiskImage);//cfs2.getCacheDir()+"/uvgrid.im");
     double skyMinFreq;
     Vector<double> skyIncr;
@@ -1991,7 +1992,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
 			 (static_cast<AWConvFunc &>(*awCF)).aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 			 //aTerm_p->cacheVBInfo(miscInfo.telescopeName, miscInfo.diameter);
 
-			 String bandName;
+			 std::string bandName;
 			 cfb_p->getParams(cs_l, sampling, xSupport, ySupport,bandName,iNu,iW,iPol);
 			 convSampling=miscInfo.sampling;
 
@@ -2087,7 +2088,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
       throw(
           AipsError("Programmer Error: AWConvFunc has to be constructed with a "
                     "EVLAAperture"));
-    String bandname =
+    std::string bandname =
         EVLAAperture::getVLABandName(freqlist[int(freqlist.nelements() / 2)],
                                      atermMaker_p->getTelescopeName());
     // cerr << "BANDNAME " << bandname << " telescip " <<
@@ -2095,7 +2096,7 @@ AWConvFunc::AWConvFunc(const std::shared_ptr<ATerm> aTerm,
     //	csys.obsInfo().telescope() << endl;
     std::tie(cell, convnx) = getBeamCellSize(bandname);
     csys_p = csys;
-    Vector<String> units = csys_p.worldAxisUnits();
+    Vector<std::string> units = csys_p.worldAxisUnits();
     Vector<double> incr = csys_p.increment();
     //////TESTOO
     ////convnx = 4000;
@@ -2292,7 +2293,7 @@ void AWConvFunc::makeSmallAConvFunc(Array<Complex> &convFunc,
   if (!atermMaker_p)
     throw(AipsError("Programmer Error: AWConvFunc has to be constructed with a "
                     "EVLAAperture"));
-  String bandname =
+  std::string bandname =
       EVLAAperture::getVLABandName(freqlist[int(freqlist.nelements() / 2)],
                                    atermMaker_p->getTelescopeName());
   //cerr << "BANDNAME " << bandname << " telescip "
@@ -2311,7 +2312,7 @@ void AWConvFunc::makeSmallAConvFunc(Array<Complex> &convFunc,
   //  cerr << "@@@cell " << cell << " pbnpix " << convnx << " imnpix " << npix
   //          << " imcell" << csys_p.increment() << endl;
   /////////////
-  Vector<String> units = csys_p.worldAxisUnits();
+  Vector<std::string> units = csys_p.worldAxisUnits();
   Vector<double> incr = csys_p.increment();
   double inpFov = fabs(incr[0] * npix);
   double pbFov = fabs(cell.get(units[0]).getValue() * double(convnx));
@@ -2707,7 +2708,7 @@ bool AWConvFunc::supportAndNormalizeAFunc(int& sup, Array<Complex>& conv, Array<
 	return found;
 }
 
-std::pair<Quantity, int> AWConvFunc::getBeamCellSize(const String &band) {
+std::pair<Quantity, int> AWConvFunc::getBeamCellSize(const std::string &band) {
   // testoo
   Quantity fov(0.048, "rad"); // fov at 1 GHz for VLA
   int numpix = 256;

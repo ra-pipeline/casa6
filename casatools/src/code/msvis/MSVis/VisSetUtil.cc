@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 //# VisSetUtil.cc: VisSet Utilities
@@ -277,12 +278,12 @@ void VisSetUtil::Sensitivity(ROVisIter &vi, Matrix<double>& /*mssFreqSel*/,
     //  cerr << "Pt src. = " << pointsourcesens << " " << integTime << " " << bandWidth/totalRows << endl;
     //  cerr << baselines << endl;
 }
-void VisSetUtil::HanningSmooth(VisSet &vs, const String& dataCol, const bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisSet &vs, const std::string& dataCol, const bool& doFlagAndWeight)
 {
     VisIter& vi(vs.iter());
     VisSetUtil::HanningSmooth(vi, dataCol, doFlagAndWeight);
 }
-void VisSetUtil::HanningSmooth(VisIter &vi, const String& dataCol, const bool& doFlagAndWeight)
+void VisSetUtil::HanningSmooth(VisIter &vi, const std::string& dataCol, const bool& doFlagAndWeight)
 {
     using casacore::operator*;
 
@@ -448,7 +449,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
 
 
     // Form log message
-    String addMessage("Adding ");
+    std::string addMessage("Adding ");
     if (addModel) {
         addMessage+="MODEL_DATA ";
         if (addCorr) addMessage+="and ";
@@ -473,8 +474,8 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
         // smallest tile shape used.
         TableDesc td = ms.actualTableDesc();
         const ColumnDesc& cdesc = td[data->columnDesc().name()];
-        String dataManType = cdesc.dataManagerType();
-        String dataManGroup = cdesc.dataManagerGroup();
+        std::string dataManType = cdesc.dataManagerType();
+        std::string dataManGroup = cdesc.dataManagerGroup();
 
         IPosition dataTileShape;
         bool tiled = (casacore::StringContains(dataManType, "Tiled"));
@@ -497,7 +498,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
             // Add the MODEL_DATA column
             TableDesc tdModel, tdModelComp, tdModelScale;
             CompressComplex* ccModel=NULL;
-            String colModel=MS::columnName(MS::MODEL_DATA);
+            std::string colModel=MS::columnName(MS::MODEL_DATA);
 
             tdModel.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
             td.addColumn(ArrayColumnDesc<Complex>(colModel,"model data", 2));
@@ -524,7 +525,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
                 // by having a different element datatype.
 
                 try {
-                    String dataColumnName = data_is_float ? MS::columnName (MS::FLOAT_DATA)
+                    std::string dataColumnName = data_is_float ? MS::columnName (MS::FLOAT_DATA)
                     :  MS::columnName (MS::DATA);
 
                     TableCopy::cloneColumnTyped<Complex> (ms, dataColumnName, ms, MS::columnName(MS::MODEL_DATA),
@@ -557,7 +558,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
             // Add the CORRECTED_DATA column
             TableDesc tdCorr, tdCorrComp, tdCorrScale;
             CompressComplex* ccCorr=NULL;
-            String colCorr=MS::columnName(MS::CORRECTED_DATA);
+            std::string colCorr=MS::columnName(MS::CORRECTED_DATA);
 
             tdCorr.addColumn(ArrayColumnDesc<Complex>(colCorr,"corrected data", 2));
             IPosition corrTileShape = dataTileShape;
@@ -583,7 +584,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
                     // Make a clone of the appropriate data column, except the new column
                     // will have datatype complex.
 
-                    String dataColumnName = data_is_float ? MS::columnName (MS::FLOAT_DATA)
+                    std::string dataColumnName = data_is_float ? MS::columnName (MS::FLOAT_DATA)
                     :  MS::columnName (MS::DATA);
 
                     TableCopy::cloneColumnTyped<Complex> (ms, dataColumnName,
@@ -607,7 +608,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
                     ms.addColumn(tdCorr, corrStMan);
                 }
                 // Copy the column keywords
-                String dataColumnName = data_is_float ? MS::columnName (MS::FLOAT_DATA)
+                std::string dataColumnName = data_is_float ? MS::columnName (MS::FLOAT_DATA)
                 :  MS::columnName (MS::DATA);
             	const TableRecord& dataColKeyWord = ms.tableDesc().columnDesc(dataColumnName).keywordSet();
             	if (dataColKeyWord.nfields() > 0) {
@@ -640,7 +641,7 @@ void VisSetUtil::addScrCols(MeasurementSet& ms, bool addModel, bool addCorr,
 
 void VisSetUtil::remScrCols(MeasurementSet& ms, bool remModel, bool remCorr) {
 
-    Vector<String> colNames(2);
+    Vector<std::string> colNames(2);
     colNames(0)=MS::columnName(MS::MODEL_DATA);
     colNames(1)=MS::columnName(MS::CORRECTED_DATA);
 
@@ -720,7 +721,7 @@ void VisSetUtil::initScrCols(VisibilityIterator& vi, bool initModel, bool initCo
      */
 
     // Form log message
-    String initMessage("Initializing ");
+    std::string initMessage("Initializing ");
     if (initModel) {
         initMessage+="MODEL_DATA to (unity)";
         if (initCorr) initMessage+=" and ";

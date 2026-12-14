@@ -28,6 +28,8 @@
 #ifndef CALTABLES_CLPATCHPANEL_H
 #define CALTABLES_CLPATCHPANEL_H
 
+#include <string>
+
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CTColumns.h>
 #include <synthesis/CalTables/CTTimeInterp1.h>
@@ -62,7 +64,7 @@ public:
   CalPatchKey(casacore::IPosition keyids);
   virtual ~CalPatchKey() {};
   virtual bool operator<(const CalPatchKey& other) const;
-  virtual casacore::String print() const =0;
+  virtual std::string print() const =0;
 private:
   casacore::Vector<int> cpk_;
 };
@@ -72,7 +74,7 @@ class MSCalPatchKey : virtual public CalPatchKey
 public:
   MSCalPatchKey(int obs,int scan,int fld,int ent,int spw,int ant=-1);
   virtual ~MSCalPatchKey(){};
-  virtual casacore::String print() const;
+  virtual std::string print() const;
 private:
   int obs_,scan_,fld_,ent_,spw_,ant_;
 };
@@ -83,7 +85,7 @@ class CTCalPatchKey : virtual public CalPatchKey
 public:
   CTCalPatchKey(int clsl,int obs,int scan,int fld,int spw,int ant=-1);
   virtual ~CTCalPatchKey(){};
-  virtual casacore::String print() const;
+  virtual std::string print() const;
 private:
   int clsl_,obs_,scan_,fld_,spw_,ant_;
 };
@@ -137,10 +139,10 @@ public:
   FieldCalMap(const casacore::Vector<int>& calmap);
 
   // Algorithmic ctor that uses casacore::MS and CT meta info
-  FieldCalMap(const casacore::String fieldcalmap, const casacore::MeasurementSet& ms, const NewCalTable& ct);
-  FieldCalMap(const casacore::String fieldcalmap, 
+  FieldCalMap(const std::string fieldcalmap, const casacore::MeasurementSet& ms, const NewCalTable& ct);
+  FieldCalMap(const std::string fieldcalmap,
 	      const casacore::MeasurementSet& ms, const NewCalTable& ct,
-	      casacore::String& extfldsel);
+	      std::string& extfldsel);
 
 private:
 
@@ -150,14 +152,14 @@ private:
   void setNearestFieldMap(const casacore::MSFieldColumns& msfc, const ROCTColumns& ctc);
 
   // Parse field selection map
-  void setSelectedFieldMap(const casacore::String& fieldsel,
+  void setSelectedFieldMap(const std::string& fieldsel,
 			   const casacore::MeasurementSet& ms,const NewCalTable& ct);
-  void setSelectedFieldMap(const casacore::String& fieldsel,
+  void setSelectedFieldMap(const std::string& fieldsel,
 			   const casacore::MeasurementSet& ms,const NewCalTable& ct,
-			   casacore::String& extfldsel);
+			   std::string& extfldsel);
 
   // User's specification
-  casacore::String fieldcalmap_;
+  std::string fieldcalmap_;
 
 
 };
@@ -170,7 +172,7 @@ public:
   ObsCalMap();
 
   // Algorithmic ctor that uses casacore::MS meta info
-  ObsCalMap(const casacore::String obscalmap,
+  ObsCalMap(const std::string obscalmap,
 	    const casacore::MeasurementSet& ms);
 
 };
@@ -183,7 +185,7 @@ public:
   ScanCalMap();
 
   // Algorithmic ctor that uses casacore::MS meta info
-  ScanCalMap(const casacore::String scancalmap,
+  ScanCalMap(const std::string scancalmap,
 	     const casacore::MeasurementSet& ms);
 
 };
@@ -194,8 +196,8 @@ public:
 class CalLibSlice
 {
 public:
-  CalLibSlice(casacore::String obs, casacore::String scan, casacore::String fld, casacore::String ent, casacore::String spw,
-	      casacore::String tinterp,casacore::String finterp,
+  CalLibSlice(std::string obs, std::string scan, std::string fld, std::string ent, std::string spw,
+	      std::string tinterp,std::string finterp,
 	      casacore::Vector<int> obsmap=casacore::Vector<int>(1,-1), 
 	      casacore::Vector<int> scanmap=casacore::Vector<int>(1,-1), 
 	      casacore::Vector<int> fldmap=casacore::Vector<int>(1,-1), 
@@ -206,8 +208,8 @@ public:
 	      const NewCalTable& ct=NewCalTable());
 
 
-  casacore::String obs,scan,fld,ent,spw;
-  casacore::String tinterp,finterp;
+  std::string obs,scan,fld,ent,spw;
+  std::string tinterp,finterp;
   CalMap obsmap, scanmap, fldmap, spwmap, antmap;
 
   // validation
@@ -217,10 +219,10 @@ public:
   casacore::Record asRecord();
 
   // Report maps
-  casacore::String state();
+  std::string state();
 
   // Support external field selection (for trimming in-focus caltable)
-  casacore::String extfldsel;
+  std::string extfldsel;
 
 };
 
@@ -257,14 +259,14 @@ class CLPatchPanel
 public:
 
   // From caltable name and casacore::MS shapes
-  CLPatchPanel(const casacore::String& ctname,
+  CLPatchPanel(const std::string& ctname,
 	       const casacore::Record& callib,
 	       VisCalEnum::MatrixType mtype,
 	       int nPar,
 	       const CTTIFactoryPtr cttifactoryptr=&CTTimeInterp1::factory);
 
    // From caltable name and (selected) casacore::MS 
-  CLPatchPanel(const casacore::String& ctname,
+  CLPatchPanel(const std::string& ctname,
 	       const casacore::MeasurementSet& ms,
 	       const casacore::Record& callib,
 	       VisCalEnum::MatrixType mtype,
@@ -323,7 +325,7 @@ public:
   void state();
 
   // CASA version of the internal caltable
-  casacore::String CTCASAvers() { return ct_.CASAvers(); };
+  std::string CTCASAvers() { return ct_.CASAvers(); };
 
 private:
 
@@ -334,28 +336,28 @@ private:
 
   // Methods to support layered selection
   void selectOnCTorMS(casacore::Table& ctout,casacore::MSSelectableTable& msst,
-		      const casacore::String& obs, const casacore::String& scan,
-		      const casacore::String& fld, const casacore::String& ent,
-		      const casacore::String& spw, const casacore::String& ant,
-		      const casacore::String& taql);
+		      const std::string& obs, const std::string& scan,
+		      const std::string& fld, const std::string& ent,
+		      const std::string& spw, const std::string& ant,
+		      const std::string& taql);
   void selectOnMS(casacore::MeasurementSet& msout,const casacore::MeasurementSet& msin,
-		  const casacore::String& obs, const casacore::String& scan,
-		  const casacore::String& fld, const casacore::String& ent,
-		  const casacore::String& spw, const casacore::String& ant);
+		  const std::string& obs, const std::string& scan,
+		  const std::string& fld, const std::string& ent,
+		  const std::string& spw, const std::string& ant);
   void selectOnCT(NewCalTable& ctout,const NewCalTable& ctin,
-		  const casacore::String& obs, const casacore::String& scan,
-		  const casacore::String& fld, 
-		  const casacore::String& spw, const casacore::String& ant1);
+		  const std::string& obs, const std::string& scan,
+		  const std::string& fld,
+		  const std::string& spw, const std::string& ant1);
 
   // Extract unique indices from caltables
   casacore::Vector<int> getCLuniqueObsIds(NewCalTable& ct) {return getCLuniqueIds(ct,"obs"); };
   casacore::Vector<int> getCLuniqueScanIds(NewCalTable& ct) {return getCLuniqueIds(ct,"scan"); };
   casacore::Vector<int> getCLuniqueFldIds(NewCalTable& ct) {return getCLuniqueIds(ct,"fld"); };
   casacore::Vector<int> getCLuniqueSpwIds(NewCalTable& ct) {return getCLuniqueIds(ct,"spw"); };
-  casacore::Vector<int> getCLuniqueIds(NewCalTable& ct, casacore::String vcol);
+  casacore::Vector<int> getCLuniqueIds(NewCalTable& ct, std::string vcol);
 
   // Extract unique indices (net selected) from MS
-  casacore::Vector<int> getMSuniqueIds(casacore::MeasurementSet& ms, casacore::String vcol);
+  casacore::Vector<int> getMSuniqueIds(casacore::MeasurementSet& ms, std::string vcol);
   
   // Set generic antenna/baseline map
   //  void setElemMap();
@@ -363,16 +365,16 @@ private:
   // Resample in frequency
   void resampleInFreq(casacore::Matrix<float>& fres,casacore::Matrix<bool>& fflg,const casacore::Vector<double>& fout,
 		      casacore::Matrix<float>& tres,casacore::Matrix<bool>& tflg,const casacore::Vector<double>& fin,
-		      casacore::String finterp);
+		      std::string finterp);
   void resampleFlagsInFreq(casacore::Vector<bool>& flgout,const casacore::Vector<double>& fout,
                            casacore::Vector<bool>& flgin,const casacore::Vector<double>& fin,
-			   casacore::String finterp);
+			   std::string finterp);
 
   // Baseline index from antenna indices: (assumes a1<=a2 !!)
   //  inline casacore::Int blnidx(const casacore::Int& a1, const casacore::Int& a2, const casacore::Int& nAnt) { return  a1*nAnt-a1*(a1+1)/2+a2; };
 
   // Translate freq axis interpolation string
-  casacore::InterpolateArray1D<double,float>::InterpolationMethod ftype(casacore::String& strtype);
+  casacore::InterpolateArray1D<double,float>::InterpolationMethod ftype(std::string& strtype);
 
 
   void recordBadMSIndices(const casacore::Vector<int>& obs, const casacore::Vector<int>& scan,
@@ -414,20 +416,20 @@ private:
 
   // Maps
   std::map<CTCalPatchKey,CLPPResult> clTres_;
-  std::map<CTCalPatchKey,casacore::String> ciname_;
+  std::map<CTCalPatchKey,std::string> ciname_;
   std::map<CTCalPatchKey,CTTimeInterp1*> ci_;
   
 
   std::map<MSCalPatchKey,CLPPResult> msTres_,msFres_;
-  std::map<MSCalPatchKey,casacore::String> msciname_;
-  std::map<MSCalPatchKey,casacore::String> badmsciname_;
+  std::map<MSCalPatchKey,std::string> msciname_;
+  std::map<MSCalPatchKey,std::string> badmsciname_;
   std::map<MSCalPatchKey,int> ctspw_;
-  std::map<MSCalPatchKey,casacore::String> finterp_;
+  std::map<MSCalPatchKey,std::string> finterp_;
   std::map<MSCalPatchKey,CTTimeInterp1*> msci_;
 
   // Assemble a map describing data that will pass uncalibrated
   //  by this caltable
-  std::map<MSCalPatchKey,casacore::String> passcal_;
+  std::map<MSCalPatchKey,std::string> passcal_;
 
   // Keep track of last cal result address (per spw)
   casacore::Vector<float*> lastresadd_;  // [nMSspw_]

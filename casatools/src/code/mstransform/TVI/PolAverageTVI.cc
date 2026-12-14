@@ -19,6 +19,7 @@
 //#  Foundation, Inc., 59 Temple Place, Suite 330, Boston,
 //#  MA 02111-1307  USA
 //# $Id: $
+#include <string>
 #include <cstdint>
 #include <mstransform/TVI/PolAverageTVI.h>
 
@@ -330,7 +331,7 @@ void PolAverageTVI::warnIfNoTransform() {
   if (!doTransform_[dataDescriptionId()]) {
     auto const vb = getVii()->getVisBuffer();
     LogIO os(LogOrigin("PolAverageTVI", __func__, WHERE));
-    String msg("Skip polarization average because");
+    std::string msg("Skip polarization average because");
     if (vb->nCorrelations() == 1) {
       msg += " number of polarizations is 1.";
     } else if (anyEQ(vb->correlationTypes(), (int) Stokes::I)) {
@@ -714,11 +715,11 @@ PolAverageVi2Factory::~PolAverageVi2Factory() {
 ViImplementation2 * PolAverageVi2Factory::createVi() const {
   LogIO os(LogOrigin("PolAverageVi2Factory", __func__, WHERE));
   if (mode_ == AveragingMode::GEOMETRIC) {
-    String msg("Combining parallel-hand correlations directly.");
+    std::string msg("Combining parallel-hand correlations directly.");
     os << LogIO::NORMAL << msg << LogIO::POST;
     return new GeometricPolAverageTVI(inputVII_p);
   } else if (mode_ == AveragingMode::STOKES) {
-    String msg("Combining parallel-hand correlations to form Stokes I.");
+    std::string msg("Combining parallel-hand correlations to form Stokes I.");
     os << LogIO::NORMAL << msg << LogIO::POST;
     return new StokesPolAverageTVI(inputVII_p);
   }

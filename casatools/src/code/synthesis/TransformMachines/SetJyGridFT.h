@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SETJYGRIDFT_H
 #define SYNTHESIS_SETJYGRIDFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/GridFT.h>
 
 
@@ -82,7 +84,7 @@ public:
   // that location iso the image center.
   // <group>
 
-  SetJyGridFT(long cachesize, int tilesize, casacore::String convType,
+  SetJyGridFT(long cachesize, int tilesize, std::string convType,
 	 casacore::MPosition mLocation, casacore::MDirection mTangent, float passing=1.0,
 	 bool usezero=true, bool useDoublePrec=false,
 	      const casacore::Vector<double>& freqscale=casacore::Vector<double>(1, 0.0), const casacore::Vector<double>& scale=casacore::Vector<double>(1, 1.0));
@@ -115,13 +117,13 @@ public:
 
   
   // Save and restore the GridFT to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-			bool withImage=false, const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec,
+			bool withImage=false, const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
 
   virtual void setScale(const casacore::Vector<double>& freq, const casacore::Vector<double>& scale);
 
-  virtual casacore::String name() const;
+  virtual std::string name() const;
 
 
 protected:

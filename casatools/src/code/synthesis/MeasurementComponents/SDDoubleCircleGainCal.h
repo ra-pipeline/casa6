@@ -8,6 +8,8 @@
 #ifndef SYNTHESIS_MEASUREMENTCOMPONENTS_SDDOUBLECIRCLEGAINCAL_H_
 #define SYNTHESIS_MEASUREMENTCOMPONENTS_SDDOUBLECIRCLEGAINCAL_H_
 
+#include <string>
+
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <casacore/casa/BasicSL/String.h>
 
@@ -28,10 +30,10 @@ public:
   virtual ~SDDoubleCircleGainCal();
 
   // Return type name as string (ditto)
-  virtual casacore::String typeName() override {
+  virtual std::string typeName() override {
     return "SDGAIN_OTFD";
   }
-  virtual casacore::String longTypeName() override {
+  virtual std::string longTypeName() override {
     return "SDGAIN_OTFD (Single Dish gain calibration for double circle fast scan";
   }
 
@@ -64,7 +66,7 @@ public:
   virtual bool freqDepCalWt() override { return true; };
 
   // Report solve info/params, e.g., for logging
-  virtual casacore::String solveinfo() override;
+  virtual std::string solveinfo() override;
 
   // Post solve tinkering
   virtual void globalPostSolveTinker() override;

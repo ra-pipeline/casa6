@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <flagging/Flagging/DDMapper.h>
 #include <flagging/Flagging/RFChunkStats.h>
@@ -32,7 +33,7 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-DDFunc::DDFunc( FuncSignature fsig,const String &corrstr )
+DDFunc::DDFunc( FuncSignature fsig,const std::string &corrstr )
   : DDMapper(),icorr(-1),func(fsig)
 {
   corrtype = Stokes::type( corrstr );
@@ -63,7 +64,7 @@ float DDFunc::imag ( const Complex &val)
   return val.imag();
 }
 
-DDSumFunc::DDSumFunc( FuncSignature fsig,const String &corr1,const String &corr2 )
+DDSumFunc::DDSumFunc( FuncSignature fsig,const std::string &corr1,const std::string &corr2 )
   : DDFunc(fsig,corr1),icorr2(-1)
 {
   corrtype2 = Stokes::type( corr2 );
@@ -107,7 +108,7 @@ float DDSumFunc::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int ir
   return (*func)( vis(icorr,ich,irow) ) + (*func)( vis(icorr2,ich,irow) ); 
 }
 
-DDFuncSum::DDFuncSum( FuncSignature fsig,const String &corr1,const String &corr2 )
+DDFuncSum::DDFuncSum( FuncSignature fsig,const std::string &corr1,const std::string &corr2 )
   : DDSumFunc(fsig,corr1,corr2)
 {}
 
@@ -116,7 +117,7 @@ float DDFuncSum::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int ir
   return (*func)( vis(icorr,ich,irow) + vis(icorr2,ich,irow) ); 
 }
 
-DDFuncDiff::DDFuncDiff( FuncSignature fsig,const String &corr1,const String &corr2 )
+DDFuncDiff::DDFuncDiff( FuncSignature fsig,const std::string &corr1,const std::string &corr2 )
   : DDSumFunc(fsig,corr1,corr2)
 {}
 
@@ -125,7 +126,7 @@ float DDFuncDiff::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int i
   return (*func)( vis(icorr,ich,irow) - vis(icorr2,ich,irow) ); 
 }
 
-DDDiffFunc::DDDiffFunc( FuncSignature fsig,const String &corr1,const String &corr2 )
+DDDiffFunc::DDDiffFunc( FuncSignature fsig,const std::string &corr1,const std::string &corr2 )
   : DDSumFunc(fsig,corr1,corr2)
 {}
 
@@ -138,7 +139,7 @@ float DDDiffFunc::map ( const Cube<Complex> &vis,unsigned int ich,unsigned int i
 // getDDFunction
 // Maps a string to a function pointer
 // -----------------------------------------------------------------------
-DDFunc::FuncSignature DDFunc::getFunction ( const String &func )
+DDFunc::FuncSignature DDFunc::getFunction ( const std::string &func )
 {
   // Map of available functions
   const struct { const char *name; DDFunc::FuncSignature func; } func_map[] = 
@@ -157,9 +158,9 @@ DDFunc::FuncSignature DDFunc::getFunction ( const String &func )
   return NULL;
 } 
 
-static AipsError funcError ( const String &name )
+static AipsError funcError ( const std::string &name )
 {
-  return AipsError( String("DDMapper: unrecognized function '")+name+"'");
+  return AipsError( std::string("DDMapper: unrecognized function '")+name+"'");
 }
 
 // -----------------------------------------------------------------------
@@ -167,21 +168,21 @@ static AipsError funcError ( const String &name )
 // helper function, converts vector of strings (or single string
 // w/whitespace separators) into vector of uppercase Strings.
 // -----------------------------------------------------------------------
-Vector<String> splitExpression( const Vector<String> &expr0 )
+Vector<std::string> splitExpression( const Vector<std::string> &expr0 )
 {
   unsigned int nel = expr0.nelements();
   if( nel == 1 ) // if only one element, try to split it at whitespace
   {
 // split expression into array of strings
-    String expr[20];
+    std::string expr[20];
     nel = split(expr0(0),expr,20,RXwhite);
-    Vector<String> out(nel);
+    Vector<std::string> out(nel);
     for( unsigned int i=0; i<nel; i++ )
       out(i) = upcase( expr[i] );
     return out;
   }
 // else just copy vector, converting to uppercase
-  Vector<String> out(nel);
+  Vector<std::string> out(nel);
   for( unsigned int i=0; i<nel; i++ )
     out(i) = upcase( expr0(i) );
   return out;    
@@ -191,10 +192,10 @@ Vector<String> splitExpression( const Vector<String> &expr0 )
 // getDDMapper
 // Parses vector of strings to define a mapper
 // -----------------------------------------------------------------------
-DDMapper * DDFunc::getMapper ( String &descr,const Vector<String> &expr0,bool throw_excp )
+DDMapper * DDFunc::getMapper ( std::string &descr,const Vector<std::string> &expr0,bool throw_excp )
 {
 // convert to C array
-  Vector<String> expr( splitExpression(expr0) );
+  Vector<std::string> expr( splitExpression(expr0) );
   unsigned int nel = expr.nelements();
   
   if( nel == 1 ) // 1 element: assume it's just CORR, and use abs(CORR)
@@ -242,9 +243,9 @@ DDMapper * DDFunc::getMapper ( String &descr,const Vector<String> &expr0,bool th
 // fall through to error report
   if( throw_excp )
   {
-    String err("bad DDMapper expression:");
+    std::string err("bad DDMapper expression:");
     for( unsigned int i=0; i<nel; i++ )
-      err += String(" ")+expr(i);
+      err += std::string(" ")+expr(i);
     throw( AipsError(err) );
   }
   return NULL;

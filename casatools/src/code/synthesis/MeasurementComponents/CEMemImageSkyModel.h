@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_CEMEMIMAGESKYMODEL_H
 #define SYNTHESIS_CEMEMIMAGESKYMODEL_H
 
+#include <string>
+
 #include <synthesis/MeasurementComponents/CleanImageSkyModel.h>
 namespace casa { //# NAMESPACE CASA - BEGIN
 
@@ -83,8 +85,8 @@ public:
   CEMemImageSkyModel(float sigma, 
 		     float targetFlux,
 		     bool constrainFlux,
-		     const casacore::Vector<casacore::String>& priors,
-		     const casacore::String& entropy);
+		     const casacore::Vector<std::string>& priors,
+		     const std::string& entropy);
 
   // destructor
   ~CEMemImageSkyModel();
@@ -97,8 +99,8 @@ public:
   void setSigma(const float targetSigma) {itsSigma = targetSigma; }
   void setTargetFlux(const float targetFlux) {itsTargetFlux = targetFlux; }
   void setConstrainTargetFlux(const bool constrainFlux) { itsConstrainFlux = constrainFlux; }
-  void setPrior(const casacore::Vector<casacore::String>& prior) { itsPrior = prior; }
-  void setEntropy(const casacore::String& ent) { itsEntropy = ent; }
+  void setPrior(const casacore::Vector<std::string>& prior) { itsPrior = prior; }
+  void setEntropy(const std::string& ent) { itsEntropy = ent; }
   //</group>
 
   // Get the various control parameters which are different from Clean:
@@ -106,8 +108,8 @@ public:
   float sigma() { return itsSigma; }
   float targetFlux() { return itsTargetFlux; }
   bool constrainFlux() { return itsConstrainFlux; }
-  casacore::Vector<casacore::String> prior() { return itsPrior; }
-  casacore::String entropy() { return itsEntropy; }
+  casacore::Vector<std::string> prior() { return itsPrior; }
+  std::string entropy() { return itsEntropy; }
   //</group>
 
 protected:
@@ -117,8 +119,8 @@ protected:
   float itsSigma;
   float itsTargetFlux;
   bool itsConstrainFlux;
-  casacore::Vector<casacore::String> itsPrior;
-  casacore::String itsEntropy;
+  casacore::Vector<std::string> itsPrior;
+  std::string itsEntropy;
   bool itsInitializeModel;
 
   CEMemProgress *itsProgress;

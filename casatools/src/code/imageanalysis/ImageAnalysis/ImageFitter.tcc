@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_IMAGEFITTER_TCC
 #define IMAGEANALYSIS_IMAGEFITTER_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageFitter.h>
 
 #include <casacore/casa/BasicSL/STLIO.h>
@@ -51,14 +53,14 @@
 using namespace casacore;
 namespace casa {
 
-template <class T> const String ImageFitter<T>::_class = "ImageFitter";
+template <class T> const std::string ImageFitter<T>::_class = "ImageFitter";
 
 template <class T> ImageFitter<T>::ImageFitter(
-    const SPCIIT image, const String& region,
-    const Record *const &regionRec, const String& box,
-    const String& chanInp, const String& stokes,
-    const String& maskInp, const String& estimatesFilename,
-    const String& newEstimatesInp, const String& compListName
+    const SPCIIT image, const std::string& region,
+    const Record *const &regionRec, const std::string& box,
+    const std::string& chanInp, const std::string& stokes,
+    const std::string& maskInp, const std::string& estimatesFilename,
+    const std::string& newEstimatesInp, const std::string& compListName
 ) : ImageTask<T>(
         image, region, regionRec, box,
         chanInp, stokes,
@@ -99,7 +101,7 @@ template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit()
         }
     }
     unsigned int ngauss = _estimates.nelements() > 0 ? _estimates.nelements() : 1;
-    Vector<String> models(ngauss, "gaussian");
+    Vector<std::string> models(ngauss, "gaussian");
     if (_doZeroLevel) {
         models.resize(ngauss+1, true);
         models[ngauss] = "level";
@@ -110,7 +112,7 @@ template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit()
         && this->_getImage()->imageInfo().hasBeam();
     {
         // CAS-6971
-        String msg;
+        std::string msg;
         if (_noiseFWHM && ! _correlatedNoise) {
             msg = "Specified noise FWHM is less than a pixel "
                 "width, so uncertainties will be computed "
@@ -131,16 +133,16 @@ template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit()
         *this->_getLog() << LogOrigin(getClass(), __func__)
             << LogIO::NORMAL << msg << LogIO::POST;
     }
-    String errmsg;
+    std::string errmsg;
     ImageStatsCalculator<T> myStats(this->_getImage(), this->_getRegion(), "", false);
     myStats.setList(false);
     myStats.setVerbose(false);
     myStats.setAxes(this->_getImage()->coordinates().directionAxesNumbers());
     inputStats = myStats.statistics();
-    Vector<String> allowFluxUnits(2, "Jy.km/s");
+    Vector<std::string> allowFluxUnits(2, "Jy.km/s");
     allowFluxUnits[1] = "K.rad2";
     _results.setStokes(this->_getStokes());
-    String resultsString = _results.resultsHeader(
+    std::string resultsString = _results.resultsHeader(
         this->_getChans(), _chanVec, _regionString,
         this->_getMask(), _includePixelRange, _excludePixelRange,
         _estimatesString
@@ -229,7 +231,7 @@ template <class T> std::pair<ComponentList, ComponentList> ImageFitter<T>::fit()
 template <class T> void ImageFitter<T>::_createOutputRecord(
     const ComponentList& convolved, const ComponentList& decon
 ) {
-    String error;
+    std::string error;
     Record allConvolved, allDeconvolved;
     convolved.toRecord(error, allConvolved);
     bool dodecon = decon.nelements() > 0;
@@ -241,10 +243,10 @@ template <class T> void ImageFitter<T>::_createOutputRecord(
     for (unsigned int i=0; i<n; ++i) {
         Record peak;
         peak.define("value", _allConvolvedPeakIntensities[i].getValue());
-        String unit = _allConvolvedPeakIntensities[i].getUnit();
+        std::string unit = _allConvolvedPeakIntensities[i].getUnit();
         peak.define("unit", unit);
         peak.define("error", _allConvolvedPeakIntensityErrors[i].getValue());
-        String compString = "component" + casacore::String(casacore::ValueToString(i));
+        std::string compString = "component" + std::string(casacore::ValueToString(i));
         Record sub = allConvolved.asRecord(compString);
         sub.defineRecord("peak", peak);
         Record sum;
@@ -279,7 +281,7 @@ template <class T> void ImageFitter<T>::_createOutputRecord(
                     Record peak;
                     double x = _allConvolvedPeakIntensities[i].getValue()*areaRatio;
                     peak.define("value", x);
-                    String unit = _allConvolvedPeakIntensities[i].getUnit();
+                    std::string unit = _allConvolvedPeakIntensities[i].getUnit();
                     peak.define("unit", unit);
                     peak.define(
                         "error",
@@ -325,7 +327,7 @@ template <class T> void ImageFitter<T>::_fitLoop(
     bool& anyConverged, ComponentList& convolvedList,
     ComponentList& deconvolvedList, SPIIT templateImage,
     SPIIT residualImage, SPIIT modelImage,
-    String& resultsString
+    std::string& resultsString
 ) {
     bool converged = false;
     bool deconvolve = false;
@@ -333,7 +335,7 @@ template <class T> void ImageFitter<T>::_fitLoop(
     double zeroLevelOffsetSolution, zeroLevelOffsetError;
     double zeroLevelOffsetEstimate = _doZeroLevel ? _zeroLevelOffsetEstimate : 0;
     unsigned int ngauss = _estimates.nelements() > 0 ? _estimates.nelements() : 1;
-    Vector<String> models(ngauss, "gaussian");
+    Vector<std::string> models(ngauss, "gaussian");
     IPosition planeShape(this->_getImage()->ndim(), 1);
     ImageMetaData<T> md(this->_getImage());
     Vector<int> dirShape = md.directionShape();
@@ -346,7 +348,7 @@ template <class T> void ImageFitter<T>::_fitLoop(
         _fixed.resize(ngauss+1, true);
         _fixed[ngauss] = _zeroLevelIsFixed ? "l" : "";
     }
-    String errmsg;
+    std::string errmsg;
     LogOrigin origin(getClass(), __func__);
     std::pair<int, int> pixelOffsets;
     const CoordinateSystem csys = this->_getImage()->coordinates();
@@ -448,7 +450,7 @@ template <class T> void ImageFitter<T>::_doConverged(
 ) {
     convolvedList.addList(_curConvolvedList);
     deconvolvedList.addList(_curDeconvolvedList);
-    String error;
+    std::string error;
     if (_doZeroLevel) {
         _zeroLevelOffsetSolution.push_back(
             zeroLevelOffsetSolution
@@ -889,7 +891,7 @@ template <class T> void ImageFitter<T>::_getRMSs(double& inputRMS, double& resid
     residRMS = _getStatistic("rms", 0, _residStats);
 }
 
-template <class T> double ImageFitter<T>::_getStatistic(const String& type, const unsigned int index, const Record& stats) const {
+template <class T> double ImageFitter<T>::_getStatistic(const std::string& type, const unsigned int index, const Record& stats) const {
     Vector<double> statVec;
     stats.get(stats.fieldNumber(type), statVec);
     return statVec[index];
@@ -916,7 +918,7 @@ template <class T> CasacRegionManager::StokesControl ImageFitter<T>::_getStokesC
     return CasacRegionManager::USE_FIRST_STOKES;
 }
 
-template <class T> void ImageFitter<T>::_finishConstruction(const String& estimatesFilename) {
+template <class T> void ImageFitter<T>::_finishConstruction(const std::string& estimatesFilename) {
     *this->_getLog() << LogOrigin(_class, __func__);
     //_setSupportsLogfile(true);
     // <todo> kludge because Flux class is really only made for I, Q, U, and V stokes
@@ -925,10 +927,10 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
         ? this->_getImage()->coordinates().stokesPixelNumber(this->_getStokes())
         : -1;
 
-    String iquv = "IQUV";
-    _kludgedStokes = (iquv.find(this->_getStokes()) == String::npos)
+    std::string iquv = "IQUV";
+    _kludgedStokes = (iquv.find(this->_getStokes()) == std::string::npos)
         || this->_getStokes().empty()
-        ? "I" : String(this->_getStokes());
+        ? "I" : std::string(this->_getStokes());
     // </todo>
     if(estimatesFilename.empty()) {
         _fixed.resize(1);
@@ -974,11 +976,11 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
     bool unitOK = q.isConform("Jy/rad2")
         || q.isConform("Jy*m/s/rad2") || q.isConform("K");
     if (! unitOK) {
-        Vector<String> angUnits(2, "beam");
+        Vector<std::string> angUnits(2, "beam");
         angUnits[1] = "pixel";
         for (unsigned int i=0; i<angUnits.size(); i++) {
             if (casacore::StringContains(_bUnit, angUnits[i])) {
-                UnitMap::putUser(angUnits[i], UnitVal(1,String("rad2")));
+                UnitMap::putUser(angUnits[i], UnitVal(1,std::string("rad2")));
                 if (
                     Quantity(1, _bUnit).isConform("Jy/rad2")
                     || Quantity(1, _bUnit).isConform("Jy*m/s/rad2")
@@ -1001,7 +1003,7 @@ template <class T> void ImageFitter<T>::_finishConstruction(const String& estima
     }
 }
 
-template <class T> String ImageFitter<T>::_resultsToString(unsigned int nPixels) {
+template <class T> std::string ImageFitter<T>::_resultsToString(unsigned int nPixels) {
     std::ostringstream summary;
     summary << "*** Details of fit for channel number " << _curChan << endl;
     summary << "Number of pixels used in fit: " << nPixels <<  endl;
@@ -1014,7 +1016,7 @@ template <class T> String ImageFitter<T>::_resultsToString(unsigned int nPixels)
         }
         summary << _statisticsToString() << endl;
         if (_doZeroLevel) {
-            String units = this->_getImage()->units().getName();
+            std::string units = this->_getImage()->units().getName();
             if (units.empty()) {
                 units = "Jy/pixel";
             }
@@ -1042,7 +1044,7 @@ template <class T> String ImageFitter<T>::_resultsToString(unsigned int nPixels)
     return summary.str();
 }
 
-template <class T> String ImageFitter<T>::_statisticsToString() const {
+template <class T> std::string ImageFitter<T>::_statisticsToString() const {
     std::ostringstream stats;
     // TODO It is not clear how this chi squared value is calculated and atm it does not
     // appear to be useful, so don't report it. In the future, investigate more deeply
@@ -1053,7 +1055,7 @@ template <class T> String ImageFitter<T>::_statisticsToString() const {
     double inputStdDev, residStdDev, inputRMS, residRMS;
     _getStandardDeviations(inputStdDev, residStdDev);
     _getRMSs(inputRMS, residRMS);
-    String unit = _fluxDensities[0].getUnit();
+    std::string unit = _fluxDensities[0].getUnit();
     stats << "       --- Standard deviation of input image: " << inputStdDev << " " << unit << endl;
     stats << "       --- Standard deviation of residual image: " << residStdDev << " " << unit << endl;
     stats << "       --- RMS of input image: " << inputRMS << " " << unit << endl;
@@ -1243,7 +1245,7 @@ template <class T> void ImageFitter<T>::_setDeconvolvedSizes() {
     }
 }
 
-template <class T> String ImageFitter<T>::_sizeToString(const unsigned int compNumber) const {
+template <class T> std::string ImageFitter<T>::_sizeToString(const unsigned int compNumber) const {
     std::ostringstream size;
     const ComponentShape* compShape = _curConvolvedList.getShape(compNumber);
     AlwaysAssert(compShape->type() == ComponentType::GAUSSIAN, AipsError);
@@ -1276,14 +1278,14 @@ template <class T> String ImageFitter<T>::_sizeToString(const unsigned int compN
     return size.str();
 }
 
-template <class T> String ImageFitter<T>::_spectrumToString(unsigned int compNumber) const {
+template <class T> std::string ImageFitter<T>::_spectrumToString(unsigned int compNumber) const {
     const auto unitPrefix = ImageFitterResults<T>::unitPrefixes(true);
     std::ostringstream spec;
     const SpectralModel& spectrum = _curConvolvedList.component(compNumber).spectrum();
     auto frequency = spectrum.refFrequency().get("MHz");
     Quantity c(C::c, "m/s");
     auto wavelength = c/frequency;
-    String prefUnit;
+    std::string prefUnit;
     for (unsigned int i=0; i<unitPrefix.size(); i++) {
         prefUnit = unitPrefix[i] + "Hz";
         if (frequency.getValue(prefUnit) > 1) {
@@ -1316,12 +1318,12 @@ template <class T> void ImageFitter<T>::_fitsky(
     Fit2D& fitter, Array<T>& pixels, Array<bool>& pixelMask,
     bool& converged, double& zeroLevelOffsetSolution,
        double& zeroLevelOffsetError, std::pair<int, int>& pixelOffsets,
-    const Vector<String>& models, const bool fitIt,
+    const Vector<std::string>& models, const bool fitIt,
     const bool deconvolveIt, const double zeroLevelEstimate
 ) {
     LogOrigin origin(_class, __func__);
     *this->_getLog() << origin;
-    String error;
+    std::string error;
     Vector<SkyComponent> estimate;
     unsigned int n = _estimates.nelements();
     estimate.resize(n);
@@ -1423,15 +1425,15 @@ template <class T> void ImageFitter<T>::_fitsky(
         _curConvolvedList.add(result(0));
     }
     // For ease of use, make each model have a mask string
-    Vector<String> fixedParameters = _fixed.copy();
+    Vector<std::string> fixedParameters = _fixed.copy();
     fixedParameters.resize(nModels, true);
     for (unsigned int j=0; j<nModels; ++j) {
         if (j >= nMasks) {
-            fixedParameters(j) = String("");
+            fixedParameters(j) = std::string("");
         }
     }
     // Add models
-    Vector<String> modelTypes = models.copy();
+    Vector<std::string> modelTypes = models.copy();
     ThrowIf(
         nEstimates == 0 && nGauss > 1,
         "Can only auto estimate for a gaussian model"
@@ -1538,7 +1540,7 @@ template <class T> void ImageFitter<T>::_fitsky(
                     << x.getMesg();
                 ThrowCc(os.str());
             }
-            String error;
+            std::string error;
             Record r;
             result[j].flux().toRecord(error, r);
             _curConvolvedList.add(result[j]);
@@ -1588,7 +1590,7 @@ template <class T> void ImageFitter<T>::_setSum(
     auto tmp = SubImageFactory<T>::createImage(
         im, "", r, "", true, false, true, false
     );
-    ImageStatsCalculator<T> statsCalc(tmp, 0,    String(""), false);
+    ImageStatsCalculator<T> statsCalc(tmp, 0,    std::string(""), false);
     statsCalc.setList(false);
     statsCalc.setVerbose(false);
     Array<double> mySums = statsCalc.statistics().asArrayDouble("sum");
@@ -1679,8 +1681,8 @@ template <class T> void ImageFitter<T>::_fitskyExtractBeam(
     // irrelevant
     wParameters(0).setValue(0.0);
     wParameters(1).setValue(0.0);
-    wParameters(0).setUnit(String("rad"));
-    wParameters(1).setUnit(String("rad"));
+    wParameters(0).setUnit(std::string("rad"));
+    wParameters(1).setUnit(std::string("rad"));
     wParameters(2) = beam.getMajor();
     wParameters(3) = beam.getMinor();
     wParameters(4) = beam.getPA();

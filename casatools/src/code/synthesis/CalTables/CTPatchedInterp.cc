@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# CTPatchedInterp.cc: Implementation of CTPatchedInterp.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -53,9 +54,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 VisCalEnum::MatrixType mtype,
 				 int nPar,
-				 const String& timetype,
-				 const String& freqtype,
-				 const String& fieldtype,
+				 const std::string& timetype,
+				 const std::string& freqtype,
+				 const std::string& fieldtype,
 				 Vector<int> spwmap,
 				 Vector<int> fldmap,
 				 const CTTIFactoryPtr cttifactoryptr) :
@@ -277,9 +278,9 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 VisCalEnum::MatrixType mtype,
 				 int nPar,
-				 const String& timetype,
-				 const String& freqtype,
-				 const String& fieldtype,
+				 const std::string& timetype,
+				 const std::string& freqtype,
+				 const std::string& fieldtype,
 				 const MeasurementSet& ms,
                  const MSMetaInfoForCal& msmc,
 				 Vector<int> spwmap,
@@ -501,9 +502,9 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 				 VisCalEnum::MatrixType mtype,
 				 int nPar,
-				 const String& timetype,
-				 const String& freqtype,
-				 const String& fieldtype,
+				 const std::string& timetype,
+				 const std::string& freqtype,
+				 const std::string& fieldtype,
 				 const MSColumns& mscol,
 				 Vector<int> spwmap,
 				 const CTTIFactoryPtr cttifactoryptr) :
@@ -639,9 +640,9 @@ CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
 CTPatchedInterp::CTPatchedInterp(NewCalTable& ct,
                  VisCalEnum::MatrixType mtype,
                  int nPar,
-                 const String& timetype,
-                 const String& freqtype,
-                 const String& fieldtype,
+                 const std::string& timetype,
+                 const std::string& freqtype,
+                 const std::string& fieldtype,
                  const MeasurementSet& ms,
                  Vector<int> spwmap,
                  const CTTIFactoryPtr cttifactoryptr) :
@@ -876,7 +877,7 @@ bool CTPatchedInterp::interpolate(int msobs, int msscan, int msfld, int msspw, d
       if (!tIMissingLogged_(ip)) {  // only if these coords not logged before
 	LogIO log;
 	std::ostringstream msg;
-	String scanOrObsStr=(byScan_ ? "scan" : "obs");
+	std::string scanOrObsStr=(byScan_ ? "scan" : "obs");
 	msg  << "MS " << scanOrObsStr << "=" << scanOrObsInt;
 	if (byField_) msg << " in fld=" << msfld;
 	msg << ",spw=" << msspw
@@ -1033,7 +1034,7 @@ bool CTPatchedInterp::interpolate(int msobs, int msscan, int msfld, int msspw, d
       if (!tIMissingLogged_(ip)) {  // only if these coords not logged before
 	LogIO log;
 	std::ostringstream msg;
-	String scanOrObsStr=(byScan_ ? "scan" : "obs");
+	std::string scanOrObsStr=(byScan_ ? "scan" : "obs");
 	msg  << "MS " << scanOrObsStr << "=" << scanOrObsInt;
 	if (byField_) msg << " in fld=" << msfld;
 	msg << ",spw=" << msspw
@@ -1175,7 +1176,7 @@ void CTPatchedInterp::sliceTable() {
 
   // Set up iterator
   //  TBD: handle baseline-based case!
-  Block<String> sortcol;
+  Block<std::string> sortcol;
   int addobs( (byObs_ ? 1 : 0) ); // slicing by obs?
   int addscan( (byScan_ ? 1 : 0) ); // slicing by scan?
   int addfld( (byField_ ? 1 : 0) ); // slicing by field?
@@ -1457,7 +1458,7 @@ void CTPatchedInterp::setFldMap(Vector<int>& fldmap) {
   
   for (int i=0;i<nfld;++i) {
     if (!anyEQ(ctFlds,fldmap(i)))
-      throw(AipsError("Specified fldmap contains an unavailable field: "+String(1, fldmap(i))));
+      throw(AipsError("Specified fldmap contains an unavailable field: "+std::string(1, fldmap(i))));
     else
       fldMap_(i)=fldmap(i);
   }
@@ -1815,7 +1816,7 @@ void CTPatchedInterp::setElemMap() {
 }
 
 
-InterpolateArray1D<double,float>::InterpolationMethod CTPatchedInterp::ftype(String& strtype) {
+InterpolateArray1D<double,float>::InterpolationMethod CTPatchedInterp::ftype(std::string& strtype) {
   if (casacore::StringContains(strtype, "nearest"))
     return InterpolateArray1D<double,float>::nearestNeighbour;
   if (casacore::StringContains(strtype, "linear"))

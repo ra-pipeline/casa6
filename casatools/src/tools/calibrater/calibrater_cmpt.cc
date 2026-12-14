@@ -102,7 +102,7 @@ bool calibrater::open(const std::string& filename,
        << LogIO::POST;
     if(itsMS)
       delete itsMS;
-    itsMS = new MeasurementSet(String(filename),
+    itsMS = new MeasurementSet(std::string(filename),
 			       TableLock(TableLock::AutoLocking),
 			       Table::Update);
     itsMS->setMemoryResidentSubtables (MrsEligibility::defaultEligible() -
@@ -172,21 +172,21 @@ calibrater::selectvis(const ::casac::variant& time,
 
 
     // Selection pars as Strings:
-    String timeS=toCasaString(time);
+    std::string timeS=toCasaString(time);
     //    cout << "timsS     = " << timeS << " " << time.typeString() << endl;
-    String spwS=toCasaString(spw);
+    std::string spwS=toCasaString(spw);
     //    cout << "spwS      = " << spwS << " " << spw.typeString() << endl;
-    String scanS=toCasaString(scan);
+    std::string scanS=toCasaString(scan);
     //    cout << "scanS     = " << scanS << " " << scan.typeString() << endl;
-    String fieldS=toCasaString(field);
+    std::string fieldS=toCasaString(field);
     //    cout << "fieldS    = " << fieldS << " " << field.typeString() << endl;
-    String intentS=toCasaString(intent);
+    std::string intentS=toCasaString(intent);
     //    cout << "intentS     = " << intentS << " " << scan.typeString() << endl;
-    String observationS=toCasaString(observation);
+    std::string observationS=toCasaString(observation);
     //    cout << "observationS     = " << observationS << " " << scan.typeString() << endl;
-    String baselineS=toCasaString(baseline);
+    std::string baselineS=toCasaString(baseline);
     //    cout << "baselineS = " << baselineS << " " << baseline.typeString() << endl;
-    String uvrangeS=toCasaString(uvrange);
+    std::string uvrangeS=toCasaString(uvrange);
     //    cout << "uvrangeS  = " << uvrangeS << " " << uvrange.typeString() << endl;
 
     // Invoke selectvis on the calibrater object
@@ -393,7 +393,7 @@ calibrater::setsolve(const std::string& type,
     os << "Beginning setsolve--(MSSelection version)-------" << LogIO::POST;
     
     // Remind phaseonly users that they should use apmode:
-    String mode=apmode;
+    std::string mode=apmode;
     if (phaseonly) {
       os << LogIO::WARN
 	 << "Please note that the phaseonly parameter will soon be eliminated."
@@ -630,10 +630,10 @@ calibrater::delmod(const bool otf, const ::casac::variant& field,
     if (otf) {
       *itsLog << "Deleting OTF Visbility Model info." << LogIO::POST;
       //cerr << "field " << toCasaString(field) << " spw " << toCasaString(spw) << endl;
-      String fieldStr=toCasaString(field);
-      if(casacore::fcompare(fieldStr,String("false"))==0) fieldStr=String("");
-      String spwStr=toCasaString(spw);
-      if(casacore::fcompare(spwStr,String("false"))==0) spwStr=String("");
+      std::string fieldStr=toCasaString(field);
+      if(casacore::fcompare(fieldStr,std::string("false"))==0) fieldStr=std::string("");
+      std::string spwStr=toCasaString(spw);
+      if(casacore::fcompare(spwStr,std::string("false"))==0) spwStr=std::string("");
       VisModelData::clearModel(*itsMS, fieldStr, spwStr);
     }
 
@@ -641,7 +641,7 @@ calibrater::delmod(const bool otf, const ::casac::variant& field,
     if (scr) {
       *itsLog << "Deleting MODEL_DATA column (if not already absent)." << LogIO::POST;
 
-      String modcol;
+      std::string modcol;
       modcol=MS::columnName(MS::MODEL_DATA);
  
       if (itsMS->tableDesc().isColumn(modcol)) {
@@ -713,7 +713,7 @@ calibrater::correct(const std::string& applymode)
 
    try {
 
-     String appmode=applymode;
+     std::string appmode=applymode;
 
      if (appmode=="")
        appmode="calflag";
@@ -877,7 +877,7 @@ casac::record* calibrater::fluxscale(
 //    Matrix<Double> fluxderr;
     Vector<int> tranidx;
 
-    String oListFile( toCasaString(listfile) );
+    std::string oListFile( toCasaString(listfile) );
     casacore::LTrimInPlace(oListFile, ' ');
     casacore::LTrimInPlace(oListFile, '\t');
     casacore::LTrimInPlace(oListFile, '\n');
@@ -909,15 +909,15 @@ casac::record* calibrater::fluxscale(
 
     // Associate the field IDs with the field numbers
 
-    String oName( "NAME" );
+    std::string oName( "NAME" );
 
     Table oFieldTable( itsMS->fieldTableName() );
-    ScalarColumn<String> oFieldColumn( oFieldTable, oName );
-    Vector<String> oFieldName( oFieldColumn.getColumn() );
+    ScalarColumn<std::string> oFieldColumn( oFieldTable, oName );
+    Vector<std::string> oFieldName( oFieldColumn.getColumn() );
 
     Table oSPWTable( itsMS->spectralWindowTableName() );
-    ScalarColumn<String> oSPWColumn( oSPWTable, oName );
-    Vector<String> oSPWName( oSPWColumn.getColumn() );
+    ScalarColumn<std::string> oSPWColumn( oSPWTable, oName );
+    Vector<std::string> oSPWName( oSPWColumn.getColumn() );
 
 
     // New code used to return a record containing the field names, the spectral
@@ -930,7 +930,7 @@ casac::record* calibrater::fluxscale(
     Record oRecord;
     Vector<int> spwids(uiNumSPW); indgen(spwids);
     oRecord.define( "spwID", Vector<int>(spwids) );
-    oRecord.define( "spwName", Vector<String>(oSPWName) );
+    oRecord.define( "spwName", Vector<std::string>(oSPWName) );
     oRecord.define( "freq", Vector<double>(oFluxD.freq) );
 
     Vector<double> SFluxD(4,0);
@@ -1031,7 +1031,7 @@ calibrater::accumulate(const std::string& tablein,
      
     // If no table specified, accumulate in place
     // if (tableout=="") tableout:=tablein;;
-    String tableOut;
+    std::string tableOut;
     if (tableout == "")
       tableOut = tablein;
     else
@@ -1133,7 +1133,7 @@ calibrater::smooth(const std::string& tablein,
     LogIO os(LogOrigin("calibrater", "smooth"),logSink_p);
     os << "Beginning smooth--(MSSelection version)-------" << LogIO::POST;
 
-    String tabo(tableout);
+    std::string tabo(tableout);
 
     rstat = itsCalibrater->smooth(tablein,tabo,
 				  smoothtype,smoothtime,
@@ -1167,7 +1167,7 @@ calibrater::rerefant(const std::string& tablein,
     LogIO os(LogOrigin("calibrater", "rerefant"),logSink_p);
     os << "Beginning rerefant--(MSSelection version)-------" << LogIO::POST;
 
-    String tabo(tableout);
+    std::string tabo(tableout);
 
     rstat = itsCalibrater->reRefant(tablein,tabo,
 				    refantmode,
@@ -1665,7 +1665,7 @@ void calibrater::validstring(std::string& outputstring,
 
   // Guard against "" or " " (???)
   outputstring = std::string();   // ensure outputstring is empty
-  String instr(inputstring);
+  std::string instr(inputstring);
   unsigned int len = instr.length();
   if (len == 0) {
     outputstring = " ";
@@ -1709,20 +1709,20 @@ calibrater::getfldidlist(vector<int>& fieldids, vector<std::string>& fieldnames)
   // empty output list, to start
   fieldids = vector<int>();               // fieldids:=[];
   // t:= table(spaste(self.msfile,'/FIELD'), ack=F);
-  String tablename = itsMS->fieldTableName();
+  std::string tablename = itsMS->fieldTableName();
   Table t = Table(tablename, Table::Old);
   if (t.isNull()) {                       // if (!is_table(t)) fail;
     os << LogIO::SEVERE << "Table " << tablename
        << " can not be opened." << LogIO::POST;
     return false;
   }
-  ScalarColumn<String> names(t, "NAME");  // names:= t.getcol('NAME');
+  ScalarColumn<std::string> names(t, "NAME");  // names:= t.getcol('NAME');
   unsigned int n = names.nrow();                  // n:= len(names);
   std::vector<int> thisfieldid;
   // for each specified fieldname, find matching indices
   for (int ifld=0; ifld < nflds; ++ifld) { // for (ifld in 1:nflds)
     // thisfield:= fieldnames[ifld] ~ s/\+/\\+/;
-    String thisField = fieldnames[ifld];
+    std::string thisField = fieldnames[ifld];
     // thisField.gsub("+","\\+");
     // thisfieldid:= seq(1:n)[names ~ eval(spaste('m/',thisfield,'/'))];
     thisfieldid=vector<int>();
@@ -1764,7 +1764,7 @@ getid(std::string& msname, std::string fieldname)
   LogIO os(LogOrigin("calibrater", "getid()"));
 
   // t:= table(spaste(msname,'/FIELD'), ack=F);
-  String tablename = msname + "/FIELD";
+  std::string tablename = msname + "/FIELD";
   Table t = Table(tablename, Table::Old);
   if (t.isNull()) {  // if (!is_table(t)) fail;
     os << LogIO::SEVERE << "Table " << tablename
@@ -1772,11 +1772,11 @@ getid(std::string& msname, std::string fieldname)
     return -1;
   }
   // names:= t.getcol('NAME');
-  ScalarColumn<String> names(t, "NAME");
+  ScalarColumn<std::string> names(t, "NAME");
   // n:= len(names);
   unsigned int n = names.nrow();
   // fieldname:= fieldname ~ s/\+/\\+/;
-  String fieldName(fieldname);
+  std::string fieldName(fieldname);
   // fieldName.gsub("+","\\+");
   // fieldids:= seq(1:n)[names ~ eval(spaste('m/',fieldname,'/'))];
   std::vector<int> fieldids;

@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <graphics/GenericPlotter/PlotOperation.h>
 
 using namespace casacore;
@@ -33,7 +34,7 @@ namespace casa {
 // PLOTOPERATION DEFINITIONS //
 ///////////////////////////////
 
-PlotOperation::PlotOperation(const String& name, PlotMutexPtr mutex) :
+PlotOperation::PlotOperation(const std::string& name, PlotMutexPtr mutex) :
         m_name(name), m_cancelRequested(false), m_mutex(mutex) {
     reset();
 }
@@ -47,13 +48,13 @@ PlotOperation::~PlotOperation() { }
     m_mutex->unlock();                                                        \
     return temp;
 
-String PlotOperation::name() const { PO_GETTER(String, m_name) } 
+std::string PlotOperation::name() const { PO_GETTER(std::string, m_name) }
 bool PlotOperation::inProgress() const { PO_GETTER(bool, m_inProgress) }
 bool PlotOperation::isFinished() const { PO_GETTER(bool, m_isFinished) }
 unsigned int PlotOperation::currentProgress() const {
     PO_GETTER(unsigned int, m_currentProgress) }
-String PlotOperation::currentStatus() const {
-    PO_GETTER(String, m_currentStatus) }
+std::string PlotOperation::currentStatus() const {
+    PO_GETTER(std::string, m_currentStatus) }
 bool PlotOperation::cancelRequested() const {
     PO_GETTER(bool, m_cancelRequested) }
 
@@ -74,7 +75,7 @@ void PlotOperation::setCurrentProgress(unsigned int val) {
     if(val > 100) val = 100;
     PO_SETTER(m_currentProgress, currentProgress(), val)
 }
-void PlotOperation::setCurrentStatus(const String& val) {
+void PlotOperation::setCurrentStatus(const std::string& val) {
     PO_SETTER(m_currentStatus, currentStatus(), val) }
 void PlotOperation::setCancelRequested(bool val) {
     PO_SETTER(m_cancelRequested, cancelRequested(), val); }

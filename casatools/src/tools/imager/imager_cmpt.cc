@@ -162,7 +162,7 @@ imager::approximatepsf(const std::string& psf)
    bool rstat(false);
    if(hasValidMS_p){
       try {
-         String apsf(psf);
+         std::string apsf(psf);
          rstat = itsImager->approximatepsf(apsf);
        } catch  (AipsError x) {
           //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -217,13 +217,13 @@ bool imager::calcuvw(const std::vector<long>& fields, const std::string& refcode
     // String obs(observation);
     // if(obs != "")
     //   visfixer.setObsIDs(obs);
-    rstat = visfixer.calc_uvw(String(refcode), reuse);
+    rstat = visfixer.calc_uvw(std::string(refcode), reuse);
 
     // Update HISTORY table of modfied MS 
     std::ostringstream param;
     param << "fields = " << Vector<int>(fields) << ", refcode = " << refcode
           << ", reuse = " << reuse;// << ", observation = " << obs; 
-    String paramstr=param.str();
+    std::string paramstr=param.str();
     if(!(Table::isReadable(itsMS->historyTableName()))){
       TableRecord &kws = itsMS->rwKeywordSet();
       SetupNewTable historySetup(itsMS->historyTableName(),
@@ -259,19 +259,19 @@ bool imager::calcuvw(const std::vector<long>& fields, const std::string& refcode
      {
        try 
 	 {
-	   Vector<String> amodel(toVectorString(model));
+	   Vector<std::string> amodel(toVectorString(model));
 	   Vector<bool>   fixed(keepfixed);
-	   Vector<String> amask(toVectorString(mask));
-	   Vector<String> aimage(toVectorString(image));
-	   Vector<String> aresidual(toVectorString(residual));
-	   Vector<String> apsf(toVectorString(psfnames));
+	   Vector<std::string> amask(toVectorString(mask));
+	   Vector<std::string> aimage(toVectorString(image));
+	   Vector<std::string> aresidual(toVectorString(residual));
+	   Vector<std::string> apsf(toVectorString(psfnames));
 	   Record retval;
-	   retval = itsImager->iClean(String(algorithm), niter, gain,
+	   retval = itsImager->iClean(std::string(algorithm), niter, gain,
 				     casaQuantity(threshold), bool(displayprogress),
-				     amodel, fixed, String(complist),
+				     amodel, fixed, std::string(complist),
 				     amask, aimage, aresidual, apsf,
 				     bool(interactive), npercycle,
-				     String(masktemplate));
+				     std::string(masktemplate));
 	   rstat = fromRecord(retval);
 	 } 
        catch  (AipsError x) 
@@ -366,13 +366,13 @@ imager::done()
 
   casac::record* rstat=0;
   try{
-    String elmask(mask);
-    if(elmask==String("")){
-      elmask=String(image)+String(".mask");
+    std::string elmask(mask);
+    if(elmask==std::string("")){
+      elmask=std::string(image)+std::string(".mask");
     }
     int elniter=niter;
     int elnpercycle=npercycle;
-    String elthreshold=threshold;
+    std::string elthreshold=threshold;
     int stat=itsImager->interactivemask(image, elmask, elniter, elnpercycle, elthreshold);
     Record elrec;
     elrec.define("stat", stat);
@@ -405,7 +405,7 @@ imager::feather(const std::string& image, const std::string& highres, const std:
 
   bool rstat(false);
    try {
-     rstat = itsImager->feather(String(image), String(highres), String(lowres), String(lowpsf), float(dishdiam), showplot);
+     rstat = itsImager->feather(std::string(image), std::string(highres), std::string(lowres), std::string(lowpsf), float(dishdiam), showplot);
    } catch  (AipsError x) {
      //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
      RETHROW(x);
@@ -421,8 +421,8 @@ imager::filter(const std::string& type, const ::casac::variant& bmaj, const ::ca
    if(hasValidMS_p){
    try {
      casacore::Quantity posang(0.0, "deg");
-     if((String(bpa.toString()) != casacore::String(""))
-	&& (String(bpa.toString()) != casacore::String("[]")))
+     if((std::string(bpa.toString()) != std::string(""))
+	&& (std::string(bpa.toString()) != std::string("[]")))
        posang=casaQuantity(bpa);
      rstat = itsImager->filter(type, casaQuantity(bmaj), 
 			       casaQuantity(bmin), posang);
@@ -498,14 +498,14 @@ bool imager::fixvis(const std::vector<long>& fields,
 
     // Update HISTORY table of modfied MS 
     std::ostringstream param;
-    Vector<String> phasedirsStr(nPhDirs);
+    Vector<std::string> phasedirsStr(nPhDirs);
     for(int i = 0;  i < nPhDirs; ++i){
       phasedirsStr[i] = phaseDirs[i];
     }
     param << "fields =" << Vector<int>(fields) << ", phasedirs = " << phasedirsStr
 	  << ", refcode = " << refcode << ", distances =" << Vector<double>(distances) 
 	  << ", datacol = " << dataCol;
-    String paramstr=param.str(); 
+    std::string paramstr=param.str();
     if(!(Table::isReadable(itsMS->historyTableName()))){
       TableRecord &kws = itsMS->rwKeywordSet();
       SetupNewTable historySetup(itsMS->historyTableName(),
@@ -533,7 +533,7 @@ imager::ft(const std::vector<std::string>& model, const std::string& complist, c
    bool rstat(false);
    if(hasValidMS_p){
    try {
-      Vector <String> amodel(toVectorString(model));
+      Vector <std::string> amodel(toVectorString(model));
       rstat = itsImager->ft(amodel, complist, incremental, phasecenttime);
     } catch  (AipsError x) {
        //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -552,9 +552,9 @@ imager::linearmosaic(const std::vector<std::string>& images, const std::string& 
    bool rstat(false);
    if(hasValidMS_p){
    try {
-      Vector <String> aimages(toVectorString(images));
+      Vector <std::string> aimages(toVectorString(images));
       Vector<int> const fieldidsV(fieldids);
-      String vp(vptable);
+      std::string vp(vptable);
       if(!vp.empty())
 	itsImager->setvp(true, false, vp, false, casacore::Quantity(360.0, "deg"), casacore::Quantity(180.0, "deg"));
       else if(usedefaultvp)
@@ -612,8 +612,8 @@ std::string imager::predictcomp(const std::string& objname,
     for(unsigned int f = 0; f < nfreqs; ++f)
       freqv[f].set(MVFrequency(freqs[f]));
     *itsLog << LogIO::DEBUG1 << "freqs set" << LogIO::POST;
-    rstat = itsImager->make_comp(String(objname), String(standard), epoch,
-				 freqv, String(pfx));
+    rstat = itsImager->make_comp(std::string(objname), std::string(standard), epoch,
+				 freqv, std::string(pfx));
   }
   catch(AipsError x){
     //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
@@ -629,7 +629,7 @@ bool imager::makeimage(const std::string& type, const std::string& image,
    bool rstat(false);
    if(hasValidMS_p){
       try {
-        rstat = itsImager->makeimage(String(type), String(image), String(compleximage),
+        rstat = itsImager->makeimage(std::string(type), std::string(image), std::string(compleximage),
                                      verbose);
       } catch  (AipsError x) {
          //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -646,11 +646,11 @@ bool imager::makemodelfromsd(const std::string& sdimage, const std::string& mode
                              const std::string& sdpsf, const std::string& maskimage)
 {
   try {
-    String mask(maskimage);
-    if(mask==String(""))
-      mask=String(modelimage)+String(".sdmask");
-    return itsImager->makemodelfromsd(String(sdimage), String(modelimage), 
-                                      String(sdpsf), mask);
+    std::string mask(maskimage);
+    if(mask==std::string(""))
+      mask=std::string(modelimage)+std::string(".sdmask");
+    return itsImager->makemodelfromsd(std::string(sdimage), std::string(modelimage),
+                                      std::string(sdpsf), mask);
       
   } catch  (AipsError x) {
     //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -679,15 +679,15 @@ imager::mem(const std::string& algorithm, const long niter, const ::casac::varia
    bool rstat(false);
    if(hasValidMS_p){
       try {
-         Vector<String> amodel(toVectorString(model));
+         Vector<std::string> amodel(toVectorString(model));
          Vector<bool>   fixed(keepfixed);
-         Vector<String> aprior(toVectorString(prior));
-         Vector<String> amask(toVectorString(mask));
-         Vector<String> aimage(toVectorString(image));
-         Vector<String> aresidual(toVectorString(residual));
-         rstat = itsImager->mem(String(algorithm), niter, casaQuantity(sigma), casaQuantity(targetflux),
+         Vector<std::string> aprior(toVectorString(prior));
+         Vector<std::string> amask(toVectorString(mask));
+         Vector<std::string> aimage(toVectorString(image));
+         Vector<std::string> aresidual(toVectorString(residual));
+         rstat = itsImager->mem(std::string(algorithm), niter, casaQuantity(sigma), casaQuantity(targetflux),
 			        constrainflux, displayprogress, amodel, fixed,
-                                String(complist), aprior, amask,
+                                std::string(complist), aprior, amask,
                                 aimage, aresidual);
       } catch  (AipsError x) {
           //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -706,13 +706,13 @@ imager::nnls(const std::vector<std::string>& model, const std::vector<bool>& kee
    bool rstat(false);
    if(hasValidMS_p){
       try {
-         Vector<String> amodel(toVectorString(model));
+         Vector<std::string> amodel(toVectorString(model));
          Vector<bool>   fixed(keepfixed);
-         Vector<String> adatamask(toVectorString(datamask));
-         Vector<String> afluxmask(toVectorString(fluxmask));
-         Vector<String> aimage(toVectorString(image));
-         Vector<String> aresidual(toVectorString(residual));
-         rstat = itsImager->nnls(String(), niter, tolerance, amodel, fixed, complist,
+         Vector<std::string> adatamask(toVectorString(datamask));
+         Vector<std::string> afluxmask(toVectorString(fluxmask));
+         Vector<std::string> aimage(toVectorString(image));
+         Vector<std::string> aresidual(toVectorString(residual));
+         rstat = itsImager->nnls(std::string(), niter, tolerance, amodel, fixed, complist,
                                  afluxmask, adatamask, aresidual, aimage);
       } catch  (AipsError x) {
           //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -739,12 +739,12 @@ imager::open(const std::string& thems, const bool compress, const bool useScratc
 	itsImager=new Imager();
       }
       if(Table::isWritable(thems)){
-	itsMS = new MeasurementSet(String(thems), TableLock(TableLock::AutoNoReadLocking), Table::Update);
+	itsMS = new MeasurementSet(std::string(thems), TableLock(TableLock::AutoNoReadLocking), Table::Update);
 	itsMS->setMemoryResidentSubtables(MrsEligibility::defaultEligible());
 
       }
       else{
-	itsMS = new MeasurementSet(String(thems), TableLock(TableLock::AutoNoReadLocking), Table::Old);
+	itsMS = new MeasurementSet(std::string(thems), TableLock(TableLock::AutoNoReadLocking), Table::Old);
 	itsMS->setMemoryResidentSubtables(MrsEligibility::defaultEligible());
       }
       // itsImager = new Imager(*itsMS, compress);
@@ -769,8 +769,8 @@ imager::pb(const std::string& inimage, const std::string& outimage,
   if(hasValidMS_p){
     try{
       casacore::MDirection mpointingcenter(casacore::Quantity(0, "rad"), casacore::Quantity(0, "rad"), casacore::MDirection::J2000) ;
-      if((String(pointingcenter.toString()) != casacore::String(""))
-	 && (String(pointingcenter.toString()) != casacore::String("[]")))
+      if((std::string(pointingcenter.toString()) != std::string(""))
+	 && (std::string(pointingcenter.toString()) != std::string("[]")))
 	casaMDirection(pointingcenter, mpointingcenter);
       rstat = itsImager->pb(inimage, outimage, incomps, outcomps, operation,
                             mpointingcenter, casaQuantity(parangle), pborvp);
@@ -870,8 +870,8 @@ imager::plotvis(const std::string& type, const long increment)
          
 	 Cube<float> weight;
 	 Block<Matrix<float> > blockOGrid;
-	 if(String(type)==String("imaging")){
-	   if(itsImager->getWeightGrid(blockOGrid, String(type))){
+	 if(std::string(type)==std::string("imaging")){
+	   if(itsImager->getWeightGrid(blockOGrid, std::string(type))){
 	     weight.resize(blockOGrid[0].shape()(0), blockOGrid[0].shape()(0), blockOGrid.nelements());
 	     for (unsigned int k=0; k < blockOGrid.nelements(); ++k){
 	       weight.xyPlane(k)= blockOGrid[k];
@@ -886,9 +886,9 @@ imager::plotvis(const std::string& type, const long increment)
 	     rstat = new ::casac::variant(d_weight, s_shape);
 	   }
 	 }
-	 else if(String(type)==String("ftweight")){
-	   Vector <String> wgtim(toVectorString(wgtimages));
-	   itsImager->getWeightGrid(blockOGrid, String(type), wgtim);
+	 else if(std::string(type)==std::string("ftweight")){
+	   Vector <std::string> wgtim(toVectorString(wgtimages));
+	   itsImager->getWeightGrid(blockOGrid, std::string(type), wgtim);
 	   std::vector<double> d_weight(0);
 	   std::vector<ssize_t> s_shape(0);
 	   rstat = new ::casac::variant(d_weight, s_shape);
@@ -1050,7 +1050,7 @@ imager::regionmask(const std::string& mask, const ::casac::record& region,
 
 
 	
-	rstat=itsImager->regionmask(String(mask), pRegion, quantBoxes, 
+	rstat=itsImager->regionmask(std::string(mask), pRegion, quantBoxes,
 				    theCircles,float(value));
 	if(pRegion != 0)
 	  delete pRegion;
@@ -1077,7 +1077,7 @@ imager::regiontoimagemask(const std::string& mask,
   try {
     
     if(!casacore::Table::isWritable(mask))
-      throw(AipsError(String("Image ")+String(mask)+String(" is not write accessible")));
+      throw(AipsError(std::string("Image ")+std::string(mask)+std::string(" is not write accessible")));
     casacore::Record *pRegion = toRecord(region);
     if(pRegion->nfields() < 2){
       delete pRegion;
@@ -1167,7 +1167,7 @@ imager::regiontoimagemask(const std::string& mask,
       Vector<double> localcircles(circleVector);
       casacore::convertArray(theCircles,localcircles.reform(IPosition(shape)));
     }
-    rstat=itsImager->regionToImageMask(String(mask), pRegion, quantBoxes, theCircles, float(value));
+    rstat=itsImager->regionToImageMask(std::string(mask), pRegion, quantBoxes, theCircles, float(value));
     if(pRegion != 0)
       delete pRegion;
     
@@ -1188,8 +1188,8 @@ imager::residual(const std::vector<std::string>& model, const std::string& compl
    bool rstat(false);
    if(hasValidMS_p){
       try {
-         Vector <String> amodel(toVectorString(model));
-         Vector <String> aimage(toVectorString(image));
+         Vector <std::string> amodel(toVectorString(model));
+         Vector <std::string> aimage(toVectorString(image));
          rstat = itsImager->residual(amodel, complist, aimage);
       } catch  (AipsError x) {
          //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -1206,9 +1206,9 @@ bool imager::updateresidual(const std::vector<std::string>& model, const std::st
   bool rstat(false);
   if(hasValidMS_p){
     try {
-      Vector <String> amodel(toVectorString(model));
-      Vector <String> aimage(toVectorString(image));
-      Vector <String> aresidual(toVectorString(residual));
+      Vector <std::string> amodel(toVectorString(model));
+      Vector <std::string> aimage(toVectorString(image));
+      Vector <std::string> aresidual(toVectorString(residual));
       rstat = itsImager->updateresidual(amodel, complist, aimage, aresidual);
     } catch  (AipsError x) {
       //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -1228,9 +1228,9 @@ imager::restore(const std::vector<std::string>& model, const std::string& compli
    bool rstat(false);
    if(hasValidMS_p){
       try {
-         Vector <String> amodel(toVectorString(model));
-         Vector <String> aimage(toVectorString(image));
-         Vector <String> aresidual(toVectorString(residual));
+         Vector <std::string> amodel(toVectorString(model));
+         Vector <std::string> aimage(toVectorString(image));
+         Vector <std::string> aresidual(toVectorString(residual));
          rstat = itsImager->restore(amodel, complist, aimage, aresidual);
       } catch  (AipsError x) {
          //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -1370,57 +1370,57 @@ imager::selectvis(const std::string& vis, const std::vector<long>& nchan,
     // so used writeaccess
     if (itsMS || (vis != "")) {
         try {
-            String mode = "channel";
+            std::string mode = "channel";
             if (nchan.size() == 1 && nchan[0] < 0)
                 mode = "none";
-            casacore::String fieldnames = "";
+            std::string fieldnames = "";
             casacore::Vector<int> fieldIndex;
             fieldnames = toCasaString(field);
             // if(fieldnames.contains(String("-"), -1)){
-            if (fieldnames == String("-1")) {
+            if (fieldnames == std::string("-1")) {
                 fieldnames = "";
                 fieldIndex = Vector<int>();
             }
-            casacore::String antennanames = "";
+            std::string antennanames = "";
             Vector<int> antIndex;
             antennanames = toCasaString(baseline);
             // if(antennanames.contains(String("-"), -1)){
-            if (antennanames == String("-1")) {
+            if (antennanames == std::string("-1")) {
                 antennanames = "";
                 antIndex = Vector<int>();
             }
-            casacore::String spwstring = "";
+            std::string spwstring = "";
             casacore::Vector<int> spwid;
             spwstring = toCasaString(spw);
             // if(spwstring.contains(String("-"), -1)){
-            if (spwstring == String("-1")) {
+            if (spwstring == std::string("-1")) {
                 spwstring = "";
                 spwid = Vector<int>();
             }
-            casacore::String timerange = "";
+            std::string timerange = "";
             timerange = toCasaString(time);
-            casacore::String uvdist = "";
+            std::string uvdist = "";
             uvdist = toCasaString(uvrange);
-            casacore::String scanrange = "";
+            std::string scanrange = "";
             scanrange = toCasaString(scan);
-            casacore::String obsrange = "";
+            std::string obsrange = "";
             obsrange = toCasaString(observation);
             // Only load to memory if open is not used and loadinmemory
-            if ((String(vis) != String("")) && datainmemory)
+            if ((std::string(vis) != std::string("")) && datainmemory)
                 rstat =
                     (static_cast<ImagerMultiMS *>(itsImager))
                         ->setDataToMemory(
                             vis, mode, Vector<int>(nchan), Vector<int>(start),
                             Vector<int>(step), Vector<int>(spwid), fieldIndex,
-                            String(taql), String(timerange), fieldnames,
+                            std::string(taql), std::string(timerange), fieldnames,
                             antIndex, antennanames, spwstring, uvdist,
-                            scanrange, String(intent), obsrange);
+                            scanrange, std::string(intent), obsrange);
             else
                 rstat = itsImager->setDataPerMS(
                     vis, mode, Vector<int>(nchan), Vector<int>(start),
                     Vector<int>(step), Vector<int>(spwid), fieldIndex,
-                    String(taql), String(timerange), fieldnames, antIndex,
-                    antennanames, spwstring, uvdist, scanrange, String(intent),
+                    std::string(taql), std::string(timerange), fieldnames, antIndex,
+                    antennanames, spwstring, uvdist, scanrange, std::string(intent),
                     obsrange, useScratch, !writeaccess);
             hasValidMS_p = rstat;
         } catch (AipsError x) {
@@ -1468,7 +1468,7 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 	cellX=casacore::Quantity(1.0, "arcsec");
 
       casacore::Quantity cellY;
-      if(toCasaString(celly) == String("")){
+      if(toCasaString(celly) == std::string("")){
 	cellY=cellX;
       }
       else{
@@ -1486,7 +1486,7 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 	
       }
       else{
-	if(toCasaString(phasecenter)==String("")){
+	if(toCasaString(phasecenter)==std::string("")){
 	  fieldid=0;
 	}
 	else{
@@ -1496,15 +1496,15 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 	  }
 	}
       }
-      casacore::String lamoda(mode);
+      std::string lamoda(mode);
       if(casacore::StringContains(lamoda, "velo") || casacore::StringContains(lamoda, "VELO")){
-	 if (casacore::StringContains(String(veltype), "optical") || casacore::StringContains(String(veltype), "OPTICAL")) {
-	   lamoda=String("OPTICALVELOCITY"); 
+	 if (casacore::StringContains(std::string(veltype), "optical") || casacore::StringContains(std::string(veltype), "OPTICAL")) {
+	   lamoda=std::string("OPTICALVELOCITY");
 	 }
-	 else if (casacore::StringContains(String(veltype), "radio") || casacore::StringContains(String(veltype), "RADIO") || String(veltype)==String("RADIO") || String(veltype)==String("radio") ){
+	 else if (casacore::StringContains(std::string(veltype), "radio") || casacore::StringContains(std::string(veltype), "RADIO") || std::string(veltype)==std::string("RADIO") || std::string(veltype)==std::string("radio") ){
 	   lamoda="RADIOVELOCITY";
 	 }
-	 else if(casacore::StringContains(String(veltype), "true") ||  casacore::StringContains(String(veltype), "relativistic")){
+	 else if(casacore::StringContains(std::string(veltype), "true") ||  casacore::StringContains(std::string(veltype), "relativistic")){
 	   lamoda="TRUEVELOCITY";
 	 }
       }
@@ -1518,14 +1518,14 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 
       //qstart=casac::image::casaQuantityFromVar(start, *itsLog);
       //qstep=casac::image::casaQuantityFromVar(step, *itsLog);
-      if(casacore::StringContains(lamoda, String("VEL"))){
+      if(casacore::StringContains(lamoda, std::string("VEL"))){
 	if(!casaMRadialVelocity(start, mvel)){
 	  *itsLog << LogIO::SEVERE << "Could not interpret velocity value " 
 		  << LogIO::POST;	
 	}
 	qstep=casaQuantity(step);
       }
-      else if(casacore::StringContains(lamoda, String("FREQ"))){
+      else if(casacore::StringContains(lamoda, std::string("FREQ"))){
 	if(!casaMFrequency(start, mfreq)){
 	  *itsLog << LogIO::SEVERE << "Could not interpret frequency value " 
 		  << LogIO::POST;	
@@ -1541,7 +1541,7 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
       casacore::Quantity restFreq= casaQuantity(restfreq);
       casacore::Quantity cdistance=casaQuantity(distance);
 
-      casacore::String baseframe("LSRK");
+      std::string baseframe("LSRK");
       if(itsMS && !(itsMS->isNull())){
 	MSSpWindowColumns spwc(itsMS->spectralWindow());
 	int spw0 = 0;
@@ -1549,7 +1549,7 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
 	  spw0 = spwid[0];
 	baseframe = MFrequency::showType(spwc.measFreqRef()(spw0));
       }
-      casacore::String cframe=toCasaString(outframe);
+      std::string cframe=toCasaString(outframe);
       if(cframe=="") {
         cframe=baseframe;
       } 
@@ -1560,14 +1560,14 @@ imager::defineimage(const long nx, const long ny, const ::casac::variant& cellx,
       }
       bool domovingSource=false;
       casacore::MDirection movingDir;
-      if(toCasaString(movingsource)!=String("")){
+      if(toCasaString(movingsource)!=std::string("")){
 	if(!casaMDirection(movingsource, movingDir)){
 	    throw(AipsError("Could not interprete phasecenter parameter"));
 	}
 	domovingSource=true;
       }
 
-      casacore::String cprojection = toCasaString(projection);
+      std::string cprojection = toCasaString(projection);
 
       rstat = itsImager->defineImage(nX, nY, cellX, cellY, stokes, phaseCenter, 
 				     fieldid, lamoda, nchan, startoo, 
@@ -1608,19 +1608,19 @@ imager::setjy(const ::casac::variant& field, const ::casac::variant& spw,
 
   if(hasValidMS_p){
     try{
-      casacore::String fieldnames="";
+      std::string fieldnames="";
       casacore::Vector<int> fieldIndex;
       fieldnames=toCasaString(field);
       // if(fieldnames.contains(String("-"), -1)){
-      if(fieldnames==String("-1")){
+      if(fieldnames==std::string("-1")){
         fieldnames="";
         fieldIndex=Vector<int>(1,-1);
       }
-      casacore::String spwstring="";
+      std::string spwstring="";
       casacore::Vector<int> spwid;
       spwstring=toCasaString(spw);
       //if(spwstring.contains(String("-"), -1)){
-      if(spwstring==String("-1")){
+      if(spwstring==std::string("-1")){
         spwstring="";
         spwid=Vector<int>(1,-1);
       }
@@ -1635,11 +1635,11 @@ imager::setjy(const ::casac::variant& field, const ::casac::variant& spw,
                 << LogIO::POST;
         return 0;
       }
-      casacore::String timerange(time);
-      casacore::String scanstr(scan);
-      casacore::String obsstr(observation);
-      casacore::String intentstr(intent);
-      casacore::String interpstr(interpolation);
+      std::string timerange(time);
+      std::string scanstr(scan);
+      std::string obsstr(observation);
+      std::string intentstr(intent);
+      std::string interpstr(interpolation);
 
       Vector<double> const fluxdensityV(fluxdensity);
       Vector<double> const spixV(spix);
@@ -1682,7 +1682,7 @@ imager::setmfcontrol(const double cyclefactor, const double cyclespeedup, const 
    bool rstat(false);
    if(hasValidMS_p){
       try {
-         Vector <String> afluxscale(toVectorString(fluxscale));
+         Vector <std::string> afluxscale(toVectorString(fluxscale));
          rstat = itsImager->setmfcontrol(cyclefactor, cyclespeedup, cyclemaxpsffraction, stoplargenegatives,
                                          stoppointmode, scaletype, minpb, constpb, afluxscale, flatnoise);
        } catch  (AipsError x) {
@@ -1703,18 +1703,18 @@ imager::setoptions(const std::string& ftmachine, const long cache, const long ti
    if(hasValidMS_p){
       try {
 	      casacore::MPosition mlocation;
-	  if ((String(location.toString()) != casacore::String("")) &&
-	      (String(location.toString()) != casacore::String("[]")) ){
+	  if ((std::string(location.toString()) != std::string("")) &&
+	      (std::string(location.toString()) != std::string("[]")) ){
 	    casaMPosition(location, mlocation);
 	  }
-          rstat = itsImager->setoptions(String(ftmachine), cache, tile, 
-					String(gridfunction),
+          rstat = itsImager->setoptions(std::string(ftmachine), cache, tile,
+					std::string(gridfunction),
                                         mlocation, padding,
-					wprojplanes, String(epjtablename), 
+					wprojplanes, std::string(epjtablename),
 					applypointingoffsets, 
 					dopbgriddingcorrections, 
-					String(cfcachedirname), float(rotpastep), float(pastep),
-					float(pblimit), String(freqinterp), imagetilevol, singprec, numthreads,
+					std::string(cfcachedirname), float(rotpastep), float(pastep),
+					float(pblimit), std::string(freqinterp), imagetilevol, singprec, numthreads,
 					psterm, aterm, mterm, wbawp,conjbeams);
        } catch  (AipsError x) {
           //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -1798,7 +1798,7 @@ imager::setsdoptions(const double scale, const double weight, const long convsup
 
    bool rstat(false);
    try {
-     casacore::String pcolToUse(pointingcolumntouse);
+     std::string pcolToUse(pointingcolumntouse);
      casacore::Quantity qTruncate = casaQuantity(truncate);
      casacore::Quantity qGWidth = casaQuantity(gwidth);
      casacore::Quantity qJWidth = casaQuantity(jwidth);
@@ -1810,7 +1810,7 @@ imager::setsdoptions(const double scale, const double weight, const long convsup
                                      qTruncate, qGWidth, qJWidth,
                                      float(minweight), bool(clipminmax),
                                      bool(enablecache),
-                                     String(convertfirst));
+                                     std::string(convertfirst));
    } catch  (AipsError x) {
      //*itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
      RETHROW(x);
@@ -1829,11 +1829,11 @@ bool imager::setvp(const bool dovp, const bool usedefaultvp,
    try {
      casacore::Quantity skyposthr(180, "deg");
      casacore::Quantity parang(360, "deg");
-     if ((String(parangleinc.toString()) != casacore::String("")) &&
-	 (String(parangleinc.toString()) != casacore::String("[]")) )
+     if ((std::string(parangleinc.toString()) != std::string("")) &&
+	 (std::string(parangleinc.toString()) != std::string("[]")) )
        parang=casaQuantity(parangleinc);
-     if ((String(skyposthreshold.toString()) != casacore::String("")) &&
-	 (String(skyposthreshold.toString()) != casacore::String("[]")))
+     if ((std::string(skyposthreshold.toString()) != std::string("")) &&
+	 (std::string(skyposthreshold.toString()) != std::string("[]")))
        skyposthr=casaQuantity(skyposthreshold);
      rstat = itsImager->setvp(dovp, usedefaultvp, vptable, dosquint, parang, 
 			      skyposthr, telescope, verbose);
@@ -1853,8 +1853,8 @@ imager::smooth(const std::vector<std::string>& model, const std::vector<std::str
          casacore::Quantity qbmaj(casaQuantity(bmaj));
          casacore::Quantity qbmin(casaQuantity(bmin));
          casacore::Quantity qbpa(casaQuantity(bpa));
-         Vector<String> amodel(toVectorString(model));
-         Vector<String> aimage(toVectorString(image));
+         Vector<std::string> amodel(toVectorString(model));
+         Vector<std::string> aimage(toVectorString(image));
          ImageBeamSet beam(GaussianBeam (qbmaj, qbmin, qbpa));
 
          rstat = itsImager->smooth(amodel, aimage, usefit,
@@ -1925,7 +1925,7 @@ imager::weight(const std::string& type, const std::string& rmode,
   bool rstat(false);
   if(hasValidMS_p){
     try{
-      rstat = itsImager->weight(String(type), String(rmode), casaQuantity(noise),
+      rstat = itsImager->weight(std::string(type), std::string(rmode), casaQuantity(noise),
                                 robust, casaQuantity(fieldofview), npixels, mosaic);
     }
     catch(AipsError x){
@@ -1942,16 +1942,16 @@ imager::weight(const std::string& type, const std::string& rmode,
   return rstat;
 }
 
-bool imager::mpFromString(casacore::MPosition &/*thePos*/, const casacore::String &/*in*/)
+bool imager::mpFromString(casacore::MPosition &/*thePos*/, const std::string &/*in*/)
 {
    bool rstat(false);
    return rstat;
 }
 
-bool imager::mdFromString(casacore::MDirection &theDir, const casacore::String &in)
+bool imager::mdFromString(casacore::MDirection &theDir, const std::string &in)
 {
    bool rstat(false);
-   String tmpA, tmpB, tmpC;
+   std::string tmpA, tmpB, tmpC;
    std::istringstream iss(in);
    iss >> tmpA >> tmpB >> tmpC;
    casacore::Quantity tmpQA;
@@ -1971,9 +1971,9 @@ bool imager::mdFromString(casacore::MDirection &theDir, const casacore::String &
 }
 
 bool imager::mrvFromString(casacore::MRadialVelocity &theRadialVelocity,
-                           const casacore::String &in)
+                           const std::string &in)
 {
-   String tmpA, tmpB, tmpC;
+   std::string tmpA, tmpB, tmpC;
    bool rstat(false);
    std::istringstream iss(in);
    iss >> tmpA >> tmpB >> tmpC;
@@ -1983,7 +1983,7 @@ bool imager::mrvFromString(casacore::MRadialVelocity &theRadialVelocity,
       tmpQ.setUnit(Unit(tmpB));
       if(tmpC.length() > 0){
 	      casacore::MRadialVelocity::Types theRF;
-	      casacore::MRadialVelocity::getType(theRF, String(tmpC));
+	      casacore::MRadialVelocity::getType(theRF, std::string(tmpC));
          theRadialVelocity = casacore::MRadialVelocity(tmpQ, theRF);
          rstat = true;
       } else {
@@ -1993,7 +1993,7 @@ bool imager::mrvFromString(casacore::MRadialVelocity &theRadialVelocity,
    }else{
       if(tmpB.length() > 0){
 	      casacore::MRadialVelocity::Types theRF;
-	      casacore::MRadialVelocity::getType(theRF, String(tmpB));
+	      casacore::MRadialVelocity::getType(theRF, std::string(tmpB));
          theRadialVelocity = casacore::MRadialVelocity(tmpQ, theRF);
          rstat = true;
       } else {
@@ -2015,9 +2015,9 @@ casac::record *imager::mapextent(const std::string &ref, const std::string &movi
         Vector<double> blc(2, 0.0);
         Vector<double> trc(2, 0.0);
         Vector<double> extent(2, 0.0);
-        String directionRef(ref);
-        String movingSource(movingsource);
-        String columnName(pointingcolumntouse);
+        std::string directionRef(ref);
+        std::string movingSource(movingsource);
+        std::string columnName(pointingcolumntouse);
         rstat = itsImager->mapExtent(directionRef, movingSource, columnName,
                 center, blc, trc, extent);
         r.define("status", rstat);
@@ -2046,10 +2046,10 @@ casac::record *imager::pointingsampling(const std::string &pattern, const std::s
 	if (pattern != "raster") {
 	  throw(AipsError("Only raster pattern is supported."));
 	}
-        String directionRef(ref);
-        String movingSource(movingsource);
-        String columnName(pointingcolumntouse);
-        String antSel(antenna);
+        std::string directionRef(ref);
+        std::string movingSource(movingsource);
+        std::string columnName(pointingcolumntouse);
+        std::string antSel(antenna);
 	Quantum<Vector<double>> sampling;
 	casacore::Quantity positionAngle(0.0, "rad");
 	bool rstat = itsImager->pointingSampling(directionRef, movingSource, columnName, antSel,

@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 /*
  * VisBufferImpl.cc
@@ -378,12 +379,12 @@ void
 VisBufferImpl2::checkVisIterBase (const char * func, const char * file, int line, const char * extra) const
 {
   if (! state_p->isAttached_p) {
-    throw AipsError (String ("VisBuffer not attached to a ViImplementation2 while filling this field in (") +
+    throw AipsError (std::string ("VisBuffer not attached to a ViImplementation2 while filling this field in (") +
                      func + extra + ")", file, line);
   }
 
   if (getViiP() == NULL){
-    throw AipsError (String ("VisBuffer's ViImplementation2 is NULL while filling this field in (") +
+    throw AipsError (std::string ("VisBuffer's ViImplementation2 is NULL while filling this field in (") +
                      func + extra + ")", file, line);
   }
 }
@@ -514,7 +515,7 @@ VisBufferImpl2::copyComponents (const VisBuffer2 & otherRaw,
             }
             catch (AipsError & e){
 
-                String m =  casacore::FormatString ("While copying %s",
+                std::string m =  casacore::FormatString ("While copying %s",
                                             VisBufferComponents2::name ((* src)->getComponent()).c_str());
                 Rethrow (e, m);
             }
@@ -668,10 +669,10 @@ VisBufferImpl2::msId () const
     return state_p->msId_p;
 }
 
-String
+std::string
 VisBufferImpl2::msName (bool stripPath) const
 {
-    String result;
+    std::string result;
 
     if(stripPath){
 
@@ -750,7 +751,7 @@ VisBufferImpl2::getCorrelationTypes () const
 }
 
 
-String
+std::string
 VisBufferImpl2::getFillErrorMessage () const
 {
     return "VisBuffer not positioned to a subchunk";
@@ -1117,7 +1118,7 @@ VisBufferImpl2::resetWeightsUsingSigma ()
 
 void
 VisBufferImpl2::setIterationInfo (int msId,
-                                  const String & msName,
+                                  const std::string & msName,
                                   bool isNewMs,
                                   bool isNewArrayId,
                                   bool isNewFieldId,
@@ -1154,7 +1155,7 @@ VisBufferImpl2::setFillable (bool isFillable)
 
 void
 VisBufferImpl2::configureNewSubchunk (int msId,
-                                      const String & msName,
+                                      const std::string & msName,
                                       bool isNewMs,
                                       bool isNewArrayId,
                                       bool isNewFieldId,
@@ -1378,7 +1379,7 @@ VisBufferImpl2::validateShapes () const
     // intended to be a last chance sanity-check before the data is written to disk
     // or made available for use.
 
-    String message;
+    std::string message;
 
     for (CacheRegistry::iterator i = cache_p->registry_p.begin();
          i != cache_p->registry_p.end();

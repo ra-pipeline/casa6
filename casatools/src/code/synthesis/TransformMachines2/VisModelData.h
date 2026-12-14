@@ -28,6 +28,8 @@
 //# $Id$
 #ifndef TRANSFORM2_TRANSFORM2_VISMODELDATA_H
 #define TRANSFORM2_TRANSFORM2_VISMODELDATA_H
+
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/Containers/Block.h>
@@ -201,23 +203,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void clearModelI(const casacore::MeasurementSet& thems) { clearModel (thems); }
   static void clearModel(const casacore::MeasurementSet& thems);
   // ...with field selection and optionally spw
-  static void clearModel(const casacore::MeasurementSet& thems, const casacore::String field, const casacore::String spws=casacore::String(""));
+  static void clearModel(const casacore::MeasurementSet& thems, const std::string field, const std::string spws=std::string(""));
 
   //Functions to see if model is defined in the casacore::MS either in the SOURCE table or else in the MAIN
-  bool isModelDefinedI(const int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, int& sourceRow)
+  bool isModelDefinedI(const int fieldId, const casacore::MeasurementSet& thems, std::string& key, int& sourceRow)
   {
     return isModelDefined (fieldId, thems, key, sourceRow);
   }
-  static bool isModelDefined(const int fieldId, const casacore::MeasurementSet& thems, casacore::String& key, int& sourceRow);
-  static bool isModelDefined(const casacore::String& elkey, const casacore::MeasurementSet& thems);
+  static bool isModelDefined(const int fieldId, const casacore::MeasurementSet& thems, std::string& key, int& sourceRow);
+  static bool isModelDefined(const std::string& elkey, const casacore::MeasurementSet& thems);
 
   //Get a given model that is defined by key
   //Forcing user to use a casacore::TableRecord rather than Generic casacore::RecordInterface ...just so as to avoid a copy.
-  bool getModelRecordI(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs)
+  bool getModelRecordI(const std::string& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs)
   {
     return getModelRecord (theKey, theRec, theMs);
   }
-  static bool getModelRecord(const casacore::String& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs);
+  static bool getModelRecord(const std::string& theKey, casacore::TableRecord& theRec, const casacore::MeasurementSet& theMs);
 
   // List the fields in the logger
   static void listModel(const casacore::MeasurementSet& thems);
@@ -243,15 +245,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //Version 2.0 
   static bool addToRec(casacore::TableRecord& therec, const casacore::Matrix<int>& combindex);
   static bool removeSpwFromMachineRec(casacore::RecordInterface& ftclrec, const casacore::Vector<int>& spws);
-  static bool removeFTFromRec(casacore::TableRecord& therec, const casacore::String& keyval, const bool relabel=true);
+  static bool removeFTFromRec(casacore::TableRecord& therec, const std::string& keyval, const bool relabel=true);
   static bool removeSpw(casacore::TableRecord& therec, const casacore::Vector<int>& spws, const casacore::Vector<int>& fields=casacore::Vector<int>(0));
   static bool putModelRecord(const casacore::Vector<int>& fieldIds, casacore::TableRecord& theRec, casacore::MeasurementSet& theMS);
   //Remove the casacore::Record which has the given key...will exterminate it from both the Source table or Main table
-  static void removeRecordByKey(casacore::MeasurementSet& theMS, const casacore::String& theKey);
+  static void removeRecordByKey(casacore::MeasurementSet& theMS, const std::string& theKey);
   //put the casacore::Record by key if sourcerownum=-1 then it is saved in the main table
   //this default should only be used  if the optional SOURCE table in non-existant
-  static void putRecordByKey(casacore::MeasurementSet& theMS, const casacore::String& theKey, const casacore::TableRecord& theRec, const int sourceRowNum=-1);
-  static void deleteDiskImage(casacore::MeasurementSet& theMS, const casacore::String& theKey);
+  static void putRecordByKey(casacore::MeasurementSet& theMS, const std::string& theKey, const casacore::TableRecord& theRec, const int sourceRowNum=-1);
+  static void deleteDiskImage(casacore::MeasurementSet& theMS, const std::string& theKey);
   static int  firstSourceRowRecord(const int field, const casacore::MeasurementSet& theMS, 
 				   casacore::TableRecord& rec);
   static void modifyDiskImagePath(casacore::Record& rec, const vi::VisBuffer2& vb);

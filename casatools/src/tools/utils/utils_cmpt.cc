@@ -65,7 +65,7 @@ utils::~utils()
 std::string
 utils::getrc(const std::string& rcvar)
 {
-  String rstat1;
+  std::string rstat1;
   if(!rcvar.length()){
 	  rstat1 = Aipsrc::aipsRoot();
   } else {
@@ -84,7 +84,7 @@ utils::removetable(const std::vector<std::string> &tablenames)
      *itsLog << LogOrigin("utils", "removetable");
      for(vector<std::string>::const_iterator iter = tablenames.begin();
 		     iter != tablenames.end(); iter++){
-       String fileName(*iter);
+       std::string fileName(*iter);
        if (fileName.empty()) {
           *itsLog << LogIO::WARN << "Empty filename" << LogIO::POST;
           rstat = false;
@@ -96,7 +96,7 @@ utils::removetable(const std::vector<std::string> &tablenames)
        }
 
 // Now try and blow it away.  If it's open, tabledelete won't delete it.
-       String message;
+       std::string message;
        if(rstat && Table::isReadable(fileName)){
           if (TableUtil::canDeleteTable(message, fileName, true)) {
              TableUtil::deleteTable(fileName, true);
@@ -144,7 +144,7 @@ utils::removetable(const std::vector<std::string> &tablenames)
 }
 
 std::vector<std::string> utils::lockedtables( ) {
-    Vector<String> locks = Table::getLockedTables( );
+    Vector<std::string> locks = Table::getLockedTables( );
     std::vector<std::string> result;
     for (unsigned int x = 0; x < locks.nelements(); ++x ) {
 	result.push_back(locks[x]);
@@ -187,10 +187,10 @@ typedef long NUMCAST;
 std::string
 utils::c_exception ()
 {
-  String lastMessage, lastStackTrace;
+  std::string lastMessage, lastStackTrace;
   AipsError::getLastInfo (lastMessage, lastStackTrace);
 
-  String result = lastMessage + "\n" + lastStackTrace;
+  std::string result = lastMessage + "\n" + lastStackTrace;
 
   return result;
 }

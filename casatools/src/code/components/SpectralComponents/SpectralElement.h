@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_SPECTRALELEMENT_H
 #define COMPONENTS_SPECTRALELEMENT_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -118,13 +120,13 @@ public:
 	virtual double operator[](const unsigned int n) const;
 
 	// Get all the types available as casacore::String and codes, and number available
-	static const casacore::String* allTypes(int &nall,
+	static const std::string* allTypes(int &nall,
 			const SpectralElement::Types *&typ);
 	// Get a string from the type
-	static const casacore::String &fromType(SpectralElement::Types tp);
+	static const std::string &fromType(SpectralElement::Types tp);
 	// Get a type from a (non-case sensitive; minimum match) String
 	static bool toType(SpectralElement::Types &tp,
-			const casacore::String &typName);
+			const std::string &typName);
 
 	// Get type of this element
 	SpectralElement::Types getType() const { return _type; }

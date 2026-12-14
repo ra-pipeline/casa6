@@ -26,6 +26,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/TransformMachines/PBMath.h>
@@ -79,7 +80,7 @@ PBMath::PBMath()
 
   }
   PBMathInterface* PBMath::pbMathInterfaceFromRecord(const RecordInterface& rec){
-  String name;
+  std::string name;
   PBMathInterface *pbPoint=nullptr;
   const int nameFieldNumber=rec.fieldNumber("name");
   if (nameFieldNumber!=-1)
@@ -88,7 +89,7 @@ PBMath::PBMath()
   //cerr << "Name " << name << endl;
 
   if (name == "COMMONPB") {
-    String commonpb;
+    std::string commonpb;
     PBMath::CommonPB commonpbEnum;
     commonpb = rec.asString (rec.fieldNumber("commonpb"));
     PBMath::enumerateCommonPB(commonpb, commonpbEnum);
@@ -251,7 +252,7 @@ PBMath::PBMath()
 					usesymmetricbeam);
   } else if (name == "IMAGE") {
     if(rec.isDefined("compleximage")){
-      String complexIm;
+      std::string complexIm;
       rec.get("compleximage", complexIm);
       if(Table::isReadable(complexIm)) {
 	PagedImage<Complex> cim(complexIm);
@@ -262,7 +263,7 @@ PBMath::PBMath()
       }
     }
     else{
-      String realImageName, imagImageName;
+      std::string realImageName, imagImageName;
       realImageName=rec.asString(rec.fieldNumber("realimage"));
       imagImageName=rec.asString(rec.fieldNumber("imagimage"));
       
@@ -295,11 +296,11 @@ PBMath::PBMath(PBMath::CommonPB myPBType, bool useSymmetricBeam)
  
 };
 
-PBMath::PBMath(String& telescopeName, bool useSymmetricBeam, Quantity freq){
+PBMath::PBMath(std::string& telescopeName, bool useSymmetricBeam, Quantity freq){
  
-  String band;
+  std::string band;
   PBMath::CommonPB whichPB;
-  String pbName;
+  std::string pbName;
   whichCommonPBtoUse(telescopeName, freq, band, whichPB, pbName);
   initByTelescope(whichPB, useSymmetricBeam, freq.getValue("Hz"));
 
@@ -633,8 +634,8 @@ bool PBMath::ok() const
 
 
 void
-PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq, 
-			   String &band, PBMath::CommonPB &whichPB, String &PBName)
+PBMath::whichCommonPBtoUse(std::string &telescope, Quantity &freq,
+			   std::string &band, PBMath::CommonPB &whichPB, std::string &PBName)
 {
   LogIO os(LogOrigin("PBMath", "PBMath"));
 
@@ -782,7 +783,7 @@ PBMath::whichCommonPBtoUse(String &telescope, Quantity &freq,
 
 
 // converts the enumerated type into a string
-void PBMath::nameCommonPB(const PBMath::CommonPB iPB, String & str)
+void PBMath::nameCommonPB(const PBMath::CommonPB iPB, std::string & str)
 {
 
   switch (iPB) {
@@ -922,7 +923,7 @@ void PBMath::nameCommonPB(const PBMath::CommonPB iPB, String & str)
 };
 
 
-void PBMath::enumerateCommonPB(const String & str, PBMath::CommonPB& ipb)
+void PBMath::enumerateCommonPB(const std::string & str, PBMath::CommonPB& ipb)
 {
   if (str == "UNKNOWN") {
     ipb = PBMath::UNKNOWN;
@@ -1022,10 +1023,10 @@ void PBMath::enumerateCommonPB(const String & str, PBMath::CommonPB& ipb)
 };
 
 bool 
-PBMath::getQuantity(const RecordInterface& rec, const String& item, 
+PBMath::getQuantity(const RecordInterface& rec, const std::string& item,
 		    Quantity& returnedQuantity) 
 {
-  String error;
+  std::string error;
   QuantumHolder h;
   const RecordInterface& quantRec = rec.asRecord(item);
   
@@ -1041,10 +1042,10 @@ PBMath::getQuantity(const RecordInterface& rec, const String& item,
 };
 
 bool 
-PBMath::getMDirection(const RecordInterface& rec, const String& item, 
+PBMath::getMDirection(const RecordInterface& rec, const std::string& item,
 		      MDirection& returnedMDirection) 
 {
-  String error;
+  std::string error;
   MeasureHolder h;
   const RecordInterface& measureRec = rec.asRecord(item);
 

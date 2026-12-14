@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_SIMPLEPBCONVFUNC_H
 #define SYNTHESIS_TRANSFORM2_SIMPLEPBCONVFUNC_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Vector.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
@@ -137,10 +139,10 @@ namespace refim{ //namespace for imaging refactor
      virtual  bool toRecord(casacore::RecordInterface& outRec);
       //From record 
       //set calcfluxneeded to true if flux scale need to be computed
-      virtual bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, bool calcFluxneeded=false);
+      virtual bool fromRecord(std::string& err, const casacore::RecordInterface& rec, bool calcFluxneeded=false);
       //give possibility to erase history
       virtual void reset();
-      virtual casacore::String name() {return casacore::String("SimplePBConvFunc");};
+      virtual std::string name() {return std::string("SimplePBConvFunc");};
       void setUsePointing(bool usepointing){usePointingTable_p=usepointing;};
       static void findUsefulChannels(std::vector<double>& freqs, const vi::VisBuffer2& vb);
       /// same as above except return frequencies in a given range ...an empty vector is returned
@@ -181,9 +183,9 @@ namespace refim{ //namespace for imaging refactor
       bool filledFluxScale_p;
       casacore::Vector<bool> doneMainConv_p;
       bool calcFluxScale_p;
-      std::map<casacore::String, int> vbConvIndex_p;
+      std::map<std::string, int> vbConvIndex_p;
       virtual int convIndex(const vi::VisBuffer2& vb, const unsigned int nchan);
-      std::map<casacore::String, int> ant1PointVal_p;
+      std::map<std::string, int> ant1PointVal_p;
       casacore::Vector<casacore::MDirection> ant1PointingCache_p;
       const casacore::MDirection& pointingDirAnt1(const vi::VisBuffer2& vb);
       virtual void storeImageParams(const casacore::ImageInterface<casacore::Complex>& iimage, const vi::VisBuffer2& vb);
@@ -192,14 +194,14 @@ namespace refim{ //namespace for imaging refactor
       virtual void toPix(const vi::VisBuffer2& vb, const casacore::MVDirection& extraShift=casacore::MVDirection(0.0), const bool useExtraShift=false);
       FFT2D ft_p;
       std::shared_ptr<casacore::TempImage<float> > convWeightImage_p;
-      casacore::String bandName_p;
+      std::string bandName_p;
       std::shared_ptr<VisBufferUtil> vbutil_p;
       bool usePointingTable_p;
       std::shared_ptr<AWConvFuncHolder> awConvs_p;
     private:
       bool checkPBOfField(const vi::VisBuffer2& vb);
       void addPBToFlux(const vi::VisBuffer2& vb);
-      std::map <casacore::String, int> convFunctionMap_p;
+      std::map <std::string, int> convFunctionMap_p;
       int actualConvIndex_p;
       PBMathInterface::PBClass pbClass_p;
 

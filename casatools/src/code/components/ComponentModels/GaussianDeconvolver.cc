@@ -25,6 +25,7 @@
 //#
 //# $Id: ImageMetaData.cc 20886 2010-04-29 14:06:56Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/GaussianDeconvolver.h>
 #include <casacore/casa/BasicMath/Math.h>
 #include <casacore/scimath/Mathematics/GaussianBeam.h>
@@ -37,7 +38,7 @@ bool GaussianDeconvolver::deconvolve(
 	const Angular2DGaussian& convolvedSize,
 	const GaussianBeam& beam
 ) {
-	Unit radians(String("rad"));
+	Unit radians(std::string("rad"));
 	Unit positionAngleModelUnit = deconvolvedSize.getPA(false).getFullUnit();
 	Unit majorAxisModelUnit = deconvolvedSize.getMajor().getFullUnit();
 	Unit minorAxisModelUnit = deconvolvedSize.getMinor().getFullUnit();

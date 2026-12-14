@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_SDALGORITHMMEM_H
 #define SYNTHESIS_SDALGORITHMMEM_H
 
+#include <string>
+
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 //#include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -54,7 +56,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmMEM(casacore::String entropy);
+    SDAlgorithmMEM(std::string entropy);
     virtual  ~SDAlgorithmMEM();
     
   protected:

@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 
 // -*- C++ -*-
@@ -532,7 +533,7 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
 	   
 		}
 	  else{
-		throw(AipsError("HPG does not deal with "+casacore::String(casacore::ValueToString(N)) + " pol "));
+		throw(AipsError("HPG does not deal with "+std::string(casacore::ValueToString(N)) + " pol "));
 	}
    
 	  g = hpg::Gridder::create<N>(HPGDevice_l, NProcs, max_visibilities_batch_size,
@@ -573,9 +574,9 @@ makeHPGVisBuffer2(casacore::Matrix<double>& sumwt,
   // (threaded and non-threaded) are in this file.
   //#include "accumulateFromGrid.cc"
 
-  std::tuple<String, hpg::Device> AWVisResamplerHPG::getHPGDevice()
+  std::tuple<std::string, hpg::Device> AWVisResamplerHPG::getHPGDevice()
   {
-    String hpgDevice="cuda";
+    std::string hpgDevice="cuda";
     hpg::Device Device=hpg::Device::Cuda;
     //hpgDevice=refim::SynthesisUtils::getenv("HPGDEVICE",hpgDevice);
     if (hpgDevice=="serial") Device=hpg::Device::Serial;

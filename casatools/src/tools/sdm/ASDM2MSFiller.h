@@ -26,6 +26,7 @@
 #define ALMA_ASDM2MSFILLER_H
 //# Includes
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Utilities/Assert.h>
 #include <casacore/tables/Tables.h>
@@ -150,9 +151,9 @@ namespace casac {
         casacore::MSMainColumns  *itsMSCol;
         
         // SPECTRAL_WINDOW non-standard columns
-        casacore::ScalarColumn<casacore::String> *itsWinFuncCol;
+        casacore::ScalarColumn<std::string> *itsWinFuncCol;
         casacore::ScalarColumn<int> *itsNumBinCol;
-        casacore::ScalarColumn<casacore::String> *itsCorrBitCol;
+        casacore::ScalarColumn<std::string> *itsCorrBitCol;
         casacore::ArrayColumn<int> *itsOrigFreqSlicesCol;
         casacore::ArrayColumn<int> *itsNumBinFactorsCol;
         casacore::ScalarColumn<bool> *itsQuantizationCol;
@@ -162,9 +163,9 @@ namespace casac {
         
         // FEED non-standard columns
         casacore::ScalarColumn<int> *itsRcvrGenCol;
-        casacore::ArrayColumn<casacore::String> *itsFreqBandCol;
+        casacore::ArrayColumn<std::string> *itsFreqBandCol;
         
-        casacore::String itsMSPath;
+        std::string itsMSPath;
         casacore::rownr_t itsMSMainRow;
         /*casacore::TiledDataStManAccessor itsImWgtAcc;*/
         casacore::Block<casacore::IPosition> itsDataShapes;
@@ -293,7 +294,7 @@ namespace casac {
                                                      int polarizarion_id_ );
 
         int  exists(char *path);
-        casacore::String msPath();
+        std::string msPath();
 
 
         void addFeed( int      antenna_id_,

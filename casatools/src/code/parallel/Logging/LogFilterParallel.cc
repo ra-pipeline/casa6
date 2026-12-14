@@ -20,6 +20,8 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <casacore/casa/BasicSL/String.h>
+#include <string>
 #include <parallel/Logging/LogFilterParallel.h>
 
 
@@ -74,7 +76,7 @@ bool LogFilterParallel::pass(const LogMessage& message) const
 	if (priorityPass)
 	{
 		ret = true;
-		for(std::vector<String>::const_iterator  it = filterOutVector_p.begin(); it != filterOutVector_p.end(); ++it)
+		for(std::vector<std::string>::const_iterator  it = filterOutVector_p.begin(); it != filterOutVector_p.end(); ++it)
 		{
 		    if (casacore::StringContains(message.message(), *it))
 		    {
@@ -94,7 +96,7 @@ bool LogFilterParallel::pass(const LogMessage& message) const
 
 void LogFilterParallel::filterOut(const char *text)
 {
-	filterOutVector_p.push_back(String(text));
+	filterOutVector_p.push_back(std::string(text));
 }
 
 

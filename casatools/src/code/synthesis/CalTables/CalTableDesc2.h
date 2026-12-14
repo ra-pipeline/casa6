@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALTABLEDESC2_H
 #define CALIBRATION_CALTABLEDESC2_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/Tables/TableDesc.h>
@@ -90,7 +92,7 @@ public:
   virtual ~CalTableDesc2() {};
   
   // Construct from the Jones table type
-  CalTableDesc2 (const casacore::String& jonesType, const int& parType=VisCalEnum::COMPLEX);
+  CalTableDesc2 (const std::string& jonesType, const int& parType=VisCalEnum::COMPLEX);
   
   // Return the table descriptors for the main calibration table
   // and the cal_history and cal_desc sub-tables
@@ -101,7 +103,7 @@ public:
   // Generate the default table descriptor for fit parameters
   casacore::TableDesc defaultFitDesc();
   void addDesc (const casacore::TableDesc& sourceTableDesc, casacore::TableDesc& targetTableDesc);
-  void init(const casacore::String& jonesType, const int& parType);
+  void init(const std::string& jonesType, const int& parType);
 protected:
   
   // Generate the default table descriptor for general polynomial parameters
@@ -113,11 +115,11 @@ protected:
   // Method to insert one table descriptor into another after
   // a specified column name.
   casacore::TableDesc insertDesc (const casacore::TableDesc& tableDesc, const casacore::TableDesc& insert,
-			const casacore::String& insertAfter);
+			const std::string& insertAfter);
 
 private:
   // Generate the default sub-table descriptors
-  casacore::TableDesc defaultCalMain (const casacore::String& jonesType, const int& parType);
+  casacore::TableDesc defaultCalMain (const std::string& jonesType, const int& parType);
   casacore::TableDesc defaultCalDesc();
   casacore::TableDesc defaultCalHistory();
   

@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMETADATABASE_TCC
 #define IMAGEANALYSIS_IMAGEMETADATABASE_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageMetaDataBase.h>
 
 #include <casacore/casa/aips.h>
@@ -64,7 +66,7 @@ template <class T> Record ImageMetaDataBase<T>::_makeHeader() const {
 
     if (csys.hasDirectionCoordinate()) {
         const DirectionCoordinate& dc = csys.directionCoordinate();
-        String equinox = MDirection::showType(
+        std::string equinox = MDirection::showType(
                 dc.directionType()
         );
         header.define(ImageMetaDataConstants::_EQUINOX, _getEquinox());
@@ -100,10 +102,10 @@ template <class T> Record ImageMetaDataBase<T>::_makeHeader() const {
         );
     }
     else if (info.hasMultipleBeams()) {
-        String error;
+        std::string error;
         Record rec;
         info.toRecord(error, rec);
-        static const String recName = "perplanebeams";
+        static const std::string recName = "perplanebeams";
         Record beamRec = rec.asRecord(recName);
         beamRec.defineRecord(
             "median area beam", info.getBeamSet().getMedianAreaBeam().toRecord()
@@ -117,7 +119,7 @@ template <class T> Record ImageMetaDataBase<T>::_makeHeader() const {
     auto types = _getAxisNames();
     header.merge(_getStatistics());
     for (unsigned int i=0; i<cdelt.size(); ++i) {
-        auto iString = casacore::String(casacore::ValueToString(i + 1));
+        auto iString = std::string(casacore::ValueToString(i + 1));
         auto delt = ImageMetaDataConstants::_CDELT + iString;
         header.define(delt, cdelt[i].getValue());
         auto unit = ImageMetaDataConstants::_CUNIT + iString;
@@ -154,13 +156,13 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
     for (const auto& axis: pixelAxes) {
         ThrowIf (
             axis < 0 || axis >= nPixelAxes,
-            "Specified zero-based pixel axis " + casacore::String(casacore::ValueToString(axis))
+            "Specified zero-based pixel axis " + std::string(casacore::ValueToString(axis))
             + " is not a valid pixel axis"
         );
         cSys.findPixelAxis(coord, axisInCoord, static_cast<unsigned int>(axis));
         ThrowIf(
             coord < 0,
-            "Zero-based pixel axis " + casacore::String(casacore::ValueToString(axis))
+            "Zero-based pixel axis " + std::string(casacore::ValueToString(axis))
             + " has been removed"
         );
         coordinates(coord)++;
@@ -186,7 +188,7 @@ template <class T> CoordinateSystem ImageMetaDataBase<T>::coordsys(
             ThrowIf(
                 worldAxis < 0,
                 "World axis corresponding to zero-based pixel axis "
-                + casacore::String(casacore::ValueToString(axis)) + " has been removed"
+                + std::string(casacore::ValueToString(axis)) + " has been removed"
             );
             keepList(j++) = worldAxisMap(worldAxis);
         }
@@ -236,8 +238,8 @@ template <class T> Record* ImageMetaDataBase<T>::getBoundingBox(
     return outRec.release();
 }
 
-template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& key) const {
-    String c = key;
+template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const std::string& key) const {
+    std::string c = key;
     casacore::ToLowerCaseInPlace(c);
     const TableRecord info = _miscInfo();
     if (c == ImageMetaDataConstants::_BUNIT) {
@@ -248,7 +250,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
         || c.starts_with(ImageMetaDataConstants::_CRVAL) || c.starts_with(ImageMetaDataConstants::_CTYPE)
         || c.starts_with(ImageMetaDataConstants::_CUNIT)
     ) {
-        String prefix = c.substr(0, 5);
+        std::string prefix = c.substr(0, 5);
         unsigned int n = _getAxisNumber(c);
         if (prefix == ImageMetaDataConstants::_CDELT) {
             return ValueHolder(
@@ -370,7 +372,7 @@ template <class T> ValueHolder ImageMetaDataBase<T>::getFITSValue(const String& 
     else if (
         info.isDefined(key)    || info.isDefined(c)
     ) {
-        String x = info.isDefined(key) ? key : c;
+        std::string x = info.isDefined(key) ? key : c;
         switch (info.type(info.fieldNumber(x))) {
         case TpString:
             return ValueHolder(info.asString(x));
@@ -411,12 +413,12 @@ template <class T> unsigned int ImageMetaDataBase<T>::_ndim() const {
 }
 
 template <class T> unsigned int ImageMetaDataBase<T>::_getAxisNumber(
-    const String& key
+    const std::string& key
 ) const {
     unsigned int n = 0;
     string sre = key.substr(0, 5) + "[0-9]+";
     Regex myre(Regex::makeCaseInsensitive(sre));
-    if (casacore::RegexIndex(key, myre) != String::npos) {
+    if (casacore::RegexIndex(key, myre) != std::string::npos) {
         n = casacore::StringToInt(key.substr(5));
         unsigned int ndim = _ndim();
         ThrowIf(
@@ -427,7 +429,7 @@ template <class T> unsigned int ImageMetaDataBase<T>::_getAxisNumber(
         );
         ThrowIf(
             n > ndim,
-            "This image only has " + casacore::String(casacore::ValueToString(ndim))
+            "This image only has " + std::string(casacore::ValueToString(ndim))
             + " axes."
         );
     }
@@ -437,7 +439,7 @@ template <class T> unsigned int ImageMetaDataBase<T>::_getAxisNumber(
     return n;
 }
 
-template <class T> String ImageMetaDataBase<T>::_getEpochString() const {
+template <class T> std::string ImageMetaDataBase<T>::_getEpochString() const {
     return MVTime(_getObsDate().getValue()).string(MVTime::YMD, 12);
 }
 
@@ -449,7 +451,7 @@ template <class T> IPosition ImageMetaDataBase<T>::_getShape() const {
 }
 
 template <class T> void ImageMetaDataBase<T>::_fieldToLog(
-    const Record& header,const String& field, int precision
+    const Record& header,const std::string& field, int precision
 ) const {
     _log << "        -- " << field << ": ";
     if (header.isDefined(field)) {
@@ -477,7 +479,7 @@ template <class T> void ImageMetaDataBase<T>::_fieldToLog(
             case TpRecord: {
                 Record r = header.asRecord(field);
                 QuantumHolder qh;
-                String error;
+                std::string error;
                 if (qh.fromRecord(error, r) && qh.isQuantity()) {
                     Quantity q = qh.asQuantity();
                     _log << q.getValue() << q.getUnit();
@@ -536,21 +538,21 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     unsigned int i = 1;
     _log << LogIO::NORMAL << "axes --" << LogIO::POST;
     while (true) {
-        String iString = casacore::ValueToString(i);
-        String key = ImageMetaDataConstants::_CTYPE + iString;
+        std::string iString = casacore::ValueToString(i);
+        std::string key = ImageMetaDataConstants::_CTYPE + iString;
         if (! header.isDefined(key)) {
             break;
         }
         _log << "        -- " << key << ": "
             << header.asString(key) << LogIO::POST;
-        String unit = ImageMetaDataConstants::_CUNIT + iString;
+        std::string unit = ImageMetaDataConstants::_CUNIT + iString;
         i++;
     }
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CRPIX << " --" << LogIO::POST;
     while (true) {
-        String iString = casacore::ValueToString(i);
-        String key = ImageMetaDataConstants::_CRPIX + iString;
+        std::string iString = casacore::ValueToString(i);
+        std::string key = ImageMetaDataConstants::_CRPIX + iString;
         if (! header.isDefined(key)) {
             break;
         }
@@ -562,8 +564,8 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CRVAL << " --" << LogIO::POST;
     while (true) {
-        String iString = casacore::ValueToString(i);
-        String key = ImageMetaDataConstants::_CRVAL + iString;
+        std::string iString = casacore::ValueToString(i);
+        std::string key = ImageMetaDataConstants::_CRVAL + iString;
         if (! header.isDefined(key)) {
             break;
         }
@@ -571,15 +573,15 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
         ostringstream x;
         double val = header.asDouble(key);
         x << val;
-        String unit = ImageMetaDataConstants::_CUNIT + iString;
+        std::string unit = ImageMetaDataConstants::_CUNIT + iString;
         if (header.isDefined(unit)) {
             x << header.asString(unit);
         }
-        String valunit = x.str();
+        std::string valunit = x.str();
         if (header.isDefined(unit)) {
-            String myunit = header.asString(unit);
+            std::string myunit = header.asString(unit);
             if (header.asString(unit).empty()) {
-                String ctype = ImageMetaDataConstants::_CTYPE + iString;
+                std::string ctype = ImageMetaDataConstants::_CTYPE + iString;
                 if (
                     header.isDefined(ctype)
                     && header.asString(ctype) == "Stokes"
@@ -588,7 +590,7 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
                 }
             }
             else {
-                String tmp = _doStandardFormat(val, myunit);
+                std::string tmp = _doStandardFormat(val, myunit);
                 if (! tmp.empty()) {
                     valunit = tmp;
                 }
@@ -600,25 +602,25 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << ImageMetaDataConstants::_CDELT << " --" << LogIO::POST;
     while (true) {
-        String iString = casacore::ValueToString(i);
-        String key = ImageMetaDataConstants::_CDELT + iString;
+        std::string iString = casacore::ValueToString(i);
+        std::string key = ImageMetaDataConstants::_CDELT + iString;
         if (! header.isDefined(key)) {
             break;
         }
         _log << "        -- " << key << ": ";
         double val = header.asDouble(key);
-        String unit = ImageMetaDataConstants::_CUNIT + iString;
-        String myunit;
+        std::string unit = ImageMetaDataConstants::_CUNIT + iString;
+        std::string myunit;
         if (header.isDefined(unit)) {
             myunit = header.asString(unit);
         }
         ostringstream x;
         x << val << myunit;
-        String valunit = x.str();
+        std::string valunit = x.str();
         if (header.isDefined(unit)) {
-            String myunit = header.asString(unit);
+            std::string myunit = header.asString(unit);
             if (! header.asString(unit).empty()) {
-                String tmp = _doStandardFormat(val, myunit);
+                std::string tmp = _doStandardFormat(val, myunit);
                 if (! tmp.empty()) {
                     valunit = tmp;
                 }
@@ -630,22 +632,22 @@ template <class T> void ImageMetaDataBase<T>::_toLog(const Record& header) const
     i = 1;
     _log << LogIO::NORMAL << "units --" << LogIO::POST;
     while (true) {
-        String iString = casacore::ValueToString(i);
-        String key = ImageMetaDataConstants::_CUNIT + iString;
+        std::string iString = casacore::ValueToString(i);
+        std::string key = ImageMetaDataConstants::_CUNIT + iString;
         if (! header.isDefined(key)) {
             break;
         }
         _log << "        -- " << key << ": "
             << header.asString(key) << LogIO::POST;
-        String unit = ImageMetaDataConstants::_CUNIT + iString;
+        std::string unit = ImageMetaDataConstants::_CUNIT + iString;
         i++;
     }
 }
 
-template <class T> String ImageMetaDataBase<T>::_doStandardFormat(
-    double value, const String& unit
+template <class T> std::string ImageMetaDataBase<T>::_doStandardFormat(
+    double value, const std::string& unit
 ) const {
-    String valunit;
+    std::string valunit;
     try {
         Quantity q(1, unit);
         if (q.isConform(Quantity(1, "rad"))) {
@@ -689,7 +691,7 @@ template <class T> unsigned int ImageMetaDataBase<T>::nStokes() const {
 }
 
 template <class T> int ImageMetaDataBase<T>::stokesPixelNumber(
-    const String& stokesString) const {
+    const std::string& stokesString) const {
     int pixNum = _getCoords().stokesPixelNumber(stokesString);
     if (pixNum >= (int)nStokes()) {
         pixNum = -1;
@@ -697,7 +699,7 @@ template <class T> int ImageMetaDataBase<T>::stokesPixelNumber(
     return pixNum;
 }
 
-template <class T> String ImageMetaDataBase<T>::_getProjection() const {
+template <class T> std::string ImageMetaDataBase<T>::_getProjection() const {
     const CoordinateSystem csys = _getCoords();
     if (! csys.hasDirectionCoordinate()) {
         return "";
@@ -721,7 +723,7 @@ template <class T> String ImageMetaDataBase<T>::_getProjection() const {
     return proj.name();
 }
 
-template <class T> String ImageMetaDataBase<T>::stokesAtPixel(
+template <class T> std::string ImageMetaDataBase<T>::stokesAtPixel(
     const unsigned int pixel
 ) const {
     const CoordinateSystem& csys = _getCoords();
@@ -732,7 +734,7 @@ template <class T> String ImageMetaDataBase<T>::stokesAtPixel(
 }
 
 template <class T> bool ImageMetaDataBase<T>::isStokesValid(
-    const String& stokesString
+    const std::string& stokesString
 ) const {
     if (! _getCoords().hasPolarizationCoordinate()) {
         return false;
@@ -754,7 +756,7 @@ template <class T> Vector<int> ImageMetaDataBase<T>::directionShape() const {
 }
 
 template <class T> bool ImageMetaDataBase<T>::areChannelAndStokesValid(
-    String& message, const unsigned int chan, const String& stokesString
+    std::string& message, const unsigned int chan, const std::string& stokesString
 ) const {
     ostringstream os;
     bool areValid = true;
@@ -808,13 +810,13 @@ template <class T> Record ImageMetaDataBase<T>::_calcStatsT(
     Vector<double> minPos = csys.toWorld(minPixPos);
     Vector<double> maxPos = csys.toWorld(maxPixPos);
 
-    String minFormat, maxFormat;
+    std::string minFormat, maxFormat;
     unsigned int ndim = csys.nPixelAxes();
     int spAxis = csys.spectralAxisNumber();
 
     for (unsigned int i=0; i<ndim; i++) {
         int worldAxis = csys.pixelAxisToWorldAxis(i);
-        String foundUnit;
+        std::string foundUnit;
         minFormat += csys.format(
             foundUnit, Coordinate::DEFAULT,
             minPos[i], worldAxis
@@ -838,8 +840,8 @@ template <class T> Record ImageMetaDataBase<T>::_calcStatsT(
 }
 
 template <class T> Record ImageMetaDataBase<T>::toWorld(
-    const Vector<double>& pixel, const String& format, bool doVelocity,
-    const String& dirFrame, const String& freqFrame
+    const Vector<double>& pixel, const std::string& format, bool doVelocity,
+    const std::string& dirFrame, const std::string& freqFrame
 ) const {
     Vector<double> pixel2 = pixel.copy();
     auto csys = _getCoords();
@@ -863,9 +865,9 @@ template <class T> Record ImageMetaDataBase<T>::toWorld(
 
     Vector<double> world;
     Record rec;
-    String dFrame = dirFrame;
+    std::string dFrame = dirFrame;
     casacore::ToUpperCaseInPlace(dFrame);
-    String fFrame = freqFrame;
+    std::string fFrame = freqFrame;
     casacore::ToUpperCaseInPlace(fFrame);
     MDirection::Types dirType = csys.hasDirectionCoordinate()
         ? csys.directionCoordinate().directionType(dFrame == "CL")
@@ -939,7 +941,7 @@ template <class T> Record ImageMetaDataBase<T>::toWorld(
 
 template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
     const CoordinateSystem& csys, const Vector<double>& world, int c,
-    const String& format, bool isAbsolute, bool showAsAbsolute, bool doVelocity,
+    const std::string& format, bool isAbsolute, bool showAsAbsolute, bool doVelocity,
     MDirection::Types dirFrame, MFrequency::Types freqFrame
 ) {
     // World vector must be in the native units of cSys
@@ -947,8 +949,8 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
     // c > 0 means world must be length cSys.coordinate(c).nWorldAxes()
     // format from 'n,q,s,m'
 
-    auto ct = upcase(format);
-    Vector<String> units;
+    auto ct = casacore::upcase(format);
+    Vector<std::string> units;
     if (c < 0) {
         units = csys.worldAxisUnits();
     }
@@ -961,7 +963,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
         rec.define("numeric", world);
     }
     if (casacore::StringContains(ct, "Q")) {
-        String error;
+        std::string error;
         Record recQ1, recQ2;
         for (unsigned int i = 0; i < world.size(); ++i) {
             Quantum<double> worldQ(world(i), Unit(units(i)));
@@ -982,9 +984,9 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
         }
         Coordinate::formatType fType = Coordinate::SCIENTIFIC;
         int prec = 8;
-        String u;
+        std::string u;
         int coord, axisInCoord;
-        Vector<String> fs(world.nelements());
+        Vector<std::string> fs(world.nelements());
         for (unsigned int i = 0; i < world.size(); ++i) {
             csys.findWorldAxis(coord, axisInCoord, i);
             if (
@@ -1007,7 +1009,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToRecord(
         }
         rec.define("string", fs);
     }
-    if (casacore::StringContains(ct, String("M"))) {
+    if (casacore::StringContains(ct, std::string("M"))) {
         Record recM = _worldVectorToMeasures(
             csys, world, c, isAbsolute, doVelocity,
             dirFrame, freqFrame
@@ -1029,7 +1031,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
             = 0;
     // Loop over desired Coordinates
     Record rec;
-    String error;
+    std::string error;
     unsigned int s, e;
     if (c < 0) {
         AlwaysAssert(world.nelements()==csys.nWorldAxes(), AipsError);
@@ -1143,7 +1145,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
                     // Do velocity conversions and stick in MDOppler
                     // Radio
 
-                    sc.setVelocity(String("km/s"), MDoppler::RADIO);
+                    sc.setVelocity(std::string("km/s"), MDoppler::RADIO);
                     Quantum<double> velocity;
                     ThrowIf(
                         ! sc.frequencyToVelocity(velocity, frequency),
@@ -1157,7 +1159,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
                     specRec.defineRecord("radiovelocity", specRec1);
                     // Optical
 
-                    sc.setVelocity(String("km/s"), MDoppler::OPTICAL);
+                    sc.setVelocity(std::string("km/s"), MDoppler::OPTICAL);
                     ThrowIf(
                         ! sc.frequencyToVelocity(velocity, frequency),
                         sc.errorMessage()
@@ -1171,7 +1173,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
 
                     // beta (relativistic/true)
 
-                    sc.setVelocity(String("km/s"), MDoppler::BETA);
+                    sc.setVelocity(std::string("km/s"), MDoppler::BETA);
                     ThrowIf(
                         ! sc.frequencyToVelocity(velocity, frequency),
                         sc.errorMessage()
@@ -1196,7 +1198,7 @@ template <class T> Record ImageMetaDataBase<T>::_worldVectorToMeasures(
             if (!none) {
                 const auto& coord0 = csys.stokesCoordinate(i);
                 StokesCoordinate coord(coord0); // non-const
-                String u;
+                std::string u;
                 auto s = coord.format(
                     u, Coordinate::DEFAULT, world2(0),
                     0, true, true, -1

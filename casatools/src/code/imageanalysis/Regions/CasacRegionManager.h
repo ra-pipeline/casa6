@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_CASACREGIONMANAGER_H
 #define IMAGEANALYSIS_CASACREGIONMANAGER_H
 
+#include <string>
+
 #include <casacore/images/Regions/RegionManager.h>
 
 #include <imageanalysis/IO/RegionTextParser.h>
@@ -46,7 +48,7 @@ namespace casa {
 class CasacRegionManager: public casacore::RegionManager {
 
 public:
-    const static casacore::String ALL;
+    const static std::string ALL;
 
     enum StokesControl {
         USE_FIRST_STOKES,
@@ -85,22 +87,22 @@ public:
     // "1~10" for channels 1 through 10.
 
     casacore::Record fromBCS(
-        casacore::String& diagnostics, unsigned int& nSelectedChannels, casacore::String& stokes,
-        const casacore::Record  * const &regionPtr, const casacore::String& regionName,
-        const casacore::String& chans, const StokesControl stokesControl,
-        const casacore::String& box, const casacore::IPosition& imShape, const casacore::String& imageName="",
+        std::string& diagnostics, unsigned int& nSelectedChannels, std::string& stokes,
+        const casacore::Record  * const &regionPtr, const std::string& regionName,
+        const std::string& chans, const StokesControl stokesControl,
+        const std::string& box, const casacore::IPosition& imShape, const std::string& imageName="",
         bool verbose=true
     );
 
     casacore::ImageRegion fromBCS(
-            casacore::String& diagnostics, unsigned int& nSelectedChannels, casacore::String& stokes,
-            const casacore::String& chans, const StokesControl stokesControl,
-            const casacore::String& box, const casacore::IPosition& imShape
+            std::string& diagnostics, unsigned int& nSelectedChannels, std::string& stokes,
+            const std::string& chans, const StokesControl stokesControl,
+            const std::string& box, const casacore::IPosition& imShape
     ) const;
 
     static casacore::Record regionFromString(
-        const casacore::CoordinateSystem& csys, const casacore::String& regionStr,
-        const casacore::String& imageName, const casacore::IPosition& imShape,
+        const casacore::CoordinateSystem& csys, const std::string& regionStr,
+        const std::string& imageName, const casacore::IPosition& imShape,
         bool verbose=true
     );
 
@@ -114,48 +116,48 @@ public:
     ) const;
 
     std::vector<unsigned int> setSpectralRanges(
-        casacore::String specification, unsigned int& nSelectedChannels,
+        std::string specification, unsigned int& nSelectedChannels,
         const casacore::IPosition& imShape=casacore::IPosition(0)
     ) const;
 
 private:
 
-    casacore::String _pairsToString(const std::vector<unsigned int>& pairs) const;
+    std::string _pairsToString(const std::vector<unsigned int>& pairs) const;
 
     std::vector<unsigned int> _setPolarizationRanges(
-        casacore::String& specification, const casacore::String& firstStokes, const unsigned int nStokes,
+        std::string& specification, const std::string& firstStokes, const unsigned int nStokes,
         const StokesControl stokesControl
     ) const;
 
-    std::vector<double> _setBoxCorners(const casacore::String& box) const;
+    std::vector<double> _setBoxCorners(const std::string& box) const;
 
     casacore::ImageRegion _fromBCS(
-            casacore::String& diagnostics,
+            std::string& diagnostics,
             const std::vector<double>& boxCorners, const std::vector<unsigned int>& chanEndPts,
             const std::vector<unsigned int>& polEndPts, const casacore::IPosition imShape
     ) const;
 
     static void _setRegion(
-        casacore::Record& regionRecord, casacore::String& diagnostics,
+        casacore::Record& regionRecord, std::string& diagnostics,
         const casacore::Record* regionPtr
     );
 
-    casacore::String _stokesFromRecord(
+    std::string _stokesFromRecord(
         const casacore::Record& region, const StokesControl stokesControl, const casacore::IPosition& shape
     ) const;
 
     void _setRegion(
-        casacore::Record& regionRecord, casacore::String& diagnostics,
-        const casacore::String& regionName, const casacore::IPosition& imShape,
-        const casacore::String& imageName,
-        const casacore::String& prependBox,
-        const casacore::String& globalOverrideChans,
-        const casacore::String& globalStokesOverride,
+        casacore::Record& regionRecord, std::string& diagnostics,
+        const std::string& regionName, const casacore::IPosition& imShape,
+        const std::string& imageName,
+        const std::string& prependBox,
+        const std::string& globalOverrideChans,
+        const std::string& globalStokesOverride,
         bool verbose
     );
 
     std::vector<unsigned int> _spectralRangeFromRangeFormat(
-        unsigned int& nSelectedChannels, const casacore::String& specification,
+        unsigned int& nSelectedChannels, const std::string& specification,
         const casacore::IPosition& imShape 
     ) const;
 

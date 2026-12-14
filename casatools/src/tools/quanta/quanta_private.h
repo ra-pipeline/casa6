@@ -8,21 +8,18 @@ template<class T> casac::record* recordFromQuantity(const casacore::Quantum<T>& 
 bool qcompare(const ::casac::variant& v, const casacore::Quantity a);
 
 // casacore::List known units static casacore::Record mapit(const casacore::String &tp);
-static casacore::Record mapit(const casacore::String &tp);
-
-// Give a constant named by the string
-static casacore::Quantity constants(const casacore::String &in);
+static casacore::Record mapit(const std::string &tp);
 
 // Make time format from casacore::String array
-static int makeFormT(const casacore::Vector<casacore::String> &in);
+static int makeFormT(const casacore::Vector<std::string> &in);
 
 // Make angle format from casacore::String array
-static int makeFormA(const casacore::Vector<casacore::String> &in);
+static int makeFormA(const casacore::Vector<std::string> &in);
 
 // Add a unit name entry to table
 static void mapInsert(casacore::Record &out,
-		      const casacore::String &type,
-		      const std::map<casacore::String, casacore::UnitName> &mp);
+		      const std::string &type,
+		      const std::map<std::string, casacore::UnitName> &mp);
 
 // dopcv - doppler value conversion
 casacore::Quantity
@@ -33,15 +30,15 @@ casacore::Quantity
 frqcv(const casacore::Quantity val, const casacore::Quantity arg);
 
 // tfreq - table freq formatter
-casacore::Vector<casacore::String>
+casacore::Vector<std::string>
 tfreq(const casacore::Quantum<casacore::Vector<double> > &val,
       const casacore::Vector<int> &arg,
-      const casacore::String &form, const bool form2);
+      const std::string &form, const bool form2);
 
 //// Some useless classes???
 // unitv - unit(vector)
 casacore::Quantum<casacore::Array<double> >
-unitv(const casacore::Array<double> v, const casacore::String &unitname);
+unitv(const casacore::Array<double> v, const std::string &unitname);
 
 // quant
 casacore::Array<casacore::QuantumHolder>

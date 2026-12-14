@@ -26,6 +26,8 @@
 #ifndef ANNOTATIONS_ANNVECTOR_H
 #define ANNOTATIONS_ANNVECTOR_H
 
+#include <string>
+
 #include <imageanalysis/Annotations/AnnotationBase.h>
 
 #include <casacore/casa/Arrays/Vector.h>
@@ -53,12 +55,12 @@ public:
 		const casacore::Quantity& yStart,
 		const casacore::Quantity& xEnd,
 		const casacore::Quantity& yEnd,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes
 	);

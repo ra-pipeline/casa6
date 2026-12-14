@@ -27,6 +27,8 @@
 #ifndef _MSVIS_FILTRATIONTVI_H_
 #define _MSVIS_FILTRATIONTVI_H_
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <msvis/MSVis/TransformingVi2.h>
@@ -62,8 +64,8 @@ public:
     NoTypeFilter
   };
 
-  static casacore::String toString(FilteringTypeEnum type) {
-    casacore::String type_string = "";
+  static std::string toString(FilteringTypeEnum type) {
+    std::string type_string = "";
 
     switch (type) {
     case SDDoubleCircleFilter:
@@ -134,8 +136,8 @@ public:
   virtual ~FiltrationTVI();
 
   // Report the the ViImplementation type
-  virtual casacore::String ViiType() const {
-    return casacore::String("FiltrationTVI<") + filter_p->filterType() + ">( "
+  virtual std::string ViiType() const {
+    return std::string("FiltrationTVI<") + filter_p->filterType() + ">( "
         + getVii()->ViiType() + " )";
   }
   ;

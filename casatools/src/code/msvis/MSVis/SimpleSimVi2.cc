@@ -1,3 +1,4 @@
+#include <string>
 #include <cstdint>
 #include <memory>
 //# SimpleSimVi2.cc: Rudimentary data simulator--implementation
@@ -85,7 +86,7 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters() :
 SimpleSimVi2Parameters::SimpleSimVi2Parameters(int nField,int nScan,int nSpw,int nAnt,int nCorr,
 					       const Vector<int>& nTimePerField,const Vector<int>& nChan,
 					       Complex c0,
-					       String polBasis,
+					       std::string polBasis,
 					       bool autoPol,bool doParang,
 					       bool doAC) :
   nField_(nField),
@@ -137,13 +138,13 @@ SimpleSimVi2Parameters::SimpleSimVi2Parameters(int nField,int nScan,int nSpw,int
 
 SimpleSimVi2Parameters::SimpleSimVi2Parameters(int nField,int nScan,int nSpw,int nAnt,int nCorr,
         const Vector<int>& nTimePerField,const Vector<int>& nChan,
-        String date0, double dt,
+        std::string date0, double dt,
         const Vector<double>& refFreq, const Vector<double>& df,
         const Matrix<float>& stokes,
         bool doNoise,
         const Matrix<float>& gain, const Matrix<float>& tsys,
         bool doNorm,
-        String polBasis, bool doAC,
+        std::string polBasis, bool doAC,
         Complex c0, bool doParang,
         MetadataScope spwScope,
         MetadataScope antennaScope) :
@@ -784,7 +785,7 @@ void SimpleSimVi2::feed1 (Vector<int> & fd1) const { fd1.resize(nRows()); fd1.se
 void SimpleSimVi2::feed2 (Vector<int> & fd2) const { fd2.resize(nRows()); fd2.set(0); }
 void SimpleSimVi2::fieldIds (Vector<int>& fieldids) const { fieldids.resize(nRows()); fieldids.set(thisField_); }
 void SimpleSimVi2::arrayIds (Vector<int>& arrayids) const { arrayids.resize(nRows()); arrayids.set(0); }
-String SimpleSimVi2::fieldName () const {return "Field"+String(1, thisField_); }
+std::string SimpleSimVi2::fieldName () const {return "Field"+std::string(1, thisField_); }
 
 void SimpleSimVi2::flag (Cube<bool> & flags) const {
   // unflagged
@@ -808,7 +809,7 @@ void SimpleSimVi2::observationId (Vector<int> & obsids) const { obsids.resize(nR
 int SimpleSimVi2::polarizationId () const { return 0; }
 void SimpleSimVi2::processorId (Vector<int> & procids) const { procids.resize(nRows()); procids.set(0); }
 void SimpleSimVi2::scan (Vector<int> & scans) const { scans.resize(nRows()); scans.set(thisScan_); }
-String SimpleSimVi2::sourceName () const { return "Source"+String(1, thisField_); }
+std::string SimpleSimVi2::sourceName () const { return "Source"+std::string(1, thisField_); }
 void SimpleSimVi2::stateId (Vector<int> & stateids) const { stateids.resize(nRows()); stateids.set(0); }
 
   int SimpleSimVi2::polFrame () const { return 0; } // SSVi2NotYetImplemented() }

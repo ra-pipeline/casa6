@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGEFACTORY_H
 #define IMAGEANALYSIS_IMAGEFACTORY_H
 
+#include <string>
+
 #include <imageanalysis/ImageTypedefs.h>
 
 #include <imageanalysis/Images/ComponentListImage.h>
@@ -85,22 +87,22 @@ public:
     // If log is true, log useful messages, quiet if false. Created image
     // has all pixel values set to zero and is unmasked.
     template <class T> static SPIIT createImage(
-        const casacore::String& outfile,
+        const std::string& outfile,
         const casacore::CoordinateSystem& cSys, const casacore::IPosition& shape,
         bool log, bool overwrite,
-        const std::vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+        const std::vector<std::pair<casacore::LogOrigin, std::string> > *const &msgs
     );
 
     // create a ComponentListImage
     static std::shared_ptr<ComponentListImage> createComponentListImage(
-        const casacore::String& outfile, const casacore::Record& cl,
+        const std::string& outfile, const casacore::Record& cl,
         const casacore::Vector<int>& shape,
         const casacore::Record& csys, bool overwrite,
         bool log, bool cache
     );
 
-    static casacore::String className() {
-        static const casacore::String s = "ImageFactory"; return s;
+    static std::string className() {
+        static const std::string s = "ImageFactory"; return s;
     }
 
     // create an image with the specified shape and specified coordinate system.
@@ -110,59 +112,59 @@ public:
     // is true, it has linear coordinates in place of the direction coordinate.
 
     static SPIIF floatImageFromShape(
-    	const casacore::String& outfile,
+        const std::string& outfile,
     	const casacore::Vector<int>& shape,
     	const casacore::Record& csys, bool linear=true,
     	bool overwrite=false, bool verbose=true,
         const std::vector<
-            std::pair<casacore::LogOrigin, casacore::String>
+            std::pair<casacore::LogOrigin, std::string>
         > *const &msgs=nullptr
     );
 
     static SPIIC complexImageFromShape(
-    	const casacore::String& outfile,
+        const std::string& outfile,
     	const casacore::Vector<int>& shape,
     	const casacore::Record& csys, bool linear=true,
     	bool overwrite=false, bool verbose=true,
         const std::vector<
-            std::pair<casacore::LogOrigin, casacore::String>
+            std::pair<casacore::LogOrigin, std::string>
         > *const &msgs=nullptr
     );
 
     static SPIID doubleImageFromShape(
-        const casacore::String& outfile,
+        const std::string& outfile,
         const casacore::Vector<int>& shape,
         const casacore::Record& csys, bool linear=true,
         bool overwrite=false, bool verbose=true,
         const std::vector<
-            std::pair<casacore::LogOrigin, casacore::String>
+            std::pair<casacore::LogOrigin, std::string>
         > *const &msgs=nullptr
     );
 
     static SPIIDC complexDoubleImageFromShape(
-        const casacore::String& outfile, const casacore::Vector<int>& shape,
+        const std::string& outfile, const casacore::Vector<int>& shape,
         const casacore::Record& csys, bool linear=true,
         bool overwrite=false, bool verbose=true,
         const std::vector<
-            std::pair<casacore::LogOrigin, casacore::String>
+            std::pair<casacore::LogOrigin, std::string>
         > *const &msgs=nullptr
     );
 
     // only the pointer of the correct data type will be valid, the other
     // will be null.
     static ITUPLE fromImage(
-        const casacore::String& outfile, const casacore::String& infile,
-        const casacore::Record& region, const casacore::String& mask,
+        const std::string& outfile, const std::string& infile,
+        const casacore::Record& region, const std::string& mask,
         bool dropdeg=false,
         bool overwrite=false
     );
 
     template <class T> static SPIIT imageFromArray(
-    	const casacore::String& outfile, const casacore::Array<T>& pixels,
+        const std::string& outfile, const casacore::Array<T>& pixels,
     	const casacore::Record& csys, bool linear=false,
     	bool overwrite=false, bool verbose=true,
     	const std::vector<
-    	    std::pair<casacore::LogOrigin, casacore::String>
+            std::pair<casacore::LogOrigin, std::string>
         > *const &msgs=nullptr
     );
 /*
@@ -174,12 +176,12 @@ public:
     );
 */
     template <class T> static SPIIT fromShape(
-        const casacore::String& outfile,
+        const std::string& outfile,
         const casacore::Vector<int>& shape,
         const casacore::Record& csys, bool linear=false,
         bool overwrite=false, bool verbose=false,
         const std::vector<
-            std::pair<casacore::LogOrigin, casacore::String>
+            std::pair<casacore::LogOrigin, std::string>
         > *const &msgs=nullptr
     );
 
@@ -205,58 +207,58 @@ public:
     // realPart + i*complexPart
     template<class T>
     static std::shared_ptr<casacore::ImageInterface<std::complex<T>>> makeComplex(
-    	SPCIIT realPart, SPCIIT imagPart, const casacore::String& outfile,
+        SPCIIT realPart, SPCIIT imagPart, const std::string& outfile,
 		const casacore::Record& region, bool overwrite = false
     );
 
     // exactly one of the pointers will not be null, indicating the
     // pixel data type. Cache is only used if the image is a CompoenentListImage
     static ITUPLE fromFile(
-        const casacore::String& filename, bool cache=true
+        const std::string& filename, bool cache=true
     );
 
     // for specific types
     static SPIIF fromFile(
-        const casacore::String& filename, float, bool cache=true
+        const std::string& filename, float, bool cache=true
     );
 
     static SPIID fromFile(
-        const casacore::String& filename, double, bool cache=true
+        const std::string& filename, double, bool cache=true
     );
 
     static SPIIC fromFile(
-        const casacore::String& filename, casacore::Complex, bool cache=true
+        const std::string& filename, casacore::Complex, bool cache=true
     );
 
     static SPIIDC fromFile(
-        const casacore::String& filename, casacore::DComplex, bool cache=true
+        const std::string& filename, casacore::DComplex, bool cache=true
     ); 
 
     static SPIIF fromFITS(
-        const casacore::String& outfile, const casacore::String& fitsfile,
+        const std::string& outfile, const std::string& fitsfile,
         const int whichrep, const int whichhdu,
         const bool zeroBlanks, const bool overwrite
     );
 
     static std::pair<SPIIF, SPIIC> fromRecord(
-        const casacore::RecordInterface& rec, const casacore::String& imagename=""
+        const casacore::RecordInterface& rec, const std::string& imagename=""
     );
 
     template <class T> static void remove(SPIIT& image, bool verbose);
 
     // if successful, image will be reset to point to new image upon return
     static void rename(
-    	SPIIF& image, const casacore::String& name, const bool overwrite
+        SPIIF& image, const std::string& name, const bool overwrite
     );
 
     static void rename(
-    	SPIIC& image, const casacore::String& name, const bool overwrite
+        SPIIC& image, const std::string& name, const bool overwrite
     );
 
     // open a canonical image
     static SPIIF testImage(
-        const casacore::String& outfile, const bool overwrite,
-        const casacore::String& imagetype="2d"
+        const std::string& outfile, const bool overwrite,
+        const std::string& imagetype="2d"
     );
 /*
     static void toASCII(
@@ -268,26 +270,26 @@ public:
     );
 */
     static void toFITS(
-    	SPCIIF image, const casacore::String& outfile, bool velocity,
+        SPCIIF image, const std::string& outfile, bool velocity,
 		bool optical, int bitpix, double minpix, double maxpix,
-		const casacore::Record& region, const casacore::String& mask,
+		const casacore::Record& region, const std::string& mask,
 		bool overwrite=false, bool dropdeg=false, bool deglast=false,
 		bool dropstokes=false, bool stokeslast=false,
 		bool wavelength=false, bool airWavelength=false,
-		const casacore::String& origin="", bool stretch=false, bool history=true
+		const std::string& origin="", bool stretch=false, bool history=true
     );
 
 private:
 
 	template <class T> static SPIIT _fromRecord(
-	    const casacore::RecordInterface& rec, const casacore::String& name
+	    const casacore::RecordInterface& rec, const std::string& name
 	);
 
 	static void _centerRefPix(
 		casacore::CoordinateSystem& csys, const casacore::IPosition& shape
 	);
 
-	static void _checkInfile(const casacore::String& infile);
+	static void _checkInfile(const std::string& infile);
 
     // Convert a casacore::Record to a CoordinateSystem
     static casacore::CoordinateSystem* _makeCoordinateSystem(
@@ -295,25 +297,25 @@ private:
         const casacore::IPosition& shape
     );
 
-    static void _checkOutfile(const casacore::String& outfile, bool overwrite);
+    static void _checkOutfile(const std::string& outfile, bool overwrite);
 
     static ITUPLE _fromLatticeBase(
         std::unique_ptr<casacore::LatticeBase>& latt
     );
 
-    static casacore::String _imageCreationMessage(
-        const casacore::String& outfile, const ITUPLE& imagePtrs
+    static std::string _imageCreationMessage(
+        const std::string& outfile, const ITUPLE& imagePtrs
     );
 
-    static casacore::String _imageCreationMessage(
-        const casacore::String& outfile, const casacore::IPosition& shape,
+    static std::string _imageCreationMessage(
+        const std::string& outfile, const casacore::IPosition& shape,
         casacore::DataType dataType
     );
 
     // if successful, image will point to the newly named image
     // upone return
     template <class T> static ITUPLE _rename(
-    	SPIIT& image, const casacore::String& name,
+        SPIIT& image, const std::string& name,
     	const bool overwrite
     );
 

@@ -29,6 +29,7 @@
 // uncomment the following line:
 //#define COPYTIMER
 
+#include <string>
 #include <msvis/MSVis/Reweighter.h>
 #include <casacore/ms/MSSel/MSSelection.h>
 //#include <ms/MSSel/MSTimeGram.h>
@@ -98,7 +99,7 @@ namespace casa {
 typedef ROVisibilityIterator ROVisIter;
 typedef VisibilityIterator VisIter;
 
-Reweighter::Reweighter(const String& theMS, const bool dorms, const unsigned int minsamp) :
+Reweighter::Reweighter(const std::string& theMS, const bool dorms, const unsigned int minsamp) :
   ms_p(MeasurementSet(theMS, Table::Update)),
   mssel_p(ms_p),
   dorms_p(dorms),
@@ -125,12 +126,12 @@ Reweighter::~Reweighter()
 
 bool Reweighter::selectSpw(std::set<int>& spwset, Vector<int>& chanStartv,
                            Vector<int>& chanEndv, Vector<int>& chanStepv,
-                           const String& spwstr)
+                           const std::string& spwstr)
 {
   LogIO os(LogOrigin("Reweighter", "selectSpw()"));
 
   MSSelection mssel;
-  String myspwstr(spwstr == "" ? "*" : spwstr);
+  std::string myspwstr(spwstr == "" ? "*" : spwstr);
 
   mssel.setSpwExpr(myspwstr);
 
@@ -185,7 +186,7 @@ bool Reweighter::selectSpw(std::set<int>& spwset, Vector<int>& chanStartv,
   return true;
 }
 
-bool Reweighter::selectCorrelations(const String& corrstr)
+bool Reweighter::selectCorrelations(const std::string& corrstr)
 {
   LogIO os(LogOrigin("Reweighter", "selectCorrelations()"));
   MSSelection mssel;
@@ -209,11 +210,11 @@ bool Reweighter::getCorrTypes(Vector<int>& polIDs,
   return cando;
 }
 
-bool Reweighter::setmsselect(const String& fitspw, const String& outspw,
-                             const String& field,  const String& baseline,
-                             const String& scan,   const String& subarray,
-                             const String& correlation, const String& intent,
-                             const String& obs)
+bool Reweighter::setmsselect(const std::string& fitspw, const std::string& outspw,
+                             const std::string& field,  const std::string& baseline,
+                             const std::string& scan,   const std::string& subarray,
+                             const std::string& correlation, const std::string& intent,
+                             const std::string& obs)
 {
   LogIO os(LogOrigin("Reweighter", "setmsselect()"));
   bool  ok;
@@ -246,7 +247,7 @@ bool Reweighter::setmsselect(const String& fitspw, const String& outspw,
 
   if(baseline != ""){
     Vector<int> antid(0);
-    Vector<String> antstr(1,baseline);
+    Vector<std::string> antstr(1,baseline);
     selectAntenna(antid, antstr);
   }
   scanString_p    = scan;
@@ -299,10 +300,10 @@ bool Reweighter::selectSource(const Vector<int>& fieldid)
   return cando;
 }
 
-MS::PredefinedColumns Reweighter::dataColStrToEnum(const String& col)
+MS::PredefinedColumns Reweighter::dataColStrToEnum(const std::string& col)
 {
   LogIO os(LogOrigin("Reweighter", "dataColStrToEnum()"));
-  String tmpName(col);
+  std::string tmpName(col);
 
   casacore::ToUpperCaseInPlace(tmpName);
 
@@ -326,13 +327,13 @@ MS::PredefinedColumns Reweighter::dataColStrToEnum(const String& col)
   return result;
 }
 
-void Reweighter::selectTime(double timeBin, String timerng)
+void Reweighter::selectTime(double timeBin, std::string timerng)
 {  
   timeBin_p   = timeBin;
   timeRange_p = timerng;
 }  
   
-bool Reweighter::reweight(String& colname, const String& combine)
+bool Reweighter::reweight(std::string& colname, const std::string& combine)
 {
     //Bool retval = true;
   LogIO os(LogOrigin("Reweighter", "reweight()"));
@@ -559,8 +560,8 @@ bool Reweighter::makeSelection()
   return true;
 }
 
-bool Reweighter::shouldWatch(bool& conflict, const String& col,
-                             const String& uncombinable,
+bool Reweighter::shouldWatch(bool& conflict, const std::string& col,
+                             const std::string& uncombinable,
                              const bool verbose) const
 {
   bool wantWatch = !casacore::StringContains(combine_p, col);
@@ -581,7 +582,7 @@ bool Reweighter::shouldWatch(bool& conflict, const String& col,
   return wantWatch;
 }
 
-bool Reweighter::setSortOrder(Block<int>& sort, const String& uncombinable,
+bool Reweighter::setSortOrder(Block<int>& sort, const std::string& uncombinable,
                               const bool verbose) const
 {
   bool conflict = false;

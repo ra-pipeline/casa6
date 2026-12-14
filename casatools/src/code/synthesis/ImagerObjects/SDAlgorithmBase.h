@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SDALGORITHMBASE_H
 #define SYNTHESIS_SDALGORITHMBASE_H
 
+#include <string>
+
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 //#include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -72,14 +74,14 @@ public:
                    casacore::Record robuststats=casacore::Record(),
                    bool fullsummary=false);
 
-  void setRestoringBeam( casacore::GaussianBeam restbeam, casacore::String usebeam );
+  void setRestoringBeam( casacore::GaussianBeam restbeam, std::string usebeam );
   //  void setMaskOptions( casacore::String maskstring );
 
   // Base Class contains standard restoration. Overload for more complex behaviour.
   virtual void restore( std::shared_ptr<SIImageStore> imagestore );
   virtual void pbcor( std::shared_ptr<SIImageStore> imagestore );
 
-  virtual casacore::String getAlgorithmName(){return itsAlgorithmName;};
+  virtual std::string getAlgorithmName(){return itsAlgorithmName;};
 
   virtual unsigned int getNTaylorTerms(){return 1;};
   ///returns the estimate of memory used in kilobytes (kB);
@@ -104,7 +106,7 @@ protected:
 		      float& maxAbs,casacore::IPosition& posMaxAbs);
 
   // Algorithm name
-  casacore::String itsAlgorithmName;
+  std::string itsAlgorithmName;
 
   std::shared_ptr<SIImageStore> itsImages; //sOriginalImages;
 
@@ -119,7 +121,7 @@ protected:
   //casacore::Array<casacore::Float> itsMatMask;
 
   casacore::GaussianBeam itsRestoringBeam;
-  casacore::String itsUseBeam;
+  std::string itsUseBeam;
   //  casacore::String itsMaskString;
   //  casacore::Bool itsIsMaskLoaded; // Annoying state variable. Remove if possible. 
 

@@ -28,6 +28,8 @@
 #ifndef PLOTCANVAS_H_
 #define PLOTCANVAS_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/Plot.h>
 #include <graphics/GenericPlotter/PlotAnnotation.h>
 #include <graphics/GenericPlotter/PlotEventHandler.h>
@@ -100,13 +102,13 @@ public:
     // Returns all legend positions.
     // <group>
     static std::vector<LegendPosition> allLegendPositions(); 
-    static std::vector<casacore::String> allLegendPositionStrings();
+    static std::vector<std::string> allLegendPositionStrings();
     // </group>
     
     // Converts between legend positions and their casacore::String representations.
     // <group>
-    static casacore::String legendPosition(LegendPosition p); 
-    static LegendPosition legendPosition(casacore::String p, bool* ok = NULL);
+    static std::string legendPosition(LegendPosition p);
+    static LegendPosition legendPosition(std::string p, bool* ok = NULL);
     // </group>
     
     // Indicates whether the given legend position is internal to the canvas or
@@ -129,8 +131,8 @@ public:
     
     // Convenient access to operation names.
     // <group>
-    static const casacore::String OPERATION_DRAW;
-    static const casacore::String OPERATION_EXPORT;
+    static const std::string OPERATION_DRAW;
+    static const std::string OPERATION_EXPORT;
     // </group>
     
     
@@ -169,11 +171,11 @@ public:
     virtual bool isDrawing( )= 0;
     // Returns the text of the canvas title, or an empty casacore::String if none is
     // shown.  The title is shown above the plotting area.
-    virtual casacore::String title() const = 0;
+    virtual std::string title() const = 0;
     
     // Sets the text of the canvas title to the given.  Setting the title to an
     // empty string should remove the title from the canvas.
-    virtual void setTitle(const casacore::String& title) = 0;
+    virtual void setTitle(const std::string& title) = 0;
     
     // Returns a copy of the font used for the canvas title.  If no title is
     // shown this behavior is undefined.
@@ -197,7 +199,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     // <group>
     virtual void setBackground(const PlotAreaFillPtr areaFill);
-    virtual void setBackground(const casacore::String& color,
+    virtual void setBackground(const std::string& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL);
     // </group>
     
@@ -304,11 +306,11 @@ public:
     
     // Returns the label for the given axis, or an empty casacore::String if none is
     // shown.
-    virtual casacore::String axisLabel(PlotAxis axis) const = 0;
+    virtual std::string axisLabel(PlotAxis axis) const = 0;
     
     // Sets the label of an axis title to the given.  Setting the title to an
     // empty string should remove the title from the axis.
-    virtual void setAxisLabel(PlotAxis axis, const casacore::String& title) = 0;
+    virtual void setAxisLabel(PlotAxis axis, const std::string& title) = 0;
     
     // Convenience method for clearing labels from all axes.
     // DEFAULT IMPLEMENTATION.
@@ -627,7 +629,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     // <group>
     virtual void setSelectLine(const PlotLinePtr line);
-    virtual void setSelectLine(const casacore::String& color,
+    virtual void setSelectLine(const std::string& color,
                                PlotLine::Style style = PlotLine::SOLID,
                                double width = 1.0);
     // </group>
@@ -696,10 +698,10 @@ public:
     // DEFAULT IMPLEMENTATION.
     // <group>
     virtual void setGridMajorLine(const PlotLinePtr line);
-    virtual void setGridMajorLine(const casacore::String& color,
+    virtual void setGridMajorLine(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0);
     virtual void setGridMinorLine(const PlotLinePtr line);
-    virtual void setGridMinorLine(const casacore::String& color,
+    virtual void setGridMinorLine(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0);
     // </group>
     
@@ -731,7 +733,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     // <group>
     virtual void setLegendLine(const PlotLinePtr line);
-    virtual void setLegendLine(const casacore::String& color,
+    virtual void setLegendLine(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0);
     // </group>
     
@@ -745,7 +747,7 @@ public:
     // DEFAULT IMPLEMENTATION.
     // <group>
     virtual void setLegendFill(const PlotAreaFillPtr area);
-    virtual void setLegendFill(const casacore::String& color,
+    virtual void setLegendFill(const std::string& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL);
     // </group>
     
@@ -787,20 +789,20 @@ public:
     // Shows a file chooser dialog and return the absolute filename that the
     // user chooses.  If a directory is given, start the dialog there.  If the
     // user cancels the dialog, an empty casacore::String should be returned.
-    virtual casacore::String fileChooserDialog(const casacore::String& title = "File Chooser",
-                                     const casacore::String& directory = "") = 0;
+    virtual std::string fileChooserDialog(const std::string& title = "File Chooser",
+                                     const std::string& directory = "") = 0;
     
     // Gets/Sets the date format for this canvas.  See Plotter::dateFormat().
     // <group>
-    virtual const casacore::String& dateFormat() const = 0;
-    virtual void setDateFormat(const casacore::String& dateFormat) = 0;
+    virtual const std::string& dateFormat() const = 0;
+    virtual void setDateFormat(const std::string& dateFormat) = 0;
     // </group>
     
     // Gets/Sets the date format for values relative to a reference value for
     // this canvas.  See Plotter::relativeDateFormat().
     // <group>
-    virtual const casacore::String& relativeDateFormat() const = 0;
-    virtual void setRelativeDateFormat(const casacore::String& dateFormat) = 0;
+    virtual const std::string& relativeDateFormat() const = 0;
+    virtual void setRelativeDateFormat(const std::string& dateFormat) = 0;
     // </group>
 
     // Converts the given coordinate into a coordinate with the given system.
@@ -826,7 +828,7 @@ public:
     // Returns the width, height, and descent for the given text in the given
     // font.  Note: this was put into place for use in a matplotlib backend,
     // but probably doesn't have much use outside that.
-    virtual std::vector<double> textWidthHeightDescent(const casacore::String& text,
+    virtual std::vector<double> textWidthHeightDescent(const std::string& text,
             PlotFontPtr font) const = 0;
     
     // Returns the width, height, and descent for the given annotation.  Note:

@@ -23,6 +23,8 @@
 #ifndef FlagAgentAntennaIntegrations_H_
 #define FlagAgentAntennaIntegrations_H_
 
+#include <string>
+
 #include <flagging/Flagging/FlagAgentBase.h>
 #include <unordered_map>
 
@@ -57,7 +59,7 @@ class FlagAgentAntennaIntegrations : public FlagAgentBase {
   private:
 
     void setAgentParameters(casacore::Record config,
-			    casacore::Vector<casacore::String> *antennaNames);
+			    casacore::Vector<std::string> *antennaNames);
 
     // To use iteration approach FlagAgentBase::ROWS_PREPROCESS_BUFFER
     void preProcessBuffer(const vi::VisBuffer2 &visBuffer);
@@ -87,8 +89,8 @@ class FlagAgentAntennaIntegrations : public FlagAgentBase {
 
 
     unsigned int
-    findAntennaID(const casacore::String &name,
-		  const casacore::Vector<casacore::String> *antennaNames);
+    findAntennaID(const std::string &name,
+		  const casacore::Vector<std::string> *antennaNames);
 
     // Time points that should be flagged
     FlaggedTimesMap doFlagTime_p;

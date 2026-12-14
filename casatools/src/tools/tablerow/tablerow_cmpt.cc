@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <swigconvert_python.h>
 #include <table_convert.h>
 #include <table_cmpt.h>
@@ -49,7 +50,6 @@ using casacore::Array;
 using casacore::Record;
 using casacore::Complex;
 using casacore::DComplex;
-using casacore::String;
 
 static bool _tablerow_initialize_numpy( ) {
     static bool initialized = false;
@@ -73,7 +73,7 @@ namespace casac {
              ! _table->itsTable->isReadable( ) ) throw AipsError( "invalid table passed for parameter one" );
         itsTable = (table*) _table;
         itsProxy = _table->itsTable;
-        itsRow.reset( new TableRowProxy( *itsProxy, static_cast<casacore::Vector<casacore::String>>(_columnnames), _exclude ) );
+        itsRow.reset( new TableRowProxy( *itsProxy, static_cast<casacore::Vector<std::string>>(_columnnames), _exclude ) );
     }
 
     // constructor used by table class (in table_cmpt.cc) to return a
@@ -85,7 +85,7 @@ namespace casac {
         if ( ! tb ||
              ! tb->itsTable ||
              ! tb->itsTable->isReadable( ) ) throw AipsError( "invalid table passed for parameter one" );
-        itsRow.reset( new TableRowProxy( *itsProxy, static_cast<casacore::Vector<casacore::String>>(columnnames), exclude ) );
+        itsRow.reset( new TableRowProxy( *itsProxy, static_cast<casacore::Vector<std::string>>(columnnames), exclude ) );
     }
 
     // check to see if tablerow can be modified

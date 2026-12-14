@@ -29,6 +29,8 @@
 
 #ifndef SYNTHESIS_TRANSFORM2_AWPROJECTWBFT_H
 #define SYNTHESIS_TRANSFORM2_AWPROJECTWBFT_H
+
+#include <string>
 #define DELTAPA 1.0
 #define MAGICPAVALUE -999.0
 
@@ -76,7 +78,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     ~AWProjectWBFT() {};
 
-    virtual casacore::String name() const {return "AWProjectWBFT";};
+    virtual std::string name() const {return "AWProjectWBFT";};
 
     //
     // With the following here, AWProjectWBFTNew is not required.
@@ -190,7 +192,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::TempImage<casacore::DComplex> griddedWeights_D;
 
   private:
-    casacore::String tt_pp;
+    std::string tt_pp;
     casacore::Vector<int> fieldIds_p;
     CFStore rotatedCFWts_p;
     std::shared_ptr<VisibilityResamplerBase> visResamplerWt_p;

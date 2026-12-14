@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_FIELDRECORD_H_
 #define SINGLEDISH_FILLER_FIELDRECORD_H_
 
+#include <string>
+
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -34,20 +36,20 @@ private:
 public:
   // meta
   int field_id;
-  casacore::String source_name;
+  std::string source_name;
   casacore::MDirection::Types frame;
 
   // mandatory
-  casacore::String name;
+  std::string name;
   double time;
   casacore::Matrix<double> direction;
 
   // optional
-  casacore::String code;
+  std::string code;
 
   // for dummy entry
   int const d_source_id = -1;
-  casacore::String const d_name = "";
+  std::string const d_name = "";
   int const d_num_poly = 0;
   double const d_time = 0.0;
   casacore::Matrix<double> const d_direction = casacore::Matrix<double>(2, 1, 0.0);
@@ -135,7 +137,7 @@ private:
   void setFrame(AssociatingColumns &columns) {
     casacore::TableRecord &record = columns.delayDir().rwKeywordSet();
     casacore::Record meas_info = record.asRecord("MEASINFO");
-    casacore::String direction_frame = casacore::MDirection::showType(frame);
+    std::string direction_frame = casacore::MDirection::showType(frame);
     meas_info.define("Ref", direction_frame);
     record.defineRecord("MEASINFO", meas_info);
     columns.phaseDir().rwKeywordSet().defineRecord("MEASINFO", meas_info);

@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_EVLACONVFUNC_H
 #define SYNTHESIS_EVLACONVFUNC_H
 
+#include <string>
+
 #include <casacore/images/Images/ImageInterface.h>
 #include <synthesis/TransformMachines/Utils.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
@@ -65,7 +67,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     {};
     ~EVLAConvFunc() {};
     EVLAConvFunc& operator=(const EVLAConvFunc& other);
-    int getVLABandID(double& freq,casacore::String&telescopeName);
+    int getVLABandID(double& freq,std::string&telescopeName);
     bool findSupport(casacore::Array<casacore::Complex>& func, float& threshold,int& origin, int& R);
     void makeConvFunction(const casacore::ImageInterface<casacore::Complex>& image,
 			  const VisBuffer& vb,

@@ -27,6 +27,7 @@
 
 //# Includes
 
+#include <string>
 #include <synthesis/Parallel/SerialTransport.h>
 #include <casacore/casa/Containers/Record.h>
 
@@ -116,7 +117,7 @@ int SerialTransport::put(const double &d){
 int SerialTransport::put(const int &i){
    return add2Queue((void *)&i);
 }
-int SerialTransport::put(const String &s){
+int SerialTransport::put(const std::string &s){
    return add2Queue((void *)&s);
 }
 int SerialTransport::put(const bool &b){
@@ -188,9 +189,9 @@ int SerialTransport::get(int &i){
    return(r_status);
 }
 
-int SerialTransport::get(String &s){
+int SerialTransport::get(std::string &s){
    int r_status(1);
-   String * val = (String *)getFromQueue();
+   std::string * val = (std::string *)getFromQueue();
    if (val)
        s = *val;
    return(r_status);

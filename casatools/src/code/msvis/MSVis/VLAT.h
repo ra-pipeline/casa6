@@ -29,6 +29,8 @@
 #ifndef VLAT_H_
 #define VLAT_H_
 
+#include <string>
+
 #include <stdcasa/thread/AsynchronousTools.h>
 #include <stdcasa/UtilJ.h>
 
@@ -76,7 +78,7 @@ class VlatFunctor {
 public:
 
 
-    VlatFunctor (const casacore::String & name, int precedence = 0)
+    VlatFunctor (const std::string & name, int precedence = 0)
     : id_p (VisBufferComponents::N_VisBufferComponents), name_p (name), precedence_p (precedence)
     {}
     VlatFunctor (int precedence = 0)
@@ -100,7 +102,7 @@ public:
 private:
 
     VisBufferComponents::EnumType id_p;
-    casacore::String name_p;
+    std::string name_p;
     int precedence_p;
 
 };

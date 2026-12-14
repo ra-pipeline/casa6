@@ -101,7 +101,7 @@ private:
 	bool spwPolarizationCounts;
 	bool baselineCounts;
 	bool fieldCounts;
-	casacore::String display_p;
+	std::string display_p;
 
 	std::unordered_map<std::string, summary* > fieldSummaryMap;
 	summary *currentSummary;

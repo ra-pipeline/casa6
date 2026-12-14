@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISBUFFACCUMULATOR_H
 #define MSVIS_VISBUFFACCUMULATOR_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/CalVisBuffer.h>
@@ -147,7 +149,7 @@ private:
 
   // Shuffle error handling elsewhere in an attempt to let the calling function
   // be efficient and inlinable.
-  void throw_err(const casacore::String& origin, const casacore::String &msg);
+  void throw_err(const std::string& origin, const std::string &msg);
 
   // Number of antennas
   int nAnt_p;

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_VPSKYJONES_H
 #define SYNTHESIS_VPSKYJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/Stokes.h>
 #include <synthesis/TransformMachines/BeamSkyJones.h>
@@ -107,14 +109,14 @@ public:
 
   
   // constructor for common PB type
-  VPSkyJones(const casacore::String& tel,
+  VPSkyJones(const std::string& tel,
 	     PBMath::CommonPB commonPBType,
 	     const casacore::Quantity &parallacticAngleIncrement = casacore::Quantity(720.0, "deg"),
 	     BeamSquint::SquintType doSquint = BeamSquint::NONE,
 	     const casacore::Quantity &skyPositionThreshold = casacore::Quantity(180.,"deg"));
 
   // constructor for given PBMath type
-  VPSkyJones(const casacore::String& tel,
+  VPSkyJones(const std::string& tel,
 	     PBMath& myPBMath,
 	     const casacore::Quantity &parallacticAngleIncrement = casacore::Quantity(720.0, "deg"),
 	     BeamSquint::SquintType doSquint = BeamSquint::NONE,

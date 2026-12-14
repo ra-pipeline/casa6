@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_ANTENNARECORD_H_
 #define SINGLEDISH_FILLER_ANTENNARECORD_H_
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MPosition.h>
 #include <casacore/ms/MeasurementSets/MSAntenna.h>
@@ -21,14 +23,14 @@ struct AntennaRecord {
   typedef casacore::MSAntennaColumns AssociatingColumns;
 
   // mandatory
-  casacore::String name;
+  std::string name;
   casacore::MPosition position;
-  casacore::String type;
-  casacore::String mount;
+  std::string type;
+  std::string mount;
   double dish_diameter;
 
   // optional
-  casacore::String station;
+  std::string station;
   casacore::MPosition offset;
 
   // method

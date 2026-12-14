@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/VisCalSolver2.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -84,7 +85,7 @@ VisCalSolver2::VisCalSolver2() :
   if (prtlev()>0) cout << "VCS2::VCS2()" << endl;
 }
 
-VisCalSolver2::VisCalSolver2(String solmode, Vector<float>& rmsthresh) :
+VisCalSolver2::VisCalSolver2(std::string solmode, Vector<float>& rmsthresh) :
   SDBs_(NULL),
   ve_(NULL),
   svc_(NULL),

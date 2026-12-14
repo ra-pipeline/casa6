@@ -25,6 +25,7 @@
 //#
 //# $Id: VisCal.cc,v 1.15 2006/02/06 19:23:11 gmoellen Exp $
 
+#include <string>
 #include <synthesis/MeasurementComponents/VisCal.h>
 
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -98,7 +99,7 @@ VisCal::VisCal(VisSet& vs) :
   initVisCal();
 }
 
-VisCal::VisCal(String msname,int MSnAnt,int MSnSpw) :
+VisCal::VisCal(std::string msname,int MSnAnt,int MSnSpw) :
   msName_(msname),
   msmc_( new MSMetaInfoForCal(msname) ),       // a local one
   delmsmc_(true),                              // must be delete in dtor
@@ -282,7 +283,7 @@ void VisCal::setCallib(const Record& callib,const MeasurementSet& /*selms*/) {
 }
 
 
-String VisCal::applyinfo() {
+std::string VisCal::applyinfo() {
 
   std::ostringstream o;
   o << typeName() << " <pre-computed>";
@@ -1007,7 +1008,7 @@ VisMueller::VisMueller(VisSet& vs) :
   initVisMueller();
 }
 
-VisMueller::VisMueller(String msname,int MSnAnt,int MSnSpw) :
+VisMueller::VisMueller(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),
   M_(MSnSpw,NULL),
   currMElem_(MSnSpw,NULL),
@@ -1550,7 +1551,7 @@ VisJones::VisJones(VisSet& vs) :
   initVisJones();
 }
 
-VisJones::VisJones(String msname,int MSnAnt,int MSnSpw) :
+VisJones::VisJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   J1_(MSnSpw,NULL),

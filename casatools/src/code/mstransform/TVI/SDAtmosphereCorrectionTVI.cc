@@ -19,6 +19,7 @@
 //#  Foundation, Inc., 59 Temple Place, Suite 330, Boston,
 //#  MA 02111-1307  USA
 //# $Id: $
+#include <string>
 #include <mstransform/TVI/SDAtmosphereCorrectionTVI.h>
 
 #ifdef _OPENMP
@@ -84,7 +85,7 @@ class ScopeGuard {
     std::function<void()> func_;
 };
 
-inline String timeToString(double timeInSec) {
+inline std::string timeToString(double timeInSec) {
   return MVTime(Quantity(timeInSec, "s")).string(MVTime::FITS);
 }
 
@@ -506,7 +507,7 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
        << LogIO::EXCEPTION;
 
   }
-  String const rawMs = configuration.asString("inputms");
+  std::string const rawMs = configuration.asString("inputms");
   os << "input MS = \"" << rawMs << "\"" << LogIO::POST;
 
   Vector<SpwId> scienceSpws = getScienceSpw(MeasurementSet(rawMs));
@@ -527,11 +528,11 @@ void SDAtmosphereCorrectionTVI::initializeAtmosphereCorrection(Record const &con
   std::map<SpwId, int> spwBBMap;
   for (auto i = scienceSpws.begin(); i != scienceSpws.end(); ++i) {
     SpwId const spw = *i;
-    String const name = nameColumn(spw);
+    std::string const name = nameColumn(spw);
     int nchan = nchanColumn(spw);
     auto const pos = name.find("#BB_");
     auto const pos2 = name.find("#", pos + 1);
-    if (pos != String::npos && pos + 4 < name.size()) {
+    if (pos != std::string::npos && pos + 4 < name.size()) {
       int bb = casacore::StringToInt(name.substr(pos + 4, pos2 - pos - 4));
       // cout << "SPW " << spw << ": name \"" << name
       //      << "\" substr " << name.substr(pos + 4, pos2 - pos - 4)
@@ -1063,7 +1064,7 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
     unsigned int j = uniqueIndex[i];
     int const sid = stateIdData[j];
     static std::string const startstr("OBSERVE_TARGET#ON_SOURCE");
-    casacore::String s = stateSubtablecols().obsMode().get(sid);
+    std::string s = stateSubtablecols().obsMode().get(sid);
     bool isOnSource = s.starts_with(startstr);
     bool isPrecedingAtmDataExists = (atmTime_[0] <= timeData[j]);
     if (isOnSource && isPrecedingAtmDataExists) {
@@ -1140,7 +1141,7 @@ void SDAtmosphereCorrectionTVI::updateCorrectionFactorInAdvance() {
   }
 }
 
-void SDAtmosphereCorrectionTVI::readMain(String const &msName) {
+void SDAtmosphereCorrectionTVI::readMain(std::string const &msName) {
   MeasurementSet msObj(msName);
   MSMetaData meta(&msObj, kNoCache);
   std::set<double> timeOffSourceSet = meta.getTimesForIntent("OBSERVE_TARGET#OFF_SOURCE");
@@ -1173,7 +1174,7 @@ void SDAtmosphereCorrectionTVI::readMain(String const &msName) {
   }
 }
 
-void SDAtmosphereCorrectionTVI::readPointing(String const &msName, int const referenceAntenna) {
+void SDAtmosphereCorrectionTVI::readPointing(std::string const &msName, int const referenceAntenna) {
   MeasurementSet const ms(msName);
   unsigned int numAntennas = ms.antenna().nrow();
   if (referenceAntenna < 0 || numAntennas <= static_cast<unsigned int>(referenceAntenna)) {
@@ -1187,7 +1188,7 @@ void SDAtmosphereCorrectionTVI::readPointing(String const &msName, int const ref
   Vector<double> const elevationTime = ScalarColumn<double>(selected, "TIME").getColumn();
   ArrayColumn<double> directionColumn(selected, "DIRECTION");
   auto const columnKeywords = directionColumn.keywordSet();
-  String const directionRef = columnKeywords.asRecord("MEASINFO").asString("Ref");
+  std::string const directionRef = columnKeywords.asRecord("MEASINFO").asString("Ref");
   if (!directionRef.starts_with("AZEL")) {
     LogIO os(LogOrigin("SDAtmosphereCorrectionTVI", __func__, WHERE));
     os << "Direction reference " << directionRef << " is not supported. "
@@ -1205,7 +1206,7 @@ void SDAtmosphereCorrectionTVI::readPointing(String const &msName, int const ref
   // os << "elevationData = " << elevationData << LogIO::POST;
 }
 
-void SDAtmosphereCorrectionTVI::readAsdmAsIsTables(String const &msName) {
+void SDAtmosphereCorrectionTVI::readAsdmAsIsTables(std::string const &msName) {
   Vector<double> pwvTimeLocal;
   Vector<double> atmTimeLocal;
   Vector<double> pwvDataLocal;

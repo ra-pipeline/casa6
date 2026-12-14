@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_SPECTRALCOLLAPSER_H
 #define IMAGEANALYSIS_SPECTRALCOLLAPSER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/namespace.h>
@@ -84,7 +86,7 @@ public:
 	SpectralCollapser(const SPCIIF image);
 
 	// Constructor
-	SpectralCollapser(const SPCIIF image, const casacore::String storePath);
+	SpectralCollapser(const SPCIIF image, const std::string storePath);
 
 	// Destructor
 	virtual ~SpectralCollapser();
@@ -99,30 +101,30 @@ public:
 	// <src>outname</src>   - name of the collapsed image (output)
 	// <src>msg</src>       - message string (output)
 	virtual bool collapse(const casacore::Vector<float> &specVals, const float startVal, const float endVal,
-			const casacore::String &unit, const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError, casacore::String &outname, casacore::String &msg);
+			const std::string &unit, const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError, std::string &outname, std::string &msg);
 
-	casacore::String summaryHeader() const;
+	std::string summaryHeader() const;
 
    void collapseTypeToVector(const SpectralCollapser::CollapseType &collType, casacore::Vector<int> &momentVec);
 
    // Convert from string to collapse type
-	static void stringToCollapseType(const casacore::String &text,  SpectralCollapser::CollapseType &collType);
+	static void stringToCollapseType(const std::string &text,  SpectralCollapser::CollapseType &collType);
 
 	// Convert from string to error type
-	static void stringToCollapseError(const casacore::String &text, SpectralCollapser::CollapseError &collError);
+	static void stringToCollapseError(const std::string &text, SpectralCollapser::CollapseError &collError);
 
 	// Convert from collapse type to string
-   static void collapseTypeToString(const SpectralCollapser::CollapseType &collType, casacore::String &strCollType);
+   static void collapseTypeToString(const SpectralCollapser::CollapseType &collType, std::string &strCollType);
 
    // Convert from error type to string
-   static void collapseErrorToString(const SpectralCollapser::CollapseError &collError, casacore::String &strCollError);
+   static void collapseErrorToString(const SpectralCollapser::CollapseError &collError, std::string &strCollError);
 
 private:
    SPCIIF _image;
    casacore::LogIO *_log;
 
-   casacore::String _storePath;
-   casacore::String _all; // = CasacRegionManager::ALL;
+   std::string _storePath;
+   std::string _all; // = CasacRegionManager::ALL;
    casacore::IPosition _specAxis;
    bool _hasQualAxis;
 
@@ -130,20 +132,20 @@ private:
    SpectralCollapser();
 
    void _setUp();
-   bool _cleanTmpData(const casacore::String &tmpFileName) const;
-   bool _cleanTmpData(const casacore::String &tmpData, const casacore::String &tmpError) const;
+   bool _cleanTmpData(const std::string &tmpFileName) const;
+   bool _cleanTmpData(const std::string &tmpData, const std::string &tmpError) const;
    bool _getQualitySubImg(const casacore::ImageInterface<float>* image, const bool &data, casacore::SubImage<float> &qualitySub);
    bool _getQualitySubImgs(SPCIIF image, std::shared_ptr<casacore::SubImage<float> > &subData, std::shared_ptr<casacore::SubImage<float> > &subError) const;
-   bool _getOutputName(const casacore::String &wcsInp, casacore::String &outImg, casacore::String &outImgData, casacore::String &outImgError) const;
-   bool _collapse(const SPCIIF image, const casacore::String &aggString,
-   		const casacore::String& chanInp, const casacore::String& outname) const;
+   bool _getOutputName(const std::string &wcsInp, std::string &outImg, std::string &outImgData, std::string &outImgError) const;
+   bool _collapse(const SPCIIF image, const std::string &aggString,
+                const std::string& chanInp, const std::string& outname) const;
    bool _moments(const casacore::ImageInterface<float> *image, const casacore::Vector<int> &momentVec,
-   		const int & startIndex, const int &endIndex, const casacore::String& outname);
-   bool _mergeDataError(const casacore::String &outImg, const casacore::String &dataImg, const casacore::String &errorImg, const float &normError=1.0) const;
-	void _addMiscInfo(const casacore::String &outName, const casacore::String &wcsInput, const casacore::String &chanInput,
+                const int & startIndex, const int &endIndex, const std::string& outname);
+   bool _mergeDataError(const std::string &outImg, const std::string &dataImg, const std::string &errorImg, const float &normError=1.0) const;
+	void _addMiscInfo(const std::string &outName, const std::string &wcsInput, const std::string &chanInput,
 			const SpectralCollapser::CollapseType &collType, const SpectralCollapser::CollapseError &collError) const;
-	void _collTypeToImCollString(const SpectralCollapser::CollapseType &collType, casacore::String &colType) const;
-	void _collErrorToImCollString(const SpectralCollapser::CollapseError &collError, casacore::String &colError) const ;
+	void _collTypeToImCollString(const SpectralCollapser::CollapseType &collType, std::string &colType) const;
+	void _collErrorToImCollString(const SpectralCollapser::CollapseError &collError, std::string &colError) const ;
 
 };
 }

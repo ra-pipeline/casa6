@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEPOLARIMETRY_H
 #define IMAGES_IMAGEPOLARIMETRY_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Block.h> 
@@ -386,7 +388,7 @@ public:
     // </group>
 
 private:
-    static const map<StokesTypes, casacore::String> polMap;
+    static const map<StokesTypes, std::string> polMap;
 
     SPCIIF _image = nullptr;
     // const casacore::ImageInterface<casacore::Float>* _image;
@@ -410,7 +412,7 @@ private:
    bool _dealWithMask(
        casacore::Lattice<bool>*& pMask,
        casacore::ImageInterface<float>*& pIm, casacore::LogIO& os,
-       const casacore::String& type
+       const std::string& type
    ) const;
 
    // Change the Stokes Coordinate for the given float image to be of the
@@ -454,7 +456,7 @@ private:
        const casacore::Array<bool>& paMask,
        const casacore::Array<float>& paerr,
        float rmfg, float rmmax, float paErrMax,
-       const casacore::String& posString
+       const std::string& posString
    );
 
    // Find the casacore::Stokes in the construction image and assign pointers
@@ -484,7 +486,7 @@ private:
    // Make an IE for the specified Stokes
    casacore::ImageExpr<float> _makeStokesExpr(
        casacore::ImageInterface<float>* imPtr,
-       casacore::Stokes::StokesTypes type, const casacore::String& name
+       casacore::Stokes::StokesTypes type, const std::string& name
    ) const;
 
    // Make a casacore::SubImage from the construction image for the specified
@@ -511,7 +513,7 @@ private:
        const casacore::Vector<float>& wsq,
        const casacore::Vector<float>& pa,
        const casacore::Vector<float>& paerr,
-       float rmmax, const casacore::String& posString
+       float rmmax, const std::string& posString
    );
 
    // Fit the spectrum of position angles to find the rotation measure
@@ -526,7 +528,7 @@ private:
    );
 
    // Return I, Q, U or V for specified integer index (0-3)
-   casacore::String _stokesName(
+   std::string _stokesName(
        ImagePolarimetry::StokesTypes index
    ) const;
 

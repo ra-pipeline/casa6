@@ -23,6 +23,8 @@
 #ifndef RegriddingTVI_H_
 #define RegriddingTVI_H_
 
+#include <string>
+
 // Base class
 #include <mstransform/TVI/FreqAxisTVI.h>
 
@@ -62,7 +64,7 @@ enum RegriddingMethod {
     fftshift
   };
 
-const casacore::Unit Hz(casacore::String("Hz"));
+const casacore::Unit Hz(std::string("Hz"));
 
 //////////////////////////////////////////////////////////////////////////
 // RegriddingTVI class
@@ -77,7 +79,7 @@ public:
 					const casacore::Record &configuration);
 
 	// Report the the ViImplementation type
-	virtual casacore::String ViiType() const { return casacore::String("Regridding( ")+getVii()->ViiType()+" )"; };
+	virtual std::string ViiType() const { return std::string("Regridding( ")+getVii()->ViiType()+" )"; };
 
 	// Navigation methods
 	void origin ();
@@ -110,13 +112,13 @@ protected:
     											casacore::Cube<T> &outputVis) const;
 
 	int nChan_p;
-	casacore::String mode_p;
-	casacore::String start_p;
-	casacore::String width_p;
-	casacore::String velocityType_p;
-	casacore::String restFrequency_p;
-	casacore::String interpolationMethodPar_p;
-	casacore::String outputReferenceFramePar_p;
+	std::string mode_p;
+	std::string start_p;
+	std::string width_p;
+	std::string velocityType_p;
+	std::string restFrequency_p;
+	std::string interpolationMethodPar_p;
+	std::string outputReferenceFramePar_p;
 	casac::variant *phaseCenterPar_p;
 	unsigned int regriddingMethod_p;
 

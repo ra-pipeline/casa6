@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/MeasurementComponents/UVMod.h>
 
 #include <msvis/MSVis/VisibilityIterator.h>
@@ -232,7 +233,7 @@ void UVMod::setModel(const ComponentType::Shape type,
     }
 }
 
-bool UVMod::modelfit(const int& maxiter, const String file) {
+bool UVMod::modelfit(const int& maxiter, const std::string file) {
 
   //  cout << "UVMod::modelfit" << endl;
 

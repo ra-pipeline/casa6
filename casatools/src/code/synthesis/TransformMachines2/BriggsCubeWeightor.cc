@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 //# BriggsCubeWeight.cc: Implementation for Briggs weighting for cubes
@@ -72,7 +73,7 @@ BriggsCubeWeightor::BriggsCubeWeightor()
 }
 
 BriggsCubeWeightor::BriggsCubeWeightor(
-    const String &rmode, const Quantity &noise, const double robust,
+    const std::string &rmode, const Quantity &noise, const double robust,
     const double &fracBW, const int superUniformBox, const bool multiField)
     : grids_p(0), ft_p(0), f2_p(0), d2_p(0), uscale_p(0), vscale_p(0),
       uorigin_p(0), vorigin_p(0), nx_p(0), ny_p(0), initialized_p(false),
@@ -91,7 +92,7 @@ BriggsCubeWeightor::BriggsCubeWeightor(
 }
 
 BriggsCubeWeightor::BriggsCubeWeightor(
-    vi::VisibilityIterator2 &vi, const String &rmode, const Quantity &noise,
+    vi::VisibilityIterator2 &vi, const std::string &rmode, const Quantity &noise,
     const double robust, const ImageInterface<Complex> &templateimage,
     const RecordInterface &inrec, const double &fracBW,
     const int superUniformBox, const bool multiField)
@@ -108,7 +109,7 @@ BriggsCubeWeightor::BriggsCubeWeightor(
   init(vi, templateimage, inrec);
 }
 
-String BriggsCubeWeightor::initImgWeightCol(
+std::string BriggsCubeWeightor::initImgWeightCol(
     vi::VisibilityIterator2 &vi, const ImageInterface<Complex> &templateimage,
     const RecordInterface &inRec) {
 
@@ -132,7 +133,7 @@ String BriggsCubeWeightor::initImgWeightCol(
   std::vector<pair<int, int>> fieldsToUse;
   std::set<int> msInUse;
   rownr_t nrows = 0;
-  String ephemtab("");
+  std::string ephemtab("");
   if (inRec.isDefined("ephemeristable")) {
     inRec.get("ephemeristable", ephemtab);
   }
@@ -281,7 +282,7 @@ void BriggsCubeWeightor::fillImgWeightCol(
     CoordinateSystem cs = csOrig;
     // CoordinateSystem cs=templateimage.coordinates();
 
-    Vector<String> units = cs.worldAxisUnits();
+    Vector<std::string> units = cs.worldAxisUnits();
     units[0] = "rad";
     units[1] = "rad";
     cs.setWorldAxisUnits(units);
@@ -432,7 +433,7 @@ int BriggsCubeWeightor::estimateSwingChanPad(vi::VisibilityIterator2 &vi,
                                              const int obsid,
                                              const CoordinateSystem &cs,
                                              const int imNChan,
-                                             const String &ephemtab) {
+                                             const std::string &ephemtab) {
 
   vi.originChunks();
   vi.origin();
@@ -568,11 +569,11 @@ bool BriggsCubeWeightor::compareframe(const MFrequency::Types freqFrame, const v
       (MFrequency::Types)vb.subtableColumns().spectralWindow().measFreqRef()(spwId);
   return (freqFrame == dataFrame);
 }
-String BriggsCubeWeightor::makeScratchImagingWeightTable(
-    std::shared_ptr<Table> &weightTable, const String &filetag) {
+std::string BriggsCubeWeightor::makeScratchImagingWeightTable(
+    std::shared_ptr<Table> &weightTable, const std::string &filetag) {
 
   // String wgtname=File::newUniqueName(".", "IMAGING_WEIGHT").absoluteName();
-  String wgtname = Path("IMAGING_WEIGHT_" + filetag).absoluteName();
+  std::string wgtname = Path("IMAGING_WEIGHT_" + filetag).absoluteName();
   if (Table::isReadable(wgtname)) {
     weightTable.reset(new Table(wgtname, Table::Update));
     if (weightTable->nrow() > 0)
@@ -627,7 +628,7 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   int nIndices = 0;
   for (vi.originChunks(); vi.moreChunks(); vi.nextChunk()) {
     for (vi.origin(); vi.more(); vi.next()) {
-      String key = casacore::ValueToString(vb->msId()) + "_" +
+      std::string key = casacore::ValueToString(vb->msId()) + "_" +
                    casacore::ValueToString(vb->fieldId()(0));
       int index = 0;
       if (multiField_p) {
@@ -645,14 +646,14 @@ void BriggsCubeWeightor::init(vi::VisibilityIterator2 &vi,
   // cerr << "nindices " << nIndices << endl;
   vi.originChunks();
   vi.origin();
-  String key =
+  std::string key =
       casacore::ValueToString(vb->msId()) + "_" + casacore::ValueToString(vb->fieldId()(0));
   IPosition shp = templateimage.shape();
   nx_p = shp[0];
   ny_p = shp[1];
   CoordinateSystem cs = templateimage.coordinates();
   refFreq_p = cs.toWorld(IPosition(4, 0, 0, 0, 0))[3];
-  Vector<String> units = cs.worldAxisUnits();
+  Vector<std::string> units = cs.worldAxisUnits();
   units[0] = "rad";
   units[1] = "rad";
   cs.setWorldAxisUnits(units);
@@ -759,7 +760,7 @@ void BriggsCubeWeightor::weightUniform(Matrix<float> &imweight,
 
   if (multiFieldMap_p.size() == 0)
     throw(AipsError("BriggsCubeWeightor has not been initialized"));
-  String key =
+  std::string key =
       casacore::ValueToString(vb.msId()) + "_" + casacore::ValueToString(vb.fieldId()(0));
   int index = multiFieldMap_p[key];
   Vector<int> chanMap = ft_p[0]->channelMap(vb);
@@ -985,7 +986,7 @@ void BriggsCubeWeightor::initializeFTMachine(
   ft_p[index]->setFreqInterpolation(freqInterpMethod_p);
   inRec.get("freqframevalid", freqFrameValid_p);
   ft_p[index]->setFrameValidity(freqFrameValid_p);
-  String error;
+  std::string error;
   if (!(ft_p[index]->recoverMovingSourceState(error, inRec)))
     throw(AipsError(
         "BriggsCubeWeightor could not get the state of the ftmachine:" +
@@ -998,7 +999,7 @@ void BriggsCubeWeightor::initializeFTMachine(
         error));
   MDirection movingdir=mh.asMDirection();
   if (inRec.isDefined("ephemeristable") && casacore::StringContains(movingdir.getRefString(), "COMET")) {
-     String ephemtabname;
+     std::string ephemtabname;
      inRec.get("ephemeristable", ephemtabname);
      ft_p[index]->setMovingSource(ephemtabname);
   }

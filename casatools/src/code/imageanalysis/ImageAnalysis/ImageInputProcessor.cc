@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 
 //# Copyright (C) 1998,1999,2000,2001,2003
@@ -61,11 +62,11 @@ unsigned int ImageInputProcessor::nSelectedChannels() const {
 	return _nSelectedChannels;
 }
 
-String ImageInputProcessor::_stokesFromRecord(
+std::string ImageInputProcessor::_stokesFromRecord(
 	const Record& region, const CoordinateSystem& csys
 ) const {
 	// FIXME This implementation is incorrect for complex, recursive records
-    String stokes = "";
+    std::string stokes = "";
  	if(csys.hasPolarizationCoordinate()) {
  		int polAxis = csys.polarizationAxisNumber();
  		unsigned int stokesBegin, stokesEnd;
@@ -108,7 +109,7 @@ String ImageInputProcessor::_stokesFromRecord(
 }
 
 void ImageInputProcessor::_setRegion(
-	Record& regionRecord, String& diagnostics,
+	Record& regionRecord, std::string& diagnostics,
 	const Record* regionPtr
 ) const {
  	// region record pointer provided
@@ -117,7 +118,7 @@ void ImageInputProcessor::_setRegion(
  	diagnostics = "used provided region record";
 }
 
-String ImageInputProcessor::_pairsToString(const std::vector<unsigned int>& pairs) const {
+std::string ImageInputProcessor::_pairsToString(const std::vector<unsigned int>& pairs) const {
 	std::ostringstream os;
 	unsigned int nPairs = pairs.size()/2;
 	for (unsigned int i=0; i<nPairs; i++) {

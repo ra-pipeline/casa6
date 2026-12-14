@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageFactory.h>
 
 #include <casacore/casa/OS/Directory.h>
@@ -66,7 +67,7 @@ template <class T> void ImageFactory::remove(SPIIT& image, bool verbose) {
 	image.reset();
 
 	// Now try and blow it away.  If it's open, tabledelete won't delete it.
-	casacore::String message;
+	std::string message;
 	casacore::LogIO log;
 	if (casacore::TableUtil::canDeleteTable(message, fileName, true)) {
 		try {
@@ -118,7 +119,7 @@ std::shared_ptr<TempImage<std::complex<T>>> ImageFactory::makeComplexImage(
 
 template <class T>
 std::shared_ptr<casacore::ImageInterface<std::complex<T>>> ImageFactory::makeComplex(
-    SPCIIT realPart, SPCIIT imagPart, const String& outfile,
+    SPCIIT realPart, SPCIIT imagPart, const std::string& outfile,
     const Record& region, bool overwrite
 ) {
     _checkOutfile(outfile, overwrite);
@@ -130,7 +131,7 @@ std::shared_ptr<casacore::ImageInterface<std::complex<T>>> ImageFactory::makeCom
     ThrowIf(
         !cSysReal.near(cSysImag), "Image Coordinate systems are not conformant"
     );
-    String mask;
+    std::string mask;
     auto subRealImage = SubImageFactory<T>::createSubImageRO(
         *realPart, region, mask, nullptr
     );
@@ -148,10 +149,10 @@ std::shared_ptr<casacore::ImageInterface<std::complex<T>>> ImageFactory::makeCom
 }
 
 template <class T> SPIIT ImageFactory::createImage(
-    const casacore::String& outfile,
+    const std::string& outfile,
     const casacore::CoordinateSystem& cSys, const casacore::IPosition& shape,
     bool log, bool overwrite,
-    const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+    const vector<std::pair<casacore::LogOrigin, std::string> > *const &msgs
 ) {
     _checkOutfile(outfile, overwrite);
     ThrowIf(
@@ -224,11 +225,11 @@ std::shared_ptr<casacore::TempImage<T>> ImageFactory::floatFromComplex(
 }
 
 template <class T> SPIIT ImageFactory::fromShape(
-	const casacore::String& outfile,
+	const std::string& outfile,
 	const casacore::Vector<int>& shapeV,
 	const casacore::Record& coordinates, bool linear,
 	bool overwrite, bool verbose,
-    const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+    const vector<std::pair<casacore::LogOrigin, std::string> > *const &msgs
 ) {
 	ThrowIf(
 		shapeV.nelements() == 0, "The shape must have more than zero elements"
@@ -248,10 +249,10 @@ template <class T> SPIIT ImageFactory::fromShape(
 }
 
 template <class T> SPIIT ImageFactory::imageFromArray(
-    const casacore::String& outfile, const casacore::Array<T>& pixels,
+    const std::string& outfile, const casacore::Array<T>& pixels,
     const casacore::Record& csys, bool linear,
     bool overwrite, bool verbose,
-    const vector<std::pair<casacore::LogOrigin, casacore::String> > *const &msgs
+    const vector<std::pair<casacore::LogOrigin, std::string> > *const &msgs
 ) {
 	SPIIT myim = fromShape<T>(
 		outfile, pixels.shape().asVector(),
@@ -262,10 +263,10 @@ template <class T> SPIIT ImageFactory::imageFromArray(
 }
 
 template <class T> SPIIT ImageFactory::_fromRecord(
-    const casacore::RecordInterface& rec, const casacore::String& name
+    const casacore::RecordInterface& rec, const std::string& name
 ) {
     SPIIT image;
-    casacore::String err;
+    std::string err;
     image.reset(new casacore::TempImage<T>());
     ThrowIf(
         ! image->fromRecord(err, rec),
@@ -281,7 +282,7 @@ template <class T> SPIIT ImageFactory::_fromRecord(
 }
 
 template <class T> ITUPLE ImageFactory::_rename(
-	SPIIT& image, const casacore::String& name,
+	SPIIT& image, const std::string& name,
 	const bool overwrite
 ) {
 	casacore::LogIO mylog;
@@ -295,7 +296,7 @@ template <class T> ITUPLE ImageFactory::_rename(
 	ThrowIf(
 		name.empty(), "new file name must be specified"
 	);
-	casacore::String oldName = image->name(false);
+	std::string oldName = image->name(false);
 	ThrowIf(
 		oldName.empty(),
 		"Current file name is empty, cannot rename"

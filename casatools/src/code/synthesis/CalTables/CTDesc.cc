@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CTDesc.h>
 #include <synthesis/CalTables/CTEnums.h>
 #include <casacore/tables/Tables/ScaColDesc.h>
@@ -74,10 +75,10 @@ CTDesc::CTDesc(bool addObsId) :
 
 //----------------------------------------------------------------------------
 
-CTDesc::CTDesc (const String& partype,
-		const String& msname,
-		const String& viscal,
-		const String& polbasis) :
+CTDesc::CTDesc (const std::string& partype,
+		const std::string& msname,
+		const std::string& viscal,
+		const std::string& polbasis) :
   addObsId_(true),
   itsCalMainDesc(defaultCalMain(partype,msname,viscal,polbasis))
 {
@@ -113,10 +114,10 @@ TableDesc CalTableDesc::defaultCalHistory()
 ***/
 //----------------------------------------------------------------------------
 
-TableDesc CTDesc::defaultCalMain (const String& partype,
-				  const String& msname,
-				  const String& viscal,
-				  const String& polbasis)
+TableDesc CTDesc::defaultCalMain (const std::string& partype,
+				  const std::string& msname,
+				  const std::string& viscal,
+				  const std::string& polbasis)
 {
 // Generate the default table descriptor for the Cal Main sub-table
 // Input:
@@ -228,7 +229,7 @@ TableDesc CTDesc::calHistoryDesc()
 
 TableDesc CTDesc::insertDesc (const TableDesc& tableDesc, 
 			      const TableDesc& insert, 
-			      const String& insertAfter)
+			      const std::string& insertAfter)
 {
 // Insert one table descriptor into another after a specified
 // column name.

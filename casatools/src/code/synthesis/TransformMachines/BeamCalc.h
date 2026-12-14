@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_BEAMCALC_H
 #define SYNTHESIS_BEAMCALC_H
 
+#include <string>
+
 //#include <casa/complex.h>
 #include <casacore/images/Images/TempImage.h>
 #include <casacore/casa/Exceptions.h>
@@ -195,26 +197,26 @@ namespace casa
   public:
 
     // This is a SINGLETON class
-    static BeamCalc* Instance( const casacore::String repopath="");
+    static BeamCalc* Instance( const std::string repopath="");
 
-    void setBeamCalcGeometries(const casacore::String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
-			       const casacore::String& antennaType = "STANDARD",
+    void setBeamCalcGeometries(const std::string& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
+			       const std::string& antennaType = "STANDARD",
 			       const casacore::MEpoch& obsTime = casacore::MEpoch(casacore::Quantity(50000., "d")),
-			       const casacore::String& otherAntRayPath=""); // override the AntennaResponses casacore::Table in Observatories
+			       const std::string& otherAntRayPath=""); // override the AntennaResponses casacore::Table in Observatories
 
     int getBandID(const double freq, // in Hz 
-			    const casacore::String& obsname,
-			    const casacore::String& bandName,
-			    const casacore::String& antennaType="STANDARD",
+			    const std::string& obsname,
+			    const std::string& bandName,
+			    const std::string& antennaType="STANDARD",
 			    const casacore::MEpoch& obsTime = casacore::MEpoch(casacore::Quantity(50000., "d")),
-			    const casacore::String& otherAntRayPath=""); // override the AntennaResponses casacore::Table in Observatories 
+			    const std::string& otherAntRayPath=""); // override the AntennaResponses casacore::Table in Observatories
 
     int calculateAperture(ApertureCalcParams *ap);
     int calculateAperture(ApertureCalcParams *ap, const int& whichStokes);
     int calculateApertureLinPol(ApertureCalcParams *ap, const int& whichStokes);
 
   protected:
-    BeamCalc(const casacore::String repopath="");
+    BeamCalc(const std::string repopath="");
     
   private:
 
@@ -323,15 +325,15 @@ namespace casa
 
     static BeamCalc* instance_p;
 
-    casacore::String obsName_p;
-    casacore::String antType_p;
+    std::string obsName_p;
+    std::string antType_p;
     casacore::MEpoch obsTime_p;
     unsigned int BeamCalc_NumBandCodes_p;
     casacore::Vector<BeamCalcGeometry> BeamCalcGeometries_p;
     casacore::Vector<double> bandMinFreq_p; // in Hz
     casacore::Vector<double> bandMaxFreq_p; // in Hz
-    casacore::String antRespPath_p;
-    casacore::String repoPath_p;
+    std::string antRespPath_p;
+    std::string repoPath_p;
 
     static const double METER_INCH;
     static const double INCH_METER;

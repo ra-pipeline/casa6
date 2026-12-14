@@ -34,9 +34,9 @@ casac::spectralline* spectralline::splattotable(const vector<std::string>& filen
 		if (tablename.empty()) {
 			throw AipsError("Output table name cannot be blank.");
 		}
-		Vector<String> files(filenames.size());
+		Vector<std::string> files(filenames.size());
 		for (unsigned int i=0; i<filenames.size(); i++) {
-			files[i] = String(filenames[i]);
+			files[i] = std::string(filenames[i]);
 		}
 		ListConverter converter(files, tablename);
 		SplatalogueTable *converted = converter.load();
@@ -62,10 +62,10 @@ bool spectralline::open(const std::string& tablename) {
 		    Table t;
 		    ROTableRow row;
 		    TableRecord kws;
-		    String rfn[1] = {"FREQUENCY"};
+		    std::string rfn[1] = {"FREQUENCY"};
 		    RORecordFieldPtr<double> rfp[1];
 		    double dt;
-		    String vs;
+		    std::string vs;
 		    if (
 		    	MeasIERS::getTable(
 		    		t, kws, row, rfp, vs, dt, 1, rfn, "SplatDefault.tbl",
@@ -155,8 +155,8 @@ spectralline* spectralline::search(
 			euLow, euHigh, euRange, "eu"
 		);
 
-		Vector<String> mySpecies;
-		String sspecies = toCasaString(species);
+		Vector<std::string> mySpecies;
+		std::string sspecies = toCasaString(species);
 	    sepCommaToVectorStrings(mySpecies, sspecies);
 	    if (mySpecies.size() == 1) {
                 casacore::TrimInPlace(mySpecies[0]);
@@ -164,8 +164,8 @@ spectralline* spectralline::search(
 	    		mySpecies.resize(0);
 	    	}
 	    }
-		Vector<String> myChemNames;
-		String sChemNames = toCasaString(chemNames);
+		Vector<std::string> myChemNames;
+		std::string sChemNames = toCasaString(chemNames);
 	    sepCommaToVectorStrings(myChemNames, sChemNames);
 
 	    if (myChemNames.size() == 1) {
@@ -174,7 +174,7 @@ spectralline* spectralline::search(
 	    		myChemNames.resize(0);
 	    	}
 	    }
-		Vector<String> myQNs(0);
+		Vector<std::string> myQNs(0);
 		if (qns.size() != 1 || ! qns[0].empty()) {
 			myQNs.resize(qns.size());
 			for (unsigned int i=0; i<qns.size(); i++) {
@@ -251,7 +251,7 @@ record* spectralline::species(const bool verbose, const std::string& logfile, co
 			return 0;
 		}
 		SearchEngine engine(_table, verbose, logfile, append);
-		Vector<String> species = engine.uniqueSpecies();
+		Vector<std::string> species = engine.uniqueSpecies();
 		*_log << LogIO::NORMAL << species << LogIO::POST;
 		Record ret;
 		ret.define("return", species);
@@ -269,7 +269,7 @@ record* spectralline::chemnames(const bool verbose, const std::string& logfile, 
 			return 0;
 		}
 		SearchEngine engine(_table, verbose, logfile, append);
-		Vector<String> chemNames = engine.uniqueChemicalNames();
+		Vector<std::string> chemNames = engine.uniqueChemicalNames();
 		*_log << LogIO::NORMAL << chemNames << LogIO::POST;
 		Record ret;
 		ret.define("return", chemNames);

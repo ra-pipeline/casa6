@@ -23,6 +23,8 @@
 #ifndef FlagAgentDisplay_H_
 #define FlagAgentDisplay_H_
 
+#include <string>
+
 #include <mutex>
 #include <vector>
 #include <future>
@@ -160,9 +162,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         void getReportUserInput();
     
         void DisplayRaster(int xdim, int ydim, casacore::Vector<float> &data, int frame);
-        void DisplayLine(int xdim, casacore::Vector<double> &xdata, casacore::Vector<float> &ydata, casacore::String label, casacore::String color, bool hold, int frame);
-        void DisplayScatter(int xdim, casacore::Vector<double> &xdata, casacore::Vector<float> &ydata, casacore::String label, casacore::String color, bool hold, int frame);
-        void DisplayLineScatterError(std::shared_ptr<plotter_t> plotter, casacore::String &plottype, casacore::Vector<float> &xdata, casacore::Vector<float> &ydata, casacore::String &errortype, casacore::Vector<float> &error, casacore::String label, casacore::String color, int frame);
+        void DisplayLine(int xdim, casacore::Vector<double> &xdata, casacore::Vector<float> &ydata, std::string label, std::string color, bool hold, int frame);
+        void DisplayScatter(int xdim, casacore::Vector<double> &xdata, casacore::Vector<float> &ydata, std::string label, std::string color, bool hold, int frame);
+        void DisplayLineScatterError(std::shared_ptr<plotter_t> plotter, std::string &plottype, casacore::Vector<float> &xdata, casacore::Vector<float> &ydata, std::string &errortype, casacore::Vector<float> &error, std::string label, std::string color, int frame);
 
         // Plotter members
         std::shared_ptr<grpcFlagAgentState> gui_state;
@@ -175,7 +177,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
         // visBuffer state variables
         int fieldId_p;
-        casacore::String fieldName_p;
+        std::string fieldName_p;
         int scanStart_p;
         int scanEnd_p;
         int spwId_p;
@@ -183,7 +185,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         casacore::Vector<double> freqList_p;
 
         bool dataDisplay_p, reportDisplay_p; // show per chunk plots and/or end-of-casacore::MS plots
-        casacore::String reportFormat_p;
+        std::string reportFormat_p;
         bool stopAndExit_p;
         // casacore::Bool reportReturn_p;
         bool showBandpass_p;
@@ -219,7 +221,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
 //    casacore::Int skipScan_p, skipSpw_p, skipField_p;
 
-        casacore::Vector<casacore::String> plotColours_p;
+        casacore::Vector<std::string> plotColours_p;
     
     
     };

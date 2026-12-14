@@ -39,16 +39,16 @@ FlagAgentSummary::FlagAgentSummary(FlagDataHandler *dh, Record config):
     scan = 0;
     observationId = 0;
 
-    arrayId_str = String("");
-    fieldId_str = String("");
-    spw_str = String("");
-    observationId_str = String("");
+    arrayId_str = std::string("");
+    fieldId_str = std::string("");
+    spw_str = std::string("");
+    observationId_str = std::string("");
 
     spwChannelCounts = false;
     spwPolarizationCounts = false;
     baselineCounts = false;
     fieldCounts = false;
-    display_p = String("none");
+    display_p = std::string("none");
 
     setAgentParameters(config);
 
@@ -398,7 +398,7 @@ FlagAgentSummary::getReport()
     ////////  return FlagReport("summary", agentName_p, getResult());
 
     // Add a list of reports from the flag-count dictionary
-    if ( (display_p == String("report")) or (display_p == String("both")) )
+    if ( (display_p == std::string("report")) or (display_p == std::string("both")) )
     {
         summarylist.addReport ( buildFlagCountPlots() );
     }
@@ -480,7 +480,7 @@ FlagAgentSummary::buildFlagCountPlots()
             for(antId=0; antId<(int) flagDataHandler_p->antennaNames_p->nelements(); antId++)
             {
                 if( flagDataHandler_p->antennaNames_p->operator()(antId)
-                    == String(antkey.first) ) break;
+                    == std::string(antkey.first) ) break;
             }
 
             const Vector<double> xyz = (flagDataHandler_p->antennaPositions_p->operator()(antId))
@@ -509,8 +509,8 @@ FlagAgentSummary::buildFlagCountPlots()
         for (const auto &basekey : currentSummary->accumtotal["baseline"])
         {
             int antId1 = 0, antId2=0;
-            String antName1,antName2;
-            antName1 = antName2 = String(basekey.first);
+            std::string antName1,antName2;
+            antName1 = antName2 = std::string(basekey.first);
             antName1 = std::string(casacore::GetStringUpToExcluding(antName1, "&&"));
             antName2 = std::string(casacore::GetStringAfter(antName2, "&&"));
             for(int antId=0; antId<(int) flagDataHandler_p->antennaNames_p->nelements(); antId++)

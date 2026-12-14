@@ -25,6 +25,7 @@
 //#
 //# $Id: ImageSourceFinder.tcc 19940 2007-02-27 05:35:22Z Malte.Marquarding $
 //
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageSourceFinder.h>
 
 #include <casacore/casa/aips.h>
@@ -67,7 +68,7 @@
 namespace casa {
 
 template <class T> ImageSourceFinder<T>::ImageSourceFinder(
-	SPCIIT image, const casacore::Record *const region, const casacore::String& mask
+	SPCIIT image, const casacore::Record *const region, const std::string& mask
 ) : ImageTask<T>(image, region, mask, "", false) {
 	this->_construct();
 }
@@ -87,7 +88,7 @@ SkyComponent ImageSourceFinder<T>::findSourceInSky (
 
 	// Find sky
 	int dC;
-	casacore::String errorMessage;
+	std::string errorMessage;
 	casacore::Vector<int> pixelAxes, worldAxes;
 	auto subImage = SubImageFactory<T>::createSubImageRO(
 		*this->_getImage(), *this->_getRegion(), this->_getMask(),
@@ -220,8 +221,8 @@ template <class T> ComponentList ImageSourceFinder<T>::_findSources (
 	int ny = inShape(1);
 	ThrowIf(
 		ny <= w,
-		"Need at least " + casacore::String(casacore::ValueToString(w+1))
-                + " rows in image. Found only " + casacore::String(casacore::ValueToString(ny))
+		"Need at least " + std::string(casacore::ValueToString(w+1))
+                + " rows in image. Found only " + std::string(casacore::ValueToString(ny))
 	);
 	casacore::IPosition inSliceShape(2, nx, 1);
 	casacore::Block<casacore::COWPtr<casacore::Array<T> > > inPtr(w);

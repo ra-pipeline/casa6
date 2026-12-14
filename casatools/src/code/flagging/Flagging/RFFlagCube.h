@@ -27,6 +27,8 @@
 //# $Id$
 #ifndef FLAGGING_RFFLAGCUBE_H
 #define FLAGGING_RFFLAGCUBE_H
+
+#include <string>
     
 //#include <flagging/Flagging/RedFlagger.h>
 #include <flagging/Flagging/RFCubeLattice.h>
@@ -106,13 +108,13 @@ public:
 
   // creates flag cube for current chunk. name is name of agent.
   // nAgent is total number of agents
-  void init ( RFlagWord polmsk, unsigned int nAgent, bool is_selector, const casacore::String &name = "" );
+  void init ( RFlagWord polmsk, unsigned int nAgent, bool is_selector, const std::string &name = "" );
 
   // cleans up at end of chunk
   void cleanup ();
 
   // returns summary of stats in text form
-  casacore::String getSummary ();
+  std::string getSummary ();
 
   // prints flagging stats to stderr
   void printStats ();

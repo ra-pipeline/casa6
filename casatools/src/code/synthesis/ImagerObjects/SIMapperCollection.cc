@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SIMapperCollection.cc: Implementation of Imager.h
 //# Copyright (C) 1997-2008
@@ -100,10 +101,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
     //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  std::vector<String> SIMapperCollection::cleanupTempFiles(const String& mess)
+  std::vector<std::string> SIMapperCollection::cleanupTempFiles(const std::string& mess)
   {
-    std::vector<String> outstr;
-    auto appvectors = [](std::vector<String>&  a, const std::vector<String> b) {  a.insert(std::end(a), std::begin(b), std::end(b));};
+    std::vector<std::string> outstr;
+    auto appvectors = [](std::vector<std::string>&  a, const std::vector<std::string> b) {  a.insert(std::end(a), std::begin(b), std::end(b));};
     for(int mapperid=0;mapperid<nMappers();mapperid++ )
       {
         if((itsMappers[mapperid]->getFTM2())){
@@ -170,9 +171,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  Vector<String> SIMapperCollection::getImageNames()
+  Vector<std::string> SIMapperCollection::getImageNames()
   {
-    Vector<String> names( nMappers() );
+    Vector<std::string> names( nMappers() );
 
     for(int mapperid=0;mapperid<nMappers();mapperid++ )
       {
@@ -529,7 +530,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		  ROVisibilityIterator *viloc=vb.getVisibilityIterator();
 		  for (unsigned int k=0; k < itsMappers.nelements(); ++k){
 			  Record rec;
-			  String modImage=viloc->ms().getPartNames()[0];
+			  std::string modImage=viloc->ms().getPartNames()[0];
 			  if(!((viloc->ms()).source().isNull()))
 			    modImage=(viloc->ms()).source().tableName();
 			  modImage=File::newUniqueName(modImage, "FT_MODEL").absoluteName();
@@ -564,7 +565,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	    for (unsigned int k=0; k < itsMappers.nelements(); ++k){
 	      Record rec;
-	      String modImage=vb.ms().getPartNames()[0];
+	      std::string modImage=vb.ms().getPartNames()[0];
 	      if(!((vb.ms()).source().isNull()))
 		modImage=(vb.ms()).source().tableName();
 	      modImage=File::newUniqueName(modImage, "FT_MODEL").absoluteName();
@@ -693,7 +694,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  void SIMapperCollection::checkOverlappingModels(String action)
+  void SIMapperCollection::checkOverlappingModels(std::string action)
   {
     // If nothing that overlaps, don't check.
     if(nMappers()==1) return;

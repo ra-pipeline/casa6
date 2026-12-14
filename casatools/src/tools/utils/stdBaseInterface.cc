@@ -611,7 +611,7 @@ bool stdBaseInterface::checkme(const std::string &param, variant &user, record &
 		      unsigned int i=0;
 		      bool ignorecase(false);
 		      if(constraintsRec.count("ignorecase")){
-		         casacore::String ignoreit(constraintsRec["ignorecase"].asString());
+		         std::string ignoreit(constraintsRec["ignorecase"].asString());
 		         casacore::ToLowerCaseInPlace(ignoreit);
 		         if(ignoreit == "true"){
                             ignorecase=true;
@@ -621,7 +621,7 @@ bool stdBaseInterface::checkme(const std::string &param, variant &user, record &
 		      while(i<theEnums.size()){
 			// std::cerr << i << "*"<< theEnums[i] << "*"<< user.asString() << "*"<< std::endl;
 			if(ignorecase){
-			   casacore::String theval(user.asString());
+			   std::string theval(user.asString());
 			   casacore::ToLowerCaseInPlace(theval);
 			   if(user.asString().length()){
 			      if(!theEnums[i].compare(0, theEnums[i].length(), theval)){

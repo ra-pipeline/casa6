@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/EPJones.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -125,7 +126,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::setModel(const String& modelImageName)
+  void EPJones::setModel(const std::string& modelImageName)
   {
     ROVisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
@@ -146,7 +147,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   {
     int nFacets=1; long cachesize=200000000;
     float paInc=1.0; // 1 deg.
-    String cfCacheDirName("tmpCFCache.dir");
+    std::string cfCacheDirName("tmpCFCache.dir");
     bool doPBCorr=true, applyPointingOffsets=true;
     if (solve.isDefined("cfcache"))
       cfCacheDirName=solve.asString("cfcache");
@@ -208,7 +209,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
        solint()=solve.asString("solint");
     
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solint());
     if (error.length()!=0)
@@ -639,7 +640,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void EPJones::store(const String& table,const bool& append) 
+  void EPJones::store(const std::string& table,const bool& append)
   {
     if (prtlev()>3) cout << " EPJ::store(table,append)" << endl;
     

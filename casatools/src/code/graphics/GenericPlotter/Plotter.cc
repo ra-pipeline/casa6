@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <graphics/GenericPlotter/Plotter.h>
 
 #include <casacore/casa/OS/Time.h>
@@ -43,10 +44,10 @@ namespace casa {
 
 // Static //
 
-const String Plotter::DEFAULT_DATE_FORMAT = "%y/%m/%d\n%h:%n:%s";
-const String Plotter::DEFAULT_RELATIVE_DATE_FORMAT = "%h:%n:%s";
+const std::string Plotter::DEFAULT_DATE_FORMAT = "%y/%m/%d\n%h:%n:%s";
+const std::string Plotter::DEFAULT_RELATIVE_DATE_FORMAT = "%h:%n:%s";
 
-String Plotter::formattedDateString(const String& format, double value,
+std::string Plotter::formattedDateString(const std::string& format, double value,
             PlotAxisScale scale, bool isRelative, int secPrecision) {
     // Values to be used in formatted String.
     Time t;
@@ -153,7 +154,7 @@ String Plotter::formattedDateString(const String& format, double value,
                 unsigned int j = i + 1;
                 for(; j < format.length() && isdigit(format[j]); j++);
                     
-                String sprec = format.substr(i, j - i);
+                std::string sprec = format.substr(i, j - i);
                 int prec;
                 sscanf(sprec.c_str(), "%d", &prec);
                 if(prec < 0) prec = defPrec;

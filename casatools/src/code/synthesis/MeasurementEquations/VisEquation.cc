@@ -26,6 +26,7 @@
 //# $Id: VisEquation.cc,v 19.18 2006/01/13 01:06:55 gmoellen Exp $
 
 
+#include <string>
 #include <synthesis/MeasurementEquations/VisEquation.h>
 #include <synthesis/MeasurementComponents/SolveDataBuffer.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -400,7 +401,7 @@ void VisEquation::collapse(VisBuffer& vb) {
 }
 
 //----------------------------------------------------------------------
-void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<String,Cube<Complex> > dMdS) {
+void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<std::string,Cube<Complex> > dMdS) {
 
   int nCorr(vb.nCorrelations());
   if (nCorr<4)
@@ -441,24 +442,24 @@ void VisEquation::diffModelStokes(vi::VisBuffer2& vb, std::map<String,Cube<Compl
 
   Complex cOne(1,0), cIm(0,1);
 
-  String I("I");
+  std::string I("I");
   dMdS[I]=Cube<Complex>(nCorr,nChan,nRow,0.0);
   Cube<Complex>& dMdI(dMdS[I]);
   dMdI(Isl,Slice(),Slice()).set(cOne);  // not basis-specific
 
-  String Q("Q");
+  std::string Q("Q");
   dMdS[Q]=Cube<Complex>(nCorr,nChan,nRow,0.0);
   Cube<Complex>& dMdQ(dMdS[Q]);
   dMdQ(Qsl0,Slice(),Slice()).set(cOne);
   dMdQ(Qsl1,Slice(),Slice()).set( (doCirc ? cOne : -cOne) );
 
-  String U("U");
+  std::string U("U");
   dMdS[U]=Cube<Complex>(nCorr,nChan,nRow,0.0);
   Cube<Complex>& dMdU(dMdS[U]);
   dMdU(Usl0,Slice(),Slice()).set( (doCirc ? cIm : cOne) );
   dMdU(Usl1,Slice(),Slice()).set( (doCirc ? -cIm : cOne) );
 
-  String V("V");
+  std::string V("V");
   dMdS[V]=Cube<Complex>(nCorr,nChan,nRow,0.0);
   Cube<Complex>& dMdV(dMdS[V]);
   dMdV(Vsl0,Slice(),Slice()).set( (doCirc ? cOne : cIm) );

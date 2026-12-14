@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <flagging/Flagging/RFAMedianClip.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
     
@@ -223,7 +224,7 @@ RFA::IterMode RFATimeMedian::endData ()
 // -----------------------------------------------------------------------
 // getDesc
 // -----------------------------------------------------------------------
-String RFATimeMedian::getDesc ()
+std::string RFATimeMedian::getDesc ()
 {
   char s[128];
   sprintf(s," %s=%d",RF_HW,halfwin);
@@ -324,7 +325,7 @@ RFA::IterMode RFAFreqMedian::iterRow ( unsigned int irow )
 // -----------------------------------------------------------------------
 // getDesc
 // -----------------------------------------------------------------------
-String RFAFreqMedian::getDesc ()
+std::string RFAFreqMedian::getDesc ()
 {
   char s[128];
   sprintf(s," %s=%d",RF_HW,halfwin);

@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/EVLASwPow.h>
 
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -56,8 +57,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //  EVLASwPow Implementations
 //
 
-EVLASwPow::SPType EVLASwPow::sptype(const String name) {
-  String utype=upcase(name);
+EVLASwPow::SPType EVLASwPow::sptype(const std::string name) {
+  std::string utype=upcase(name);
   if (casacore::StringContains(utype, "SWP/RQ"))
     return EVLASwPow::SWPOVERRQ;
   if (casacore::StringContains(utype, "SWPOW"))
@@ -77,22 +78,22 @@ EVLASwPow::SPType EVLASwPow::sptype(const String name) {
   
 }
 
-String EVLASwPow::sptype(EVLASwPow::SPType sptype) {
+std::string EVLASwPow::sptype(EVLASwPow::SPType sptype) {
   switch (sptype) {
   case EVLASwPow::SWPOW: {
-    return String("swpow");
+    return std::string("swpow");
     break;
   }
   case EVLASwPow::RQ: {
-    return String("rq");
+    return std::string("rq");
     break;
   }
   case EVLASwPow::SWPOVERRQ: {
-    return String("swpow/rq");
+    return std::string("swpow/rq");
     break;
   }
   case EVLASwPow::SWPWTS: {
-    return String("swpwts");
+    return std::string("swpwts");
     break;
   }
   case EVLASwPow::NONE:
@@ -101,7 +102,7 @@ String EVLASwPow::sptype(EVLASwPow::SPType sptype) {
   }
   }
   // Should never reach here, but this is accurate (and avoids compiler warning)
-  return String("None");
+  return std::string("None");
 }
 
 EVLASwPow::EVLASwPow(VisSet& vs) :
@@ -129,7 +130,7 @@ EVLASwPow::EVLASwPow(VisSet& vs) :
   
 }
 
-EVLASwPow::EVLASwPow(String msname,int MSnAnt,int MSnSpw) :
+EVLASwPow::EVLASwPow(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -262,7 +263,7 @@ void EVLASwPow::specify(const Record& specify) {
   // Discern which kind of calibration to calculate
   SPType swptype(EVLASwPow::SWPOW);
   if (specify.isDefined("caltype")) {
-    String ctype=specify.asString("caltype");
+    std::string ctype=specify.asString("caltype");
     swptype=sptype(ctype);
     //cout << "caltype=" << ctype << " " << swptype << " " << sptype(swptype) << endl;
   }
@@ -275,7 +276,7 @@ void EVLASwPow::specify(const Record& specify) {
   // Keep a count of the number of Tsys found per spw/ant
   Matrix<int> goodcount(nSpw(),nElem(),0), badcount(nSpw(),nElem(),0);
 
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "TIME";
   columns[1] = "SPECTRAL_WINDOW_ID";
   Table sysPowTab(sysPowTabName_,Table::Old);
@@ -506,7 +507,7 @@ void EVLASwPow::fillTcals() {
 
   logSink() << "Filling Tcals from the CALDEVICE table." << LogIO::POST;
 
-  Block<String> columns(2);
+  Block<std::string> columns(2);
   columns[0] = "SPECTRAL_WINDOW_ID";
   columns[1] = "ANTENNA_ID";
   Table calDevTab(calDevTabName_,Table::Old);

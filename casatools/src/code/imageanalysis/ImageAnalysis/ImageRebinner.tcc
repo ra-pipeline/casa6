@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageRebinner.h>
 
 namespace casa {
@@ -5,8 +6,8 @@ namespace casa {
 template<class T> ImageRebinner<T>::ImageRebinner(
 	const SPCIIT image,
 	const casacore::Record *const region,
-	const casacore::String& maskInp,
-	const casacore::String& outname, bool overwrite
+	const std::string& maskInp,
+	const std::string& outname, bool overwrite
 ) : ImageTask<T>(
 		image, "", region, "", "", "",
 		maskInp, outname, overwrite
@@ -62,8 +63,8 @@ template<class T> SPIIT ImageRebinner<T>::rebin() const {
     unsigned int ndim = image->ndim();
     ThrowIf(
         ndim != _factors.size(),
-        "You have provided " + casacore::String(casacore::ValueToString(_factors.size()))
-        + " factors. You must provide exactly " + casacore::String(casacore::ValueToString(ndim))
+        "You have provided " + std::string(casacore::ValueToString(_factors.size()))
+        + " factors. You must provide exactly " + std::string(casacore::ValueToString(ndim))
         + (
             this->_getDropDegen()
                 ? ". If you wish to drop degenerate axes, specify binning factors of 1 for them"

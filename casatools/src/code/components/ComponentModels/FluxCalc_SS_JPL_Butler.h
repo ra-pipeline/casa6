@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_FLUXCALC_SS_JPL_BUTLER_H
 #define COMPONENTS_FLUXCALC_SS_JPL_BUTLER_H
 
+#include <string>
+
 //# include directives
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -97,20 +99,20 @@ class FluxCalc_SS_JPL_Butler
   FluxCalc_SS_JPL_Butler();
 
   // The more useful constructor.
-  FluxCalc_SS_JPL_Butler(const casacore::String& objname, const casacore::MEpoch& time);
+  FluxCalc_SS_JPL_Butler(const std::string& objname, const casacore::MEpoch& time);
   
   ~FluxCalc_SS_JPL_Butler();
 
   // Chooses an object, and returns whether was successful.  It ignores the
   // case of objname.
-  bool setObj(const casacore::String& objname);
+  bool setObj(const std::string& objname);
   
   void setTime(const casacore::MEpoch& time);
   //void setFreq(const casacore::MFrequency& freq);
 
   // These return whether or not the item has been set, and if has, copy their
   // item to the arg.
-  bool getName(casacore::String& output) const;
+  bool getName(std::string& output) const;
   bool getTime(casacore::MEpoch& output) const;
   //casacore::Bool getFreq(casacore::MFrequency& output) const;
 
@@ -239,7 +241,7 @@ class FluxCalc_SS_JPL_Butler
   // Put a quadratic, linear, or nearest neighbor interpolation of colname into
   // val.  Returns whether or not it did it.
   // verbose: Send a message to the logger if nearest neighbor is used.
-  static bool get_interpolated_value(double& val, const casacore::String& colname,
+  static bool get_interpolated_value(double& val, const std::string& colname,
                                      const casacore::Table& tab, const unsigned int rowbef,
                                      const unsigned int rowclosest, const unsigned int rowaft,
                                      const double f, const double dt,
@@ -247,7 +249,7 @@ class FluxCalc_SS_JPL_Butler
                                      const bool verbose=true);
 
   // casacore::Data members which are initialized in the c'tor's initialization list:
-  casacore::String     name_p;
+  std::string     name_p;
   bool       hasName_p;
   casacore::MEpoch     time_p;
   bool       hasTime_p;

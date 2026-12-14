@@ -26,6 +26,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/ms/MeasurementSets/MSMainEnums.h>
@@ -86,7 +87,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class Reweighter
 {
 public:
-  Reweighter(const casacore::String& theMS,
+  Reweighter(const std::string& theMS,
              const bool dorms=false,           // Reweight by rms or stddev?
              const unsigned int minsamp=1);            // Minimum # of visibilities for measuring a scatter.
   
@@ -96,46 +97,46 @@ public:
   // Returns true on success and false on failure.
   bool selectSpw(std::set<int>& spwset, casacore::Vector<int>& chanStartv,
                  casacore::Vector<int>& chanEndv, casacore::Vector<int>& chanStepv,
-                 const casacore::String& spwstr);
+                 const std::string& spwstr);
 
   // Setup polarization selection (for now, only from available correlations -
   // no casacore::Stokes transformations.)
-  bool selectCorrelations(const casacore::String& corrstr);
+  bool selectCorrelations(const std::string& corrstr);
 
   //select stuff using msselection syntax ...time is left out
   // call it separately with timebin
   // Returns a success value.
-  bool setmsselect(const casacore::String& fitspw="", const casacore::String& outspw="",
-                   const casacore::String& field="",  const casacore::String& baseline="",
-                   const casacore::String& scan="",
-		   const casacore::String& subarray="", const casacore::String& correlation="",
-                   const casacore::String& intent="", const casacore::String& obs="");
+  bool setmsselect(const std::string& fitspw="", const std::string& outspw="",
+                   const std::string& field="",  const std::string& baseline="",
+                   const std::string& scan="",
+		   const std::string& subarray="", const std::string& correlation="",
+                   const std::string& intent="", const std::string& obs="");
 
   // Select source or field
   bool selectSource(const casacore::Vector<int>& fieldid);
   
   void selectAntenna(const casacore::Vector<int>& antennaids,
-		     const casacore::Vector<casacore::String>& antennaSel)
+		     const casacore::Vector<std::string>& antennaSel)
   {
     antennaSel_p = SubMS::pickAntennas(antennaId_p, antennaSelStr_p,
                                        antennaids, antennaSel);
   }
   
   // Select array IDs to use.
-  void selectArray(const casacore::String& subarray) {arrayExpr_p = subarray;}
+  void selectArray(const std::string& subarray) {arrayExpr_p = subarray;}
 
   //select time parameters
-  void selectTime(double timeBin=-1.0, casacore::String timerng="");
+  void selectTime(double timeBin=-1.0, std::string timerng="");
 
   //void selectSource(casacore::Vector<casacore::String> sourceid);
 
   // Set the selection string for line-free channels.
-  void setFitSpw(const casacore::String& fitspw) {fitspw_p = fitspw;}
+  void setFitSpw(const std::string& fitspw) {fitspw_p = fitspw;}
   // Set the selection string for output spws (not channels!).
-  void setOutSpw(const casacore::String& outspw) {outspw_p = outspw;}
+  void setOutSpw(const std::string& outspw) {outspw_p = outspw;}
   
   // Do the reweighting!
-  bool reweight(casacore::String& colname, const casacore::String& combine);
+  bool reweight(std::string& colname, const std::string& combine);
 
   //void verifyColumns(const casacore::MeasurementSet& ms, const casacore::Vector<casacore::MS::PredefinedColumns>& colNames);
 
@@ -167,7 +168,7 @@ public:
   //
   // Returns whether or not there were any conflicts between combine_p and
   // uncombinable.
-  bool setSortOrder(casacore::Block<int>& sort, const casacore::String& uncombinable="",
+  bool setSortOrder(casacore::Block<int>& sort, const std::string& uncombinable="",
                     const bool verbose=true) const;
 
   // Returns whether col is (not in combine_p) || in uncombinable.
@@ -179,14 +180,14 @@ public:
   //
   // conflict is set to true if there is a conflict between combine_p and
   // uncombinable.
-  bool shouldWatch(bool& conflict, const casacore::String& col,
-                   const casacore::String& uncombinable="",
+  bool shouldWatch(bool& conflict, const std::string& col,
+                   const std::string& uncombinable="",
                    const bool verbose=true) const;
 
   void makeUnionSpw();
 
   // Defaults to DATA.
-  casacore::MS::PredefinedColumns dataColStrToEnum(const casacore::String& col);
+  casacore::MS::PredefinedColumns dataColStrToEnum(const std::string& col);
 
   // *** Member variables ***
 
@@ -198,19 +199,19 @@ public:
   casacore::MSColumns *msc_p;
   bool antennaSel_p;		// Selecting by antenna?
   double timeBin_p;
-  casacore::String scanString_p,          // Selects scans by #number#.  Historically named.
+  std::string scanString_p,          // Selects scans by #number#.  Historically named.
          intentString_p,        // Selects scans by string.  scanString_p was taken.
          obsString_p;            // casacore::String for observationID selection.
-  casacore::String timeRange_p, arrayExpr_p, corrString_p;
-  casacore::String combine_p;          // Should time averaging not split bins by
+  std::string timeRange_p, arrayExpr_p, corrString_p;
+  std::string combine_p;          // Should time averaging not split bins by
                              // scan #, observation, and/or state ID?
                              // Must be lowercase at all times.
-  casacore::String fitspw_p;           // Selection string for line-free channels.
-  casacore::String outspw_p;           // Selection string for ddids to reweight.
+  std::string fitspw_p;           // Selection string for line-free channels.
+  std::string outspw_p;           // Selection string for ddids to reweight.
   casacore::Vector<int> unionspw_p;    // All the spws in fitspw_p or outspw_p.
 
   // Uninitialized by ctors.
-  casacore::Vector<casacore::String> antennaSelStr_p;
+  casacore::Vector<std::string> antennaSelStr_p;
   casacore::Vector<int> antennaId_p;
 
   casacore::Vector<int> fieldId_p;

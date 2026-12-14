@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_GSPLINE_H
 #define SYNTHESIS_GSPLINE_H
 
+#include <string>
+
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/CalTables/GJonesMBuf.h>
@@ -87,8 +89,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as a string
-  virtual casacore::String typeName()     { return "GSPLINE"; };
-  virtual casacore::String longTypeName() { return "G Jones SPLINE (elec. gain)"; };
+  virtual std::string typeName()     { return "GSPLINE"; };
+  virtual std::string longTypeName() { return "G Jones SPLINE (elec. gain)"; };
 
 
   // GSpline gathers/solves for itself
@@ -148,7 +150,7 @@ public:
   // Parameters for raw phase removal from another spw
   //VisSet* rawvs_p;
   //casacore::Bool rawPhaseRemoval_p;
-  std::map<casacore::String, int> timeValueMap_p;
+  std::map<std::string, int> timeValueMap_p;
   casacore::Matrix<double> rawPhase_p;
 
   // Solution timestamp
@@ -165,13 +167,13 @@ public:
   // Update the output calibration table
   virtual void updateCalTable (const casacore::Vector<int>& fieldIdKeys,
 			       const casacore::Vector<int>& antennaId,
-			       const casacore::Vector<casacore::String>& freqGrpName,
-			       const casacore::Vector<casacore::String>& polyType,
-			       const casacore::Vector<casacore::String>& polyMode,
+			       const casacore::Vector<std::string>& freqGrpName,
+			       const casacore::Vector<std::string>& polyType,
+			       const casacore::Vector<std::string>& polyMode,
 			       const casacore::Vector<casacore::Complex>& scaleFactor,
 			       const casacore::Matrix<double>& polyCoeffAmp,
 			       const casacore::Matrix<double>& polyCoeffPhase,
-			       const casacore::Vector<casacore::String>& phaseUnits,
+			       const casacore::Vector<std::string>& phaseUnits,
 			       const casacore::Vector<double>& splineKnotsAmp,
 			       const casacore::Vector<double>& splineKnotsPhase,
 			       const casacore::Vector<casacore::MFrequency>& refFreq,
@@ -202,7 +204,7 @@ public:
   casacore::Vector<int> fieldIdRange();
 
   //Logging solution and rms
-  void writeAsciiLog(const casacore::String& filename, const casacore::Matrix<double>& coeff, const casacore::Vector<double>& rmsFit, bool phasesoln);
+  void writeAsciiLog(const std::string& filename, const casacore::Matrix<double>& coeff, const casacore::Vector<double>& rmsFit, bool phasesoln);
 
   int numpoint_p;
   double phaseWrap_p;

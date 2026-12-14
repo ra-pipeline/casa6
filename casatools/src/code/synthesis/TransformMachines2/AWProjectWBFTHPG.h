@@ -29,6 +29,8 @@
 
 #ifndef SYNTHESIS_TRANSFORM2_AWPROJECTWBFTHPG_H
 #define SYNTHESIS_TRANSFORM2_AWPROJECTWBFTHPG_H
+
+#include <string>
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <synthesis/TransformMachines2/AWProjectWBFT.h>
 #include <synthesis/TransformMachines2/AWConvFuncHolder.h>
@@ -85,7 +87,7 @@ namespace casa
 
       virtual void getWeightImage(casacore::ImageInterface<float>& weightImage, casacore::Matrix<float>& weights);
 
-      virtual casacore::String name() const { return "AWProjectWBFTHPG";};
+      virtual std::string name() const { return "AWProjectWBFTHPG";};
 
       virtual void resampleDataToGrid(casacore::Array<casacore::Complex>& griddedData,VBStore& vbs,
 				      const VisBuffer2& vb, bool& dopsf);

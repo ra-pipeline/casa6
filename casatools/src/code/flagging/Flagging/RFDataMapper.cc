@@ -25,6 +25,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <flagging/Flagging/RFDataMapper.h> 
 #include <casacore/casa/Arrays/Slice.h>
 #include <casacore/casa/Arrays/Cube.h>
@@ -98,7 +99,7 @@ UVRowMapper(UVA,atan2(UVW(0),UVW(1))/M_PI*180);
 UVRowMapper(HA,sin_dec!=0 ? atan2(UVW(1)/sin_dec,UVW(0))/M_PI*180 : 0 );
 
 // these arrays define a mapping between column names and cube mappers
-const String 
+const std::string
        COL_ID[] = { "OBS", "DATA", "MODEL",
 		    "CORR", "CORRECTED",
 		    "RES",
@@ -115,12 +116,12 @@ const RFDataMapper::CubeMapperFunc
 // RFDataMapper::getCubeMapper
 // Maps column name to a cube mapper function
 // -----------------------------------------------------------------------
-RFDataMapper::CubeMapperFunc RFDataMapper::getCubeMapper( const String &column,bool throw_excp )
+RFDataMapper::CubeMapperFunc RFDataMapper::getCubeMapper( const std::string &column,bool throw_excp )
 { 
 // setup cube mapper
   if( !column.length() )
     return COL_MAP[0];
-  String col( upcase(column) );
+  std::string col( upcase(column) );
   for( unsigned int i=0; i<sizeof(COL_ID)/sizeof(COL_ID[0]); i++ ) {
     if( casacore::EqualStringsAndNotEmpty(col, COL_ID[i]) )
       return COL_MAP[i];
@@ -135,7 +136,7 @@ RFDataMapper::CubeMapperFunc RFDataMapper::getCubeMapper( const String &column,b
 // Constructor 1
 // For visibility expressions
 // -----------------------------------------------------------------------
-RFDataMapper::RFDataMapper ( const String &colmn,DDMapper *map )
+RFDataMapper::RFDataMapper ( const std::string &colmn,DDMapper *map )
   : desc(""),
     ddm(map),
 //    rowmapper(NULL),
@@ -151,7 +152,7 @@ RFDataMapper::RFDataMapper ( const String &colmn,DDMapper *map )
 // Constructor 2
 // For visibility expressions, with explicit column specification
 // -----------------------------------------------------------------------
-RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
+RFDataMapper::RFDataMapper ( const Vector<std::string> &expr0,const std::string &defcol )
   : expr_desc(""),
     ddm(NULL),
     cubemap(NULL),
@@ -161,11 +162,11 @@ RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
   sin_dec = -10;    // need not be computed by default, so set to <-1
   full_cycle = cycle_base = 0;   // by default, mapped values are not cyclic
   rowmapper = &RFDataMapper::dummyRowMapper;
-  Vector<String> expr( splitExpression(expr0) );
+  Vector<std::string> expr( splitExpression(expr0) );
 // first, check for per-row expressions (i.e., UVW, etc.)
 // at this point, assume we have a per-row expression (i.e. UVW, etc.)
   bool absof=false;
-  String el = upcase(expr(0));
+  std::string el = upcase(expr(0));
   if( el == "ABS" ) 
   {
     absof=true;
@@ -211,7 +212,7 @@ RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
     return;
   }
 // at this point, it must be a valid correlation expression
-  String column(defcol);
+  std::string column(defcol);
 
 // see if expression starts with a non-empty column specification, if so,
 // remember the column, and shift it out of the expression vector
@@ -232,14 +233,14 @@ RFDataMapper::RFDataMapper ( const Vector<String> &expr0,const String &defcol )
     if( !cm ) // set column from defcol if not set above
       cm = getCubeMapper(defcol,true);
     cubemap = cm;
-    desc = (column.length() ? "("+upcase(column)+")" : String("") )+expr_desc;
+    desc = (column.length() ? "("+upcase(column)+")" : std::string("") )+expr_desc;
     mytype = MAPCORR;
 
     return;
   }
 
 // invalid expression, so throw an exception
-  String s;
+  std::string s;
   for( unsigned int i=0; i<expr.nelements(); i++ )
   {
     if( i )

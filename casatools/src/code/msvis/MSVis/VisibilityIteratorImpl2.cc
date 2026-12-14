@@ -1,3 +1,4 @@
+#include <string>
 #include <cstdint>
 #include <memory>
 //# VisibilityIterator2.cc: Step through MeasurementEquation by visibility
@@ -352,16 +353,16 @@ public:
 		}
 
 
-	String
+	std::string
 	toString() const
 		{
-			String result = "{";
+			std::string result = "{";
 
 			for (Rep::const_iterator i = slicer_p.begin();
 			     i != slicer_p.end();
 			     i++) {
 
-				result += String((i == slicer_p.begin()) ? "" : ", ") + "{ ";
+				result += std::string((i == slicer_p.begin()) ? "" : ", ") + "{ ";
 
 				const ChannelSubslicer & subslicer = * i;
 
@@ -913,7 +914,7 @@ Subchunk::noMoreData()
 	return Subchunk(maxInt, maxInt);
 }
 
-String
+std::string
 Subchunk::toString() const
 {
 	return casacore::FormatString("(%d,%d)", first, second);
@@ -1723,7 +1724,7 @@ VisibilityIteratorImpl2::getFrequencies(double time, int frameOfReference,
 
 	MFrequency::Convert fromObserved =
 		makeFrequencyConverter(time, spectralWindowId, frameOfReference,
-		                       false, Unit(String("Hz")));
+		                       false, Unit(std::string("Hz")));
 
 	// For each selected channel, get its observed frequency and convert it into
 	// the frequency in the requested frame.  Put the result into the
@@ -1958,7 +1959,7 @@ VisibilityIteratorImpl2::ms() const
 	return msIter_p->ms();
 }
 
-String
+std::string
 VisibilityIteratorImpl2::msName() const
 {
 	// Name of current MS
@@ -1980,20 +1981,20 @@ VisibilityIteratorImpl2::arrayIds(Vector<int> & arrayIds) const
 }
 
 // Return the current Field Name
-String
+std::string
 VisibilityIteratorImpl2::fieldName() const
 {
 	return msIter_p->fieldName();
 }
 
 // Return the current Source Name
-String
+std::string
 VisibilityIteratorImpl2::sourceName() const
 {
 	return msIter_p->sourceName();
 }
 
-const Vector<String> &
+const Vector<std::string> &
 VisibilityIteratorImpl2::antennaMounts() const
 {
 	return msIter_p->antennaMounts();
@@ -2573,7 +2574,7 @@ VisibilityIteratorImpl2::configureNewSubchunk()
     Vector<Stokes::StokesTypes> correlationsSelected =
             getCorrelationTypesSelected();
 
-    String msName = ms().tableName();
+    std::string msName = ms().tableName();
 
     auto nShapes = channelSelectors_p.size();
     nRowsPerShape_p = Vector<std::uint64_t>(channelSelectorsNrows_p);
@@ -3122,14 +3123,14 @@ VisibilityIteratorImpl2::setTileCache()
 		{ MS::CORRECTED_DATA, MS::DATA, MS::FLAG, MS::MODEL_DATA, MS::SIGMA,
 		  MS::SIGMA_SPECTRUM, MS::UVW, MS::WEIGHT, MS::WEIGHT_SPECTRUM };
 
-	vector<String> msNames;
+	vector<std::string> msNames;
 
 	if (theMs.tableInfo().subType() == "CONCATENATED") {
 
-		Block<String> names = theMs.getPartNames(false);
+		Block<std::string> names = theMs.getPartNames(false);
 		msNames.assign(names.begin(), names.end());
 
-		for (String msName : msNames) {
+		for (std::string msName : msNames) {
 			MeasurementSet anMs(msName);
 
 			setMsCacheSizes(anMs, columnIds);
@@ -3149,7 +3150,7 @@ void VisibilityIteratorImpl2::setMsCacheSizes(
 
 	for (MSMainEnums::PredefinedColumns  columnId : columnIds) {
 
-		String column = MS::columnName(columnId);
+		std::string column = MS::columnName(columnId);
 
 		try {
 
@@ -3232,7 +3233,7 @@ VisibilityIteratorImpl2::setMsColumnCacheSizes(const MeasurementSet & partMs,
 
 bool
 VisibilityIteratorImpl2::usesTiledDataManager(
-	const String & columnName,
+	const std::string & columnName,
 	const MeasurementSet & theMs) const
 {
 	bool noData = false;
@@ -3281,7 +3282,7 @@ VisibilityIteratorImpl2::usesTiledDataManager(
 	bool usesTiles = false;
 
 	if (!noData) {
-		String dataManType =
+		std::string dataManType =
 			RODataManAccessor(theMs, columnName, true).dataManagerType();
 
 		usesTiles = casacore::StringContains(dataManType, "Tiled");
@@ -4031,14 +4032,14 @@ VisibilityIteratorImpl2::slurp() const
 			    sub.type(sub.fieldNumber("TYPE")) == TpString &&
 			    sub.type(sub.fieldNumber("COLUMNS")) == TpArrayString) {
 
-				Array<String> columns;
+				Array<std::string> columns;
 				dmInfo.subRecord(i).get("COLUMNS", columns);
 
 				bool match = false;
 
 				for (unsigned j = 0; j < columns.nelements(); j++) {
 
-					String column = columns(IPosition(1, j));
+					std::string column = columns(IPosition(1, j));
 
 					match |=(column == MS::columnName(MS::ANTENNA1) ||
 					         column == MS::columnName(MS::ANTENNA2) ||
@@ -4053,10 +4054,10 @@ VisibilityIteratorImpl2::slurp() const
 
 				if (match) {
 
-					String dm_name;
+					std::string dm_name;
 					dmInfo.subRecord(i).get("NAME", dm_name);
 
-					String dm_type;
+					std::string dm_type;
 					dmInfo.subRecord(i).get("TYPE", dm_type);
 
 					bool can_exceed_nr_buckets = false;
@@ -4080,7 +4081,7 @@ VisibilityIteratorImpl2::slurp() const
 				}
 				else {
 
-					String dm_name;
+					std::string dm_name;
 					dmInfo.subRecord(i).get("NAME", dm_name);
 
 				}
@@ -4593,7 +4594,7 @@ VisibilityIteratorImpl2::fillFromVirtualModel(Cube <Complex> & value) const
 	// The model is virtual if there is no model column or there is a virtual
 	// model defined in the MS.
 
-	String modelKey = "definedmodel_field_" + casacore::ValueToString(vb_p->fieldId());
+	std::string modelKey = "definedmodel_field_" + casacore::ValueToString(vb_p->fieldId());
 	int sourceRow;
 	bool hasModelKey= !(modelDataGenerator_p == 0) &&
 		modelDataGenerator_p->isModelDefinedI(vb_p->fieldId()(0), ms(),

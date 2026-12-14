@@ -24,6 +24,7 @@
 //#
 //# $Id:  $
 
+#include <string>
 #include <imageanalysis/IO/ProfileFitterEstimatesFileParser.h>
 #include <algorithm>
 
@@ -38,10 +39,10 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-const String ProfileFitterEstimatesFileParser::_class = "FitterEstimatesFileParser";
+const std::string ProfileFitterEstimatesFileParser::_class = "FitterEstimatesFileParser";
 
 ProfileFitterEstimatesFileParser::ProfileFitterEstimatesFileParser (
-	const String& filename
+	const std::string& filename
 ) : _spectralList(), _fixedValues(0), _log(LogIO()), _peakValues(0),
 	_centerValues(0), _fwhmValues(0), _contents("") {
 	RegularFile myFile(filename);
@@ -66,11 +67,11 @@ SpectralList ProfileFitterEstimatesFileParser::getEstimates() const {
 	return _spectralList;
 }
 
-vector<String> ProfileFitterEstimatesFileParser::getFixed() const {
+vector<std::string> ProfileFitterEstimatesFileParser::getFixed() const {
 	return _fixedValues;
 }
 
-String ProfileFitterEstimatesFileParser::getContents() const {
+std::string ProfileFitterEstimatesFileParser::getContents() const {
 	return _contents;
 }
 
@@ -87,17 +88,17 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 
 	while ((nRead = fileIO.read(bufSize, buffer, false)) == bufSize) {
 		_log << LogIO::NORMAL << "read: " << nRead << LogIO::POST;
-		String chunk(buffer, bufSize);
+		std::string chunk(buffer, bufSize);
 
 		_contents += chunk;
 	}
 	// get the last chunk
-	String chunk(buffer, nRead);
+	std::string chunk(buffer, nRead);
 	_contents += chunk;
 
-	Vector<String> lines = stringToVector(_contents, '\n');
+	Vector<std::string> lines = stringToVector(_contents, '\n');
 	Regex blankLine("^[ \n\t\r\v\f]+$",1000);
-	for(Vector<String>::iterator iter=lines.begin(); iter!=lines.end(); iter++) {
+	for(Vector<std::string>::iterator iter=lines.begin(); iter!=lines.end(); iter++) {
 		if (iter->empty() || (*iter).at(std::string::size_type(0)) == '#' ||  casacore::RegexMatches((*iter), blankLine)) {
 			// ignore comments and blank lines
 			continue;
@@ -106,16 +107,16 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 		if (commaCount < 2 || commaCount > 3) {
 			_log << "bad format for line " << *iter << LogIO::EXCEPTION;
 		}
-		Vector<String> parts = stringToVector(*iter);
-		for (Vector<String>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
+		Vector<std::string> parts = stringToVector(*iter);
+		for (Vector<std::string>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
 			casacore::TrimInPlace((*viter));
 		}
-		String filename = myFile.path().dirName() + "/" + myFile.path().baseName();
-		String peak = parts[0];
-		String center = parts[1];
-		String fwhm = parts[2];
+		std::string filename = myFile.path().dirName() + "/" + myFile.path().baseName();
+		std::string peak = parts[0];
+		std::string center = parts[1];
+		std::string fwhm = parts[2];
 
-		String fixedMask;
+		std::string fixedMask;
 
 		if (! casacore::RegexMatches(peak, RXdouble) ) {
 			_log << "File " << filename << ", line " << *iter
@@ -141,13 +142,13 @@ void ProfileFitterEstimatesFileParser::_parseFile(
 		if (parts.size() == 4) {
 			fixedMask = parts[3];
 			for (
-				String::iterator siter = fixedMask.begin();
+				std::string::iterator siter = fixedMask.begin();
 				siter != fixedMask.end(); siter++
 			) {
 				if (
 					*siter != 'c' && *siter != 'f' && *siter != 'p'
 				) {
-					_log << "fixed parameter ID " << String(1, *siter) << " is not recognized"
+					_log << "fixed parameter ID " << std::string(1, *siter) << " is not recognized"
 						<< LogIO::EXCEPTION;
 				}
 			}

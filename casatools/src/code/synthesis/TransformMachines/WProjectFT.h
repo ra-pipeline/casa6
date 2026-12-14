@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_WPROJECTFT_H
 #define SYNTHESIS_WPROJECTFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -213,9 +215,9 @@ public:
   void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Save and restore the WProjectFT to and from a record
-  bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-		bool withImage=false, const casacore::String diskimage="");
-  bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  bool toRecord(std::string& error, casacore::RecordInterface& outRec,
+		bool withImage=false, const std::string diskimage="");
+  bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
   
   // Can this FTMachine be represented by Fourier convolutions?
   bool isFourier() {return true;}
@@ -223,7 +225,7 @@ public:
 
   // Return name of this machine
 
-  casacore::String name() const;
+  std::string name() const;
 
   // Copy convolution function etc to another FT machine
   // necessary if ft and ift are distinct but can share convfunctions
@@ -315,7 +317,7 @@ protected:
   int getIndex(const casacore::MSPointingColumns& mspc, const double& time,
 	       const double& interval);
 
-  casacore::String machineName_p;
+  std::string machineName_p;
 
   std::shared_ptr<WPConvFunc> wpConvFunc_p;
   double timemass_p, timegrid_p, timedegrid_p;

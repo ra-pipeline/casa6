@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/CalTables/CalDescColumns.h>
 #include <synthesis/CalTables/CTColumns.h>
 #include <synthesis/CalTables/CTMainColumns.h>
@@ -60,7 +61,7 @@ AMueller::AMueller(VisSet& vs) :
   init();
 }
 
-AMueller::AMueller(String msname,int MSnAnt,int MSnSpw) :
+AMueller::AMueller(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   MMueller(msname,MSnAnt,MSnSpw),            // immediate parent
@@ -247,7 +248,7 @@ void AMueller::storeNCT() {
 
 }
 
-void AMueller::hurl(const String& origin, const String& msg)
+void AMueller::hurl(const std::string& origin, const std::string& msg)
 {
   LogIO os(LogOrigin("AMueller", origin, WHERE));
   
@@ -460,7 +461,7 @@ void ANoise::createCorruptor(const VisIter& vi, const Record& simpar, const int 
 
   acorruptor_p->initialize(Seed,Amp);
 
-  String Mode("calc"); // calc means multiply by 1/sqrt(dnu dt)
+  std::string Mode("calc"); // calc means multiply by 1/sqrt(dnu dt)
   if (simpar.isDefined("mode")) {    
     Mode=simpar.asString("mode");
   }
@@ -480,7 +481,7 @@ ANoise::ANoise(VisSet& vs) :
   if (prtlev()>2) cout << "ANoise::ANoise(vs)" << endl;
 }
 
-ANoise::ANoise(String msname,int MSnAnt,int MSnSpw) :
+ANoise::ANoise(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw)  // immediate parent

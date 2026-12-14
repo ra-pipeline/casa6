@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_PBMOSAICFT_H
 #define SYNTHESIS_PBMOSAICFT_H
 
+#include <string>
+
 // #include <synthesis/TransformMachines/FTMachine.h>
 // #include <casa/Arrays/Matrix.h>
 // #include <scimath/Mathematics/FFTServer.h>
@@ -55,7 +57,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // 12, 16 works in most cases). 
     // <group>
     PBMosaicFT(casacore::MeasurementSet& ms, 
-	       int nFacets, long cachesize, casacore::String& cfCacheDirName,
+	       int nFacets, long cachesize, std::string& cfCacheDirName,
 	       bool applyPointingOffset=true,
 	       bool doPBCorr=true,
 	       int tilesize=16, 
@@ -90,7 +92,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void finalizeToSky();
     virtual void initializeToSky(casacore::ImageInterface<casacore::Complex>& image,  casacore::Matrix<float>& weight,
 				 const VisBuffer& vb);
-    virtual casacore::String name() {return "PBMosaicFT";};
+    virtual std::string name() {return "PBMosaicFT";};
     virtual bool verifyShapes(casacore::IPosition , casacore::IPosition )
     {return true;};
 

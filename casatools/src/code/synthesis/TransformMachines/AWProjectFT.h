@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_AWPROJECTFT_H
 #define SYNTHESIS_AWPROJECTFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/VLACalcIlluminationConvFunc.h>
 #include <synthesis/TransformMachines/VLAIlluminationConvFunc.h>
 #include <synthesis/TransformMachines/AWVisResampler.h>
@@ -147,9 +149,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   class SolvableVisJones;
   class AWProjectFT : public FTMachine {
   public:
-    static ATerm* createTelescopeATerm(const casacore::String& telescopeName, 
+    static ATerm* createTelescopeATerm(const std::string& telescopeName,
 				       const bool& isATermOn);
-    static std::shared_ptr<ConvolutionFunction> makeCFObject(const casacore::String& telescopeName,
+    static std::shared_ptr<ConvolutionFunction> makeCFObject(const std::string& telescopeName,
 							const bool aTermOn,
 							const bool psTermOn,
 							const bool wTermOn,
@@ -380,7 +382,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setPAIncrement(const casacore::Quantity &computePAIncr, const casacore::Quantity &rotateOTFPAIncr);
 
     casacore::Vector<int>& getPolMap() {return polMap;};
-    virtual casacore::String name() const { return "AWProjectFT";};
+    virtual std::string name() const { return "AWProjectFT";};
     virtual bool verifyAvgPB(casacore::ImageInterface<float>& pb, casacore::ImageInterface<float>& sky)
     {return verifyShapes(pb.shape(),sky.shape());}
 
@@ -536,7 +538,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    AWVisResampler visResampler_p;
     std::shared_ptr<VisibilityResamplerBase> visResampler_p;
     int sensitivityPatternQualifier_p;
-    casacore::String sensitivityPatternQualifierStr_p;
+    std::string sensitivityPatternQualifierStr_p;
     CFStore rotatedConvFunc_p;
     //std::shared_ptr<CFStore2> cfs2_p, cfwts2_p;
     casacore::Vector<int> ConjCFMap_p, CFMap_p;

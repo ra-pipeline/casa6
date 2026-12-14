@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# UVContSubTVI.h: This file contains the implementation of the UVContSubTVI class.
 //#
@@ -126,7 +127,7 @@ InFitSpecMap UVContSubTVI::parseFitSpec(const Record &configuration) const
 
     try {
         // fitspec is a simple string (spw:chan MSSelection syntax)
-        String specStr;
+        std::string specStr;
         configuration.get(exists, specStr);
 
         std::vector <InFitSpec> specs = { InFitSpec(specStr, fitOrder_p) };
@@ -464,7 +465,7 @@ InFitSpecMap UVContSubTVI::parseConfiguration(const Record &configuration)
 	exists = configuration.fieldNumber ("allowed_spws");
 	if (exists >= 0)
 	{
-		String allowed;
+		std::string allowed;
 		configuration.get (exists, allowed);
 		allowedSpws_p = allowed;
 	}

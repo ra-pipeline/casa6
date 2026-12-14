@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_CLARKCLEANALGORITHM_H
 #define SYNTHESIS_CLARKCLEANALGORITHM_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -49,7 +51,7 @@ class ClarkCleanAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  casacore::String &name();
+  std::string &name();
 
  private:
   // Local copies of the data and input parameters
@@ -62,7 +64,7 @@ class ClarkCleanAlgorithm : public Algorithm {
   int          numberIterations;
   int          chan;
   int          nchan;
-  casacore::String       myName;
+  std::string       myName;
   int cache_p;
 
   // Do the Clark CLEAN on the assigned data

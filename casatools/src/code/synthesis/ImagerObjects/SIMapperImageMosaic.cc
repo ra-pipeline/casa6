@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SIMapperImageMosaic.cc: Implementation of SIMapperImageMosaic.h
 //# Copyright (C) 1997-2008
@@ -111,7 +112,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
   SIMapperImageMosaic::SIMapperImageMosaic(const ComponentList& cl, 
-					   String& whichMachine)
+					   std::string& whichMachine)
     //		     std::shared_ptr<VPSkyJones>& vp)
     : SIMapper(cl, whichMachine ), vb_p (vi::VisBuffer2::factory (vi::VbRekeyable))
   {

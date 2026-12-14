@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# PointingDirectionCalculator.cc: Implementation of PointingDirectionCalculator.h
 //# All helper functions of imager moved here for readability
@@ -174,7 +175,7 @@ PointingDirectionCalculator::PointingDirectionCalculator(
 // -- original code -- //
     accessor_ = directionAccessor;
 
-    Block<String> sortColumns(2);
+    Block<std::string> sortColumns(2);
     sortColumns[0] = "ANTENNA1";
     sortColumns[1] = "TIME";
 
@@ -210,11 +211,11 @@ void PointingDirectionCalculator::init() {
     resetAntennaPosition(antennaColumn_(0));
 }
 
-void PointingDirectionCalculator::selectData(String const &antenna,
-        String const &spw, String const &field, String const &time,
-        String const &scan, String const &feed, String const &intent,
-        String const &observation, String const &uvrange,
-        String const &msselect) {
+void PointingDirectionCalculator::selectData(std::string const &antenna,
+        std::string const &spw, std::string const &field, std::string const &time,
+        std::string const &scan, std::string const &feed, std::string const &intent,
+        std::string const &observation, std::string const &uvrange,
+        std::string const &msselect) {
     // table selection
     MSSelection thisSelection;
     thisSelection.setAntennaExpr(antenna);
@@ -230,7 +231,7 @@ void PointingDirectionCalculator::selectData(String const &antenna,
     TableExprNode exprNode = thisSelection.getTEN(&(*originalMS_));
 
     // sort by ANTENNA1 and TIME for performance reason
-    Block<String> sortColumns(2);
+    Block<std::string> sortColumns(2);
     sortColumns[0] = "ANTENNA1";
     sortColumns[1] = "TIME";
     if (exprNode.isNull()) {
@@ -300,8 +301,8 @@ void PointingDirectionCalculator::configureMovingSourceCorrection() {
 }
 
 
-void PointingDirectionCalculator::setDirectionColumn(String const &columnName) {
-    String columnNameUpcase = columnName;
+void PointingDirectionCalculator::setDirectionColumn(std::string const &columnName) {
+    std::string columnNameUpcase = columnName;
     casacore::ToUpperCaseInPlace(columnNameUpcase);
     if (!(originalMS_->pointing().tableDesc().isColumn(columnNameUpcase))) {
         std::stringstream ss;
@@ -369,7 +370,7 @@ void PointingDirectionCalculator::setDirectionColumn(String const &columnName) {
      configureMovingSourceCorrection();
 }
 
-void PointingDirectionCalculator::setFrame(String const frameType) {
+void PointingDirectionCalculator::setFrame(std::string const frameType) {
     bool status = MDirection::getType(directionType_, frameType);
     if (!status) {
         LogIO os(LogOrigin("PointingDirectionCalculator", "setFrame", WHERE));
@@ -405,7 +406,7 @@ void PointingDirectionCalculator::setDirectionListMatrixShape(
     shape_ = shape;
 }
 
-void PointingDirectionCalculator::setMovingSource(String const sourceName) {
+void PointingDirectionCalculator::setMovingSource(std::string const sourceName) {
     MDirection sourceDirection(Quantity(0.0, "deg"), Quantity(90.0, "deg"));
     sourceDirection.setRefString(sourceName);
     setMovingSource(sourceDirection);
@@ -566,7 +567,7 @@ Vector<double> PointingDirectionCalculator::doGetDirection(unsigned int irow, un
             // obtain refType1 (original copied)//
 
               MDirection         dir1 = accessor_(*pointingColumns_, index - 1);
-              String             dirRef1 = dir1.getRefString();
+              std::string             dirRef1 = dir1.getRefString();
               MDirection::Types  refType1;
               MDirection::getType(refType1, dirRef1);
 
@@ -588,8 +589,8 @@ Vector<double> PointingDirectionCalculator::doGetDirection(unsigned int irow, un
             MDirection dir2 = accessor_(*pointingColumns_, index);
 
             // obtain Ref type //
-            String dirRef1 = dir1.getRefString();
-            String dirRef2 = dir2.getRefString();
+            std::string dirRef1 = dir1.getRefString();
+            std::string dirRef2 = dir2.getRefString();
 
             MDirection::Types refType1, refType2;
             MDirection::getType(refType1, dirRef1);
@@ -818,9 +819,9 @@ std::vector<PointingDirectionCalculator::ACCESSOR> accList
    sourceOffsetAccessor, encoderAccessor };
 
 // Column checck in Pointing Table //
-bool PointingDirectionCalculator::checkColumn(MeasurementSet const &ms,String const &columnName )
+bool PointingDirectionCalculator::checkColumn(MeasurementSet const &ms,std::string const &columnName )
 {
-    String columnNameUpcase = columnName;
+    std::string columnNameUpcase = columnName;
     casacore::ToUpperCaseInPlace(columnNameUpcase);
     if (true == (ms.pointing().tableDesc().isColumn(columnNameUpcase))) return true;
     else return false;
@@ -836,7 +837,7 @@ bool PointingDirectionCalculator::initializeSplinefromPointingColumn(Measurement
 {
     debuglog << "initializeSplinefromPointingColumn, columNo=" << DirColNo << debugpost;
 
-    String colName = dirColList[DirColNo] ;
+    std::string colName = dirColList[DirColNo] ;
     PointingDirectionCalculator::ACCESSOR acc   = accList[DirColNo] ;
 
     //+
@@ -965,7 +966,7 @@ AntennaBoundary::AntennaBoundary(MeasurementSet const &ms)
         MSPointing hPointing_org  = ms.pointing();
 
         // Sort keys //
-        Block<String> sortColumns(2);
+        Block<std::string> sortColumns(2);
         sortColumns[0]="ANTENNA_ID";
         sortColumns[1]="TIME";
 

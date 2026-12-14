@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SIIMAGESTORE_H
 #define SYNTHESIS_SIIMAGESTORE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -48,7 +50,7 @@
 namespace casa { //# NAMESPACE CASA - BEGIN
   
   template <class T>
-  void openImage(const casacore::String& imagenamefull,std::shared_ptr<casacore::ImageInterface<T> >* img);
+  void openImage(const std::string& imagenamefull,std::shared_ptr<casacore::ImageInterface<T> >* img);
     
 
 class SIImageStore 
@@ -61,17 +63,17 @@ class SIImageStore
 
   // Construct an Image Store from images on disk
   SIImageStore(
-    const casacore::String &imagename,
+    const std::string &imagename,
     const bool ignorefacets=false,
     const bool noRequireSumwt=false,
     const bool makeSingleDishStore=false
   );
 
   SIImageStore(
-    const casacore::String &imagename,
+    const std::string &imagename,
     const casacore::CoordinateSystem &imcoordsys,
     const casacore::IPosition &imshape,
-    const casacore::String &objectname,
+    const std::string &objectname,
     const casacore::Record &miscinfo,
     // const casacore::Int nfacets=1,
     const bool overwrite=false,
@@ -93,8 +95,8 @@ class SIImageStore
     const std::shared_ptr<casacore::ImageInterface<float> > &tempworkim,
     const casacore::CoordinateSystem &csys,
     const casacore::IPosition &imshape,
-    const casacore::String &imagename,
-    const casacore::String &objectname,
+    const std::string &imagename,
+    const std::string &objectname,
     const casacore::Record &miscinfo,
     const int facet=0, const int nfacets=1,
     const int chan=0, const int nchanchunks=1,
@@ -109,10 +111,10 @@ class SIImageStore
 
 
   casacore::IPosition getShape();
-  casacore::String getName();
-  casacore::String imageFullName(IMAGE_IDS imageId);
+  std::string getName();
+  std::string imageFullName(IMAGE_IDS imageId);
 
-  virtual casacore::String getType(){return "default";}
+  virtual std::string getType(){return "default";}
 
   virtual std::shared_ptr<casacore::ImageInterface<float> > psf(unsigned int term=0);
   virtual std::shared_ptr<casacore::ImageInterface<float> > residual(unsigned int term=0);
@@ -135,13 +137,13 @@ class SIImageStore
   ///This returns a temporary image of same size/coordinates ...it stays alive as long as this object stays up
   virtual std::shared_ptr<casacore::ImageInterface<float> > tempworkimage(unsigned int term=0);
 
-  virtual void setModelImageOne( const casacore::String &modelname, int nterm=-1 );
-  virtual void setModelImage( const casacore::Vector<casacore::String> &modelnames );
-  virtual casacore::Vector<casacore::String> getModelImageName();
+  virtual void setModelImageOne( const std::string &modelname, int nterm=-1 );
+  virtual void setModelImage( const casacore::Vector<std::string> &modelnames );
+  virtual casacore::Vector<std::string> getModelImageName();
   virtual void setWeightDensity( std::shared_ptr<SIImageStore> imagetoset );
-  virtual bool doesImageExist(casacore::String imagename);
+  virtual bool doesImageExist(std::string imagename);
 
-  void setObjectName(const casacore::String);
+  void setObjectName(const std::string);
   void setMiscInfo(const casacore::Record miscinfo);
 
   virtual void resetImages( bool resetpsf, bool resetresidual, bool resetweight );
@@ -151,10 +153,10 @@ class SIImageStore
   ///// Normalizers
   virtual void dividePSFByWeight(const float pblimit=FLT_MIN);
   virtual void normalizePrimaryBeam(const float pblimit=FLT_MIN);
-  virtual void divideResidualByWeight(const float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
+  virtual void divideResidualByWeight(const float pblimit=FLT_MIN, const std::string normtype="flatnoise");
   virtual void divideResidualByWeightSD(const float pblimit=FLT_MIN);
-  virtual void divideModelByWeight(const float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
-  virtual void multiplyModelByWeight(const float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
+  virtual void divideModelByWeight(const float pblimit=FLT_MIN, const std::string normtype="flatnoise");
+  virtual void multiplyModelByWeight(const float pblimit=FLT_MIN, const std::string normtype="flatnoise");
   virtual void divideWeightBySumwt();
   /// Other
   virtual bool releaseLocks();
@@ -165,7 +167,7 @@ class SIImageStore
   virtual unsigned int getNTaylorTerms(bool dopsf=false); //{return 1;};
   casacore::GaussianBeam getPSFGaussian(float psfcutoff=0.35);
   //  virtual casacore::GaussianBeam restorePlane();
-  virtual void restore(casacore::GaussianBeam& rbeam, casacore::String& usebeam,unsigned int term=0, float psfcutoff=0.35 );
+  virtual void restore(casacore::GaussianBeam& rbeam, std::string& usebeam,unsigned int term=0, float psfcutoff=0.35 );
   virtual void pbcor(unsigned int term);
   virtual void pbcor(){pbcor(0);}
 
@@ -230,8 +232,8 @@ class SIImageStore
   //
   //---------------------------------------------------------------
   //
-  void makePersistent(casacore::String& fileName);
-  void recreate(casacore::String& fileName);
+  void makePersistent(std::string& fileName);
+  void recreate(std::string& fileName);
 
   void validate();
 
@@ -248,7 +250,7 @@ class SIImageStore
   virtual long estimateRAM();
   ///Make an existing PagedImage complex the same shape as this imagestore
   ///coordsys and shape...effectively copies intersecting region data 
-  bool intersectComplexImage(const casacore::String& inputImage);
+  bool intersectComplexImage(const std::string& inputImage);
   static bool createMask(casacore::LatticeExpr<bool> &lemask, std::shared_ptr<casacore::ImageInterface<float> >outimage);
   static bool copyMask(std::shared_ptr<casacore::ImageInterface<float> >inimage, std::shared_ptr<casacore::ImageInterface<float> >outimage);
   static void removeMask(std::shared_ptr<casacore::ImageInterface<float> >im);
@@ -278,15 +280,15 @@ protected:
 
   void accessImage( std::shared_ptr<casacore::ImageInterface<float> > &ptr, 
 		    std::shared_ptr<casacore::ImageInterface<float> > &parentptr, 
-		    const casacore::String label );
+		    const std::string label );
 
-  std::shared_ptr<casacore::ImageInterface<float> > openImage(const casacore::String imagenamefull, 
+  std::shared_ptr<casacore::ImageInterface<float> > openImage(const std::string imagenamefull,
 					       const bool overwrite, 
 					       const bool dosumwt=false,
 								   const int nfacetsperside=1, const  bool checkCoord=true);
 
-  void buildImage(std::shared_ptr<casacore::ImageInterface<float> > &imptr, casacore::IPosition shape, casacore::CoordinateSystem csys, const casacore::String name);
-  void buildImage(std::shared_ptr<casacore::ImageInterface<float> > &imptr,const casacore::String name);
+  void buildImage(std::shared_ptr<casacore::ImageInterface<float> > &imptr, casacore::IPosition shape, casacore::CoordinateSystem csys, const std::string name);
+  void buildImage(std::shared_ptr<casacore::ImageInterface<float> > &imptr,const std::string name);
 
 
   double getPbMax();
@@ -306,12 +308,12 @@ protected:
   ///////////////////// Member Objects
 
   casacore::IPosition itsImageShape, itsParentImageShape;
-  casacore::String itsImageName;
+  std::string itsImageName;
   casacore::CoordinateSystem itsCoordSys, itsParentCoordSys;
 
   bool itsOverWrite;
   bool itsUseWeight;
-  casacore::String itsObjectName;
+  std::string itsObjectName;
   casacore::Record itsMiscInfo;
   std::shared_ptr<casacore::ImageInterface<float> > itsMask, itsParentMask, itsGridWt; // mutliterm shares this...
   double itsPBScaleFactor;
@@ -334,14 +336,14 @@ protected:
   //
   //------------------------------------------
   // Non-persistent internal variables
-  casacore::Vector<casacore::String> imageExts;
+  casacore::Vector<std::string> imageExts;
 
   int itsOpened;
 
 private:
 
   virtual void initMetaInfo(std::shared_ptr<casacore::ImageInterface<float> > &imptr,
-                            const casacore::String name);
+                            const std::string name);
 
   std::shared_ptr<casacore::ImageInterface<float> > itsPsf, itsModel, itsResidual, itsWeight, itsImage, itsSumWt, itsImagePBcor, itsPB, itsTempWorkIm;
   std::shared_ptr<casacore::ImageInterface<casacore::Complex> > itsForwardGrid, itsBackwardGrid;

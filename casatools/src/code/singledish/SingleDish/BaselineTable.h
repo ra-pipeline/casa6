@@ -27,6 +27,8 @@
 #ifndef SD_BASELINETABLE_H
 #define SD_BASELINETABLE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -50,12 +52,12 @@ class BaselineTable {
 public:
   BaselineTable() {;}
   BaselineTable(const casacore::MeasurementSet& parent);
-  BaselineTable(const casacore::String &name);
+  BaselineTable(const std::string &name);
 
   virtual ~BaselineTable();
 
   void setup();
-  const casacore::String& name() const {return name_;};
+  const std::string& name() const {return name_;};
 
   const casacore::Table& table() const { return table_; }
   casacore::Table table() { return table_; }
@@ -146,7 +148,7 @@ private:
   casacore::ScalarColumn<unsigned int> scanCol_, beamCol_, antCol_, ifCol_, freqidCol_;
   casacore::ScalarColumn<double> timeCol_;
   casacore::MEpoch::ScalarColumn timeMeasCol_;
-  static const casacore::String name_;
+  static const std::string name_;
 
   casacore::ArrayColumn<bool> applyCol_;
   casacore::ArrayColumn<unsigned int> ftypeCol_;

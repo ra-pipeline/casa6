@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <string>
 #include <components/ComponentModels/FluxCalcVQS.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -83,7 +84,7 @@ bool FluxCalcVQS::operator()(Vector<Flux<double> >& values,
                             Vector<Flux<double> >& errors,
                             const Vector<MFrequency>& mfreqs,
                             const MEpoch& mtime,
-                            const String& interpmethod)
+                            const std::string& interpmethod)
 
 {
   unsigned int nfreqs = mfreqs.nelements();
@@ -138,7 +139,7 @@ bool FluxCalcVQS::operator()(Vector<Flux<double> >& values,
   return success;
 }
 
-bool FluxCalcVQS::setSource(const String& sourceName, const MDirection& sourceDir)
+bool FluxCalcVQS::setSource(const std::string& sourceName, const MDirection& sourceDir)
 {
   srcEnum_p = srcNameToEnum(sourceName,sourceDir);
   //return srcEnum_p != FCQS::UNKNOWN_SOURCE;
@@ -154,7 +155,7 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
 {
   //table containing the coefficents has
   //epoch, vector of coefficients
-  const String& fullName = fileName.absoluteName();
+  const std::string& fullName = fileName.absoluteName();
   LogIO os(LogOrigin("FluxCalcVQS", "readQSCoeffsTable", WHERE));
    os << LogIO::NORMAL1
       << "Reading the coefficient data from a table, "<<  fullName
@@ -164,9 +165,9 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
   Table_p = Table(fullName, Table::Old);
   ///TableProxy tab2(Table_p);
   //String srcName(names_p[srcEnum_p](0));
-  String srcName(EnumToSrcName(srcEnum_p));
-  String srcCoeffColName=srcName+"_coeffs";
-  String srcCoeffErrorColName=srcName+"_coefferrs";
+  std::string srcName(EnumToSrcName(srcEnum_p));
+  std::string srcCoeffColName=srcName+"_coeffs";
+  std::string srcCoeffErrorColName=srcName+"_coefferrs";
 
   //check the source data exist in the table
   const ColumnDescSet& cds=Table_p.tableDesc().columnDescSet();
@@ -178,7 +179,7 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
   // check if col contains a valid freq range info in a keyword
   if (CoeffCol.keywordSet().isDefined("ValidFreqRange")) {
     Vector<double> validfreqRange;
-    String freqRangeUnit;
+    std::string freqRangeUnit;
     CoeffCol.keywordSet().asRecord("ValidFreqRange").get("freqRange",validfreqRange);
     CoeffCol.keywordSet().asRecord("ValidFreqRange").get("freqRangeUnit",freqRangeUnit);
     Vector<MFrequency> mvalidfreqs;
@@ -202,7 +203,7 @@ void FluxCalcVQS::readQSCoeffsTable(const Path& fileName)
 
 }
 
-void FluxCalcVQS::interpolate(const String& interpmethod)
+void FluxCalcVQS::interpolate(const std::string& interpmethod)
 {
   ScalarSampledFunctional<double> dts(epochvec_p);
   ScalarSampledFunctional<float> flxs(fluxes_p);
@@ -210,7 +211,7 @@ void FluxCalcVQS::interpolate(const String& interpmethod)
   interpolateFlux.setMethod(getInterpMethod_p(interpmethod));
 }
 
-Interpolate1D<double,float>::Method FluxCalcVQS::getInterpMethod_p(const String& interpmethod)
+Interpolate1D<double,float>::Method FluxCalcVQS::getInterpMethod_p(const std::string& interpmethod)
 {
   if (casacore::StringContains(interpmethod, "nearest"))
     return Interpolate1D<double,float>::nearestNeighbour;

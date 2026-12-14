@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SkyEquation.cc: Implementation of Sky Equation classes
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -265,7 +266,7 @@ void SkyEquation::predictComponents(bool& incremental, bool& initialized,  MS::P
 	else{
 	  if(vb->msId() != oldmsid){
 	    oldmsid=vb->msId();
-	    String err;
+	    std::string err;
 	    Record clrec;
 	    //cerr << "in componentlist saving" << endl;
 	    if(anyGT(int(Stokes::RR), vb->corrType())){
@@ -1687,8 +1688,8 @@ void SkyEquation::checkVisIterNumRows(ROVisibilityIterator& vi){
   }
 }
 
-String SkyEquation::associatedMSName(){
-  return String("");
+std::string SkyEquation::associatedMSName(){
+  return std::string("");
 };
 
 void SkyEquation::lock(){

@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_LOGFILE_H
 #define IMAGEANALYSIS_LOGFILE_H
 
+#include <string>
+
 #include <casacore/casa/IO/FiledesIO.h>
 #include <casacore/casa/namespace.h>
 #include <memory>
@@ -60,7 +62,7 @@ public:
 
 	// The constructor does sanity checking such as that the file
 	// is writable.
-	LogFile(const casacore::String& filename);
+	LogFile(const std::string& filename);
 
     virtual ~LogFile();
 
@@ -77,13 +79,13 @@ public:
     // the file will be closed after writing the output, if true it will be left open (which
     // normally means the caller still have more writing to do).
     bool write(
-    	const casacore::String& output, const bool open=true,
+        const std::string& output, const bool open=true,
     	const bool close=true
     );
 
 private:
 
-    casacore::String _filename;
+    std::string _filename;
     bool _append;
     int _fileHandle;
     std::unique_ptr<casacore::FiledesIO> _fileIO;

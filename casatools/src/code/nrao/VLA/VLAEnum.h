@@ -29,11 +29,12 @@
 #ifndef NRAO_VLAENUM_H
 #define NRAO_VLAENUM_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/namespace.h>
 namespace casacore{
 
-class String;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -151,9 +152,9 @@ public:
   };
 
   // Convert the CorrMode enumerator to a string
-  static casacore::String name(VLAEnum::CorrMode modeEnum);
+  static std::string name(VLAEnum::CorrMode modeEnum);
 
   // Convert a given casacore::String to a CorrMode enumerator
-  static VLAEnum::CorrMode corrMode(const casacore::String& modeString);
+  static VLAEnum::CorrMode corrMode(const std::string& modeString);
 };
 #endif

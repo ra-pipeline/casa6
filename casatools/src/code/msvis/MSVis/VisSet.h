@@ -29,6 +29,8 @@
 #ifndef MSVIS_VISSET_H
 #define MSVIS_VISSET_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -212,22 +214,22 @@ public:
   void unlock() {ms_p.unlock();};
 
   // Return the associated casacore::MS name
-  casacore::String msName();
+  std::string msName();
 
   // SYSCAL table name of the associated MS
-  casacore::String sysCalTableName();
+  std::string sysCalTableName();
 
   // SPECTRAL_WINDOW table name of the associated MS
-  casacore::String spectralWindowTableName();
+  std::string spectralWindowTableName();
 
   // FIELD table name of the associated MS
-  casacore::String fieldTableName();
+  std::string fieldTableName();
 
   // SYSPOWER table name of the associated MS
-  casacore::String syspowerTableName();
+  std::string syspowerTableName();
 
   // CALDEVICE table name of the associated MS
-  casacore::String caldeviceTableName();
+  std::string caldeviceTableName();
 
 private:
 

@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_EVLASWPOW_H
 #define SYNTHESIS_EVLASWPOW_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -51,12 +53,12 @@ public:
 
   enum SPType{SWPOW,EVLAGAIN=SWPOW,RQ,SWPOVERRQ,SWPWTS,NONE};
   
-  static SPType sptype(casacore::String name);
-  static casacore::String sptype(SPType sptype);
+  static SPType sptype(std::string name);
+  static std::string sptype(SPType sptype);
 
   // Constructor
   EVLASwPow(VisSet& vs);
-  EVLASwPow(casacore::String msname,int MSnAnt,int MSnSpw);
+  EVLASwPow(std::string msname,int MSnAnt,int MSnSpw);
   EVLASwPow(const MSMetaInfoForCal& msmc);
   EVLASwPow(const int& nAnt);
 
@@ -69,8 +71,8 @@ public:
   virtual VisCalEnum::VCParType parType() { return VisCalEnum::REAL; };
 
   // Return type name as string (ditto)
-  virtual casacore::String typeName()     { return "G EVLASWPOW"; };
-  virtual casacore::String longTypeName() { return "G EVLASWPOW (Switched-power gain)"; };
+  virtual std::string typeName()     { return "G EVLASWPOW"; };
+  virtual std::string longTypeName() { return "G EVLASWPOW (Switched-power gain)"; };
 
   // Local setSpecify
   using GJones::setSpecify;
@@ -107,7 +109,7 @@ private:
   void fillTcals();
 
   // The name of the SYSCAL table
-  casacore::String sysPowTabName_,calDevTabName_;
+  std::string sysPowTabName_,calDevTabName_;
 
   // Tcal storage
   casacore::Cube<float> tcals_;

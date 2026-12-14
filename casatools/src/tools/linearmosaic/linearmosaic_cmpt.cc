@@ -101,7 +101,7 @@ bool linearmosaic::setlinmostype(const  std::string& linmostype){
 	 bool rstat(false);
 	  try {
 		  	  int mostype=2;
-		  	  if(casacore::String(linmostype)==casacore::String("pbweight"))
+                          if(std::string(linmostype)==std::string("pbweight"))
 		  		  mostype=1;
 		  	  itsMos->setlinmostype(mostype);
 
@@ -121,7 +121,7 @@ bool linearmosaic::setlinmostype(const  std::string& linmostype){
  bool rstat(true);
   try {
 
-	  casacore::Vector<String> images, weightimages;
+	  casacore::Vector<std::string> images, weightimages;
 	  images=toVectorString(toVectorString(inimages, "images"));
 	  weightimages=toVectorString(toVectorString(inweightimages, "weightimages"));
 

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_SKYJONES_H
 #define SYNTHESIS_TRANSFORM2_SKYJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -286,7 +288,7 @@ public:
 				const int iChan=0, 
 				const casa::SkyJones::SizeType sizeType=casa::SkyJones::COMPOSITE)=0;
 
-  virtual casacore::String telescope()=0;
+  virtual std::string telescope()=0;
   
   virtual int support(const vi::VisBuffer2& vb, const casacore::CoordinateSystem& cs)=0;
 
@@ -297,7 +299,7 @@ public:
 protected:
 
   // Could be over-ridden if necessary
-  virtual casacore::String typeName() {
+  virtual std::string typeName() {
     switch(type()) {
     case ::casa::SkyJones::E:    // voltage pattern (ie, on-axis terms)
       return "E Jones";

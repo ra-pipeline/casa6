@@ -4,6 +4,7 @@
  *  Created on: Nov 1, 2010
  *      Author: jjacobs
  */
+#include <string>
 #include <stdcasa/UtilJ.h>
 
 using namespace casacore;
@@ -51,7 +52,7 @@ unsharedCopyMeasure (const MeasureType & measure, AsMeasure asMeasure)
 
     MeasureHolder original (measure);
     Record record;
-    String err;
+    std::string err;
 
     original.toRecord(err, record);
 
@@ -208,7 +209,7 @@ VisBufferAsync::checkVisIter (const char * func, const char * file, int line, co
         Log (1, "VisBufferAsync: request for column not in prefetched set (in call to %s (%s))\n)",
              func, extra);
         throw AipsErrorTrace ("VisBufferAsync: request for column not in prefetched set (in call to "
-                              + String (func) + String (extra) + ")", file, line);
+                              + std::string (func) + std::string (extra) + ")", file, line);
     }
 }
 
@@ -532,7 +533,7 @@ VisBufferAsync::fillAllBeamOffsetsZero ()
     return allBeamOffsetsZero_p;
 }
 
-Vector <String>
+Vector <std::string>
 VisBufferAsync::fillAntennaMounts ()
 {
     antennaMounts_p = visIter_p->antennaMounts();
@@ -630,7 +631,7 @@ VisBufferAsync::getAllBeamOffsetsZero () const
     return allBeamOffsetsZero_p;
 }
 
-const Vector <String> &
+const Vector <std::string> &
 VisBufferAsync::getAntennaMounts () const
 {
     return antennaMounts_p;

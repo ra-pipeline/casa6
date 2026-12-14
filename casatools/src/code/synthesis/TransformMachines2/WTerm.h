@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_WTERM_H
 #define SYNTHESIS_TRANSFORM2_WTERM_H
 
+#include <string>
+
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <msvis/MSVis/VisBuffer2.h>
@@ -76,7 +78,7 @@ namespace casa{
     virtual void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
 				const casacore::Matrix<float>& weights) 
     {(void)skyImage;(void)weights;};
-    virtual casacore::String name() {return casacore::String("W Term");};
+    virtual std::string name() {return std::string("W Term");};
     //
     // The following functions are not required for W-Term but need to
     // be implemented here since they are pure virtuals in CFTerms

@@ -2524,14 +2524,14 @@ namespace asdm {
       		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("configDescriptionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("configDescriptionId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fieldId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fieldId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("timeSampling", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("timeSampling", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("interval", "blabla"));
   		
@@ -2543,11 +2543,11 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("dataSize", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("dataUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("dataUID", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("stateId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("stateId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
   		  		
     }
@@ -2566,14 +2566,14 @@ namespace asdm {
   		
         ScalarColumn<double> time(*table_p_, "time");             
   		
-        ScalarColumn<String> configDescriptionId(*table_p_, "configDescriptionId");             
+        ScalarColumn<std::string> configDescriptionId(*table_p_, "configDescriptionId");
   		
-        ScalarColumn<String> fieldId(*table_p_, "fieldId");             
+        ScalarColumn<std::string> fieldId(*table_p_, "fieldId");
   		
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ScalarColumn<String> timeSampling(*table_p_, "timeSampling");             
+        ScalarColumn<std::string> timeSampling(*table_p_, "timeSampling");
   		
         ScalarColumn<double> interval(*table_p_, "interval");             
   		
@@ -2585,11 +2585,11 @@ namespace asdm {
   		
         ScalarColumn<int> dataSize(*table_p_, "dataSize");             
   		
-        ScalarColumn<String> dataUID(*table_p_, "dataUID");             
+        ScalarColumn<std::string> dataUID(*table_p_, "dataUID");
   		
-        ArrayColumn<String> stateId(*table_p_, "stateId");             
+        ArrayColumn<std::string> stateId(*table_p_, "stateId");
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
   		  	
 
@@ -2641,7 +2641,7 @@ namespace asdm {
 	
 
 	
-	    stateId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getStateId()));
+	    stateId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getStateId()));
 	
 
 	
@@ -2658,13 +2658,13 @@ namespace asdm {
       name_ = "ASDM_ALMARADIOMETER";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset AlmaRadiometer table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("almaRadiometerId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("almaRadiometerId", "blabla"));
   		
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("spectralWindowId", "blabla"));
   		  		
     }
 
@@ -2680,13 +2680,13 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> almaRadiometerId(*table_p_, "almaRadiometerId");             
+        ScalarColumn<std::string> almaRadiometerId(*table_p_, "almaRadiometerId");
   		
   		
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ArrayColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ArrayColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -2704,7 +2704,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isSpectralWindowIdExists())
-		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getSpectralWindowId()));
+		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getSpectralWindowId()));
 	
 
 		    rowIndex++;		
@@ -2716,19 +2716,19 @@ namespace asdm {
       name_ = "ASDM_ANNOTATION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Annotation table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("annotationId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("annotationId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("issue", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("issue", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("details", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("details", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("basebandName", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numBaseband", "blabla"));
   		
@@ -2746,9 +2746,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("vvllValue", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sValue", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sValue", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaId", "blabla"));
   		  		
     }
 
@@ -2764,19 +2764,19 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> annotationId(*table_p_, "annotationId");             
+        ScalarColumn<std::string> annotationId(*table_p_, "annotationId");
   		
   		
         ScalarColumn<double> time(*table_p_, "time");             
   		
-        ScalarColumn<String> issue(*table_p_, "issue");             
+        ScalarColumn<std::string> issue(*table_p_, "issue");
   		
-        ScalarColumn<String> details(*table_p_, "details");             
+        ScalarColumn<std::string> details(*table_p_, "details");
   		
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ArrayColumn<String> basebandName(*table_p_, "basebandName");             
+        ArrayColumn<std::string> basebandName(*table_p_, "basebandName");
   		
         ScalarColumn<int> numBaseband(*table_p_, "numBaseband");             
   		
@@ -2794,9 +2794,9 @@ namespace asdm {
   		
         ArrayColumn<int> vvllValue(*table_p_, "vvllValue");             
   		
-        ScalarColumn<String> sValue(*table_p_, "sValue");             
+        ScalarColumn<std::string> sValue(*table_p_, "sValue");
   		
-        ArrayColumn<String> antennaId(*table_p_, "antennaId");             
+        ArrayColumn<std::string> antennaId(*table_p_, "antennaId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -2876,7 +2876,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isAntennaIdExists())
-		    antennaId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getAntennaId()));
+		    antennaId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getAntennaId()));
 	
 
 		    rowIndex++;		
@@ -2888,14 +2888,14 @@ namespace asdm {
       name_ = "ASDM_ANTENNA";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Antenna table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("name", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("name", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaMake", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaMake", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaType", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("dishDiameter", "blabla"));
   		
@@ -2905,10 +2905,10 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("stationId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("stationId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocAntennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocAntennaId", "blabla"));
   		  		
     }
 
@@ -2924,14 +2924,14 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
   		
-        ScalarColumn<String> name(*table_p_, "name");             
+        ScalarColumn<std::string> name(*table_p_, "name");
   		
-        ScalarColumn<String> antennaMake(*table_p_, "antennaMake");             
+        ScalarColumn<std::string> antennaMake(*table_p_, "antennaMake");
   		
-        ScalarColumn<String> antennaType(*table_p_, "antennaType");             
+        ScalarColumn<std::string> antennaType(*table_p_, "antennaType");
   		
         ScalarColumn<double> dishDiameter(*table_p_, "dishDiameter");             
   		
@@ -2941,10 +2941,10 @@ namespace asdm {
   		
         ScalarColumn<double> time(*table_p_, "time");             
   		
-        ScalarColumn<String> stationId(*table_p_, "stationId");             
+        ScalarColumn<std::string> stationId(*table_p_, "stationId");
   		
   		
-        ScalarColumn<String> assocAntennaId(*table_p_, "assocAntennaId");             
+        ScalarColumn<std::string> assocAntennaId(*table_p_, "assocAntennaId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -3001,22 +3001,22 @@ namespace asdm {
       name_ = "ASDM_CALAMPLI";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalAmpli table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
@@ -3045,22 +3045,22 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
@@ -3146,19 +3146,19 @@ namespace asdm {
       name_ = "ASDM_CALANTENNASOLUTIONS";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalAntennaSolutions table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -3167,7 +3167,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("refAntennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("refAntennaName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("direction", "blabla"));
   		
@@ -3175,7 +3175,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("integrationTime", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<bool>("correctionValidity", "blabla"));
   		
@@ -3202,19 +3202,19 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -3223,7 +3223,7 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ScalarColumn<String> refAntennaName(*table_p_, "refAntennaName");             
+        ScalarColumn<std::string> refAntennaName(*table_p_, "refAntennaName");
   		
         ArrayColumn<double> direction(*table_p_, "direction");             
   		
@@ -3231,7 +3231,7 @@ namespace asdm {
   		
         ScalarColumn<double> integrationTime(*table_p_, "integrationTime");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ScalarColumn<bool> correctionValidity(*table_p_, "correctionValidity");             
   		
@@ -3338,13 +3338,13 @@ namespace asdm {
       name_ = "ASDM_CALAPPPHASE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalAppPhase table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("scanNumber", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -3353,19 +3353,19 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("adjustTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("adjustToken", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("adjustToken", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("phasingMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("phasingMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numPhasedAntennas", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("phasedAntennas", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("phasedAntennas", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("refAntennaIndex", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("candRefAntennaIndex", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("phasePacking", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("phasePacking", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptors", "blabla"));
   		
@@ -3379,7 +3379,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numEfficiencies", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("compareArray", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("compareArray", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("efficiencyIndices", "blabla"));
   		
@@ -3387,10 +3387,10 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("quality", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("phasedSumAntenna", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("phasedSumAntenna", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("typeSupports", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("typeSupports", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numSupports", "blabla"));
   		
@@ -3410,13 +3410,13 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
         ScalarColumn<int> scanNumber(*table_p_, "scanNumber");             
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -3425,19 +3425,19 @@ namespace asdm {
   		
         ScalarColumn<double> adjustTime(*table_p_, "adjustTime");             
   		
-        ScalarColumn<String> adjustToken(*table_p_, "adjustToken");             
+        ScalarColumn<std::string> adjustToken(*table_p_, "adjustToken");
   		
-        ScalarColumn<String> phasingMode(*table_p_, "phasingMode");             
+        ScalarColumn<std::string> phasingMode(*table_p_, "phasingMode");
   		
         ScalarColumn<int> numPhasedAntennas(*table_p_, "numPhasedAntennas");             
   		
-        ArrayColumn<String> phasedAntennas(*table_p_, "phasedAntennas");             
+        ArrayColumn<std::string> phasedAntennas(*table_p_, "phasedAntennas");
   		
         ScalarColumn<int> refAntennaIndex(*table_p_, "refAntennaIndex");             
   		
         ScalarColumn<int> candRefAntennaIndex(*table_p_, "candRefAntennaIndex");             
   		
-        ScalarColumn<String> phasePacking(*table_p_, "phasePacking");             
+        ScalarColumn<std::string> phasePacking(*table_p_, "phasePacking");
   		
         ScalarColumn<int> numReceptors(*table_p_, "numReceptors");             
   		
@@ -3451,7 +3451,7 @@ namespace asdm {
   		
         ScalarColumn<int> numEfficiencies(*table_p_, "numEfficiencies");             
   		
-        ArrayColumn<String> compareArray(*table_p_, "compareArray");             
+        ArrayColumn<std::string> compareArray(*table_p_, "compareArray");
   		
         ArrayColumn<int> efficiencyIndices(*table_p_, "efficiencyIndices");             
   		
@@ -3459,10 +3459,10 @@ namespace asdm {
   		
         ArrayColumn<float> quality(*table_p_, "quality");             
   		
-        ScalarColumn<String> phasedSumAntenna(*table_p_, "phasedSumAntenna");             
+        ScalarColumn<std::string> phasedSumAntenna(*table_p_, "phasedSumAntenna");
   		
   		
-        ScalarColumn<String> typeSupports(*table_p_, "typeSupports");             
+        ScalarColumn<std::string> typeSupports(*table_p_, "typeSupports");
   		
         ScalarColumn<int> numSupports(*table_p_, "numSupports");             
   		
@@ -3513,7 +3513,7 @@ namespace asdm {
 	
 
 	
-	    phasedAntennas.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getPhasedAntennas()));
+	    phasedAntennas.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getPhasedAntennas()));
 	
 
 	
@@ -3553,7 +3553,7 @@ namespace asdm {
 	
 
 	
-	    compareArray.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCompareArray()));
+	    compareArray.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCompareArray()));
 	
 
 	
@@ -3597,15 +3597,15 @@ namespace asdm {
       name_ = "ASDM_CALATMOSPHERE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalAtmosphere table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -3630,13 +3630,13 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("groundTemperature", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("powerSkySpectrum", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("powerLoadSpectrum", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("syscalType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("syscalType", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("tAtmSpectrum", "blabla"));
   		
@@ -3685,15 +3685,15 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -3718,13 +3718,13 @@ namespace asdm {
   		
         ScalarColumn<double> groundTemperature(*table_p_, "groundTemperature");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<float> powerSkySpectrum(*table_p_, "powerSkySpectrum");             
   		
         ArrayColumn<float> powerLoadSpectrum(*table_p_, "powerLoadSpectrum");             
   		
-        ScalarColumn<String> syscalType(*table_p_, "syscalType");             
+        ScalarColumn<std::string> syscalType(*table_p_, "syscalType");
   		
         ArrayColumn<double> tAtmSpectrum(*table_p_, "tAtmSpectrum");             
   		
@@ -3923,19 +3923,19 @@ namespace asdm {
       name_ = "ASDM_CALBANDPASS";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalBandpass table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sideband", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sideband", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("typeCurve", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("typeCurve", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -3948,13 +3948,13 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaNames", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("refAntennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("refAntennaName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("freqLimits", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("curve", "blabla"));
   		
@@ -3993,19 +3993,19 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> sideband(*table_p_, "sideband");             
+        ScalarColumn<std::string> sideband(*table_p_, "sideband");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> typeCurve(*table_p_, "typeCurve");             
+        ScalarColumn<std::string> typeCurve(*table_p_, "typeCurve");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -4018,13 +4018,13 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> antennaNames(*table_p_, "antennaNames");             
+        ArrayColumn<std::string> antennaNames(*table_p_, "antennaNames");
   		
-        ScalarColumn<String> refAntennaName(*table_p_, "refAntennaName");             
+        ScalarColumn<std::string> refAntennaName(*table_p_, "refAntennaName");
   		
         ArrayColumn<double> freqLimits(*table_p_, "freqLimits");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<float> curve(*table_p_, "curve");             
   		
@@ -4102,7 +4102,7 @@ namespace asdm {
 	
 
 	
-	    antennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getAntennaNames()));
+	    antennaNames.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getAntennaNames()));
 	
 
 	
@@ -4180,15 +4180,15 @@ namespace asdm {
       name_ = "ASDM_CALCURVE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalCurve table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("typeCurve", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("typeCurve", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -4203,11 +4203,11 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaNames", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("refAntennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("refAntennaName", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("curve", "blabla"));
   		
@@ -4232,15 +4232,15 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> typeCurve(*table_p_, "typeCurve");             
+        ScalarColumn<std::string> typeCurve(*table_p_, "typeCurve");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -4255,11 +4255,11 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> antennaNames(*table_p_, "antennaNames");             
+        ArrayColumn<std::string> antennaNames(*table_p_, "antennaNames");
   		
-        ScalarColumn<String> refAntennaName(*table_p_, "refAntennaName");             
+        ScalarColumn<std::string> refAntennaName(*table_p_, "refAntennaName");
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<float> curve(*table_p_, "curve");             
   		
@@ -4319,7 +4319,7 @@ namespace asdm {
 	
 
 	
-	    antennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getAntennaNames()));
+	    antennaNames.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getAntennaNames()));
 	
 
 	
@@ -4358,35 +4358,35 @@ namespace asdm {
       name_ = "ASDM_CALDATA";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalData table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startTimeObserved", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endTimeObserved", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockUID", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calType", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numScan", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("scanSet", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocCalDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocCalDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocCalNature", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocCalNature", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("fieldName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("fieldName", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("sourceName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("sourceName", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("sourceCode", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("sourceCode", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("scanIntent", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("scanIntent", "blabla"));
   		  		
     }
 
@@ -4402,35 +4402,35 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
   		
         ScalarColumn<double> startTimeObserved(*table_p_, "startTimeObserved");             
   		
         ScalarColumn<double> endTimeObserved(*table_p_, "endTimeObserved");             
   		
-        ScalarColumn<String> execBlockUID(*table_p_, "execBlockUID");             
+        ScalarColumn<std::string> execBlockUID(*table_p_, "execBlockUID");
   		
-        ScalarColumn<String> calDataType(*table_p_, "calDataType");             
+        ScalarColumn<std::string> calDataType(*table_p_, "calDataType");
   		
-        ScalarColumn<String> calType(*table_p_, "calType");             
+        ScalarColumn<std::string> calType(*table_p_, "calType");
   		
         ScalarColumn<int> numScan(*table_p_, "numScan");             
   		
         ArrayColumn<int> scanSet(*table_p_, "scanSet");             
   		
   		
-        ScalarColumn<String> assocCalDataId(*table_p_, "assocCalDataId");             
+        ScalarColumn<std::string> assocCalDataId(*table_p_, "assocCalDataId");
   		
-        ScalarColumn<String> assocCalNature(*table_p_, "assocCalNature");             
+        ScalarColumn<std::string> assocCalNature(*table_p_, "assocCalNature");
   		
-        ArrayColumn<String> fieldName(*table_p_, "fieldName");             
+        ArrayColumn<std::string> fieldName(*table_p_, "fieldName");
   		
-        ArrayColumn<String> sourceName(*table_p_, "sourceName");             
+        ArrayColumn<std::string> sourceName(*table_p_, "sourceName");
   		
-        ArrayColumn<String> sourceCode(*table_p_, "sourceCode");             
+        ArrayColumn<std::string> sourceCode(*table_p_, "sourceCode");
   		
-        ArrayColumn<String> scanIntent(*table_p_, "scanIntent");             
+        ArrayColumn<std::string> scanIntent(*table_p_, "scanIntent");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -4481,17 +4481,17 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isFieldNameExists())
-		    fieldName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getFieldName()));
+		    fieldName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getFieldName()));
 	
 
 	
 	    if (rows.at(i)->isSourceNameExists())
-		    sourceName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getSourceName()));
+		    sourceName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getSourceName()));
 	
 
 	
 	    if (rows.at(i)->isSourceCodeExists())
-		    sourceCode.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getSourceCode()));
+		    sourceCode.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getSourceCode()));
 	
 
 	
@@ -4508,24 +4508,24 @@ namespace asdm {
       name_ = "ASDM_CALDELAY";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalDelay table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endValidTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("refAntennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("refAntennaName", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
@@ -4533,7 +4533,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("delayOffset", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("reducedChiSquared", "blabla"));
   		
@@ -4550,7 +4550,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("refFreqPhase", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("sidebands", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("sidebands", "blabla"));
   		  		
     }
 
@@ -4566,24 +4566,24 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
         ScalarColumn<double> endValidTime(*table_p_, "endValidTime");             
   		
-        ScalarColumn<String> refAntennaName(*table_p_, "refAntennaName");             
+        ScalarColumn<std::string> refAntennaName(*table_p_, "refAntennaName");
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
@@ -4591,7 +4591,7 @@ namespace asdm {
   		
         ArrayColumn<double> delayOffset(*table_p_, "delayOffset");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<double> reducedChiSquared(*table_p_, "reducedChiSquared");             
   		
@@ -4608,7 +4608,7 @@ namespace asdm {
   		
         ArrayColumn<double> refFreqPhase(*table_p_, "refFreqPhase");             
   		
-        ArrayColumn<String> sidebands(*table_p_, "sidebands");             
+        ArrayColumn<std::string> sidebands(*table_p_, "sidebands");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -4714,9 +4714,9 @@ namespace asdm {
       name_ = "ASDM_CALDEVICE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalDevice table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -4725,7 +4725,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCalload", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("calLoadNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("calLoadNames", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
@@ -4752,9 +4752,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -4763,7 +4763,7 @@ namespace asdm {
   		
         ScalarColumn<int> numCalload(*table_p_, "numCalload");             
   		
-        ArrayColumn<String> calLoadNames(*table_p_, "calLoadNames");             
+        ArrayColumn<std::string> calLoadNames(*table_p_, "calLoadNames");
   		
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
@@ -4839,11 +4839,11 @@ namespace asdm {
       name_ = "ASDM_CALFLUX";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalFlux table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sourceName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sourceName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -4856,18 +4856,18 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("frequencyRanges", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fluxMethod", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fluxMethod", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("flux", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("fluxError", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("stokes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("stokes", "blabla"));
   		
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("direction", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("directionCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("directionCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("directionEquinox", "blabla"));
   		
@@ -4879,7 +4879,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("sizeError", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sourceModel", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sourceModel", "blabla"));
   		  		
     }
 
@@ -4895,11 +4895,11 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> sourceName(*table_p_, "sourceName");             
+        ScalarColumn<std::string> sourceName(*table_p_, "sourceName");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -4912,18 +4912,18 @@ namespace asdm {
   		
         ArrayColumn<double> frequencyRanges(*table_p_, "frequencyRanges");             
   		
-        ScalarColumn<String> fluxMethod(*table_p_, "fluxMethod");             
+        ScalarColumn<std::string> fluxMethod(*table_p_, "fluxMethod");
   		
         ArrayColumn<double> flux(*table_p_, "flux");             
   		
         ArrayColumn<double> fluxError(*table_p_, "fluxError");             
   		
-        ArrayColumn<String> stokes(*table_p_, "stokes");             
+        ArrayColumn<std::string> stokes(*table_p_, "stokes");
   		
   		
         ArrayColumn<double> direction(*table_p_, "direction");             
   		
-        ScalarColumn<String> directionCode(*table_p_, "directionCode");             
+        ScalarColumn<std::string> directionCode(*table_p_, "directionCode");
   		
         ScalarColumn<double> directionEquinox(*table_p_, "directionEquinox");             
   		
@@ -4935,7 +4935,7 @@ namespace asdm {
   		
         ArrayColumn<double> sizeError(*table_p_, "sizeError");             
   		
-        ScalarColumn<String> sourceModel(*table_p_, "sourceModel");             
+        ScalarColumn<std::string> sourceModel(*table_p_, "sourceModel");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -5039,13 +5039,13 @@ namespace asdm {
       name_ = "ASDM_CALFOCUS";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalFocus table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -5054,9 +5054,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("ambientTemperature", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("focusMethod", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("focusMethod", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("frequencyRange", "blabla"));
   		
@@ -5064,7 +5064,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<bool>("wereFixed", "blabla"));
   		
@@ -5127,13 +5127,13 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -5142,9 +5142,9 @@ namespace asdm {
   		
         ScalarColumn<double> ambientTemperature(*table_p_, "ambientTemperature");             
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> focusMethod(*table_p_, "focusMethod");             
+        ScalarColumn<std::string> focusMethod(*table_p_, "focusMethod");
   		
         ArrayColumn<double> frequencyRange(*table_p_, "frequencyRange");             
   		
@@ -5152,7 +5152,7 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<bool> wereFixed(*table_p_, "wereFixed");             
   		
@@ -5376,30 +5376,30 @@ namespace asdm {
       name_ = "ASDM_CALFOCUSMODEL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalFocusModel table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polarizationType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endValidTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaMake", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaMake", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCoeff", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numSourceObs", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffName", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffFormula", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffFormula", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("coeffValue", "blabla"));
   		
@@ -5407,7 +5407,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<bool>("coeffFixed", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("focusModel", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("focusModel", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("focusRMS", "blabla"));
   		
@@ -5428,30 +5428,30 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ScalarColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
         ScalarColumn<double> endValidTime(*table_p_, "endValidTime");             
   		
-        ScalarColumn<String> antennaMake(*table_p_, "antennaMake");             
+        ScalarColumn<std::string> antennaMake(*table_p_, "antennaMake");
   		
         ScalarColumn<int> numCoeff(*table_p_, "numCoeff");             
   		
         ScalarColumn<int> numSourceObs(*table_p_, "numSourceObs");             
   		
-        ArrayColumn<String> coeffName(*table_p_, "coeffName");             
+        ArrayColumn<std::string> coeffName(*table_p_, "coeffName");
   		
-        ArrayColumn<String> coeffFormula(*table_p_, "coeffFormula");             
+        ArrayColumn<std::string> coeffFormula(*table_p_, "coeffFormula");
   		
         ArrayColumn<float> coeffValue(*table_p_, "coeffValue");             
   		
@@ -5459,7 +5459,7 @@ namespace asdm {
   		
         ArrayColumn<bool> coeffFixed(*table_p_, "coeffFixed");             
   		
-        ScalarColumn<String> focusModel(*table_p_, "focusModel");             
+        ScalarColumn<std::string> focusModel(*table_p_, "focusModel");
   		
         ArrayColumn<double> focusRMS(*table_p_, "focusRMS");             
   		
@@ -5511,11 +5511,11 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffName()));
 	
 
 	
-	    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
+	    coeffFormula.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffFormula()));
 	
 
 	
@@ -5552,9 +5552,9 @@ namespace asdm {
       name_ = "ASDM_CALGAIN";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalGain table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -5590,9 +5590,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -5672,14 +5672,14 @@ namespace asdm {
       name_ = "ASDM_CALHOLOGRAPHY";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalHolography table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaMake", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaMake", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
@@ -5695,26 +5695,26 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numPanelModes", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("beamMapUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("beamMapUID", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("rawRMS", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("weightedRMS", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("surfaceMapUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("surfaceMapUID", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("direction", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numScrew", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("screwName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("screwName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("screwMotion", "blabla"));
   		
@@ -5742,14 +5742,14 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
-        ScalarColumn<String> antennaMake(*table_p_, "antennaMake");             
+        ScalarColumn<std::string> antennaMake(*table_p_, "antennaMake");
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
@@ -5765,26 +5765,26 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ScalarColumn<int> numPanelModes(*table_p_, "numPanelModes");             
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> beamMapUID(*table_p_, "beamMapUID");             
+        ScalarColumn<std::string> beamMapUID(*table_p_, "beamMapUID");
   		
         ScalarColumn<double> rawRMS(*table_p_, "rawRMS");             
   		
         ScalarColumn<double> weightedRMS(*table_p_, "weightedRMS");             
   		
-        ScalarColumn<String> surfaceMapUID(*table_p_, "surfaceMapUID");             
+        ScalarColumn<std::string> surfaceMapUID(*table_p_, "surfaceMapUID");
   		
         ArrayColumn<double> direction(*table_p_, "direction");             
   		
   		
         ScalarColumn<int> numScrew(*table_p_, "numScrew");             
   		
-        ArrayColumn<String> screwName(*table_p_, "screwName");             
+        ArrayColumn<std::string> screwName(*table_p_, "screwName");
   		
         ArrayColumn<double> screwMotion(*table_p_, "screwMotion");             
   		
@@ -5886,7 +5886,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isScrewNameExists())
-		    screwName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getScrewName()));
+		    screwName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getScrewName()));
 	
 
 	
@@ -5928,15 +5928,15 @@ namespace asdm {
       name_ = "ASDM_CALPHASE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalPhase table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -5949,7 +5949,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("ampli", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaNames", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("baselineLengths", "blabla"));
   		
@@ -5963,7 +5963,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("phase", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("phaseRMS", "blabla"));
   		
@@ -5974,9 +5974,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("singleAntennaName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("singleAntennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("refAntennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("refAntennaName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("phaseAnt", "blabla"));
   		
@@ -5996,15 +5996,15 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -6017,7 +6017,7 @@ namespace asdm {
   		
         ArrayColumn<float> ampli(*table_p_, "ampli");             
   		
-        ArrayColumn<String> antennaNames(*table_p_, "antennaNames");             
+        ArrayColumn<std::string> antennaNames(*table_p_, "antennaNames");
   		
         ArrayColumn<double> baselineLengths(*table_p_, "baselineLengths");             
   		
@@ -6031,7 +6031,7 @@ namespace asdm {
   		
         ArrayColumn<float> phase(*table_p_, "phase");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<float> phaseRMS(*table_p_, "phaseRMS");             
   		
@@ -6042,9 +6042,9 @@ namespace asdm {
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ArrayColumn<String> singleAntennaName(*table_p_, "singleAntennaName");             
+        ArrayColumn<std::string> singleAntennaName(*table_p_, "singleAntennaName");
   		
-        ScalarColumn<String> refAntennaName(*table_p_, "refAntennaName");             
+        ScalarColumn<std::string> refAntennaName(*table_p_, "refAntennaName");
   		
         ArrayColumn<float> phaseAnt(*table_p_, "phaseAnt");             
   		
@@ -6095,7 +6095,7 @@ namespace asdm {
 	
 
 	
-	    antennaNames.put(rowIndex, basic2CASA2D<std::string,String>(rows.at(i)->getAntennaNames()));
+	    antennaNames.put(rowIndex, basic2CASA2D<std::string,std::string>(rows.at(i)->getAntennaNames()));
 	
 
 	
@@ -6147,7 +6147,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isSingleAntennaNameExists())
-		    singleAntennaName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getSingleAntennaName()));
+		    singleAntennaName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getSingleAntennaName()));
 	
 
 	
@@ -6174,13 +6174,13 @@ namespace asdm {
       name_ = "ASDM_CALPOINTING";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalPointing table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -6189,21 +6189,21 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("ambientTemperature", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaMake", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaMake", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("direction", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("frequencyRange", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("pointingModelMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("pointingModelMode", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("pointingMethod", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("pointingMethod", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("collOffsetRelative", "blabla"));
   		
@@ -6256,13 +6256,13 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -6271,21 +6271,21 @@ namespace asdm {
   		
         ScalarColumn<double> ambientTemperature(*table_p_, "ambientTemperature");             
   		
-        ScalarColumn<String> antennaMake(*table_p_, "antennaMake");             
+        ScalarColumn<std::string> antennaMake(*table_p_, "antennaMake");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
         ArrayColumn<double> direction(*table_p_, "direction");             
   		
         ArrayColumn<double> frequencyRange(*table_p_, "frequencyRange");             
   		
-        ScalarColumn<String> pointingModelMode(*table_p_, "pointingModelMode");             
+        ScalarColumn<std::string> pointingModelMode(*table_p_, "pointingModelMode");
   		
-        ScalarColumn<String> pointingMethod(*table_p_, "pointingMethod");             
+        ScalarColumn<std::string> pointingMethod(*table_p_, "pointingMethod");
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<double> collOffsetRelative(*table_p_, "collOffsetRelative");             
   		
@@ -6483,28 +6483,28 @@ namespace asdm {
       name_ = "ASDM_CALPOINTINGMODEL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalPointingModel table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endValidTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaMake", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaMake", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("pointingModelMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("pointingModelMode", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polarizationType", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCoeff", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("coeffVal", "blabla"));
   		
@@ -6523,7 +6523,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numObs", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffFormula", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffFormula", "blabla"));
   		  		
     }
 
@@ -6539,28 +6539,28 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
         ScalarColumn<double> endValidTime(*table_p_, "endValidTime");             
   		
-        ScalarColumn<String> antennaMake(*table_p_, "antennaMake");             
+        ScalarColumn<std::string> antennaMake(*table_p_, "antennaMake");
   		
-        ScalarColumn<String> pointingModelMode(*table_p_, "pointingModelMode");             
+        ScalarColumn<std::string> pointingModelMode(*table_p_, "pointingModelMode");
   		
-        ScalarColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ScalarColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
         ScalarColumn<int> numCoeff(*table_p_, "numCoeff");             
   		
-        ArrayColumn<String> coeffName(*table_p_, "coeffName");             
+        ArrayColumn<std::string> coeffName(*table_p_, "coeffName");
   		
         ArrayColumn<float> coeffVal(*table_p_, "coeffVal");             
   		
@@ -6579,7 +6579,7 @@ namespace asdm {
   		
         ScalarColumn<int> numObs(*table_p_, "numObs");             
   		
-        ArrayColumn<String> coeffFormula(*table_p_, "coeffFormula");             
+        ArrayColumn<std::string> coeffFormula(*table_p_, "coeffFormula");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -6626,7 +6626,7 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffName()));
 	
 
 	
@@ -6665,7 +6665,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isCoeffFormulaExists())
-		    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
+		    coeffFormula.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffFormula()));
 	
 
 		    rowIndex++;		
@@ -6677,13 +6677,13 @@ namespace asdm {
       name_ = "ASDM_CALPOSITION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalPosition table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -6692,17 +6692,17 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("antennaPosition", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("stationName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("stationName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("stationPosition", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("positionMethod", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("positionMethod", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("refAntennaNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("refAntennaNames", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("axesOffset", "blabla"));
   		
@@ -6735,13 +6735,13 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -6750,17 +6750,17 @@ namespace asdm {
   		
         ArrayColumn<double> antennaPosition(*table_p_, "antennaPosition");             
   		
-        ScalarColumn<String> stationName(*table_p_, "stationName");             
+        ScalarColumn<std::string> stationName(*table_p_, "stationName");
   		
         ArrayColumn<double> stationPosition(*table_p_, "stationPosition");             
   		
-        ScalarColumn<String> positionMethod(*table_p_, "positionMethod");             
+        ScalarColumn<std::string> positionMethod(*table_p_, "positionMethod");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ArrayColumn<String> refAntennaNames(*table_p_, "refAntennaNames");             
+        ArrayColumn<std::string> refAntennaNames(*table_p_, "refAntennaNames");
   		
         ScalarColumn<double> axesOffset(*table_p_, "axesOffset");             
   		
@@ -6832,7 +6832,7 @@ namespace asdm {
 	
 
 	
-	    refAntennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getRefAntennaNames()));
+	    refAntennaNames.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getRefAntennaNames()));
 	
 
 	
@@ -6879,20 +6879,20 @@ namespace asdm {
       name_ = "ASDM_CALPRIMARYBEAM";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalPrimaryBeam table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endValidTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaMake", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaMake", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numSubband", "blabla"));
   		
@@ -6900,11 +6900,11 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("mainBeamEfficiency", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("beamDescriptionUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("beamDescriptionUID", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<float>("relativeAmplitudeRms", "blabla"));
   		
@@ -6914,7 +6914,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("maxValidDirection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("descriptionType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("descriptionType", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("imageChannelNumber", "blabla"));
   		
@@ -6935,20 +6935,20 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
         ScalarColumn<double> endValidTime(*table_p_, "endValidTime");             
   		
-        ScalarColumn<String> antennaMake(*table_p_, "antennaMake");             
+        ScalarColumn<std::string> antennaMake(*table_p_, "antennaMake");
   		
         ScalarColumn<int> numSubband(*table_p_, "numSubband");             
   		
@@ -6956,11 +6956,11 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
         ArrayColumn<double> mainBeamEfficiency(*table_p_, "mainBeamEfficiency");             
   		
-        ScalarColumn<String> beamDescriptionUID(*table_p_, "beamDescriptionUID");             
+        ScalarColumn<std::string> beamDescriptionUID(*table_p_, "beamDescriptionUID");
   		
         ScalarColumn<float> relativeAmplitudeRms(*table_p_, "relativeAmplitudeRms");             
   		
@@ -6970,7 +6970,7 @@ namespace asdm {
   		
         ArrayColumn<double> maxValidDirection(*table_p_, "maxValidDirection");             
   		
-        ScalarColumn<String> descriptionType(*table_p_, "descriptionType");             
+        ScalarColumn<std::string> descriptionType(*table_p_, "descriptionType");
   		
         ArrayColumn<int> imageChannelNumber(*table_p_, "imageChannelNumber");             
   		
@@ -7071,28 +7071,28 @@ namespace asdm {
       name_ = "ASDM_CALREDUCTION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalReduction table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numApplied", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("appliedCalibrations", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("appliedCalibrations", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numParam", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("paramSet", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("paramSet", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numInvalidConditions", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("invalidConditions", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("invalidConditions", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("timeReduced", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("messages", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("messages", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("software", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("software", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("softwareVersion", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("softwareVersion", "blabla"));
   		
   		  		
     }
@@ -7109,28 +7109,28 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<int> numApplied(*table_p_, "numApplied");             
   		
-        ArrayColumn<String> appliedCalibrations(*table_p_, "appliedCalibrations");             
+        ArrayColumn<std::string> appliedCalibrations(*table_p_, "appliedCalibrations");
   		
         ScalarColumn<int> numParam(*table_p_, "numParam");             
   		
-        ArrayColumn<String> paramSet(*table_p_, "paramSet");             
+        ArrayColumn<std::string> paramSet(*table_p_, "paramSet");
   		
         ScalarColumn<int> numInvalidConditions(*table_p_, "numInvalidConditions");             
   		
-        ArrayColumn<String> invalidConditions(*table_p_, "invalidConditions");             
+        ArrayColumn<std::string> invalidConditions(*table_p_, "invalidConditions");
   		
         ScalarColumn<double> timeReduced(*table_p_, "timeReduced");             
   		
-        ScalarColumn<String> messages(*table_p_, "messages");             
+        ScalarColumn<std::string> messages(*table_p_, "messages");
   		
-        ScalarColumn<String> software(*table_p_, "software");             
+        ScalarColumn<std::string> software(*table_p_, "software");
   		
-        ScalarColumn<String> softwareVersion(*table_p_, "softwareVersion");             
+        ScalarColumn<std::string> softwareVersion(*table_p_, "softwareVersion");
   		
   		  	
 
@@ -7146,7 +7146,7 @@ namespace asdm {
 	
 
 	
-	    appliedCalibrations.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getAppliedCalibrations()));
+	    appliedCalibrations.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getAppliedCalibrations()));
 	
 
 	
@@ -7154,7 +7154,7 @@ namespace asdm {
 	
 
 	
-	    paramSet.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getParamSet()));
+	    paramSet.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getParamSet()));
 	
 
 	
@@ -7191,11 +7191,11 @@ namespace asdm {
       name_ = "ASDM_CALSEEING";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalSeeing table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
@@ -7237,11 +7237,11 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ScalarColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
@@ -7346,22 +7346,22 @@ namespace asdm {
       name_ = "ASDM_CALWVR";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CalWVR table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDataId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDataId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calReductionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calReductionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startValidTime", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endValidTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("wvrMethod", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("wvrMethod", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numInputAntennas", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("inputAntennaNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("inputAntennaNames", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numChan", "blabla"));
   		
@@ -7400,22 +7400,22 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaName(*table_p_, "antennaName");             
+        ScalarColumn<std::string> antennaName(*table_p_, "antennaName");
   		
-        ScalarColumn<String> calDataId(*table_p_, "calDataId");             
+        ScalarColumn<std::string> calDataId(*table_p_, "calDataId");
   		
-        ScalarColumn<String> calReductionId(*table_p_, "calReductionId");             
+        ScalarColumn<std::string> calReductionId(*table_p_, "calReductionId");
   		
   		
         ScalarColumn<double> startValidTime(*table_p_, "startValidTime");             
   		
         ScalarColumn<double> endValidTime(*table_p_, "endValidTime");             
   		
-        ScalarColumn<String> wvrMethod(*table_p_, "wvrMethod");             
+        ScalarColumn<std::string> wvrMethod(*table_p_, "wvrMethod");
   		
         ScalarColumn<int> numInputAntennas(*table_p_, "numInputAntennas");             
   		
-        ArrayColumn<String> inputAntennaNames(*table_p_, "inputAntennaNames");             
+        ArrayColumn<std::string> inputAntennaNames(*table_p_, "inputAntennaNames");
   		
         ScalarColumn<int> numChan(*table_p_, "numChan");             
   		
@@ -7473,7 +7473,7 @@ namespace asdm {
 	
 
 	
-	    inputAntennaNames.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getInputAntennaNames()));
+	    inputAntennaNames.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getInputAntennaNames()));
 	
 
 	
@@ -7531,7 +7531,7 @@ namespace asdm {
       name_ = "ASDM_CONFIGDESCRIPTION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset ConfigDescription table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("configDescriptionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("configDescriptionId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
@@ -7540,34 +7540,34 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numFeed", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("correlationMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("correlationMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAtmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("atmPhaseCorrection", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("atmPhaseCorrection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("processorType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("processorType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralType", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("feedId", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("switchCycleId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("switchCycleId", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("dataDescriptionId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("dataDescriptionId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("processorId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("processorId", "blabla"));
   		
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("phasedArrayList", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAssocValues", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("assocNature", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("assocNature", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("assocConfigDescriptionId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("assocConfigDescriptionId", "blabla"));
   		  		
     }
 
@@ -7583,7 +7583,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> configDescriptionId(*table_p_, "configDescriptionId");             
+        ScalarColumn<std::string> configDescriptionId(*table_p_, "configDescriptionId");
   		
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
@@ -7592,34 +7592,34 @@ namespace asdm {
   		
         ScalarColumn<int> numFeed(*table_p_, "numFeed");             
   		
-        ScalarColumn<String> correlationMode(*table_p_, "correlationMode");             
+        ScalarColumn<std::string> correlationMode(*table_p_, "correlationMode");
   		
         ScalarColumn<int> numAtmPhaseCorrection(*table_p_, "numAtmPhaseCorrection");             
   		
-        ArrayColumn<String> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");             
+        ArrayColumn<std::string> atmPhaseCorrection(*table_p_, "atmPhaseCorrection");
   		
-        ScalarColumn<String> processorType(*table_p_, "processorType");             
+        ScalarColumn<std::string> processorType(*table_p_, "processorType");
   		
-        ScalarColumn<String> spectralType(*table_p_, "spectralType");             
+        ScalarColumn<std::string> spectralType(*table_p_, "spectralType");
   		
-        ArrayColumn<String> antennaId(*table_p_, "antennaId");             
+        ArrayColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ArrayColumn<int> feedId(*table_p_, "feedId");             
   		
-        ArrayColumn<String> switchCycleId(*table_p_, "switchCycleId");             
+        ArrayColumn<std::string> switchCycleId(*table_p_, "switchCycleId");
   		
-        ArrayColumn<String> dataDescriptionId(*table_p_, "dataDescriptionId");             
+        ArrayColumn<std::string> dataDescriptionId(*table_p_, "dataDescriptionId");
   		
-        ScalarColumn<String> processorId(*table_p_, "processorId");             
+        ScalarColumn<std::string> processorId(*table_p_, "processorId");
   		
   		
         ArrayColumn<int> phasedArrayList(*table_p_, "phasedArrayList");             
   		
         ScalarColumn<int> numAssocValues(*table_p_, "numAssocValues");             
   		
-        ArrayColumn<String> assocNature(*table_p_, "assocNature");             
+        ArrayColumn<std::string> assocNature(*table_p_, "assocNature");
   		
-        ArrayColumn<String> assocConfigDescriptionId(*table_p_, "assocConfigDescriptionId");             
+        ArrayColumn<std::string> assocConfigDescriptionId(*table_p_, "assocConfigDescriptionId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -7662,7 +7662,7 @@ namespace asdm {
 	
 
 	
-	    antennaId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getAntennaId()));
+	    antennaId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getAntennaId()));
 	
 
 	
@@ -7670,11 +7670,11 @@ namespace asdm {
 	
 
 	
-	    switchCycleId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getSwitchCycleId()));
+	    switchCycleId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getSwitchCycleId()));
 	
 
 	
-	    dataDescriptionId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getDataDescriptionId()));
+	    dataDescriptionId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getDataDescriptionId()));
 	
 
 	
@@ -7699,7 +7699,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isAssocConfigDescriptionIdExists())
-		    assocConfigDescriptionId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getAssocConfigDescriptionId()));
+		    assocConfigDescriptionId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getAssocConfigDescriptionId()));
 	
 
 		    rowIndex++;		
@@ -7711,29 +7711,29 @@ namespace asdm {
       name_ = "ASDM_CORRELATORMODE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset CorrelatorMode table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorModeId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("correlatorModeId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numBaseband", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("basebandNames", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("basebandNames", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("basebandConfig", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("accumMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("accumMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("binMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAxes", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("axesOrderArray", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("axesOrderArray", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("filterMode", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("filterMode", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("correlatorName", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorSoftwareVersion", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("correlatorSoftwareVersion", "blabla"));
   		  		
     }
 
@@ -7749,29 +7749,29 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> correlatorModeId(*table_p_, "correlatorModeId");             
+        ScalarColumn<std::string> correlatorModeId(*table_p_, "correlatorModeId");
   		
   		
         ScalarColumn<int> numBaseband(*table_p_, "numBaseband");             
   		
-        ArrayColumn<String> basebandNames(*table_p_, "basebandNames");             
+        ArrayColumn<std::string> basebandNames(*table_p_, "basebandNames");
   		
         ArrayColumn<int> basebandConfig(*table_p_, "basebandConfig");             
   		
-        ScalarColumn<String> accumMode(*table_p_, "accumMode");             
+        ScalarColumn<std::string> accumMode(*table_p_, "accumMode");
   		
         ScalarColumn<int> binMode(*table_p_, "binMode");             
   		
         ScalarColumn<int> numAxes(*table_p_, "numAxes");             
   		
-        ArrayColumn<String> axesOrderArray(*table_p_, "axesOrderArray");             
+        ArrayColumn<std::string> axesOrderArray(*table_p_, "axesOrderArray");
   		
-        ArrayColumn<String> filterMode(*table_p_, "filterMode");             
+        ArrayColumn<std::string> filterMode(*table_p_, "filterMode");
   		
-        ScalarColumn<String> correlatorName(*table_p_, "correlatorName");             
+        ScalarColumn<std::string> correlatorName(*table_p_, "correlatorName");
   		
   		
-        ScalarColumn<String> correlatorSoftwareVersion(*table_p_, "correlatorSoftwareVersion");             
+        ScalarColumn<std::string> correlatorSoftwareVersion(*table_p_, "correlatorSoftwareVersion");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -7832,15 +7832,15 @@ namespace asdm {
       name_ = "ASDM_DATADESCRIPTION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset DataDescription table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("dataDescriptionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("dataDescriptionId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polOrHoloId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polOrHoloId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("pulsarId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("pulsarId", "blabla"));
   		  		
     }
 
@@ -7856,15 +7856,15 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> dataDescriptionId(*table_p_, "dataDescriptionId");             
+        ScalarColumn<std::string> dataDescriptionId(*table_p_, "dataDescriptionId");
   		
   		
-        ScalarColumn<String> polOrHoloId(*table_p_, "polOrHoloId");             
+        ScalarColumn<std::string> polOrHoloId(*table_p_, "polOrHoloId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
   		
-        ScalarColumn<String> pulsarId(*table_p_, "pulsarId");             
+        ScalarColumn<std::string> pulsarId(*table_p_, "pulsarId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -7897,9 +7897,9 @@ namespace asdm {
       name_ = "ASDM_DELAYMODEL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset DelayModel table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -7914,7 +7914,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("groupDelayRate", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fieldId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fieldId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("timeOrigin", "blabla"));
@@ -7947,7 +7947,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numReceptor", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationType", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("electronicDelay", "blabla"));
   		
@@ -7963,7 +7963,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("centerOfArray", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelVersion", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelVersion", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("ionosphericDelay", "blabla"));
   		  		
@@ -7981,9 +7981,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -7998,7 +7998,7 @@ namespace asdm {
   		
         ArrayColumn<double> groupDelayRate(*table_p_, "groupDelayRate");             
   		
-        ScalarColumn<String> fieldId(*table_p_, "fieldId");             
+        ScalarColumn<std::string> fieldId(*table_p_, "fieldId");
   		
   		
         ScalarColumn<double> timeOrigin(*table_p_, "timeOrigin");             
@@ -8031,7 +8031,7 @@ namespace asdm {
   		
         ScalarColumn<int> numReceptor(*table_p_, "numReceptor");             
   		
-        ArrayColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ArrayColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
         ArrayColumn<double> electronicDelay(*table_p_, "electronicDelay");             
   		
@@ -8047,7 +8047,7 @@ namespace asdm {
   		
         ArrayColumn<double> centerOfArray(*table_p_, "centerOfArray");             
   		
-        ScalarColumn<String> delayModelVersion(*table_p_, "delayModelVersion");             
+        ScalarColumn<std::string> delayModelVersion(*table_p_, "delayModelVersion");
   		
         ScalarColumn<double> ionosphericDelay(*table_p_, "ionosphericDelay");             
   		  	
@@ -8226,12 +8226,12 @@ namespace asdm {
       name_ = "ASDM_DELAYMODELFIXEDPARAMETERS";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset DelayModelFixedParameters table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelFixedParametersId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelFixedParametersId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelVersion", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelVersion", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("gaussConstant", "blabla"));
@@ -8246,7 +8246,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("moonEarthMassRatio", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("ephemerisEpoch", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("ephemerisEpoch", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("earthTideLag", "blabla"));
   		
@@ -8266,7 +8266,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("speedOfLight", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelFlags", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelFlags", "blabla"));
   		  		
     }
 
@@ -8282,12 +8282,12 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> delayModelFixedParametersId(*table_p_, "delayModelFixedParametersId");             
+        ScalarColumn<std::string> delayModelFixedParametersId(*table_p_, "delayModelFixedParametersId");
   		
   		
-        ScalarColumn<String> delayModelVersion(*table_p_, "delayModelVersion");             
+        ScalarColumn<std::string> delayModelVersion(*table_p_, "delayModelVersion");
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
   		
         ScalarColumn<double> gaussConstant(*table_p_, "gaussConstant");             
@@ -8302,7 +8302,7 @@ namespace asdm {
   		
         ScalarColumn<double> moonEarthMassRatio(*table_p_, "moonEarthMassRatio");             
   		
-        ScalarColumn<String> ephemerisEpoch(*table_p_, "ephemerisEpoch");             
+        ScalarColumn<std::string> ephemerisEpoch(*table_p_, "ephemerisEpoch");
   		
         ScalarColumn<double> earthTideLag(*table_p_, "earthTideLag");             
   		
@@ -8322,7 +8322,7 @@ namespace asdm {
   		
         ScalarColumn<double> speedOfLight(*table_p_, "speedOfLight");             
   		
-        ScalarColumn<String> delayModelFlags(*table_p_, "delayModelFlags");             
+        ScalarColumn<std::string> delayModelFlags(*table_p_, "delayModelFlags");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -8435,7 +8435,7 @@ namespace asdm {
       name_ = "ASDM_DELAYMODELVARIABLEPARAMETERS";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset DelayModelVariableParameters table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelVariableParametersId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelVariableParametersId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
@@ -8444,7 +8444,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("iat_utc", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("timeType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("timeType", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("gstAtUt0", "blabla"));
   		
@@ -8452,9 +8452,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("polarOffsets", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polarOffsetsType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polarOffsetsType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelFixedParametersId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelFixedParametersId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("nutationInLongitude", "blabla"));
@@ -8465,7 +8465,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("nutationInObliquityRate", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("delayModelVersion", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("delayModelVersion", "blabla"));
   		  		
     }
 
@@ -8481,7 +8481,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> delayModelVariableParametersId(*table_p_, "delayModelVariableParametersId");             
+        ScalarColumn<std::string> delayModelVariableParametersId(*table_p_, "delayModelVariableParametersId");
   		
   		
         ScalarColumn<double> time(*table_p_, "time");             
@@ -8490,7 +8490,7 @@ namespace asdm {
   		
         ScalarColumn<double> iat_utc(*table_p_, "iat_utc");             
   		
-        ScalarColumn<String> timeType(*table_p_, "timeType");             
+        ScalarColumn<std::string> timeType(*table_p_, "timeType");
   		
         ScalarColumn<double> gstAtUt0(*table_p_, "gstAtUt0");             
   		
@@ -8498,9 +8498,9 @@ namespace asdm {
   		
         ArrayColumn<double> polarOffsets(*table_p_, "polarOffsets");             
   		
-        ScalarColumn<String> polarOffsetsType(*table_p_, "polarOffsetsType");             
+        ScalarColumn<std::string> polarOffsetsType(*table_p_, "polarOffsetsType");
   		
-        ScalarColumn<String> delayModelFixedParametersId(*table_p_, "delayModelFixedParametersId");             
+        ScalarColumn<std::string> delayModelFixedParametersId(*table_p_, "delayModelFixedParametersId");
   		
   		
         ScalarColumn<double> nutationInLongitude(*table_p_, "nutationInLongitude");             
@@ -8511,7 +8511,7 @@ namespace asdm {
   		
         ScalarColumn<double> nutationInObliquityRate(*table_p_, "nutationInObliquityRate");             
   		
-        ScalarColumn<String> delayModelVersion(*table_p_, "delayModelVersion");             
+        ScalarColumn<std::string> delayModelVersion(*table_p_, "delayModelVersion");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -8599,7 +8599,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("transitionIndex", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("velDef", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("velDef", "blabla"));
   		
   		  		
     }
@@ -8623,7 +8623,7 @@ namespace asdm {
   		
         ScalarColumn<int> transitionIndex(*table_p_, "transitionIndex");             
   		
-        ScalarColumn<String> velDef(*table_p_, "velDef");             
+        ScalarColumn<std::string> velDef(*table_p_, "velDef");
   		
   		  	
 
@@ -8675,7 +8675,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("timeOrigin", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("origin", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("origin", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numPolyRadVel", "blabla"));
@@ -8715,7 +8715,7 @@ namespace asdm {
   		
         ScalarColumn<double> timeOrigin(*table_p_, "timeOrigin");             
   		
-        ScalarColumn<String> origin(*table_p_, "origin");             
+        ScalarColumn<std::string> origin(*table_p_, "origin");
   		
   		
         ScalarColumn<int> numPolyRadVel(*table_p_, "numPolyRadVel");             
@@ -8786,7 +8786,7 @@ namespace asdm {
       name_ = "ASDM_EXECBLOCK";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset ExecBlock table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startTime", "blabla"));
@@ -8795,21 +8795,21 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("execBlockNum", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockUID", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("projectUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("projectUID", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("configName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("configName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("telescopeName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("telescopeName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("observerName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("observerName", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numObservingLog", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("observingLog", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("observingLog", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sessionReference", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sessionReference", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("baseRangeMin", "blabla"));
   		
@@ -8825,14 +8825,14 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sBSummaryId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sBSummaryId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("releaseDate", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("schedulerMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("schedulerMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("siteAltitude", "blabla"));
   		
@@ -8840,13 +8840,13 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("siteLatitude", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("observingScript", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("observingScript", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("observingScriptUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("observingScriptUID", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("arrayName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("arrayName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("scaleId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("scaleId", "blabla"));
   		  		
     }
 
@@ -8862,7 +8862,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
   		
         ScalarColumn<double> startTime(*table_p_, "startTime");             
@@ -8871,21 +8871,21 @@ namespace asdm {
   		
         ScalarColumn<int> execBlockNum(*table_p_, "execBlockNum");             
   		
-        ScalarColumn<String> execBlockUID(*table_p_, "execBlockUID");             
+        ScalarColumn<std::string> execBlockUID(*table_p_, "execBlockUID");
   		
-        ScalarColumn<String> projectUID(*table_p_, "projectUID");             
+        ScalarColumn<std::string> projectUID(*table_p_, "projectUID");
   		
-        ScalarColumn<String> configName(*table_p_, "configName");             
+        ScalarColumn<std::string> configName(*table_p_, "configName");
   		
-        ScalarColumn<String> telescopeName(*table_p_, "telescopeName");             
+        ScalarColumn<std::string> telescopeName(*table_p_, "telescopeName");
   		
-        ScalarColumn<String> observerName(*table_p_, "observerName");             
+        ScalarColumn<std::string> observerName(*table_p_, "observerName");
   		
         ScalarColumn<int> numObservingLog(*table_p_, "numObservingLog");             
   		
-        ArrayColumn<String> observingLog(*table_p_, "observingLog");             
+        ArrayColumn<std::string> observingLog(*table_p_, "observingLog");
   		
-        ScalarColumn<String> sessionReference(*table_p_, "sessionReference");             
+        ScalarColumn<std::string> sessionReference(*table_p_, "sessionReference");
   		
         ScalarColumn<double> baseRangeMin(*table_p_, "baseRangeMin");             
   		
@@ -8901,14 +8901,14 @@ namespace asdm {
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ArrayColumn<String> antennaId(*table_p_, "antennaId");             
+        ArrayColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> sBSummaryId(*table_p_, "sBSummaryId");             
+        ScalarColumn<std::string> sBSummaryId(*table_p_, "sBSummaryId");
   		
   		
         ScalarColumn<double> releaseDate(*table_p_, "releaseDate");             
   		
-        ScalarColumn<String> schedulerMode(*table_p_, "schedulerMode");             
+        ScalarColumn<std::string> schedulerMode(*table_p_, "schedulerMode");
   		
         ScalarColumn<double> siteAltitude(*table_p_, "siteAltitude");             
   		
@@ -8916,13 +8916,13 @@ namespace asdm {
   		
         ScalarColumn<double> siteLatitude(*table_p_, "siteLatitude");             
   		
-        ScalarColumn<String> observingScript(*table_p_, "observingScript");             
+        ScalarColumn<std::string> observingScript(*table_p_, "observingScript");
   		
-        ScalarColumn<String> observingScriptUID(*table_p_, "observingScriptUID");             
+        ScalarColumn<std::string> observingScriptUID(*table_p_, "observingScriptUID");
   		
-        ScalarColumn<String> arrayName(*table_p_, "arrayName");             
+        ScalarColumn<std::string> arrayName(*table_p_, "arrayName");
   		
-        ScalarColumn<String> scaleId(*table_p_, "scaleId");             
+        ScalarColumn<std::string> scaleId(*table_p_, "scaleId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -8969,7 +8969,7 @@ namespace asdm {
 	
 
 	
-	    observingLog.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getObservingLog()));
+	    observingLog.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getObservingLog()));
 	
 
 	
@@ -9005,7 +9005,7 @@ namespace asdm {
 	
 
 	
-	    antennaId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getAntennaId()));
+	    antennaId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getAntennaId()));
 	
 
 	
@@ -9067,9 +9067,9 @@ namespace asdm {
       name_ = "ASDM_FEED";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Feed table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -9082,9 +9082,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("focusReference", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationTypes", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationTypes", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polResponse", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polResponse", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("receptorAngle", "blabla"));
   		
@@ -9121,9 +9121,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -9136,9 +9136,9 @@ namespace asdm {
   		
         ArrayColumn<double> focusReference(*table_p_, "focusReference");             
   		
-        ArrayColumn<String> polarizationTypes(*table_p_, "polarizationTypes");             
+        ArrayColumn<std::string> polarizationTypes(*table_p_, "polarizationTypes");
   		
-        ArrayColumn<String> polResponse(*table_p_, "polResponse");             
+        ArrayColumn<std::string> polResponse(*table_p_, "polResponse");
   		
         ArrayColumn<double> receptorAngle(*table_p_, "receptorAngle");             
   		
@@ -9198,7 +9198,7 @@ namespace asdm {
 	
 
 	
-	    polResponse.put(rowIndex, _2CASAString2D<asdm::Complex,String>(rows.at(i)->getPolResponse()));
+	    polResponse.put(rowIndex, _2CASAString2D<asdm::Complex,std::string>(rows.at(i)->getPolResponse()));
 	
 
 	
@@ -9259,10 +9259,10 @@ namespace asdm {
       name_ = "ASDM_FIELD";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Field table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fieldId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fieldId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fieldName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fieldName", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numPoly", "blabla"));
   		
@@ -9275,19 +9275,19 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("code", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("code", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("directionCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("directionCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("directionEquinox", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocNature", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocNature", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("ephemerisId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("sourceId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocFieldId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocFieldId", "blabla"));
   		  		
     }
 
@@ -9303,10 +9303,10 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> fieldId(*table_p_, "fieldId");             
+        ScalarColumn<std::string> fieldId(*table_p_, "fieldId");
   		
   		
-        ScalarColumn<String> fieldName(*table_p_, "fieldName");             
+        ScalarColumn<std::string> fieldName(*table_p_, "fieldName");
   		
         ScalarColumn<int> numPoly(*table_p_, "numPoly");             
   		
@@ -9319,19 +9319,19 @@ namespace asdm {
   		
         ScalarColumn<double> time(*table_p_, "time");             
   		
-        ScalarColumn<String> code(*table_p_, "code");             
+        ScalarColumn<std::string> code(*table_p_, "code");
   		
-        ScalarColumn<String> directionCode(*table_p_, "directionCode");             
+        ScalarColumn<std::string> directionCode(*table_p_, "directionCode");
   		
         ScalarColumn<double> directionEquinox(*table_p_, "directionEquinox");             
   		
-        ScalarColumn<String> assocNature(*table_p_, "assocNature");             
+        ScalarColumn<std::string> assocNature(*table_p_, "assocNature");
   		
         ScalarColumn<int> ephemerisId(*table_p_, "ephemerisId");             
   		
         ScalarColumn<int> sourceId(*table_p_, "sourceId");             
   		
-        ScalarColumn<String> assocFieldId(*table_p_, "assocFieldId");             
+        ScalarColumn<std::string> assocFieldId(*table_p_, "assocFieldId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -9411,18 +9411,18 @@ namespace asdm {
       name_ = "ASDM_FLAG";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Flag table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("flagId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("flagId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("startTime", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("reason", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("reason", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAntenna", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("antennaId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numPolarizationType", "blabla"));
@@ -9433,13 +9433,13 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numChan", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationType", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("channel", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("pairedAntennaId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("pairedAntennaId", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("spectralWindowId", "blabla"));
   		  		
     }
 
@@ -9455,18 +9455,18 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> flagId(*table_p_, "flagId");             
+        ScalarColumn<std::string> flagId(*table_p_, "flagId");
   		
   		
         ScalarColumn<double> startTime(*table_p_, "startTime");             
   		
         ScalarColumn<double> endTime(*table_p_, "endTime");             
   		
-        ScalarColumn<String> reason(*table_p_, "reason");             
+        ScalarColumn<std::string> reason(*table_p_, "reason");
   		
         ScalarColumn<int> numAntenna(*table_p_, "numAntenna");             
   		
-        ArrayColumn<String> antennaId(*table_p_, "antennaId");             
+        ArrayColumn<std::string> antennaId(*table_p_, "antennaId");
   		
   		
         ScalarColumn<int> numPolarizationType(*table_p_, "numPolarizationType");             
@@ -9477,13 +9477,13 @@ namespace asdm {
   		
         ScalarColumn<int> numChan(*table_p_, "numChan");             
   		
-        ArrayColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ArrayColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
         ArrayColumn<int> channel(*table_p_, "channel");             
   		
-        ArrayColumn<String> pairedAntennaId(*table_p_, "pairedAntennaId");             
+        ArrayColumn<std::string> pairedAntennaId(*table_p_, "pairedAntennaId");
   		
-        ArrayColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ArrayColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -9510,7 +9510,7 @@ namespace asdm {
 	
 
 	
-	    antennaId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getAntennaId()));
+	    antennaId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getAntennaId()));
 	
 
 		    
@@ -9546,12 +9546,12 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isPairedAntennaIdExists())
-		    pairedAntennaId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getPairedAntennaId()));
+		    pairedAntennaId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getPairedAntennaId()));
 	
 
 	
 	    if (rows.at(i)->isSpectralWindowIdExists())
-		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getSpectralWindowId()));
+		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getSpectralWindowId()));
 	
 
 		    rowIndex++;		
@@ -9566,9 +9566,9 @@ namespace asdm {
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("type", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("type", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("reason", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("reason", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("level", "blabla"));
   		
@@ -9576,7 +9576,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<bool>("applied", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("command", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("command", "blabla"));
   		
   		  		
     }
@@ -9596,9 +9596,9 @@ namespace asdm {
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
   		
-        ScalarColumn<String> type(*table_p_, "type");             
+        ScalarColumn<std::string> type(*table_p_, "type");
   		
-        ScalarColumn<String> reason(*table_p_, "reason");             
+        ScalarColumn<std::string> reason(*table_p_, "reason");
   		
         ScalarColumn<int> level(*table_p_, "level");             
   		
@@ -9606,7 +9606,7 @@ namespace asdm {
   		
         ScalarColumn<bool> applied(*table_p_, "applied");             
   		
-        ScalarColumn<String> command(*table_p_, "command");             
+        ScalarColumn<std::string> command(*table_p_, "command");
   		
   		  	
 
@@ -9651,7 +9651,7 @@ namespace asdm {
       name_ = "ASDM_FOCUS";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Focus table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -9683,7 +9683,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -9749,24 +9749,24 @@ namespace asdm {
       name_ = "ASDM_FOCUSMODEL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset FocusModel table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("focusModelId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polarizationType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCoeff", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffName", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffFormula", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffFormula", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("coeffVal", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocNature", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocNature", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("assocFocusModelId", "blabla"));
   		
@@ -9785,24 +9785,24 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ScalarColumn<int> focusModelId(*table_p_, "focusModelId");             
   		
   		
-        ScalarColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ScalarColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
         ScalarColumn<int> numCoeff(*table_p_, "numCoeff");             
   		
-        ArrayColumn<String> coeffName(*table_p_, "coeffName");             
+        ArrayColumn<std::string> coeffName(*table_p_, "coeffName");
   		
-        ArrayColumn<String> coeffFormula(*table_p_, "coeffFormula");             
+        ArrayColumn<std::string> coeffFormula(*table_p_, "coeffFormula");
   		
         ArrayColumn<float> coeffVal(*table_p_, "coeffVal");             
   		
-        ScalarColumn<String> assocNature(*table_p_, "assocNature");             
+        ScalarColumn<std::string> assocNature(*table_p_, "assocNature");
   		
         ScalarColumn<int> assocFocusModelId(*table_p_, "assocFocusModelId");             
   		
@@ -9832,11 +9832,11 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffName()));
 	
 
 	
-	    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
+	    coeffFormula.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffFormula()));
 	
 
 	
@@ -9861,9 +9861,9 @@ namespace asdm {
       name_ = "ASDM_FREQOFFSET";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset FreqOffset table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -9887,9 +9887,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -9933,9 +9933,9 @@ namespace asdm {
       name_ = "ASDM_GAINTRACKING";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset GainTracking table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -9946,7 +9946,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("attenuator", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("polarizationType", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<float>("samplingLevel", "blabla"));
@@ -9955,7 +9955,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("attFreq", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("attSpectrum", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("attSpectrum", "blabla"));
   		  		
     }
 
@@ -9971,9 +9971,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -9984,7 +9984,7 @@ namespace asdm {
   		
         ArrayColumn<float> attenuator(*table_p_, "attenuator");             
   		
-        ArrayColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ArrayColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
   		
         ScalarColumn<float> samplingLevel(*table_p_, "samplingLevel");             
@@ -9993,7 +9993,7 @@ namespace asdm {
   		
         ArrayColumn<double> attFreq(*table_p_, "attFreq");             
   		
-        ArrayColumn<String> attSpectrum(*table_p_, "attSpectrum");             
+        ArrayColumn<std::string> attSpectrum(*table_p_, "attSpectrum");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -10045,7 +10045,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isAttSpectrumExists())
-		    attSpectrum.put(rowIndex, _2CASAString1D<asdm::Complex,String>(rows.at(i)->getAttSpectrum()));
+		    attSpectrum.put(rowIndex, _2CASAString1D<asdm::Complex,std::string>(rows.at(i)->getAttSpectrum()));
 	
 
 		    rowIndex++;		
@@ -10057,24 +10057,24 @@ namespace asdm {
       name_ = "ASDM_HISTORY";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset History table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("message", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("message", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("priority", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("priority", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("origin", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("origin", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("objectId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("objectId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("application", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("application", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("cliCommand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("cliCommand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("appParms", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("appParms", "blabla"));
   		
   		  		
     }
@@ -10091,24 +10091,24 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
         ScalarColumn<double> time(*table_p_, "time");             
   		
   		
-        ScalarColumn<String> message(*table_p_, "message");             
+        ScalarColumn<std::string> message(*table_p_, "message");
   		
-        ScalarColumn<String> priority(*table_p_, "priority");             
+        ScalarColumn<std::string> priority(*table_p_, "priority");
   		
-        ScalarColumn<String> origin(*table_p_, "origin");             
+        ScalarColumn<std::string> origin(*table_p_, "origin");
   		
-        ScalarColumn<String> objectId(*table_p_, "objectId");             
+        ScalarColumn<std::string> objectId(*table_p_, "objectId");
   		
-        ScalarColumn<String> application(*table_p_, "application");             
+        ScalarColumn<std::string> application(*table_p_, "application");
   		
-        ScalarColumn<String> cliCommand(*table_p_, "cliCommand");             
+        ScalarColumn<std::string> cliCommand(*table_p_, "cliCommand");
   		
-        ScalarColumn<String> appParms(*table_p_, "appParms");             
+        ScalarColumn<std::string> appParms(*table_p_, "appParms");
   		
   		  	
 
@@ -10161,7 +10161,7 @@ namespace asdm {
       name_ = "ASDM_HOLOGRAPHY";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Holography table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("holographyId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("holographyId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("distance", "blabla"));
@@ -10170,7 +10170,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCorr", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("type", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("type", "blabla"));
   		
   		  		
     }
@@ -10187,7 +10187,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> holographyId(*table_p_, "holographyId");             
+        ScalarColumn<std::string> holographyId(*table_p_, "holographyId");
   		
   		
         ScalarColumn<double> distance(*table_p_, "distance");             
@@ -10196,7 +10196,7 @@ namespace asdm {
   		
         ScalarColumn<int> numCorr(*table_p_, "numCorr");             
   		
-        ArrayColumn<String> type(*table_p_, "type");             
+        ArrayColumn<std::string> type(*table_p_, "type");
   		
   		  	
 
@@ -10233,11 +10233,11 @@ namespace asdm {
       name_ = "ASDM_MODULATION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Modulation table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("receiverId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -10267,11 +10267,11 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ScalarColumn<int> receiverId(*table_p_, "receiverId");             
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -10339,7 +10339,7 @@ namespace asdm {
       name_ = "ASDM_OBSERVATION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Observation table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("observationId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("observationId", "blabla"));
   		
   		
   		  		
@@ -10357,7 +10357,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> observationId(*table_p_, "observationId");             
+        ScalarColumn<std::string> observationId(*table_p_, "observationId");
   		
   		
   		  	
@@ -10379,7 +10379,7 @@ namespace asdm {
       name_ = "ASDM_POINTING";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Pointing table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -10409,7 +10409,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("sourceOffset", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sourceOffsetReferenceCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sourceOffsetReferenceCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("sourceOffsetEquinox", "blabla"));
   		
@@ -10431,7 +10431,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -10461,7 +10461,7 @@ namespace asdm {
   		
         ArrayColumn<double> sourceOffset(*table_p_, "sourceOffset");             
   		
-        ScalarColumn<String> sourceOffsetReferenceCode(*table_p_, "sourceOffsetReferenceCode");             
+        ScalarColumn<std::string> sourceOffsetReferenceCode(*table_p_, "sourceOffsetReferenceCode");
   		
         ScalarColumn<double> sourceOffsetEquinox(*table_p_, "sourceOffsetEquinox");             
   		
@@ -10561,27 +10561,27 @@ namespace asdm {
       name_ = "ASDM_POINTINGMODEL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset PointingModel table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("pointingModelId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCoeff", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<float>("coeffVal", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polarizationType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polarizationType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("assocNature", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("assocNature", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("assocPointingModelId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("coeffFormula", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("coeffFormula", "blabla"));
   		  		
     }
 
@@ -10597,27 +10597,27 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ScalarColumn<int> pointingModelId(*table_p_, "pointingModelId");             
   		
   		
         ScalarColumn<int> numCoeff(*table_p_, "numCoeff");             
   		
-        ArrayColumn<String> coeffName(*table_p_, "coeffName");             
+        ArrayColumn<std::string> coeffName(*table_p_, "coeffName");
   		
         ArrayColumn<float> coeffVal(*table_p_, "coeffVal");             
   		
-        ScalarColumn<String> polarizationType(*table_p_, "polarizationType");             
+        ScalarColumn<std::string> polarizationType(*table_p_, "polarizationType");
   		
-        ScalarColumn<String> receiverBand(*table_p_, "receiverBand");             
+        ScalarColumn<std::string> receiverBand(*table_p_, "receiverBand");
   		
-        ScalarColumn<String> assocNature(*table_p_, "assocNature");             
+        ScalarColumn<std::string> assocNature(*table_p_, "assocNature");
   		
         ScalarColumn<int> assocPointingModelId(*table_p_, "assocPointingModelId");             
   		
   		
-        ArrayColumn<String> coeffFormula(*table_p_, "coeffFormula");             
+        ArrayColumn<std::string> coeffFormula(*table_p_, "coeffFormula");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -10636,7 +10636,7 @@ namespace asdm {
 	
 
 	
-	    coeffName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffName()));
+	    coeffName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffName()));
 	
 
 	
@@ -10662,7 +10662,7 @@ namespace asdm {
 		    
 	
 	    if (rows.at(i)->isCoeffFormulaExists())
-		    coeffFormula.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getCoeffFormula()));
+		    coeffFormula.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getCoeffFormula()));
 	
 
 		    rowIndex++;		
@@ -10674,14 +10674,14 @@ namespace asdm {
       name_ = "ASDM_POLARIZATION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Polarization table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("polarizationId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("polarizationId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numCorr", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("corrType", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("corrType", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("corrProduct", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("corrProduct", "blabla"));
   		
   		  		
     }
@@ -10698,14 +10698,14 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> polarizationId(*table_p_, "polarizationId");             
+        ScalarColumn<std::string> polarizationId(*table_p_, "polarizationId");
   		
   		
         ScalarColumn<int> numCorr(*table_p_, "numCorr");             
   		
-        ArrayColumn<String> corrType(*table_p_, "corrType");             
+        ArrayColumn<std::string> corrType(*table_p_, "corrType");
   		
-        ArrayColumn<String> corrProduct(*table_p_, "corrProduct");             
+        ArrayColumn<std::string> corrProduct(*table_p_, "corrProduct");
   		
   		  	
 
@@ -10738,13 +10738,13 @@ namespace asdm {
       name_ = "ASDM_POSTPROCESSING";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset PostProcessing table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("postProcessingId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("postProcessingId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("intent", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("intent", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("description", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("description", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numSpectralWindow", "blabla"));
   		
@@ -10752,11 +10752,11 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("scanNumber", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calibrationStrategy", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calibrationStrategy", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("execBlockId", "blabla"));
   		  		
     }
 
@@ -10772,13 +10772,13 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> postProcessingId(*table_p_, "postProcessingId");             
+        ScalarColumn<std::string> postProcessingId(*table_p_, "postProcessingId");
   		
   		
-        ScalarColumn<String> intent(*table_p_, "intent");             
+        ScalarColumn<std::string> intent(*table_p_, "intent");
   		
   		
-        ScalarColumn<String> description(*table_p_, "description");             
+        ScalarColumn<std::string> description(*table_p_, "description");
   		
         ScalarColumn<int> numSpectralWindow(*table_p_, "numSpectralWindow");             
   		
@@ -10786,11 +10786,11 @@ namespace asdm {
   		
         ArrayColumn<int> scanNumber(*table_p_, "scanNumber");             
   		
-        ScalarColumn<String> calibrationStrategy(*table_p_, "calibrationStrategy");             
+        ScalarColumn<std::string> calibrationStrategy(*table_p_, "calibrationStrategy");
   		
-        ArrayColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ArrayColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
-        ArrayColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ArrayColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -10832,12 +10832,12 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isSpectralWindowIdExists())
-		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getSpectralWindowId()));
+		    spectralWindowId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getSpectralWindowId()));
 	
 
 	
 	    if (rows.at(i)->isExecBlockIdExists())
-		    execBlockId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getExecBlockId()));
+		    execBlockId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getExecBlockId()));
 	
 
 		    rowIndex++;		
@@ -10849,14 +10849,14 @@ namespace asdm {
       name_ = "ASDM_PROCESSOR";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Processor table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("processorId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("processorId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("modeId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("modeId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("processorType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("processorType", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("processorSubType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("processorSubType", "blabla"));
   		
   		  		
     }
@@ -10873,14 +10873,14 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> processorId(*table_p_, "processorId");             
+        ScalarColumn<std::string> processorId(*table_p_, "processorId");
   		
   		
-        ScalarColumn<String> modeId(*table_p_, "modeId");             
+        ScalarColumn<std::string> modeId(*table_p_, "modeId");
   		
-        ScalarColumn<String> processorType(*table_p_, "processorType");             
+        ScalarColumn<std::string> processorType(*table_p_, "processorType");
   		
-        ScalarColumn<String> processorSubType(*table_p_, "processorSubType");             
+        ScalarColumn<std::string> processorSubType(*table_p_, "processorSubType");
   		
   		  	
 
@@ -10913,7 +10913,7 @@ namespace asdm {
       name_ = "ASDM_PULSAR";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Pulsar table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("pulsarId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("pulsarId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("refTime", "blabla"));
@@ -10953,7 +10953,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> pulsarId(*table_p_, "pulsarId");             
+        ScalarColumn<std::string> pulsarId(*table_p_, "pulsarId");
   		
   		
         ScalarColumn<double> refTime(*table_p_, "refTime");             
@@ -11050,22 +11050,22 @@ namespace asdm {
       		
       tableDesc_.addColumn(ScalarColumnDesc<int>("receiverId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("name", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("name", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numLO", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("frequencyBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("frequencyBand", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("freqLO", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("receiverSideband", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("receiverSideband", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("sidebandLO", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("sidebandLO", "blabla"));
   		
   		  		
     }
@@ -11084,22 +11084,22 @@ namespace asdm {
   		
         ScalarColumn<int> receiverId(*table_p_, "receiverId");             
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
   		
-        ScalarColumn<String> name(*table_p_, "name");             
+        ScalarColumn<std::string> name(*table_p_, "name");
   		
         ScalarColumn<int> numLO(*table_p_, "numLO");             
   		
-        ScalarColumn<String> frequencyBand(*table_p_, "frequencyBand");             
+        ScalarColumn<std::string> frequencyBand(*table_p_, "frequencyBand");
   		
         ArrayColumn<double> freqLO(*table_p_, "freqLO");             
   		
-        ScalarColumn<String> receiverSideband(*table_p_, "receiverSideband");             
+        ScalarColumn<std::string> receiverSideband(*table_p_, "receiverSideband");
   		
-        ArrayColumn<String> sidebandLO(*table_p_, "sidebandLO");             
+        ArrayColumn<std::string> sidebandLO(*table_p_, "sidebandLO");
   		
   		  	
 
@@ -11152,41 +11152,41 @@ namespace asdm {
       name_ = "ASDM_SBSUMMARY";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset SBSummary table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sBSummaryId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sBSummaryId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sbSummaryUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sbSummaryUID", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("projectUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("projectUID", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("obsUnitSetUID", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("obsUnitSetUID", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("frequency", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("frequencyBand", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("frequencyBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sbType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sbType", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("sbDuration", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numObservingMode", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("observingMode", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("observingMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numberRepeats", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numScienceGoal", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("scienceGoal", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("scienceGoal", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numWeatherConstraint", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("weatherConstraint", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("weatherConstraint", "blabla"));
   		
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("centerDirection", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("centerDirectionCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("centerDirectionCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("centerDirectionEquinox", "blabla"));
   		  		
@@ -11204,41 +11204,41 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> sBSummaryId(*table_p_, "sBSummaryId");             
+        ScalarColumn<std::string> sBSummaryId(*table_p_, "sBSummaryId");
   		
   		
-        ScalarColumn<String> sbSummaryUID(*table_p_, "sbSummaryUID");             
+        ScalarColumn<std::string> sbSummaryUID(*table_p_, "sbSummaryUID");
   		
-        ScalarColumn<String> projectUID(*table_p_, "projectUID");             
+        ScalarColumn<std::string> projectUID(*table_p_, "projectUID");
   		
-        ScalarColumn<String> obsUnitSetUID(*table_p_, "obsUnitSetUID");             
+        ScalarColumn<std::string> obsUnitSetUID(*table_p_, "obsUnitSetUID");
   		
         ScalarColumn<double> frequency(*table_p_, "frequency");             
   		
-        ScalarColumn<String> frequencyBand(*table_p_, "frequencyBand");             
+        ScalarColumn<std::string> frequencyBand(*table_p_, "frequencyBand");
   		
-        ScalarColumn<String> sbType(*table_p_, "sbType");             
+        ScalarColumn<std::string> sbType(*table_p_, "sbType");
   		
         ScalarColumn<double> sbDuration(*table_p_, "sbDuration");             
   		
         ScalarColumn<int> numObservingMode(*table_p_, "numObservingMode");             
   		
-        ArrayColumn<String> observingMode(*table_p_, "observingMode");             
+        ArrayColumn<std::string> observingMode(*table_p_, "observingMode");
   		
         ScalarColumn<int> numberRepeats(*table_p_, "numberRepeats");             
   		
         ScalarColumn<int> numScienceGoal(*table_p_, "numScienceGoal");             
   		
-        ArrayColumn<String> scienceGoal(*table_p_, "scienceGoal");             
+        ArrayColumn<std::string> scienceGoal(*table_p_, "scienceGoal");
   		
         ScalarColumn<int> numWeatherConstraint(*table_p_, "numWeatherConstraint");             
   		
-        ArrayColumn<String> weatherConstraint(*table_p_, "weatherConstraint");             
+        ArrayColumn<std::string> weatherConstraint(*table_p_, "weatherConstraint");
   		
   		
         ArrayColumn<double> centerDirection(*table_p_, "centerDirection");             
   		
-        ScalarColumn<String> centerDirectionCode(*table_p_, "centerDirectionCode");             
+        ScalarColumn<std::string> centerDirectionCode(*table_p_, "centerDirectionCode");
   		
         ScalarColumn<double> centerDirectionEquinox(*table_p_, "centerDirectionEquinox");             
   		  	
@@ -11283,7 +11283,7 @@ namespace asdm {
 	
 
 	
-	    observingMode.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getObservingMode()));
+	    observingMode.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getObservingMode()));
 	
 
 	
@@ -11295,7 +11295,7 @@ namespace asdm {
 	
 
 	
-	    scienceGoal.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getScienceGoal()));
+	    scienceGoal.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getScienceGoal()));
 	
 
 	
@@ -11303,7 +11303,7 @@ namespace asdm {
 	
 
 	
-	    weatherConstraint.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getWeatherConstraint()));
+	    weatherConstraint.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getWeatherConstraint()));
 	
 
 		    
@@ -11331,16 +11331,16 @@ namespace asdm {
       name_ = "ASDM_SCALE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Scale table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("scaleId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("scaleId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("timeScale", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("timeScale", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("crossDataScale", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("crossDataScale", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("autoDataScale", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("autoDataScale", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("weightType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("weightType", "blabla"));
   		
   		  		
     }
@@ -11357,16 +11357,16 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> scaleId(*table_p_, "scaleId");             
+        ScalarColumn<std::string> scaleId(*table_p_, "scaleId");
   		
   		
-        ScalarColumn<String> timeScale(*table_p_, "timeScale");             
+        ScalarColumn<std::string> timeScale(*table_p_, "timeScale");
   		
-        ScalarColumn<String> crossDataScale(*table_p_, "crossDataScale");             
+        ScalarColumn<std::string> crossDataScale(*table_p_, "crossDataScale");
   		
-        ScalarColumn<String> autoDataScale(*table_p_, "autoDataScale");             
+        ScalarColumn<std::string> autoDataScale(*table_p_, "autoDataScale");
   		
-        ScalarColumn<String> weightType(*table_p_, "weightType");             
+        ScalarColumn<std::string> weightType(*table_p_, "weightType");
   		
   		  	
 
@@ -11403,7 +11403,7 @@ namespace asdm {
       name_ = "ASDM_SCAN";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Scan table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("scanNumber", "blabla"));
   		
@@ -11416,24 +11416,24 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numSubscan", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("scanIntent", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("scanIntent", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("calDataType", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("calDataType", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<bool>("calibrationOnLine", "blabla"));
   		
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("calibrationFunction", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("calibrationFunction", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("calibrationSet", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("calibrationSet", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("calPattern", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("calPattern", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numField", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("fieldName", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("fieldName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sourceName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sourceName", "blabla"));
   		  		
     }
 
@@ -11449,7 +11449,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
         ScalarColumn<int> scanNumber(*table_p_, "scanNumber");             
   		
@@ -11462,24 +11462,24 @@ namespace asdm {
   		
         ScalarColumn<int> numSubscan(*table_p_, "numSubscan");             
   		
-        ArrayColumn<String> scanIntent(*table_p_, "scanIntent");             
+        ArrayColumn<std::string> scanIntent(*table_p_, "scanIntent");
   		
-        ArrayColumn<String> calDataType(*table_p_, "calDataType");             
+        ArrayColumn<std::string> calDataType(*table_p_, "calDataType");
   		
         ArrayColumn<bool> calibrationOnLine(*table_p_, "calibrationOnLine");             
   		
   		
-        ArrayColumn<String> calibrationFunction(*table_p_, "calibrationFunction");             
+        ArrayColumn<std::string> calibrationFunction(*table_p_, "calibrationFunction");
   		
-        ArrayColumn<String> calibrationSet(*table_p_, "calibrationSet");             
+        ArrayColumn<std::string> calibrationSet(*table_p_, "calibrationSet");
   		
-        ArrayColumn<String> calPattern(*table_p_, "calPattern");             
+        ArrayColumn<std::string> calPattern(*table_p_, "calPattern");
   		
         ScalarColumn<int> numField(*table_p_, "numField");             
   		
-        ArrayColumn<String> fieldName(*table_p_, "fieldName");             
+        ArrayColumn<std::string> fieldName(*table_p_, "fieldName");
   		
-        ScalarColumn<String> sourceName(*table_p_, "sourceName");             
+        ScalarColumn<std::string> sourceName(*table_p_, "sourceName");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -11544,7 +11544,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isFieldNameExists())
-		    fieldName.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getFieldName()));
+		    fieldName.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getFieldName()));
 	
 
 	
@@ -11645,25 +11645,25 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("code", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("code", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("direction", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("properMotion", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sourceName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sourceName", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("directionCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("directionCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("directionEquinox", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("calibrationGroup", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("catalog", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("catalog", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("deltaVel", "blabla"));
   		
@@ -11671,7 +11671,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numLines", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("transition", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("transition", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("restFrequency", "blabla"));
   		
@@ -11679,9 +11679,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("rangeVel", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sourceModel", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sourceModel", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("frequencyRefCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("frequencyRefCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numFreq", "blabla"));
   		
@@ -11691,7 +11691,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("frequencyInterval", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("stokesParameter", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("stokesParameter", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("flux", "blabla"));
   		
@@ -11705,13 +11705,13 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("sizeErr", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("velRefCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("velRefCode", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("dopplerVelocity", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("dopplerReferenceSystem", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("dopplerReferenceSystem", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("dopplerCalcType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("dopplerCalcType", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("parallax", "blabla"));
   		  		
@@ -11733,25 +11733,25 @@ namespace asdm {
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
   		
-        ScalarColumn<String> code(*table_p_, "code");             
+        ScalarColumn<std::string> code(*table_p_, "code");
   		
         ArrayColumn<double> direction(*table_p_, "direction");             
   		
         ArrayColumn<double> properMotion(*table_p_, "properMotion");             
   		
-        ScalarColumn<String> sourceName(*table_p_, "sourceName");             
+        ScalarColumn<std::string> sourceName(*table_p_, "sourceName");
   		
   		
-        ScalarColumn<String> directionCode(*table_p_, "directionCode");             
+        ScalarColumn<std::string> directionCode(*table_p_, "directionCode");
   		
         ScalarColumn<double> directionEquinox(*table_p_, "directionEquinox");             
   		
         ScalarColumn<int> calibrationGroup(*table_p_, "calibrationGroup");             
   		
-        ScalarColumn<String> catalog(*table_p_, "catalog");             
+        ScalarColumn<std::string> catalog(*table_p_, "catalog");
   		
         ScalarColumn<double> deltaVel(*table_p_, "deltaVel");             
   		
@@ -11759,7 +11759,7 @@ namespace asdm {
   		
         ScalarColumn<int> numLines(*table_p_, "numLines");             
   		
-        ArrayColumn<String> transition(*table_p_, "transition");             
+        ArrayColumn<std::string> transition(*table_p_, "transition");
   		
         ArrayColumn<double> restFrequency(*table_p_, "restFrequency");             
   		
@@ -11767,9 +11767,9 @@ namespace asdm {
   		
         ArrayColumn<double> rangeVel(*table_p_, "rangeVel");             
   		
-        ScalarColumn<String> sourceModel(*table_p_, "sourceModel");             
+        ScalarColumn<std::string> sourceModel(*table_p_, "sourceModel");
   		
-        ScalarColumn<String> frequencyRefCode(*table_p_, "frequencyRefCode");             
+        ScalarColumn<std::string> frequencyRefCode(*table_p_, "frequencyRefCode");
   		
         ScalarColumn<int> numFreq(*table_p_, "numFreq");             
   		
@@ -11779,7 +11779,7 @@ namespace asdm {
   		
         ArrayColumn<double> frequencyInterval(*table_p_, "frequencyInterval");             
   		
-        ArrayColumn<String> stokesParameter(*table_p_, "stokesParameter");             
+        ArrayColumn<std::string> stokesParameter(*table_p_, "stokesParameter");
   		
         ArrayColumn<double> flux(*table_p_, "flux");             
   		
@@ -11793,13 +11793,13 @@ namespace asdm {
   		
         ArrayColumn<double> sizeErr(*table_p_, "sizeErr");             
   		
-        ScalarColumn<String> velRefCode(*table_p_, "velRefCode");             
+        ScalarColumn<std::string> velRefCode(*table_p_, "velRefCode");
   		
         ArrayColumn<double> dopplerVelocity(*table_p_, "dopplerVelocity");             
   		
-        ScalarColumn<String> dopplerReferenceSystem(*table_p_, "dopplerReferenceSystem");             
+        ScalarColumn<std::string> dopplerReferenceSystem(*table_p_, "dopplerReferenceSystem");
   		
-        ScalarColumn<String> dopplerCalcType(*table_p_, "dopplerCalcType");             
+        ScalarColumn<std::string> dopplerCalcType(*table_p_, "dopplerCalcType");
   		
         ArrayColumn<double> parallax(*table_p_, "parallax");             
   		  	
@@ -11873,7 +11873,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isTransitionExists())
-		    transition.put(rowIndex, basic2CASA1D<std::string,String>(rows.at(i)->getTransition()));
+		    transition.put(rowIndex, basic2CASA1D<std::string,std::string>(rows.at(i)->getTransition()));
 	
 
 	
@@ -11990,22 +11990,22 @@ namespace asdm {
       name_ = "ASDM_SPECTRALWINDOW";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset SpectralWindow table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("basebandName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("basebandName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("netSideband", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("netSideband", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numChan", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("refFreq", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("sidebandProcessingMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("sidebandProcessingMode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("totBandwidth", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("windowFunction", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("windowFunction", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numBin", "blabla"));
@@ -12020,7 +12020,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("chanWidthArray", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("correlationBit", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("correlationBit", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("effectiveBw", "blabla"));
   		
@@ -12028,13 +12028,13 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("freqGroup", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("freqGroupName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("freqGroupName", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<bool>("lineArray", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("measFreqRef", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("measFreqRef", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("name", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("name", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<bool>("oversampling", "blabla"));
   		
@@ -12048,7 +12048,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numAssocValues", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("assocNature", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("assocNature", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numFactor", "blabla"));
   		
@@ -12066,9 +12066,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("requantizationBits", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("assocSpectralWindowId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("assocSpectralWindowId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("imageSpectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("imageSpectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("dopplerId", "blabla"));
   		  		
@@ -12086,22 +12086,22 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
   		
-        ScalarColumn<String> basebandName(*table_p_, "basebandName");             
+        ScalarColumn<std::string> basebandName(*table_p_, "basebandName");
   		
-        ScalarColumn<String> netSideband(*table_p_, "netSideband");             
+        ScalarColumn<std::string> netSideband(*table_p_, "netSideband");
   		
         ScalarColumn<int> numChan(*table_p_, "numChan");             
   		
         ScalarColumn<double> refFreq(*table_p_, "refFreq");             
   		
-        ScalarColumn<String> sidebandProcessingMode(*table_p_, "sidebandProcessingMode");             
+        ScalarColumn<std::string> sidebandProcessingMode(*table_p_, "sidebandProcessingMode");
   		
         ScalarColumn<double> totBandwidth(*table_p_, "totBandwidth");             
   		
-        ScalarColumn<String> windowFunction(*table_p_, "windowFunction");             
+        ScalarColumn<std::string> windowFunction(*table_p_, "windowFunction");
   		
   		
         ScalarColumn<int> numBin(*table_p_, "numBin");             
@@ -12116,7 +12116,7 @@ namespace asdm {
   		
         ArrayColumn<double> chanWidthArray(*table_p_, "chanWidthArray");             
   		
-        ScalarColumn<String> correlationBit(*table_p_, "correlationBit");             
+        ScalarColumn<std::string> correlationBit(*table_p_, "correlationBit");
   		
         ScalarColumn<double> effectiveBw(*table_p_, "effectiveBw");             
   		
@@ -12124,13 +12124,13 @@ namespace asdm {
   		
         ScalarColumn<int> freqGroup(*table_p_, "freqGroup");             
   		
-        ScalarColumn<String> freqGroupName(*table_p_, "freqGroupName");             
+        ScalarColumn<std::string> freqGroupName(*table_p_, "freqGroupName");
   		
         ArrayColumn<bool> lineArray(*table_p_, "lineArray");             
   		
-        ScalarColumn<String> measFreqRef(*table_p_, "measFreqRef");             
+        ScalarColumn<std::string> measFreqRef(*table_p_, "measFreqRef");
   		
-        ScalarColumn<String> name(*table_p_, "name");             
+        ScalarColumn<std::string> name(*table_p_, "name");
   		
         ScalarColumn<bool> oversampling(*table_p_, "oversampling");             
   		
@@ -12144,7 +12144,7 @@ namespace asdm {
   		
         ScalarColumn<int> numAssocValues(*table_p_, "numAssocValues");             
   		
-        ArrayColumn<String> assocNature(*table_p_, "assocNature");             
+        ArrayColumn<std::string> assocNature(*table_p_, "assocNature");
   		
         ScalarColumn<int> numFactor(*table_p_, "numFactor");             
   		
@@ -12162,9 +12162,9 @@ namespace asdm {
   		
         ArrayColumn<int> requantizationBits(*table_p_, "requantizationBits");             
   		
-        ArrayColumn<String> assocSpectralWindowId(*table_p_, "assocSpectralWindowId");             
+        ArrayColumn<std::string> assocSpectralWindowId(*table_p_, "assocSpectralWindowId");
   		
-        ScalarColumn<String> imageSpectralWindowId(*table_p_, "imageSpectralWindowId");             
+        ScalarColumn<std::string> imageSpectralWindowId(*table_p_, "imageSpectralWindowId");
   		
         ScalarColumn<int> dopplerId(*table_p_, "dopplerId");             
   		  	
@@ -12352,7 +12352,7 @@ namespace asdm {
 
 	
 	    if (rows.at(i)->isAssocSpectralWindowIdExists())
-		    assocSpectralWindowId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getAssocSpectralWindowId()));
+		    assocSpectralWindowId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getAssocSpectralWindowId()));
 	
 
 	
@@ -12374,12 +12374,12 @@ namespace asdm {
       name_ = "ASDM_SQUARELAWDETECTOR";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset SquareLawDetector table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("squareLawDetectorId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("squareLawDetectorId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numBand", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("bandType", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("bandType", "blabla"));
   		
   		  		
     }
@@ -12396,12 +12396,12 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> squareLawDetectorId(*table_p_, "squareLawDetectorId");             
+        ScalarColumn<std::string> squareLawDetectorId(*table_p_, "squareLawDetectorId");
   		
   		
         ScalarColumn<int> numBand(*table_p_, "numBand");             
   		
-        ScalarColumn<String> bandType(*table_p_, "bandType");             
+        ScalarColumn<std::string> bandType(*table_p_, "bandType");
   		
   		  	
 
@@ -12430,10 +12430,10 @@ namespace asdm {
       name_ = "ASDM_STATE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset State table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("stateId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("stateId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("calDeviceName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("calDeviceName", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<bool>("sig", "blabla"));
   		
@@ -12458,10 +12458,10 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> stateId(*table_p_, "stateId");             
+        ScalarColumn<std::string> stateId(*table_p_, "stateId");
   		
   		
-        ScalarColumn<String> calDeviceName(*table_p_, "calDeviceName");             
+        ScalarColumn<std::string> calDeviceName(*table_p_, "calDeviceName");
   		
         ScalarColumn<bool> sig(*table_p_, "sig");             
   		
@@ -12511,14 +12511,14 @@ namespace asdm {
       name_ = "ASDM_STATION";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Station table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("stationId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("stationId", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("name", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("name", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("position", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("type", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("type", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
@@ -12537,14 +12537,14 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> stationId(*table_p_, "stationId");             
+        ScalarColumn<std::string> stationId(*table_p_, "stationId");
   		
   		
-        ScalarColumn<String> name(*table_p_, "name");             
+        ScalarColumn<std::string> name(*table_p_, "name");
   		
         ArrayColumn<double> position(*table_p_, "position");             
   		
-        ScalarColumn<String> type(*table_p_, "type");             
+        ScalarColumn<std::string> type(*table_p_, "type");
   		
   		
         ScalarColumn<double> time(*table_p_, "time");             
@@ -12584,7 +12584,7 @@ namespace asdm {
       name_ = "ASDM_SUBSCAN";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Subscan table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("scanNumber", "blabla"));
   		
@@ -12595,18 +12595,18 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("endTime", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fieldName", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fieldName", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("subscanIntent", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("subscanIntent", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numIntegration", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<int>("numSubintegration", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("subscanMode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("subscanMode", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("correlatorCalibration", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("correlatorCalibration", "blabla"));
   		  		
     }
 
@@ -12622,7 +12622,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
         ScalarColumn<int> scanNumber(*table_p_, "scanNumber");             
   		
@@ -12633,18 +12633,18 @@ namespace asdm {
   		
         ScalarColumn<double> endTime(*table_p_, "endTime");             
   		
-        ScalarColumn<String> fieldName(*table_p_, "fieldName");             
+        ScalarColumn<std::string> fieldName(*table_p_, "fieldName");
   		
-        ScalarColumn<String> subscanIntent(*table_p_, "subscanIntent");             
+        ScalarColumn<std::string> subscanIntent(*table_p_, "subscanIntent");
   		
         ScalarColumn<int> numIntegration(*table_p_, "numIntegration");             
   		
         ArrayColumn<int> numSubintegration(*table_p_, "numSubintegration");             
   		
   		
-        ScalarColumn<String> subscanMode(*table_p_, "subscanMode");             
+        ScalarColumn<std::string> subscanMode(*table_p_, "subscanMode");
   		
-        ScalarColumn<String> correlatorCalibration(*table_p_, "correlatorCalibration");             
+        ScalarColumn<std::string> correlatorCalibration(*table_p_, "correlatorCalibration");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -12706,7 +12706,7 @@ namespace asdm {
       name_ = "ASDM_SWITCHCYCLE";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset SwitchCycle table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("switchCycleId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("switchCycleId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("numStep", "blabla"));
@@ -12720,7 +12720,7 @@ namespace asdm {
       tableDesc_.addColumn(ArrayColumnDesc<double>("stepDurationArray", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("directionCode", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("directionCode", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("directionEquinox", "blabla"));
   		  		
@@ -12738,7 +12738,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> switchCycleId(*table_p_, "switchCycleId");             
+        ScalarColumn<std::string> switchCycleId(*table_p_, "switchCycleId");
   		
   		
         ScalarColumn<int> numStep(*table_p_, "numStep");             
@@ -12752,7 +12752,7 @@ namespace asdm {
         ArrayColumn<double> stepDurationArray(*table_p_, "stepDurationArray");             
   		
   		
-        ScalarColumn<String> directionCode(*table_p_, "directionCode");             
+        ScalarColumn<std::string> directionCode(*table_p_, "directionCode");
   		
         ScalarColumn<double> directionEquinox(*table_p_, "directionEquinox");             
   		  	
@@ -12804,9 +12804,9 @@ namespace asdm {
       name_ = "ASDM_SYSCAL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset SysCal table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -12860,9 +12860,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -13010,9 +13010,9 @@ namespace asdm {
       name_ = "ASDM_SYSPOWER";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset SysPower table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("feedId", "blabla"));
   		
@@ -13056,9 +13056,9 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ScalarColumn<int> feedId(*table_p_, "feedId");             
   		
@@ -13174,9 +13174,9 @@ namespace asdm {
       		
       tableDesc_.addColumn(ScalarColumnDesc<double>("time", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("configDescriptionId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("configDescriptionId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("fieldId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("fieldId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("scanNumber", "blabla"));
@@ -13199,9 +13199,9 @@ namespace asdm {
   		
       tableDesc_.addColumn(ScalarColumnDesc<double>("interval", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("stateId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("stateId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("execBlockId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("execBlockId", "blabla"));
   		
   		
       tableDesc_.addColumn(ScalarColumnDesc<int>("subintegrationNumber", "blabla"));
@@ -13222,9 +13222,9 @@ namespace asdm {
   		
         ScalarColumn<double> time(*table_p_, "time");             
   		
-        ScalarColumn<String> configDescriptionId(*table_p_, "configDescriptionId");             
+        ScalarColumn<std::string> configDescriptionId(*table_p_, "configDescriptionId");
   		
-        ScalarColumn<String> fieldId(*table_p_, "fieldId");             
+        ScalarColumn<std::string> fieldId(*table_p_, "fieldId");
   		
   		
         ScalarColumn<int> scanNumber(*table_p_, "scanNumber");             
@@ -13247,9 +13247,9 @@ namespace asdm {
   		
         ScalarColumn<double> interval(*table_p_, "interval");             
   		
-        ArrayColumn<String> stateId(*table_p_, "stateId");             
+        ArrayColumn<std::string> stateId(*table_p_, "stateId");
   		
-        ScalarColumn<String> execBlockId(*table_p_, "execBlockId");             
+        ScalarColumn<std::string> execBlockId(*table_p_, "execBlockId");
   		
   		
         ScalarColumn<int> subintegrationNumber(*table_p_, "subintegrationNumber");             
@@ -13311,7 +13311,7 @@ namespace asdm {
 	
 
 	
-	    stateId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getStateId()));
+	    stateId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getStateId()));
 	
 
 	
@@ -13333,7 +13333,7 @@ namespace asdm {
       name_ = "ASDM_VLAWVR";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset VLAWVR table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -13349,7 +13349,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("chanWidth", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("wvrId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("wvrId", "blabla"));
   		  		
     }
 
@@ -13365,7 +13365,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
@@ -13381,7 +13381,7 @@ namespace asdm {
   		
         ArrayColumn<double> chanWidth(*table_p_, "chanWidth");             
   		
-        ScalarColumn<String> wvrId(*table_p_, "wvrId");             
+        ScalarColumn<std::string> wvrId(*table_p_, "wvrId");
   		  	
 
 	    for (unsigned int i = 0; i < rows.size(); i++) {
@@ -13432,14 +13432,14 @@ namespace asdm {
       name_ = "ASDM_WVMCAL";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset WVMCal table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("antennaId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("antennaId", "blabla"));
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("spectralWindowId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("spectralWindowId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
   		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("wvrMethod", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("wvrMethod", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("polyFreqLimits", "blabla"));
   		
@@ -13453,7 +13453,7 @@ namespace asdm {
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("refTemp", "blabla"));
   		
-      tableDesc_.addColumn(ArrayColumnDesc<String>("inputAntennaId", "blabla"));
+      tableDesc_.addColumn(ArrayColumnDesc<std::string>("inputAntennaId", "blabla"));
   		
   		  		
     }
@@ -13470,14 +13470,14 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> antennaId(*table_p_, "antennaId");             
+        ScalarColumn<std::string> antennaId(*table_p_, "antennaId");
   		
-        ScalarColumn<String> spectralWindowId(*table_p_, "spectralWindowId");             
+        ScalarColumn<std::string> spectralWindowId(*table_p_, "spectralWindowId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		
   		
-        ScalarColumn<String> wvrMethod(*table_p_, "wvrMethod");             
+        ScalarColumn<std::string> wvrMethod(*table_p_, "wvrMethod");
   		
         ArrayColumn<double> polyFreqLimits(*table_p_, "polyFreqLimits");             
   		
@@ -13491,7 +13491,7 @@ namespace asdm {
   		
         ArrayColumn<double> refTemp(*table_p_, "refTemp");             
   		
-        ArrayColumn<String> inputAntennaId(*table_p_, "inputAntennaId");             
+        ArrayColumn<std::string> inputAntennaId(*table_p_, "inputAntennaId");
   		
   		  	
 
@@ -13539,7 +13539,7 @@ namespace asdm {
 	
 
 	
-	    inputAntennaId.put(rowIndex, _2CASAString1D<Tag,String>(rows.at(i)->getInputAntennaId()));
+	    inputAntennaId.put(rowIndex, _2CASAString1D<Tag,std::string>(rows.at(i)->getInputAntennaId()));
 	
 
 		    
@@ -13552,7 +13552,7 @@ namespace asdm {
       name_ = "ASDM_WEATHER";
       tableDesc_.comment() = "The verbatim copy of the ASDM's dataset Weather table";
       		
-      tableDesc_.addColumn(ScalarColumnDesc<String>("stationId", "blabla"));
+      tableDesc_.addColumn(ScalarColumnDesc<std::string>("stationId", "blabla"));
   		
       tableDesc_.addColumn(ArrayColumnDesc<double>("timeInterval", "blabla"));
   		
@@ -13600,7 +13600,7 @@ namespace asdm {
 	    unsigned int rowIndex = table_p_->nrow();
 	    table_p_->addRow(rows.size());
   		
-        ScalarColumn<String> stationId(*table_p_, "stationId");             
+        ScalarColumn<std::string> stationId(*table_p_, "stationId");
   		
         ArrayColumn<double> timeInterval(*table_p_, "timeInterval");             
   		

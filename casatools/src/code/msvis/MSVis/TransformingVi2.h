@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# VisibilityIterator.h: Step through the MeasurementEquation by visibility
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -115,7 +116,7 @@ public:
 
     // Report the the ViImplementation type
     //  (should be specialized in child classes)
-    virtual casacore::String ViiType() const override { return casacore::String("UnknownTrans( ")+getVii()->ViiType()+" )"; };
+    virtual std::string ViiType() const override { return std::string("UnknownTrans( ")+getVii()->ViiType()+" )"; };
 
     //   +==================================+
     //   |                                  |
@@ -141,7 +142,7 @@ public:
     void result(casacore::Record& res) const;
 
     // Report Name of slowest column that changes at end of current iteration
-    virtual casacore::String keyChange() const override { return getVii()->keyChange(); };
+    virtual std::string keyChange() const override { return getVii()->keyChange(); };
 
     virtual bool isWritable () const override;
 
@@ -245,7 +246,7 @@ public:
 
     // Return the current Field Name
 
-    virtual casacore::String fieldName () const override;
+    virtual std::string fieldName () const override;
 
     // Return flag for each polarization, channel and row
 
@@ -289,7 +290,7 @@ public:
 
     // Return the current Source Name
 
-    virtual casacore::String sourceName () const override;
+    virtual std::string sourceName () const override;
 
     // Return the STATE_IDs
 
@@ -451,7 +452,7 @@ public:
 
     // return a string mount identifier for each antenna
 
-    virtual const casacore::Vector<casacore::String> & antennaMounts () const override;
+    virtual const casacore::Vector<std::string> & antennaMounts () const override;
 
     virtual casacore::MEpoch getEpoch () const override;
 
@@ -486,7 +487,7 @@ public:
     virtual int getNMs () const override;
 
     // Name of nominal MS (will typically be beneath several layers)
-    virtual casacore::String msName () const override;
+    virtual std::string msName () const override;
 
     // Call to use the slurp i/o method for all scalar columns. This
     // will set the casacore::BucketCache cache size to the full column length
@@ -655,7 +656,7 @@ protected:
     TransformingVi2 (ViImplementation2 * inputVi);
 
     void configureNewSubchunk ();
-    void configureNewSubchunk (int msId, const casacore::String & msName, bool isNewMs,
+    void configureNewSubchunk (int msId, const std::string & msName, bool isNewMs,
                                bool isNewArrayId, bool isNewFieldId,
                                bool isNewSpectralWindow, const Subchunk & subchunk,
                                const casacore::Vector<casacore::rownr_t>& nRowsPerShape,

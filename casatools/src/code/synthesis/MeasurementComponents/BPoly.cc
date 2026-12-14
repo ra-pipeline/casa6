@@ -25,6 +25,7 @@
 //#
 //# $Id: BJonesPoly.cc,v 19.18 2006/02/03 00:29:52 gmoellen Exp $
 
+#include <string>
 #include <synthesis/MeasurementComponents/BPoly.h>
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
 #include <synthesis/MeasurementEquations/VisEquation.h>
@@ -471,7 +472,7 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   // By constraint, this solver should see data only from one sideband.
   // Pick up the frequency group name from the current spectral window
   // accordingly.
-  String freqGroup("");
+  std::string freqGroup("");
 
   solTimeStamp=refTime();
   solFldId=currField();
@@ -853,8 +854,8 @@ void BJonesPoly::selfSolveOne(VisBuffGroupAcc& vbga)
   // Update the output calibration table
   Vector<int> antId(nAnt());
   indgen(antId);
-  Vector<String> polyType(nAnt(), "CHEBYSHEV");
-  Vector<String> phaseUnits(nAnt(), "RADIANS");
+  Vector<std::string> polyType(nAnt(), "CHEBYSHEV");
+  Vector<std::string> phaseUnits(nAnt(), "RADIANS");
   Vector<int> refAnt(nAnt(), refant());
   
   updateCalTable (freqGroup, antId, polyType, scaleFactor, validDomain,
@@ -888,14 +889,14 @@ void BJonesPoly::calcPar() {
 
 //----------------------------------------------------------------------------
     
-void BJonesPoly::updateCalTable (const String& freqGrpName, 
+void BJonesPoly::updateCalTable (const std::string& freqGrpName,
 				 const Vector<int>& antennaId,
-				 const Vector<String>& polyType, 
+				 const Vector<std::string>& polyType,
 				 const Vector<Complex>& scaleFactor,
 				 const Matrix<double>& validDomain,
 				 const Matrix<double>& polyCoeffAmp,
 				 const Matrix<double>& polyCoeffPhase,
-				 const Vector<String>& phaseUnits,
+				 const Vector<std::string>& phaseUnits,
 				 const Vector<Complex>& sideBandRef,
 				 const Vector<MFrequency>& refFreq, 
 				 const Vector<int>& refAnt)
@@ -1055,7 +1056,7 @@ bool BJonesPoly::maskedChannel (const int& chan, const int& nChan)
 
 //----------------------------------------------------------------------------
     
-void BJonesPoly::loadMemCalTable (String applyTable,String /*field*/)
+void BJonesPoly::loadMemCalTable (std::string applyTable,std::string /*field*/)
 {
 
 // Load and cache the polynomial bandpass corrections
@@ -1078,7 +1079,7 @@ void BJonesPoly::loadMemCalTable (String applyTable,String /*field*/)
   BJonesPolyTable calTable(applyTable, Table::Update);
 
   // Ensure sort on TIME, so CalSet is filled in order
-  Block <String> sortCol(3);
+  Block <std::string> sortCol(3);
   sortCol[0]="CAL_DESC_ID";
   sortCol[1]="TIME";
   sortCol[2]="ANTENNA1";
@@ -1145,7 +1146,7 @@ void BJonesPoly::loadMemCalTable (String applyTable,String /*field*/)
     refTime()=thisTime;
 
     // Frequency group name
-    String freqGrpName = col.freqGrpName().asString(row);
+    std::string freqGrpName = col.freqGrpName().asString(row);
 
     // Extract the polynomial scale factor
     Complex factor = col.scaleFactor().asComplex(row);
@@ -1291,7 +1292,7 @@ double BJonesPoly::meanFrequency (const Vector<int>& spwid)
 
 //----------------------------------------------------------------------------
     
-String BJonesPoly::freqGrpName (const int& spwId) 
+std::string BJonesPoly::freqGrpName (const int& spwId)
 {
 // Return the frequency group name for a given spectral window id.
 // Input:
@@ -1312,7 +1313,7 @@ String BJonesPoly::freqGrpName (const int& spwId)
 
 //----------------------------------------------------------------------------
     
-Vector<int> BJonesPoly::spwIdsInGroup (const String& freqGrpName) 
+Vector<int> BJonesPoly::spwIdsInGroup (const std::string& freqGrpName)
 {
 // Return the spw. id.'s in a freq. group of a given name
 // Input:
@@ -1385,7 +1386,7 @@ void BJonesPoly::plotsolve2(const Vector<double>& x,
 
   LogIO os (LogOrigin("BJonesPoly", "plotsolve2()", WHERE));
 
-  String device;
+  std::string device;
   device=calTableName() + ".ps/cps";
 
   os << LogIO::NORMAL 

@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_DATARECORD_H_
 #define SINGLEDISH_FILLER_DATARECORD_H_
 
+#include <string>
+
 #include <memory>
 #include <stdlib.h>
 
@@ -227,8 +229,8 @@ public:
   int scan;
   int subscan;
   casacore::Stokes::StokesTypes pol;
-  casacore::String intent;
-  casacore::String pol_type;
+  std::string intent;
+  std::string pol_type;
   casacore::Matrix<double> direction;
   casacore::Matrix<double> direction_slice;
   casacore::Vector<double> direction_vector;
@@ -517,8 +519,8 @@ public:
   int scan;
   int subscan;
   int num_pol;
-  casacore::String intent;
-  casacore::String pol_type;
+  std::string intent;
+  std::string pol_type;
   casacore::Vector<int> corr_type;
   casacore::Matrix<double> direction;
   casacore::Matrix<double> direction_slice;

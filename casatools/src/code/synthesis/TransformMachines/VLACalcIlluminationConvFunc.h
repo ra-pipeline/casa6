@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_VLACALCILLUMINATIONCONVFUNC_H
 #define SYNTHESIS_VLACALCILLUMINATIONCONVFUNC_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/IlluminationConvFunc.h>
 //#include <synthesis/MeasurementComponents/BeamCalcConstants.h>
 #include <synthesis/TransformMachines/BeamCalc.h>
@@ -58,13 +60,13 @@ namespace casa{
     // void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Complex>& img);
     // void storeImg(casacore::String &fileName,casacore::ImageInterface<casacore::Float>& img);
     // void store(casacore::String &fileName);
-    void loadFromImage(casacore::String &fileName);
+    void loadFromImage(std::string &fileName);
     void getIdealConvFunc(casacore::Array<casacore::Complex>& buf);
     //void ftAperture(casacore::TempImage<casacore::Complex>& uvgrid);
     void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid, bool makeMueller);
     void ftAperture(casacore::ImageInterface<casacore::Complex>& uvgrid, int makeMuerller=0);
     void ftAperture() {ftAperture(convFunc_p); pbRead_p=true;};
-    void storePB(casacore::String& fileName);
+    void storePB(std::string& fileName);
 
     bool pbReady() {return pbRead_p;}
 

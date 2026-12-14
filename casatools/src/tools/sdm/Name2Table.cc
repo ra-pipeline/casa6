@@ -221,7 +221,7 @@ namespace asdm {
           oss << token;
         }
         // watch for a trailing wildcard, will be missed by the above
-        if (name.back()=='*') oss << "(.)*";
+        if (name.back()=="*") oss << "(.)*";
 
         // Build a regexp out of this string written onto oss.
         std::regex expression(oss.str().c_str()); 

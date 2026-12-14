@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_AWCONVFUNC_H
 #define SYNTHESIS_TRANSFORM2_AWCONVFUNC_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
 #include <synthesis/TransformMachines2/PolOuterProduct.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -149,7 +151,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				    const VisBuffer2& vb, const float& psScale,
 				    PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm, 
 				    bool isDryRun=false);
-    static void makeConvFunction2(const casacore::String& uvGridDiskimage,
+    static void makeConvFunction2(const std::string& uvGridDiskimage,
 				  const casacore::Vector<double>& uvScale, const casacore::Vector<double>& uvOffset,
 				  const casacore::Matrix<double>& vbFreqSelection,
 				  CFStore2& cfs,
@@ -186,7 +188,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual casacore::Vector<double> makeFreqValList(double& freqScale,
 							       const VisBuffer2& vb, 
 							       const casacore::ImageInterface<casacore::Complex>& uvGrid,
-							       casacore::Vector<casacore::String>& bandNames);
+							       casacore::Vector<std::string>& bandNames);
     virtual casacore::Vector<double> makeWValList(const double &dW, const int &nW);
 
     virtual void setMiscInfo(const casacore::RecordInterface& params);
@@ -207,7 +209,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     static int getOversampling(PSTerm& psTerm, WTerm& wTerm, ATerm& aTerm);
     int getOversampling(){return getOversampling(*psTerm_p, *wTerm_p, *aTerm_p);}
 
-    virtual std::shared_ptr<CFTerms> getTerm(const casacore::String& name)
+    virtual std::shared_ptr<CFTerms> getTerm(const std::string& name)
     {if (name=="ATerm") return aTerm_p; else return NULL;}
     
     virtual bool isWBAWP() {return wbAWP_p;};
@@ -229,7 +231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //for now this will support EVLA and VLA defined bands in evla L to Q
     //and VLA L to Q
     // return optimal cellsize and npix to calculate beam on
-    std::pair<casacore::Quantity, int> getBeamCellSize(const String& bandName="EVLA_L");
+    std::pair<casacore::Quantity, int> getBeamCellSize(const std::string& bandName="EVLA_L");
     //find support and normalize convfunc for A Term only
     bool supportAndNormalizeAFunc(int& sup, 
                                        casacore::Array<casacore::Complex>& conv,

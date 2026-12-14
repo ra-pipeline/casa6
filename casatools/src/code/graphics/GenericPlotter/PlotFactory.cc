@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <graphics/GenericPlotter/PlotFactory.h>
 
 using namespace casacore;
@@ -38,7 +39,7 @@ PlotFactory::PlotFactory() { }
 PlotFactory::~PlotFactory() { }
 
 
-PlotterPtr PlotFactory::plotter(PlotCanvasPtr canvas,const String& windowTitle,
+PlotterPtr PlotFactory::plotter(PlotCanvasPtr canvas,const std::string& windowTitle,
         bool showGUI, int logEventFlags, bool smartDelete) {
     PlotterPtr p = plotter(windowTitle, false, showGUI, logEventFlags,
                            smartDelete);
@@ -48,23 +49,23 @@ PlotterPtr PlotFactory::plotter(PlotCanvasPtr canvas,const String& windowTitle,
 
 
 MaskedScatterPlotPtr PlotFactory::maskedPlot(PlotMaskedPointDataPtr data,
-        const String& title, bool smartDelete) const {
+        const std::string& title, bool smartDelete) const {
     return std::dynamic_pointer_cast<MaskedScatterPlot>(scatterPlot(data, title, smartDelete)); }
 
 ErrorPlotPtr PlotFactory::errorPlot(PlotErrorDataPtr data,
-        const String& title, bool smartDelete) const {
+        const std::string& title, bool smartDelete) const {
     return std::dynamic_pointer_cast<ErrorPlot>(scatterPlot(data, title, smartDelete)); }
 
 ColoredPlotPtr PlotFactory::coloredPlot(PlotBinnedDataPtr data,
-        const String& title, bool smartDelete) const {
+        const std::string& title, bool smartDelete) const {
     return std::dynamic_pointer_cast<ColoredPlot>(scatterPlot(data, title, smartDelete)); }
 
 BarPlotPtr PlotFactory::histogramPlot(PlotSingleDataPtr data,
-        unsigned int numBins, const String& title, bool smartDelete) const {
+        unsigned int numBins, const std::string& title, bool smartDelete) const {
     return barPlot(std::make_shared<PlotHistogramData>(data, numBins), title, smartDelete); }
 
 RasterPlotPtr PlotFactory::contourPlot(PlotRasterDataPtr data,
-        const std::vector<double>& contours, const String& title,
+        const std::vector<double>& contours, const std::string& title,
         PlotRasterData::Format format, bool smartDelete) const {
     RasterPlotPtr p = rasterPlot(data, title, format, smartDelete);
     p->setContourLines(contours);
@@ -72,18 +73,18 @@ RasterPlotPtr PlotFactory::contourPlot(PlotRasterDataPtr data,
 }
 
 RasterPlotPtr PlotFactory::spectrogramPlot(PlotRasterDataPtr data,
-        const String& title, bool smartDelete) const{
+        const std::string& title, bool smartDelete) const{
     return rasterPlot(data, title, PlotRasterData::SPECTROGRAM, smartDelete); }
 
 RasterPlotPtr PlotFactory::contouredSpectrogramPlot(PlotRasterDataPtr data,
-        const std::vector<double>& cont, const String& title,bool smartDelete)const{
+        const std::vector<double>& cont, const std::string& title,bool smartDelete)const{
     RasterPlotPtr p = rasterPlot(data, title, PlotRasterData::SPECTROGRAM,
                                  smartDelete);
     p->setContourLines(cont);
     return p;
 }
 
-PlotAnnotationPtr PlotFactory::annotation(const String& text, double x,
+PlotAnnotationPtr PlotFactory::annotation(const std::string& text, double x,
         double y, bool smartDelete) const {
     return annotation(text, PlotCoordinate(x, y, PlotCoordinate::WORLD),
                       smartDelete);
@@ -183,9 +184,9 @@ PlotSymbolPtr PlotFactory::symbol(char sym, bool smartDelete) const {
     return s;
 }
 
-PlotSymbolPtr PlotFactory::createSymbol (const String& descriptor,
-		int size, const String& color,
-    	const String& fillPattern, bool outline ){
+PlotSymbolPtr PlotFactory::createSymbol (const std::string& descriptor,
+		int size, const std::string& color,
+        const std::string& fillPattern, bool outline ){
 	PlotSymbolPtr ps = symbol(PlotSymbol::NOSYMBOL);
 	ps->setSymbol( descriptor );
 	ps->setSize( size, size );

@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/EPointDesc.h>
 #include <synthesis/CalTables/SolvableVJDesc.h>
 #include <msvis/MSVis/MSCalEnums.h>
@@ -41,7 +42,7 @@ EPointDesc::EPointDesc() :  SolvableVisJonesDesc("EPoint Jones")
   //  addCols(itsTableDesc);
 };
 
-EPointDesc::EPointDesc (const String& type) : 
+EPointDesc::EPointDesc (const std::string& type) :
   SolvableVisJonesDesc (type), itsTableDesc()
 {
 // Constructor for time-variable VisJones calibration table description (v2.0)

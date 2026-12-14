@@ -53,9 +53,9 @@ synthesismaskhandler::~synthesismaskhandler()
       CoordinateSystem inCsys = inmask.coordinates();
       IPosition inShape = inmask.shape();
       
-      String outmasknameMod;
+      std::string outmasknameMod;
       if (outmaskname=="") {
-        outmasknameMod = String(inmaskname)+String(".pruned");
+        outmasknameMod = std::string(inmaskname)+std::string(".pruned");
       }
       else {
        outmasknameMod = outmaskname;

@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 #include <algorithm>
 //# newsimulator.cc: Simulation  program
@@ -104,7 +105,7 @@
 namespace casa {
 
 Simulator::Simulator(): 
-  msname_p(String("")), ms_p(0), mssel_p(0), vs_p(0), 
+  msname_p(std::string("")), ms_p(0), mssel_p(0), vs_p(0),
   seed_p(11111),
   ac_p(0), distance_p(0), ve_p(), vc_p(), nSpw(0), vp_p(0), gvp_p(0), 
   sim_p(0),
@@ -115,7 +116,7 @@ Simulator::Simulator():
 }
 
 
-Simulator::Simulator(String& msname) 
+Simulator::Simulator(std::string& msname)
   : msname_p(msname), ms_p(0), mssel_p(0), vs_p(0), seed_p(11111), 
     ac_p(0), distance_p(0),ve_p(), vc_p(), nSpw(0), vp_p(0), gvp_p(0), 
     sim_p(0),
@@ -418,7 +419,7 @@ bool Simulator::reset() {
 }
 
 
-String Simulator::name() const
+std::string Simulator::name() const
 {
   if (detached()) {
     return "none";
@@ -426,7 +427,7 @@ String Simulator::name() const
   return msname_p;
 }
 
-String Simulator::state()
+std::string Simulator::state()
 {
   std::ostringstream os;
   os << "Need to write the state() method!" << LogIO::POST;
@@ -698,16 +699,16 @@ bool Simulator::setseed(const int seed) {
 
 
 
-bool Simulator::setconfig(const String& telname,
+bool Simulator::setconfig(const std::string& telname,
 			     const Vector<double>& x, 
 			     const Vector<double>& y, 
 			     const Vector<double>& z,
 			     const Vector<double>& dishDiameter,
 			     const Vector<double>& offset,
-			     const Vector<String>& mount,
-			     const Vector<String>& antName,
-			     const Vector<String>& padName,
-			     const String& coordsystem,
+			     const Vector<std::string>& mount,
+			     const Vector<std::string>& antName,
+			     const Vector<std::string>& padName,
+			     const std::string& coordsystem,
 			     const MPosition& mRefLocation) 
 {
   LogIO os(LogOrigin("Simulator", "setconfig()"));
@@ -810,9 +811,9 @@ bool Simulator::getconfig() {
 
 
 
-bool Simulator::setfield(const String& sourceName,           
+bool Simulator::setfield(const std::string& sourceName,
 			 const MDirection& sourceDirection,  
-			 const String& calCode,
+			 const std::string& calCode,
 			 const Quantity& distance)
 {
   LogIO os(LogOrigin("Simulator", "setfield()"));
@@ -848,7 +849,7 @@ bool Simulator::setfield(const String& sourceName,
 
 
 
-bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, const MDirection& fieldcenter, const int xmosp, const int ymosp, const Quantity& mosspacing, const Quantity& distance)
+bool Simulator::setmosaicfield(const std::string& sourcename, const std::string& calcode, const MDirection& fieldcenter, const int xmosp, const int ymosp, const Quantity& mosspacing, const Quantity& distance)
 {
 
         int nx = xmosp;
@@ -908,13 +909,13 @@ bool Simulator::setmosaicfield(const String& sourcename, const String& calcode, 
 
 
 
-bool Simulator::setspwindow(const String& spwName,           
+bool Simulator::setspwindow(const std::string& spwName,
 			    const Quantity& freq,
 			    const Quantity& deltafreq,
 			    const Quantity& freqresolution,
 			    const MFrequency::Types& freqType,
 			    const int nChan,
-			    const String& stokes) 
+			    const std::string& stokes)
 
 {
   LogIO os(LogOrigin("Simulator", "setspwindow()"));
@@ -959,10 +960,10 @@ bool Simulator::setspwindow(const String& spwName,
 };
 
 
-bool Simulator::setfeed(const String& mode,
+bool Simulator::setfeed(const std::string& mode,
 			   const Vector<double>& x,
 			   const Vector<double>& y,
-			   const Vector<String>& pol)
+			   const Vector<std::string>& pol)
 {
   LogIO os(LogOrigin("Simulator", "setfeed()"));
   
@@ -986,7 +987,7 @@ bool Simulator::setfeed(const String& mode,
 
 bool Simulator::setvp(const bool dovp,
 			 const bool doDefaultVPs,
-			 const String& vpTable,
+			 const std::string& vpTable,
 			 const bool doSquint,
 			 const Quantity &parAngleInc,
 			 const Quantity &skyPosThreshold,
@@ -1009,7 +1010,7 @@ bool Simulator::setvp(const bool dovp,
   if (doDefaultVP_p) {
     os << "Using system default voltage patterns for each telescope"  << LogIO::POST;
   } else {
-    if (vpTableStr_p != String("")) {
+    if (vpTableStr_p != std::string("")) {
       os << "Using user defined voltage patterns in Table "<<  vpTableStr_p 
 	 << LogIO::POST;
     }
@@ -1041,8 +1042,8 @@ bool Simulator::setvp(const bool dovp,
 
 // NEW NOISE WITH ANoise
 
-bool Simulator::setnoise(const String& mode, 
-			 const String& caltable, // if blank, not stored
+bool Simulator::setnoise(const std::string& mode,
+			 const std::string& caltable, // if blank, not stored
 			 const Quantity& simplenoise,
 			 // ATM calculation
 			 const Quantity& pground,
@@ -1109,7 +1110,7 @@ bool Simulator::setnoise(const String& mode,
 
     // RI todo setnoise2 if tau0 is not defined, use freqdep
 
-    String caltbl=caltable;
+    std::string caltbl=caltable;
     casacore::TrimInPlace(caltbl);
     string::size_type strlen;
     strlen=caltbl.length();
@@ -1273,8 +1274,8 @@ bool Simulator::setnoise(const String& mode,
 
 
 
-bool Simulator::setgain(const String& mode, 
-			const String& caltable,
+bool Simulator::setgain(const std::string& mode,
+			const std::string& caltable,
 			const Quantity& interval, 
 			const Vector<double>& amplitude)
 { 
@@ -1342,8 +1343,8 @@ bool Simulator::setgain(const String& mode,
 
 
 
-bool Simulator::settrop(const String& mode, 
-			const String& caltable,   // output
+bool Simulator::settrop(const std::string& mode,
+			const std::string& caltable,   // output
 			const float pwv,
 			const float deltapwv,
 			const float beta,
@@ -1462,7 +1463,7 @@ bool Simulator::settrop(const String& mode,
 
 
 
-bool Simulator::setleakage(const String& /*mode*/, const String& table,
+bool Simulator::setleakage(const std::string& /*mode*/, const std::string& table,
 			   //const Quantity& interval, 
 			   const Vector<double>& amplitude,
 			   const Vector<double>& offset)
@@ -1552,8 +1553,8 @@ bool Simulator::setleakage(const String& /*mode*/, const String& table,
 
 // OLD NOISE WITH ACoh
 
-bool Simulator::oldsetnoise(const String& mode, 
-			    const String& /*table*/,
+bool Simulator::oldsetnoise(const std::string& mode,
+			    const std::string& /*table*/,
 			    const Quantity& simplenoise,
 			    const float antefficiency=0.80,
 			    const float correfficiency=0.85,
@@ -1603,7 +1604,7 @@ bool Simulator::oldsetnoise(const String& mode,
 
 
 
-bool Simulator::setpa(const String& /*mode*/, const String& /*table*/,
+bool Simulator::setpa(const std::string& /*mode*/, const std::string& /*table*/,
 		      const Quantity& /*interval*/) {
   
   LogIO os(LogOrigin("Simulator", "setpa()", WHERE));
@@ -1634,7 +1635,7 @@ bool Simulator::setpa(const String& /*mode*/, const String& /*table*/,
 
 
 
-bool Simulator::setbandpass(const String& /*mode*/, const String& /*table*/,
+bool Simulator::setbandpass(const std::string& /*mode*/, const std::string& /*table*/,
 			    const Quantity& /*interval*/,
 			    const Vector<double>& /*amplitude*/) {
   
@@ -1666,7 +1667,7 @@ bool Simulator::setbandpass(const String& /*mode*/, const String& /*table*/,
 
 
 
-bool Simulator::setpointingerror(const String& epJTableName,
+bool Simulator::setpointingerror(const std::string& epJTableName,
 				    const bool applyPointingOffsets,
 				    const bool doPBCorrection)
 {
@@ -1720,7 +1721,7 @@ bool Simulator::create_corrupt(Record& simpar)
   try {
     makeVisSet();
     
-    String upType=simpar.asString("type");
+    std::string upType=simpar.asString("type");
     casacore::ToUpperCaseInPlace(upType);
     os << LogIO::NORMAL << "Creating "<< upType <<" Calibration structure for data corruption." << LogIO::POST;
     
@@ -1759,12 +1760,12 @@ bool Simulator::create_corrupt(Record& simpar)
 
 /// this can be used to load any table, just that it has to have the right form
 
-bool Simulator::setapply(const String& type,
+bool Simulator::setapply(const std::string& type,
 			 const double& t,
-			 const String& table,
-			 const String& /*spw*/,
-			 const String& /*field*/,
-			 const String& interp,
+			 const std::string& table,
+			 const std::string& /*spw*/,
+			 const std::string& /*field*/,
+			 const std::string& interp,
 			 const bool& calwt,
 			 const Vector<int>& spwmap,
 			 const float& opacity)
@@ -1802,7 +1803,7 @@ bool Simulator::setapply(const String& type,
     applypar.define ("spwmap",spwmap);
     applypar.define ("opacity", opacity);
     
-    String upType=type;
+    std::string upType=type;
     if (upType=="")
       // Get type from table
       upType = calTableType(table);
@@ -2014,8 +2015,8 @@ bool Simulator::corrupt() {
 
 
 
-bool Simulator::observe(const String&   sourcename,
-			const String&   spwname,
+bool Simulator::observe(const std::string&   sourcename,
+			const std::string&   spwname,
 			const Quantity& startTime, 
 			const Quantity& stopTime,
 			const bool add_observation,
@@ -2024,9 +2025,9 @@ bool Simulator::observe(const String&   sourcename,
 			const double& state_cal,
 			const double& state_load,
 			const unsigned int state_sub_scan,
-			const String& state_obs_mode,
-			const String& observername,
-			const String& projectname)
+			const std::string& state_obs_mode,
+			const std::string& observername,
+			const std::string& projectname)
 {
   LogIO os(LogOrigin("Simulator", "observe()", WHERE));
   
@@ -2067,8 +2068,8 @@ bool Simulator::observe(const String&   sourcename,
 
 
 
-bool Simulator::observemany(const Vector<String>&   sourcenames,
-			    const String&   spwname,
+bool Simulator::observemany(const Vector<std::string>&   sourcenames,
+			    const std::string&   spwname,
 			    const Vector<Quantity>& startTimes, 
 			    const Vector<Quantity>& stopTimes,
 			    const Vector<MDirection>& directions,
@@ -2078,9 +2079,9 @@ bool Simulator::observemany(const Vector<String>&   sourcenames,
 			    const double& state_cal=0.,
 			    const double& state_load=0.,
 			    const unsigned int state_sub_scan=0,
-			    const String& state_obs_mode="OBSERVE_TARGET#ON_SOURCE",
-			    const String& observername="CASA simulator",
-			    const String& projectname="CASA simulation")
+			    const std::string& state_obs_mode="OBSERVE_TARGET#ON_SOURCE",
+			    const std::string& observername="CASA simulator",
+			    const std::string& projectname="CASA simulation")
 {
   LogIO os(LogOrigin("Simulator", "observemany()", WHERE));
   
@@ -2122,8 +2123,8 @@ bool Simulator::observemany(const Vector<String>&   sourcenames,
 
 
 
-bool Simulator::predict(const Vector<String>& modelImage, 
-			   const String& compList,
+bool Simulator::predict(const Vector<std::string>& modelImage,
+			   const std::string& compList,
 			   const bool incremental) {
   
   LogIO os(LogOrigin("Simulator", "predict()", WHERE));
@@ -2150,10 +2151,10 @@ bool Simulator::predict(const Vector<String>& modelImage,
     for (unsigned int i=1;i<diam_p.nelements();i++) 
       if (diam_p(i)!=diam_p(0)) heterogeneous=true;
     if (heterogeneous) {
-      if (compList!=String("")) {
+      if (compList!=std::string("")) {
 	os<<"Heterogeneous array is not supported for simulation from components.  Primary beam will be applied by telescope name.\n"<<LogIO::WARN;
       }
-      if ((modelImage[0]!=String(""))&&(ftmachine_p!="mosaic")) {
+      if ((modelImage[0]!=std::string(""))&&(ftmachine_p!="mosaic")) {
 	os<<"Heterogeneous array is only supported for ALMA,ACA,OVRO telescopes, and only with option ftmachine=mosaic."<<LogIO::WARN;
       }
     }
@@ -2219,12 +2220,12 @@ bool Simulator::predict(const Vector<String>& modelImage,
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // copied from SynthesisImager
-  void Simulator::getVPRecord(Record &rec, PBMath::CommonPB &kpb, String telescop)
+  void Simulator::getVPRecord(Record &rec, PBMath::CommonPB &kpb, std::string telescop)
   {
     LogIO os(LogOrigin("Simulator", "getVPRecord",WHERE));
 
     VPManager *vpman=VPManager::Instance();
-    if ((doDefaultVP_p)||(vpTableStr_p != String(""))) {
+    if ((doDefaultVP_p)||(vpTableStr_p != std::string(""))) {
       if (doDefaultVP_p) {
 	os << "Using default Voltage Patterns from the VPManager" << LogIO::POST;
 	vpman->reset();
@@ -2265,8 +2266,8 @@ bool Simulator::predict(const Vector<String>& modelImage,
 
 
 
-bool Simulator::createSkyEquation(const Vector<String>& image,
-				     const String complist)
+bool Simulator::createSkyEquation(const Vector<std::string>& image,
+				     const std::string complist)
 {
 
   LogIO os(LogOrigin("Simulator", "createSkyEquation()", WHERE));
@@ -2332,12 +2333,12 @@ bool Simulator::createSkyEquation(const Vector<String>& image,
 
 	    // FTMachine only works in Hz and LSRK
 	    CoordinateSystem cs = images_p[model]->coordinates();
-	    String errorMsg;
+	    std::string errorMsg;
 	    cs.setSpectralConversion(errorMsg,MFrequency::showType(MFrequency::LSRK));
 	    int spectralIndex=cs.findCoordinate(Coordinate::SPECTRAL);
 	    AlwaysAssert(spectralIndex>=0, AipsError);
 	    SpectralCoordinate spectralCoord=cs.spectralCoordinate(spectralIndex);
-	    Vector<String> units(1); units = "Hz";
+	    Vector<std::string> units(1); units = "Hz";
 	    // doesn't work: cs.spectralCoordinate(spectralIndex).setWorldAxisUnits(units);	
 	    spectralCoord.setWorldAxisUnits(units);
 	    // put spectralCoord back into cs
@@ -2380,7 +2381,7 @@ bool Simulator::createSkyEquation(const Vector<String>& image,
     }
     // 2016 from SynthesisImager:
     MSColumns msc(*ams);
-    String telescop=msc.observation().telescopeName()(0);
+    std::string telescop=msc.observation().telescopeName()(0);
     PBMath::CommonPB kpb;
     Record rec;
     getVPRecord( rec, kpb, telescop );
@@ -2388,14 +2389,14 @@ bool Simulator::createSkyEquation(const Vector<String>& image,
     if((ftmachine_p=="sd")||(ftmachine_p=="both")||(ftmachine_p=="mosaic")) {
       if(!gvp_p) {
 	if (rec.asString("name")=="COMMONPB" && kpb !=PBMath::UNKNOWN ){
-	  String commonPBName;
+	  std::string commonPBName;
 	  PBMath::nameCommonPB(kpb, commonPBName);	  
 	  os << "Using common PB "<<commonPBName<<" for beam calculation for telescope " << telescop << LogIO::POST;
 	  gvp_p=new VPSkyJones(msc, true, parAngleInc_p, squintType_p, skyPosThreshold_p);
 	}
 	else{
 	  PBMath myPB(rec);
-	  String whichPBMath;
+	  std::string whichPBMath;
 	  PBMathInterface::namePBClass(myPB.whichPBClass(), whichPBMath);
 	  os  << "Using the PB defined by " << whichPBMath << " for beam calculation for telescope " << telescop << LogIO::POST;
 	  gvp_p= new VPSkyJones(telescop, myPB, parAngleInc_p, squintType_p, skyPosThreshold_p);
@@ -2422,7 +2423,7 @@ bool Simulator::createSkyEquation(const Vector<String>& image,
 	///Use Heterogenous array mode for the following
 	if((kpb == PBMath::UNKNOWN) || (kpb==PBMath::OVRO) || (kpb==PBMath::ACA)
 	   || (kpb==PBMath::ALMA)){
-	  String PBName;
+	  std::string PBName;
 	  PBMath::nameCommonPB(kpb,PBName);
 	  os << "Enabling Heterogeneous Array for PBMath "<<PBName<<LogIO::POST;
 	  // Will use Airys - to do something more complex we need to 
@@ -2661,8 +2662,8 @@ void Simulator::makeVisSet() {
 
 
 
-bool Simulator::setoptions(const String& ftmachine, const int cache, const int tile,
-			      const String& gridfunction, const MPosition& mLocation,
+bool Simulator::setoptions(const std::string& ftmachine, const int cache, const int tile,
+			      const std::string& gridfunction, const MPosition& mLocation,
 			      const float padding, const int facets, const double maxData,
 			   const int wprojPlanes)
 {
@@ -2695,7 +2696,7 @@ bool Simulator::detached() const
   return false;
 }
 
-String Simulator::formatDirection(const MDirection& direction) {
+std::string Simulator::formatDirection(const MDirection& direction) {
   MVAngle mvRa=direction.getAngle().getValue()(0);
   MVAngle mvDec=direction.getAngle().getValue()(1);
   std::ostringstream oss;
@@ -2708,7 +2709,7 @@ String Simulator::formatDirection(const MDirection& direction) {
   return oss.str();
 }
 
-String Simulator::formatTime(const double time) {
+std::string Simulator::formatTime(const double time) {
   MVTime mvtime(Quantity(time, "s"));
   return mvtime.string(MVTime::DMY,7);
 }
@@ -2717,7 +2718,7 @@ String Simulator::formatTime(const double time) {
 
 bool Simulator::setdata(const Vector<int>& spectralwindowids,
 			   const Vector<int>& fieldids,
-			   const String& msSelect)
+			   const std::string& msSelect)
   
 {
 
@@ -2763,8 +2764,8 @@ bool Simulator::setdata(const Vector<int>& spectralwindowids,
       // Now we make a condition to do the old FIELD_ID, SPECTRAL_WINDOW_ID
       // selection
       TableExprNode condition;
-      String colf=MS::columnName(MS::FIELD_ID);
-      String cols=MS::columnName(MS::DATA_DESC_ID);
+      std::string colf=MS::columnName(MS::FIELD_ID);
+      std::string cols=MS::columnName(MS::DATA_DESC_ID);
       if(fieldids.nelements()>0&&datadescids.nelements()>0){
 	condition=original.col(colf).in(fieldids)&&original.col(cols).in(datadescids);
         os << "Selecting on field and spectral window ids" << LogIO::POST;
@@ -2806,7 +2807,7 @@ bool Simulator::setdata(const Vector<int>& spectralwindowids,
 	os << "Now applying selection string " << msSelect << LogIO::POST;
 	MeasurementSet* mssel_p2;
 	// Apply the TAQL selection string, to remake the original MS
-	String parseString="select from $1 where " + msSelect;
+	std::string parseString="select from $1 where " + msSelect;
 	mssel_p2=new MeasurementSet(tableCommand(parseString,*mssel_p).table());
 	AlwaysAssert(mssel_p2, AipsError);
 	// Rename the selected MS as */SELECTED_TABLE2

@@ -26,6 +26,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <assert.h>
 #include <time.h>
 #include <sys/time.h>
@@ -525,7 +526,7 @@ VLAT::run ()
     // Log thread initiation
 
     Logger::get()->registerName ("VLAT");
-    String writable = writeIterator_p != NULL ? "writable" : "readonly";
+    std::string writable = writeIterator_p != NULL ? "writable" : "readonly";
     Log (1, "VLAT starting execution; tid=%d; VI is %s.\n", gettid(), writable.c_str());
 
     LogIO logIo (LogOrigin ("VLAT"));

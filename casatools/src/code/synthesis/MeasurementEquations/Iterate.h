@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_ITERATE_H
 #define SYNTHESIS_ITERATE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Utilities/Fallible.h>
@@ -57,13 +59,13 @@ public:
   void setGain(const float g) {gain_=g;};
   void setTolerance(const float t) {tolerance_=t;};
   void setThreshold(const float t) {threshold_=t;};
-  void setMode(const casacore::String m) {mode_=m;};
+  void setMode(const std::string m) {mode_=m;};
 
   int numberIterations() {return numberIterations_;};
   float gain() {return gain_;};
   float tolerance() {return tolerance_;};
   virtual float threshold() {return threshold_;};
-  const casacore::String mode() {return mode_;};
+  const std::string mode() {return mode_;};
 
 private:    
   int numberIterations_;
@@ -71,7 +73,7 @@ private:
   double tolerance_;
   double threshold_;
   bool free_;
-  casacore::String mode_;
+  std::string mode_;
 };
 
 

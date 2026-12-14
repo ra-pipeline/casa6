@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <cstdint>
 #include <synthesis/MeasurementComponents/CalibratingVi2.h>
 #include <synthesis/MeasurementComponents/Calibrater.h>
@@ -71,7 +72,7 @@ CalibratingParameters::CalibratingParameters(const Record& calLibRecord) :
 }
 
 // Construct using callib parser
-CalibratingParameters::CalibratingParameters(const String& callib) :
+CalibratingParameters::CalibratingParameters(const std::string& callib) :
   byCalLib_p(true),
   calLibRecord_p(callibSetParams(callib)),
   corrFactor_p(1.0)  
@@ -160,7 +161,7 @@ CalibratingVi2::CalibratingVi2(	vi::ViImplementation2 * inputVii,
 // -----------------------------------------------------------------------
 CalibratingVi2::CalibratingVi2( vi::ViImplementation2 * inputVii,
                                 const CalibratingParameters& calpar,
-                                String msname) :
+                                std::string msname) :
   TransformingVi2 (inputVii),
   //cb_p(new OldCalibrater(msname)),
   cb_p(Calibrater::factory(msname)),
@@ -490,7 +491,7 @@ CalSolvingVi2::CalSolvingVi2(	vi::ViImplementation2 * inputVii,
 // -----------------------------------------------------------------------
 CalSolvingVi2::CalSolvingVi2( vi::ViImplementation2 * inputVii,
                                 const CalibratingParameters& calpar,
-                                String msname) :
+                                std::string msname) :
   CalibratingVi2 (inputVii,calpar,msname),
   corrDepFlags_(false)
 {

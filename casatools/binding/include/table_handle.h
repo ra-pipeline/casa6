@@ -74,8 +74,8 @@ namespace casac {
                    const std::vector<std::string> &dataTypes = std::vector<std::string>() ) 
           : TableProxy( fileName, headerName, tableName, autoHeader, autoShape, separator,
                         commentMarker, firstLine, lastLine,
-                        (casacore::Vector<casacore::String>) columnNames,
-                        (casacore::Vector<casacore::String>) dataTypes ) { }
+                        (casacore::Vector<std::string>) columnNames,
+                        (casacore::Vector<std::string>) dataTypes ) { }
 
         // Read num_rows values from the table column named columnName, starting at start_row
         // with a row increment of incr.

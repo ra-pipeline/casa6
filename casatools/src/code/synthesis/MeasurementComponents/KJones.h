@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_KJONES_H
 #define SYNTHESIS_KJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 
@@ -125,7 +127,7 @@ public:
 
   // Constructor
   KJones(VisSet& vs);
-  KJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  KJones(std::string msname,int MSnAnt,int MSnSpw);
   KJones(const MSMetaInfoForCal& msmc);
   KJones(const int& nAnt);
 
@@ -149,8 +151,8 @@ public:
   virtual Type type() { return VisCal::K; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "K Jones"; };
-  virtual casacore::String longTypeName() { return "K Jones (delay)"; };
+  virtual std::string typeName()     { return "K Jones"; };
+  virtual std::string longTypeName() { return "K Jones (delay)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };
@@ -229,7 +231,7 @@ public:
 
   // Constructor
   KcrossJones(VisSet& vs);
-  KcrossJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  KcrossJones(std::string msname,int MSnAnt,int MSnSpw);
   KcrossJones(const MSMetaInfoForCal& msmc);
   KcrossJones(const int& nAnt);
 
@@ -237,8 +239,8 @@ public:
   virtual ~KcrossJones();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Kcross Jones"; };
-  virtual casacore::String longTypeName() { return "Kcross Jones (cross-hand delay)"; };
+  virtual std::string typeName()     { return "Kcross Jones"; };
+  virtual std::string longTypeName() { return "Kcross Jones (cross-hand delay)"; };
 
   // By definition, we consider cross-hands
   virtual bool phandonly() { return false; };
@@ -269,7 +271,7 @@ public:
 
   // Constructor
   KMBDJones(VisSet& vs);
-  KMBDJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  KMBDJones(std::string msname,int MSnAnt,int MSnSpw);
   KMBDJones(const MSMetaInfoForCal& msmc);
   KMBDJones(const int& nAnt);
 
@@ -279,8 +281,8 @@ public:
   virtual Type type() { return VisCal::K; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "KMBD Jones"; };
-  virtual casacore::String longTypeName() { return "KMBD Jones (multi-band delay)"; };
+  virtual std::string typeName()     { return "KMBD Jones"; };
+  virtual std::string longTypeName() { return "KMBD Jones (multi-band delay)"; };
 
   // Local setApply (to enforce KrefFreq_=0.0)
   virtual void setApply(const casacore::Record& apply);
@@ -296,7 +298,7 @@ public:
 
   // Constructor
   KAntPosJones(VisSet& vs);
-  KAntPosJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  KAntPosJones(std::string msname,int MSnAnt,int MSnSpw);
   KAntPosJones(const MSMetaInfoForCal& msmc);
   KAntPosJones(const int& nAnt);
 
@@ -307,8 +309,8 @@ public:
   virtual Type type() { return VisCal::KAntPos; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "KAntPos Jones"; };
-  virtual casacore::String longTypeName() { return "KAntPos Jones (antenna position errors)"; };
+  virtual std::string typeName()     { return "KAntPos Jones"; };
+  virtual std::string longTypeName() { return "KAntPos Jones (antenna position errors)"; };
 
   // This is a scalar Jones matrix
   virtual Jones::JonesType jonesType() { return Jones::Scalar; };
@@ -350,7 +352,7 @@ protected:
 private:
   
   // casacore::Geometry info for internal calculations (updated per VB)
-  casacore::String epochref_p;
+  std::string epochref_p;
   casacore::MDirection phasedir_p;
   casacore::MPosition antpos0_p;
 
@@ -362,8 +364,8 @@ private:
   bool doTrDelCorr_;                            // on or off
   double userEterm_;
   casacore::Vector<double> MJDlim_;             // applicable date ranges
-  #define MJD0 String("2016/08/09/00:00:00.0")
-  #define MJD1 String("2016/11/15/00:00:00.0") 
+  #define MJD0 std::string("2016/08/09/00:00:00.0")
+  #define MJD1 std::string("2016/11/15/00:00:00.0")
   double eterm_;                                // scale
   casacore::Vector<double> losDist_, armAz_;    // geo info
   casacore::Vector<casacore::MDirection> azel_;

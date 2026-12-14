@@ -30,6 +30,7 @@ Modification history:
 // Includes
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <calanalysis/CalAnalysis/CalAnalysis.h>
 
 // -----------------------------------------------------------------------------
@@ -307,7 +308,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalAnalysis::CalAnalysis( const String& oTableName ) {
+CalAnalysis::CalAnalysis( const std::string& oTableName ) {
 
   // Set the private variables corresponding to the new format calibration
   // table name, MS name, visibility calibration type, parameter type, and
@@ -412,7 +413,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::calName( void ) const {
+std::string CalAnalysis::calName( void ) const {
 
   // return the variable containing the new format calibration table name
 
@@ -448,7 +449,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::msName( void ) const {
+std::string CalAnalysis::msName( void ) const {
 
   // return the private variable containing the MS name
 
@@ -484,7 +485,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::visCal( void ) const {
+std::string CalAnalysis::visCal( void ) const {
 
   // Return opy the private variable containing the visibility calibration type
 
@@ -520,7 +521,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::parType( void ) const {
+std::string CalAnalysis::parType( void ) const {
 
   // Return the private variable containing the parameter type
 
@@ -556,7 +557,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::polBasis( void ) const {
+std::string CalAnalysis::polBasis( void ) const {
 
   // Return the variable containing the polarization basis
 
@@ -772,7 +773,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<String> CalAnalysis::feed( void ) const {
+Vector<std::string> CalAnalysis::feed( void ) const {
 
   // Copy the private variable containing the feeds and return it
 
@@ -977,11 +978,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::calNameGet( const String& oTableName ) {
+std::string CalAnalysis::calNameGet( const std::string& oTableName ) {
 
   // Get the new format calibration table name and return it
 
-  String poTableName = oTableName;
+  std::string poTableName = oTableName;
 
   return poTableName;
 
@@ -1016,11 +1017,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::calNameSet( const String& oCalNameIn ) {
+void CalAnalysis::calNameSet( const std::string& oCalNameIn ) {
 
   // Set the new format calibration table name and return
 
-  oCalName = String( oCalNameIn );
+  oCalName = std::string( oCalNameIn );
 
   return;
 
@@ -1056,19 +1057,19 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::msNameGet( const String& oTableName ) {
+std::string CalAnalysis::msNameGet( const std::string& oTableName ) {
 
   // Get the record containing the main table keywords
 
   Table oTable( oTableName );
   TableProxy oTP( oTable );
-  Record oR( oTP.getKeywordSet( String("") ) );
+  Record oR( oTP.getKeywordSet( std::string("") ) );
 
 
   // Get the associated MS name and return it
 
-  unsigned int uiIndex = oR.fieldNumber( String( "MSName" ) );
-  String poMSName = RecordFieldPtr<String>(oR,uiIndex).get();
+  unsigned int uiIndex = oR.fieldNumber( std::string( "MSName" ) );
+  std::string poMSName = RecordFieldPtr<std::string>(oR,uiIndex).get();
 
   return poMSName;
 
@@ -1101,11 +1102,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::msNameSet( const String& oMSNameIn ) {
+void CalAnalysis::msNameSet( const std::string& oMSNameIn ) {
 
   // Set the assciated MS name and return
 
-  oMSName = String( oMSNameIn );
+  oMSName = std::string( oMSNameIn );
 
   return;
 
@@ -1141,19 +1142,19 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::visCalGet( const String& oTableName ) {
+std::string CalAnalysis::visCalGet( const std::string& oTableName ) {
 
   // Get the record containing the main table keywords
 
   Table oTable( oTableName );
   TableProxy oTP( oTable );
-  Record oR( oTP.getKeywordSet( String("") ) );
+  Record oR( oTP.getKeywordSet( std::string("") ) );
 
 
   // Get the visibility calibration type and return it
 
-  unsigned int uiIndex = oR.fieldNumber( String( "VisCal" ) );
-  String poVisCal = RecordFieldPtr<String>(oR,uiIndex).get();
+  unsigned int uiIndex = oR.fieldNumber( std::string( "VisCal" ) );
+  std::string poVisCal = RecordFieldPtr<std::string>(oR,uiIndex).get();
 
   return poVisCal;
 
@@ -1187,11 +1188,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::visCalSet( const String& oVisCalIn ) {
+void CalAnalysis::visCalSet( const std::string& oVisCalIn ) {
 
   // Set the visibility calibration type and return
 
-  oVisCal = String( oVisCalIn );
+  oVisCal = std::string( oVisCalIn );
 
   return;
 
@@ -1229,19 +1230,19 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::parTypeGet( const String& oTableName ) {
+std::string CalAnalysis::parTypeGet( const std::string& oTableName ) {
 
   // Get the record containing the main table keywords
 
   Table oTable( oTableName );
   TableProxy oTP( oTable );
-  Record oR( oTP.getKeywordSet( String("") ) );
+  Record oR( oTP.getKeywordSet( std::string("") ) );
 
 
   // Get the parameter column type and return it
 
-  unsigned int uiIndex = oR.fieldNumber( String( "ParType" ) );
-  String poParType = RecordFieldPtr<String>(oR,uiIndex).get();
+  unsigned int uiIndex = oR.fieldNumber( std::string( "ParType" ) );
+  std::string poParType = RecordFieldPtr<std::string>(oR,uiIndex).get();
 
   return poParType;
 
@@ -1276,11 +1277,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::parTypeSet( const String& oParTypeIn ) {
+void CalAnalysis::parTypeSet( const std::string& oParTypeIn ) {
 
   // Set the parameter column type and return
 
-  oParType = String( oParTypeIn );
+  oParType = std::string( oParTypeIn );
 
   return;
 
@@ -1316,20 +1317,20 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalAnalysis::polBasisGet( const String& oTableName ) {
+std::string CalAnalysis::polBasisGet( const std::string& oTableName ) {
 
   // Get the record containing the main table keywords
 
   Table oTable( oTableName );
   TableProxy oTP( oTable );
-  Record oR( oTP.getKeywordSet( String("") ) );
+  Record oR( oTP.getKeywordSet( std::string("") ) );
 
 
   // Get the polarization basis, make it upper case, keep only the initial
   // letter, and return it
 
-  unsigned int uiIndex = oR.fieldNumber( String( "PolBasis" ) );
-  String poPolBasis = RecordFieldPtr<String>(oR,uiIndex).get();
+  unsigned int uiIndex = oR.fieldNumber( std::string( "PolBasis" ) );
+  std::string poPolBasis = RecordFieldPtr<std::string>(oR,uiIndex).get();
 
   casacore::ToUpperCaseInPlace(poPolBasis);
   poPolBasis.operator=( poPolBasis.operator[](0) );
@@ -1366,11 +1367,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::polBasisSet( const String& oPolBasisIn ) {
+void CalAnalysis::polBasisSet( const std::string& oPolBasisIn ) {
 
   // Set the polarization basis and return
 
-  oPolBasis = String( oPolBasisIn );
+  oPolBasis = std::string( oPolBasisIn );
 
   return;
 
@@ -1409,12 +1410,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<unsigned int> CalAnalysis::fieldGet( const String& oTableName ) {
+Vector<unsigned int> CalAnalysis::fieldGet( const std::string& oTableName ) {
 
   // Get the field numbers from the new format calibration table
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<int> oROSC( oTable, String("FIELD_ID") );
+  ScalarColumn<int> oROSC( oTable, std::string("FIELD_ID") );
 
   Vector<int> oFieldInt;
   oROSC.getColumn( oFieldInt, true );
@@ -1568,7 +1569,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<unsigned int> CalAnalysis::antennaGet( const String& oTableName ) {
+Vector<unsigned int> CalAnalysis::antennaGet( const std::string& oTableName ) {
 
   // Create a temporary antenna subtable instance and get the number of antennas
   // (the number of rows)
@@ -1656,12 +1657,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<unsigned int> CalAnalysis::antenna1Get( const String& oTableName ) {
+Vector<unsigned int> CalAnalysis::antenna1Get( const std::string& oTableName ) {
 
   // Get the antenna 1 numbers from the new format calibration table
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<int> oROSC( oTable, String("ANTENNA1") );
+  ScalarColumn<int> oROSC( oTable, std::string("ANTENNA1") );
 
   Vector<int> oAntenna1Int;
   oROSC.getColumn( oAntenna1Int, true );
@@ -1821,12 +1822,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<int> CalAnalysis::antenna2Get( const String& oTableName ) {
+Vector<int> CalAnalysis::antenna2Get( const std::string& oTableName ) {
 
   // Get the antenna 2 numbers from the new format calibration table
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<int> oROSC( oTable, String("ANTENNA2") );
+  ScalarColumn<int> oROSC( oTable, std::string("ANTENNA2") );
 
   Vector<int> oAntenna2Int;
   oROSC.getColumn( oAntenna2Int, true );
@@ -1983,12 +1984,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<double> CalAnalysis::timeGet( const String& oTableName ) {
+Vector<double> CalAnalysis::timeGet( const std::string& oTableName ) {
 
   // Create a temporary new format calibration table instance
 
   Table oTable( oTableName, Table::Old );
-  ScalarColumn<double> oROSC( oTable, String("TIME") );
+  ScalarColumn<double> oROSC( oTable, std::string("TIME") );
 
 
   // Get the sorted and unique time stamps
@@ -2171,7 +2172,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<String> CalAnalysis::feedGet( const String& oTableName ) {
+Vector<std::string> CalAnalysis::feedGet( const std::string& oTableName ) {
 
   // Get the number of feeds from the new format calibration table
 
@@ -2181,7 +2182,7 @@ Vector<String> CalAnalysis::feedGet( const String& oTableName ) {
 
   try {
 
-    ArrayColumn<float> oROAC( oTable, String("PARAMERR") );
+    ArrayColumn<float> oROAC( oTable, std::string("PARAMERR") );
 
     oParamErrCell0.resize( oROAC(0).shape() );
     oParamErrCell0 = oROAC( 0 );
@@ -2196,7 +2197,7 @@ Vector<String> CalAnalysis::feedGet( const String& oTableName ) {
   // Set the feeds
 
   unsigned int uiNumFeedTemp = oParamErrCell0.shape()[0];
-  Vector<String> feed( uiNumFeedTemp, "" );
+  Vector<std::string> feed( uiNumFeedTemp, "" );
 
   if ( uiNumFeedTemp == 1 ) {
     feed[0] = "S";
@@ -2247,12 +2248,12 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-void CalAnalysis::feedSet( const Vector<String>& oFeedIn ) {
+void CalAnalysis::feedSet( const Vector<std::string>& oFeedIn ) {
 
   // Set the number of feeds and feeds and return
 
   uiNumFeed = oFeedIn.nelements();
-  oFeed = Vector<String>( oFeedIn.copy() );
+  oFeed = Vector<std::string>( oFeedIn.copy() );
 
   return;
 
@@ -2292,8 +2293,8 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-bool CalAnalysis::feedCheck( const Vector<String>& oFeedIn,
-    Vector<String>& oFeedOut ) const {
+bool CalAnalysis::feedCheck( const Vector<std::string>& oFeedIn,
+    Vector<std::string>& oFeedOut ) const {
 
   // Declare the success boolean
 
@@ -2311,7 +2312,7 @@ bool CalAnalysis::feedCheck( const Vector<String>& oFeedIn,
   oFeedOut.resize();
 
   for ( unsigned int f=0; f<oFeedIn.nelements(); f++ ) {
-    if ( exists<String>( oFeedIn[f], oFeed ) ) {
+    if ( exists<std::string>( oFeedIn[f], oFeed ) ) {
       uiNumFeedOut += 1;
       oFeedOut.resize( uiNumFeedOut, true );
       oFeedOut[uiNumFeedOut-1] = oFeedIn[f];
@@ -2327,7 +2328,7 @@ bool CalAnalysis::feedCheck( const Vector<String>& oFeedIn,
   // Get the unique feed vector
 
   oFeedOut.resize();
-  unique<String>( oFeedIn, oFeedOut );
+  unique<std::string>( oFeedIn, oFeedOut );
 
   if ( oFeedOut.nelements() > 2 ) {
     success = false;
@@ -2415,7 +2416,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalAnalysis::SPW_INFO& CalAnalysis::spwInfoGet( const String& oTableName ) {
+CalAnalysis::SPW_INFO& CalAnalysis::spwInfoGet( const std::string& oTableName ) {
 
   // Get the spectral window information and return it
 
@@ -2820,11 +2821,11 @@ bool CalAnalysis::rowSelect( const NewCalTable& oNCT,
 
   // Create the column accessors
 
-  ScalarColumn<int> oFieldCol( oNCT, String("FIELD_ID") );
-  ScalarColumn<int> oAntenna1Col( oNCT, String("ANTENNA1") );
-  ScalarColumn<int> oAntenna2Col( oNCT, String("ANTENNA2") );
-  ScalarColumn<int> oSPWCol( oNCT, String("SPECTRAL_WINDOW_ID") );
-  ScalarColumn<double> oTimeCol( oNCT, String("TIME") );
+  ScalarColumn<int> oFieldCol( oNCT, std::string("FIELD_ID") );
+  ScalarColumn<int> oAntenna1Col( oNCT, std::string("ANTENNA1") );
+  ScalarColumn<int> oAntenna2Col( oNCT, std::string("ANTENNA2") );
+  ScalarColumn<int> oSPWCol( oNCT, std::string("SPECTRAL_WINDOW_ID") );
+  ScalarColumn<double> oTimeCol( oNCT, std::string("TIME") );
 
 
   // Initialize the number of rows in the new format calibration table, the
@@ -2952,11 +2953,11 @@ bool CalAnalysis::rowGroup( const NewCalTable& oNCT,
 
   // Create the column accessors
 
-  ScalarColumn<int> oFieldCol( oNCT, String("FIELD_ID") );
-  ScalarColumn<int> oAntenna1Col( oNCT, String("ANTENNA1") );
-  ScalarColumn<int> oAntenna2Col( oNCT, String("ANTENNA2") );
-  ScalarColumn<int> oSPWCol( oNCT, String("SPECTRAL_WINDOW_ID") );
-  ScalarColumn<double> oTimeCol( oNCT, String("TIME") );
+  ScalarColumn<int> oFieldCol( oNCT, std::string("FIELD_ID") );
+  ScalarColumn<int> oAntenna1Col( oNCT, std::string("ANTENNA1") );
+  ScalarColumn<int> oAntenna2Col( oNCT, std::string("ANTENNA2") );
+  ScalarColumn<int> oSPWCol( oNCT, std::string("SPECTRAL_WINDOW_ID") );
+  ScalarColumn<double> oTimeCol( oNCT, std::string("TIME") );
 
 
   // Initialize the number of groups according to unique values of
@@ -3201,9 +3202,9 @@ bool CalAnalysis::freqGroup( const INPUT& oInput,
   // Create the instance for the spectral window subtable of the new format
   // calibration table and the accessor instance for the CHAN_FREQ column
 
-  Table oTableSPW( oCalName+String("/SPECTRAL_WINDOW"), Table::Old );
+  Table oTableSPW( oCalName+std::string("/SPECTRAL_WINDOW"), Table::Old );
 
-  ArrayColumn<double> oChanFreqCol( oTableSPW, String("CHAN_FREQ") );
+  ArrayColumn<double> oChanFreqCol( oTableSPW, std::string("CHAN_FREQ") );
 
 
   // Initialize the number of groups and the output instance
@@ -3331,15 +3332,15 @@ bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
   ArrayColumn<Complex> poCParamCol;
   ArrayColumn<float> poFParamCol;
 
-  if ( oParType == String("Complex") ) {
-    poCParamCol = ArrayColumn<Complex>( oNCT, String("CPARAM") );
+  if ( oParType == std::string("Complex") ) {
+    poCParamCol = ArrayColumn<Complex>( oNCT, std::string("CPARAM") );
   } else {
-    poFParamCol = ArrayColumn<float>( oNCT, String("FPARAM") );
+    poFParamCol = ArrayColumn<float>( oNCT, std::string("FPARAM") );
   }
 
-  ArrayColumn<float> oParamErrCol( oNCT, String("PARAMERR") );
+  ArrayColumn<float> oParamErrCol( oNCT, std::string("PARAMERR") );
 
-  ArrayColumn<bool> oFlagCol( oNCT, String("FLAG") );
+  ArrayColumn<bool> oFlagCol( oNCT, std::string("FLAG") );
 
 
   // Initialize the number of groups and the output instances
@@ -3392,7 +3393,7 @@ bool CalAnalysis::cubeGroup( const NewCalTable& oNCT, const INPUT& oInput,
       // Get the CPARAM or FPARAM cell from the new format calibration table
       Array<Complex> oCParamCube;
       Array<float> oFParamCube;
-      if ( oParType == String("Complex") ) {
+      if ( oParType == std::string("Complex") ) {
         IPosition oShape( poCParamCol( uiRow ).shape() );
         oCParamCube.resize( oShape, false );
         oCParamCube = poCParamCol( uiRow );

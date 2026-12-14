@@ -27,6 +27,8 @@
 #ifndef FLAGGING_FLAGGER_H
 #define FLAGGING_FLAGGER_H
 
+#include <string>
+
 #include <flagging/Flagging/RFCommon.h>
 #include <flagging/Flagging/RFABase.h>
 #include <flagging/Flagging/FlagVersion.h>
@@ -101,7 +103,7 @@ class Flagger : public FlaggerEnums
 {
 protected:
 // creates an agent by name
-  std::shared_ptr<RFABase> createAgent ( const casacore::String &name,RFChunkStats &chunk,const casacore::RecordInterface &parms, bool &only_selector );
+  std::shared_ptr<RFABase> createAgent ( const std::string &name,RFChunkStats &chunk,const casacore::RecordInterface &parms, bool &only_selector );
 
 // sets up record of agents and default parameters
   const casacore::RecordInterface & setupAgentDefaults ();
@@ -120,17 +122,17 @@ protected:
   casacore::MeasurementSet *mssel_p;
   VisSet *vs_p;
   bool scan_looping;     /* Is scan number part of visiter looping? */
-  casacore::String msname_p;
+  std::string msname_p;
   bool nullSelect_p;
   bool setdata_p;
   bool selectdata_p;
-  casacore::String dataMode_p;  
+  std::string dataMode_p;
 
 //  casacore::Vector<casacore::Int> dataEnd_p;
 //  casacore::Vector<casacore::Int> dataStart_p, dataStep_p;
 //  casacore::Vector<casacore::Int> dataspectralwindowids_p;
 //  casacore::Vector<casacore::Int> spwidnchans_p;
-  casacore::Vector<casacore::String> correlations_p;
+  casacore::Vector<std::string> correlations_p;
   casacore::Vector<int> datafieldids_p;
   casacore::Vector<int> datadescids_p;
   casacore::MRadialVelocity mDataStart_p;
@@ -139,7 +141,7 @@ protected:
   //
   unsigned int nant,nifr,nfeed,nfeedcorr;
   casacore::Vector<int> ifr2ant1,ifr2ant2;
-  casacore::Vector<casacore::String> antnames;
+  casacore::Vector<std::string> antnames;
   casacore::Vector<double> spwfreqs;
     
   casacore::Record agent_defaults;
@@ -159,27 +161,27 @@ public:
 
   // Set the data selection parameters
   bool selectdata(bool useoriginalms=false, 
-                  casacore::String field="", casacore::String spw="", casacore::String array="", casacore::String feed="", casacore::String scan="",
-	          casacore::String baseline="", casacore::String uvrange="", casacore::String time="",
-	          casacore::String correlation="", casacore::String intent="", casacore::String observation="");
+                  std::string field="", std::string spw="", std::string array="", std::string feed="", std::string scan="",
+	          std::string baseline="", std::string uvrange="", std::string time="",
+	          std::string correlation="", std::string intent="", std::string observation="");
 
   // Make a data selection
-  bool setdata(casacore::String field, casacore::String spw, casacore::String array, casacore::String feed, casacore::String scan,
-	       casacore::String baseline, casacore::String uvrange, casacore::String time,
-	       casacore::String correlation, casacore::String intent, casacore::String observation="");
+  bool setdata(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+	       std::string baseline, std::string uvrange, std::string time,
+	       std::string correlation, std::string intent, std::string observation="");
   
   // Make a selection for manual flagging
   bool setmanualflags(bool autocorr,
                       bool unflag, 
-                      casacore::String clipexpr, 
+                      std::string clipexpr,
                       casacore::Vector<double> cliprange, 
-                      casacore::String clipcolumn, 
+                      std::string clipcolumn,
                       bool outside, 
                       bool channel_average,
                       double quackinterval=0.0, 
-                      casacore::String quackmode=casacore::String("beg"),
+                      std::string quackmode=std::string("beg"),
                       bool quackincrement=bool(false),
-                      casacore::String opmode=casacore::String("flag"),
+                      std::string opmode=std::string("flag"),
                       double diameter = -1.0,
                       double lowerlimit = -1.0,
                       double upperlimit = 91.0);
@@ -193,10 +195,10 @@ public:
   bool fillSelections(casacore::Record &rec);
 
   // Set autoflag params
-  bool setautoflagparams(casacore::String algorithm, casacore::Record &parameters);
+  bool setautoflagparams(std::string algorithm, casacore::Record &parameters);
 
   // Get default autoflag params
-  casacore::Record getautoflagparams(casacore::String algorithm);
+  casacore::Record getautoflagparams(std::string algorithm);
 
   bool addAgent(casacore::RecordInterface &newAgent);
   
@@ -208,10 +210,10 @@ public:
   void summary ( const casacore::RecordInterface &agents ); 
 
     // flag version support.
-  bool  saveFlagVersion(casacore::String versionname, casacore::String comment, casacore::String merge);
-  bool  restoreFlagVersion(casacore::Vector<casacore::String> versionname, casacore::String merge);
-  bool  deleteFlagVersion(casacore::Vector<casacore::String> versionname);
-  bool  getFlagVersionList( casacore::Vector<casacore::String> &verlist);
+  bool  saveFlagVersion(std::string versionname, std::string comment, std::string merge);
+  bool  restoreFlagVersion(casacore::Vector<std::string> versionname, std::string merge);
+  bool  deleteFlagVersion(casacore::Vector<std::string> versionname);
+  bool  getFlagVersionList( casacore::Vector<std::string> &verlist);
  
   
   // returns current MS
@@ -234,7 +236,7 @@ public:
       { return nfeedcorr; };
 
 // names of antennas
-  const casacore::Vector<casacore::String> & antNames() const 
+  const casacore::Vector<std::string> & antNames() const
       { return antnames; };
   
 // derives a flat IFR index from two antenna indices
@@ -267,7 +269,7 @@ private:
 
   Flagger& operator=(const Flagger &)  { return *this; };
 
-  void printAgentRecord(casacore::String &, unsigned int, const casacore::RecordInterface &);
+  void printAgentRecord(std::string &, unsigned int, const casacore::RecordInterface &);
 
   // Sink used to store history
   casacore::LogSink logSink_p;

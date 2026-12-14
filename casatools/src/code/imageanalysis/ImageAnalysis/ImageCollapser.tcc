@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -45,11 +46,11 @@
 namespace casa {
 
 template<class T> ImageCollapser<T>::ImageCollapser(
-    const casacore::String & aggString, const SPCIIT image,
+    const std::string & aggString, const SPCIIT image,
     const casacore::Record * const regionRec,
-    const casacore::String & maskInp, const casacore::IPosition & axes,
+    const std::string & maskInp, const casacore::IPosition & axes,
     bool invertAxesSelection,
-    const casacore::String & outname, bool overwrite
+    const std::string & outname, bool overwrite
 ) : ImageTask<T>(
         image, "", regionRec, "", "", "",
         maskInp, outname, overwrite
@@ -64,7 +65,7 @@ template<class T> ImageCollapser<T>::ImageCollapser(
     const SPCIIT image,
     const casacore::IPosition & axes, const bool invertAxesSelection,
     const ImageCollapserData::AggregateType aggregateType,
-    const casacore::String & outname, const bool overwrite
+    const std::string & outname, const bool overwrite
 ) : ImageTask<T>(image, "", 0, "", "", "", "", outname, overwrite),
     _invertAxesSelection(invertAxesSelection),
     _axes(axes), _aggType(aggregateType) {
@@ -156,7 +157,7 @@ template<class T> SPIIT ImageCollapser<T>::collapse() const {
 template<class T> void ImageCollapser<T>::_checkFlux(
     SPCIIT subImage
 ) const {
-    String cant = " Cannot do flux density calculation";
+    std::string cant = " Cannot do flux density calculation";
     const auto& outCoords = subImage->coordinates();
     ThrowIf(
         ! outCoords.hasDirectionCoordinate(),
@@ -174,7 +175,7 @@ template<class T> void ImageCollapser<T>::_checkFlux(
         ThrowIf(
             ! anyTrue(dirAxes == axis)
             && subImage->shape()[axis] > 1,
-            "Specified axis " + casacore::String(casacore::ValueToString(axis))
+            "Specified axis " + std::string(casacore::ValueToString(axis))
             + " is not a direction axis but has length > 1." + cant
         );
     }
@@ -242,9 +243,9 @@ template<class T> void ImageCollapser<T>::_doFluxUnits(
 ) const {
     // get the flux units right
      auto sbunit = subImage->units().getName();
-     String unit;
+     std::string unit;
      if (casacore::StringContains(sbunit, "K")) {
-         casacore::String areaUnit = "arcsec2";
+         std::string areaUnit = "arcsec2";
          unit = sbunit + "." + areaUnit;
      }
      else {
@@ -266,8 +267,8 @@ template<class T> void ImageCollapser<T>::_doHighPerf(
     ThrowIf(
         ! doMedian && ! doMADM,
         "Logic error, unsupported aggregate type "
-        + String(ImageCollapserData::funcNameMap()->at((unsigned int)_aggType)) + " for method "
-        + String(__func__)
+        + std::string(ImageCollapserData::funcNameMap()->at((unsigned int)_aggType)) + " for method "
+        + std::string(__func__)
     );
     IPosition cursorShape(image->ndim(), 1);
     for (unsigned int i = 0; i < cursorShape.size(); ++i) {
@@ -368,7 +369,7 @@ template<class T> bool ImageCollapser<T>::_doMultipleBeams(
     }
     if (! dirAxesOnlyCollapse) {
         LogOrigin lor(getClass(), __func__);
-        String msg = "Input image has per plane beams "
+        std::string msg = "Input image has per plane beams "
             "but the collapse is not done exclusively along the direction axes. "
             "The output image will arbitrarily have a single beam which "
             "is the first beam available in the subimage."
@@ -429,8 +430,8 @@ template<class T> void ImageCollapser<T>::_doLowPerf(
             ! stats.getConvertedStatistic(data, lattStatType, false)
         ) {
             std::ostringstream oss;
-            oss << "Unable to calculate flux density: "
-                << stats.getMessages();
+            oss << "Unable to calculate flux density: ";
+            casacore::showContainer(oss, stats.getMessages());
             ThrowCc(oss.str());
         }
         mask.resize(data.shape());
@@ -559,9 +560,9 @@ template<class T> void ImageCollapser<T>::_finishConstruction() {
     ) {
         ThrowIf(
             *iter >= this->_getImage()->ndim(),
-            "Specified zero-based axis (" + casacore::String(casacore::ValueToString(*iter))
+            "Specified zero-based axis (" + std::string(casacore::ValueToString(*iter))
             + ") must be less than the number of axes in " + this->_getImage()->name()
-            + "(" + casacore::String(casacore::ValueToString(this->_getImage()->ndim())) + ")"
+            + "(" + std::string(casacore::ValueToString(this->_getImage()->ndim())) + ")"
         );
     }
     _invert();

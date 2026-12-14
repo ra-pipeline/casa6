@@ -26,6 +26,8 @@
 #ifndef IMAGES_IMAGEINPUTPROCESSOR_H
 #define IMAGES_IMAGEINPUTPROCESSOR_H
 
+#include <string>
+
 #include <casacore/images/Images/ImageInterface.h>
 
 #include <imageanalysis/ImageTypedefs.h>
@@ -103,13 +105,13 @@ public:
 	// rectangular region.
     template<class T> void process(
     	casacore::Record& regionRecord,
-    	casacore::String& diagnostics,
+        std::string& diagnostics,
     	std::vector<OutputDestinationChecker::OutputStruct> *const outputStruct,
-    	casacore::String& stokes,
+        std::string& stokes,
     	SPCIIT image,
     	const casacore::Record* regionPtr,
-    	const casacore::String& regionName, const casacore::String& box,
-    	const casacore::String& chans,
+        const std::string& regionName, const std::string& box,
+        const std::string& chans,
     	const CasacRegionManager::StokesControl& stokesControl,
     	const bool& allowMultipleBoxes,
     	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes,
@@ -126,31 +128,31 @@ private:
     unsigned int _nSelectedChannels;
 
     template<class T> void _process(
-    	casacore::Record& regionRecord, casacore::String& diagnostics,
+        casacore::Record& regionRecord, std::string& diagnostics,
     	std::vector<OutputDestinationChecker::OutputStruct>* outputStruct,
-    	casacore::String& stokes, SPCIIT image,
+        std::string& stokes, SPCIIT image,
     	const casacore::Record *const &regionPtr,
-    	const casacore::String& regionName, const casacore::String& box,
-    	const casacore::String& chans, const CasacRegionManager::StokesControl& stokesControl,
+        const std::string& regionName, const std::string& box,
+        const std::string& chans, const CasacRegionManager::StokesControl& stokesControl,
         const bool& allowMultipleBoxes,
     	const std::vector<casacore::Coordinate::Type> *const &requiredCoordinateTypes, bool verbose
     );
 
     // set region given a pointer to a region record.
     void _setRegion(
-    	casacore::Record& regionRecord, casacore::String& diagnostics,
+        casacore::Record& regionRecord, std::string& diagnostics,
     	const casacore::Record *const regionPtr
     ) const;
 
-    template<class T> void _setRegion(casacore::Record& regionRecord, casacore::String& diagnostics,
-    	const casacore::ImageInterface<T> *const image, const casacore::String& regionName
+    template<class T> void _setRegion(casacore::Record& regionRecord, std::string& diagnostics,
+        const casacore::ImageInterface<T> *const image, const std::string& regionName
     ) const;
 
-    casacore::String _stokesFromRecord(
+    std::string _stokesFromRecord(
     	const casacore::Record& region, const casacore::CoordinateSystem& csys
     ) const;
 
-    casacore::String _pairsToString(const std::vector<unsigned int>& pairs) const;
+    std::string _pairsToString(const std::vector<unsigned int>& pairs) const;
 
 };
 }

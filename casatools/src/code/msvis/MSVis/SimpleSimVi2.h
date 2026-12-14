@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# SimpleSimVi2.h: Rudimentary data simulator
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -57,7 +58,6 @@ namespace casacore{
 
 class AipsError;
 class RecordInterface;
-class String;
 template <typename T, int n> class SquareMatrix;
 
 }
@@ -88,7 +88,7 @@ public:
                          const casacore::Vector<int>& nTimePerField,
                          const casacore::Vector<int>& nChan,
                          casacore::Complex c0=casacore::Complex(0.0f),
-                         casacore::String polBasis="circ",
+                         std::string polBasis="circ",
                          bool autoPol=false,bool doParang=false,
                          bool doAC=false);
 
@@ -97,7 +97,7 @@ public:
                          int nAnt,int nCorr,
                          const casacore::Vector<int>& nTimePerField,
                          const casacore::Vector<int>& nChan,
-                         casacore::String date0, double dt,
+                         std::string date0, double dt,
                          const casacore::Vector<double>& refFreq,
                          const casacore::Vector<double>& df,
                          const casacore::Matrix<float>& stokes,
@@ -105,7 +105,7 @@ public:
                          const casacore::Matrix<float>& gain,
                          const casacore::Matrix<float>& tsys,
                          bool doNorm=true,
-                         casacore::String polBasis="circ", bool doAC=false,
+                         std::string polBasis="circ", bool doAC=false,
                          casacore::Complex c0 = casacore::Complex(0.0f),
                          bool doParang=false,
                          MetadataScope spwScope = ChunkScope,
@@ -121,13 +121,13 @@ public:
 
   int nField_, nScan_, nSpw_, nAnt_, nCorr_;
   casacore::Vector<int> nTimePerField_, nChan_;
-  casacore::String date0_; 
+  std::string date0_;
   double dt_;
   casacore::Vector<double> refFreq_, df_;
   bool doNoise_;
   casacore::Matrix<float> stokes_, gain_, tsys_;
   bool doNorm_;
-  casacore::String polBasis_;
+  std::string polBasis_;
   bool doAC_;
   casacore::Complex c0_;
   bool autoPol_;   // set non-trivial linear polarization 
@@ -160,7 +160,7 @@ public:
   virtual ~SimpleSimVi2 ();
 
   // Report the the ViImplementation type
-  virtual casacore::String ViiType() const override {return casacore::String("Simulated(*)"); };
+  virtual std::string ViiType() const override {return std::string("Simulated(*)"); };
 
   //   +==================================+
   //   |                                  |
@@ -185,7 +185,7 @@ public:
   virtual void result(casacore::Record& res) const override;
 
   // Detecting the key change isn't possible (yet?)  
-  virtual casacore::String keyChange() const override { SSVi2NotPossible() };
+  virtual std::string keyChange() const override { SSVi2NotPossible() };
 
   virtual bool isWritable () const override { return false; };
 
@@ -256,7 +256,7 @@ public:
   virtual void feed2 (casacore::Vector<int> & fd2) const override;
   virtual void fieldIds (casacore::Vector<int>&) const override;
   virtual void arrayIds (casacore::Vector<int>&) const override;
-  virtual casacore::String fieldName () const override;
+  virtual std::string fieldName () const override;
 
   virtual void flag (casacore::Cube<bool> & flags) const override;
   virtual void flag (casacore::Vector<casacore::Cube<bool>> & flags) const override;
@@ -268,7 +268,7 @@ public:
   virtual int polarizationId () const override;
   virtual void processorId (casacore::Vector<int> & procids) const override;
   virtual void scan (casacore::Vector<int> & scans) const override;
-  virtual casacore::String sourceName () const override;
+  virtual std::string sourceName () const override;
   virtual void stateId (casacore::Vector<int> & stateids) const override;
   virtual void jonesC (casacore::Vector<casacore::SquareMatrix<casacore::Complex, 2> > &) const override { SSVi2NotPossible() };
   virtual int polFrame () const override;
@@ -331,7 +331,7 @@ public:
   //   |                         |
   //   +=========================+
 
-  virtual const casacore::Vector<casacore::String> & antennaMounts () const override { SSVi2NotPossible() };
+  virtual const casacore::Vector<std::string> & antennaMounts () const override { SSVi2NotPossible() };
   virtual const VisImagingWeight & getImagingWeightGenerator () const override { SSVi2NotPossible() };
   
   virtual casacore::MFrequency::Types getObservatoryFrequencyType () const override { SSVi2NotPossible() };
@@ -361,7 +361,7 @@ public:
   virtual int getNMs () const override { return 0; };
 
   // Name of the MS in the interator
-  virtual casacore::String msName() const override { return casacore::String("<noms>"); };
+  virtual std::string msName() const override { return std::string("<noms>"); };
 
   // Call to use the slurp i/o method for all scalar columns. 
   //  Not meaningful for non-I/O

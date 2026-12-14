@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_BJONESMBUF_H
 #define CALIBRATION_BJONESMBUF_H
 
+#include <string>
+
 #include <casacore/measures/Measures/MFrequency.h>
 #include <synthesis/CalTables/SolvableVJMBuf.h>
 #include <synthesis/CalTables/BJonesMCol.h>
@@ -156,27 +158,27 @@ class BJonesPolyMBuf : public BJonesMBuf
   virtual int nRow();
 
   // Update the parametrized solution for a given antenna id.
-  virtual bool putAntGain (const int& antennaId, const casacore::String& sFreqGrpName,
-			   const casacore::String& sPolyType, 
+  virtual bool putAntGain (const int& antennaId, const std::string& sFreqGrpName,
+			   const std::string& sPolyType,
 			   const casacore::Complex& sScaleFactor, 
 			   const casacore::Vector<double>& sValidDomain,
 			   const int& sNPolyAmp, const int& sNPolyPhase, 
 			   const casacore::Vector<double>& sPolyCoeffAmp,
 			   const casacore::Vector<double>& sPolyCoeffPhase,
-			   const casacore::String& sPhaseUnits, 
+			   const std::string& sPhaseUnits,
 			   const casacore::Complex& sSideBandRef, 
 			   const casacore::MFrequency& sRefFreq, const int& sRefAnt);
 
   // casacore::Data field accessors
-  casacore::Vector<casacore::String>& polyType();
-  casacore::Vector<casacore::String>& polyMode();
+  casacore::Vector<std::string>& polyType();
+  casacore::Vector<std::string>& polyMode();
   casacore::Vector<casacore::Complex>& scaleFactor();
   casacore::Array<double>& validDomain();
   casacore::Vector<int>& nPolyAmp();
   casacore::Vector<int>& nPolyPhase();
   casacore::Array<double>& polyCoeffAmp();
   casacore::Array<double>& polyCoeffPhase();
-  casacore::Vector<casacore::String>& phaseUnits();
+  casacore::Vector<std::string>& phaseUnits();
   casacore::Vector<casacore::Complex>& sideBandRef();
 
  protected:
@@ -208,15 +210,15 @@ class BJonesPolyMBuf : public BJonesMBuf
 
  private:
   // Buffer fields
-  casacore::Vector<casacore::String> polyType_p;
-  casacore::Vector<casacore::String> polyMode_p;
+  casacore::Vector<std::string> polyType_p;
+  casacore::Vector<std::string> polyMode_p;
   casacore::Vector<casacore::Complex> scaleFactor_p;
   casacore::Array<double> validDomain_p;
   casacore::Vector<int> nPolyAmp_p;
   casacore::Vector<int> nPolyPhase_p;
   casacore::Array<double> polyCoeffAmp_p;
   casacore::Array<double> polyCoeffPhase_p;
-  casacore::Vector<casacore::String> phaseUnits_p;
+  casacore::Vector<std::string> phaseUnits_p;
   casacore::Vector<casacore::Complex> sideBandRef_p;
 
   // Buffer field status flags

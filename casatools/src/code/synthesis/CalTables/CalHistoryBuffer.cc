@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/CalHistoryBuffer.h>
 
 using namespace casacore;
@@ -111,7 +112,7 @@ void CalHistoryBuffer::invalidate()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calParms()
+Vector<std::string>& CalHistoryBuffer::calParms()
 {
 // CAL_PARMS data field accessor
 // Input from private data:
@@ -130,7 +131,7 @@ Vector<String>& CalHistoryBuffer::calParms()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calTables()
+Vector<std::string>& CalHistoryBuffer::calTables()
 {
 // CAL_TABLES data field accessor
 // Input from private data:
@@ -149,7 +150,7 @@ Vector<String>& CalHistoryBuffer::calTables()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calSelect()
+Vector<std::string>& CalHistoryBuffer::calSelect()
 {
 // CAL_SELECT data field accessor
 // Input from private data:
@@ -168,7 +169,7 @@ Vector<String>& CalHistoryBuffer::calSelect()
 
 //----------------------------------------------------------------------------
 
-Vector<String>& CalHistoryBuffer::calNotes()
+Vector<std::string>& CalHistoryBuffer::calNotes()
 {
 // CAL_PARMS data field accessor
 // Input from private data:

@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <string>
 #include <components/ComponentModels/FluxStdSrcs.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -58,7 +59,7 @@ FluxStdSrcs::FluxStdSrcs()
                                   "J0521+1638").vector();          // Jhhmm+ddmm, CAS-2020
   directions_p[FSS::THREEC138] = MDirection(MVDirection(1.401346673041897, 0.2904130912582342),
 					     MDirection::J2000);
-  names_p[FSS::NINETEEN34M638] = RigidVector<String, 2>("1934-638","J1939-6342").vector();
+  names_p[FSS::NINETEEN34M638] = RigidVector<std::string, 2>("1934-638","J1939-6342").vector();
   directions_p[FSS::NINETEEN34M638] = MDirection(MVDirection(5.146176021557448, -1.1119977478136984),
 						  MDirection::J2000);
   names_p[FSS::THREEC295] = RVS6("3C295", "3C 295", "3C_295", "1409+524", "1411+522",
@@ -81,53 +82,53 @@ FluxStdSrcs::FluxStdSrcs()
   // added for Perley-Butler 2017
   // use C++11 vector initialization
   // Note: source name match (srcNameToEnum)is case-insensitve (e.g. "ForA" and "FORA" is allowed)
-  std::vector<String> templist;
+  std::vector<std::string> templist;
   templist = {"J0133-3629"};
-  names_p[FSS::J0133] = Vector<String> (templist);  
+  names_p[FSS::J0133] = Vector<std::string> (templist);
   directions_p[FSS::J0133] = MDirection(MVDirection(0.40998511349868466,-0.636928821694464), 
                                              MDirection::J2000);
   templist = {"FORNAX_A", "FORNAX A", "FOR-A", "FOR A", "ForA", "J0322-3712"};
-  names_p[FSS::FORNAXA] = Vector<String> (templist);
+  names_p[FSS::FORNAXA] = Vector<std::string> (templist);
   directions_p[FSS::FORNAXA] = MDirection(MVDirection(0.8844302540951193,-0.649405598740554), 
                                              MDirection::J2000);
   templist = {"J0444-2809"};
-  names_p[FSS::J0444] = Vector<String> (templist);
+  names_p[FSS::J0444] = Vector<std::string> (templist);
   directions_p[FSS::J0444] = MDirection(MVDirection(1.2419253902826484,-0.49157683196101404), 
                                              MDirection::J2000);
   templist = {"PICTOR_A","PICTOR A", "PIC-A", "PIC A", "PicA", "J0519-4546"};  
-  names_p[FSS::PICTORA] = Vector<String> (templist);
+  names_p[FSS::PICTORA] = Vector<std::string> (templist);
   directions_p[FSS::PICTORA] = MDirection(MVDirection(1.3955160370653494,-0.7989916117952379), 
                                              MDirection::J2000);
   templist= {"TAURUS_A", "TAURUS A", "TAU-A", "TAU A", "TauA", "J0534+2200", "3C144", "3C 144", "3C_144", "CRAB"};
-  names_p[FSS::TAURUSA] = Vector<String> (templist); 
+  names_p[FSS::TAURUSA] = Vector<std::string> (templist);
   directions_p[FSS::TAURUSA] = MDirection(MVDirection(1.4596748494230258,0.3842250233666105), 
                                              MDirection::J2000);
   templist = {"HYDRA_A", "HYDRA A", "HYA-A", "HYA A", "HyaA", "J0918-1205", "3C218", "3C 218", "3C_218"};
-  names_p[FSS::HYDRAA] = Vector<String> (templist);
+  names_p[FSS::HYDRAA] = Vector<std::string> (templist);
   directions_p[FSS::HYDRAA] = MDirection(MVDirection(2.4351465533014114,-0.21110704143990625), 
                                              MDirection::J2000);
   templist = {"VIRGO_A", "VIRGO A", "VIR-A", "VIR A", "VirA", "J1230+1223", "3C274", "3C 274", "3C_274", "M87"};
-  names_p[FSS::VIRGOA] = Vector<String> (templist);
+  names_p[FSS::VIRGOA] = Vector<std::string> (templist);
   directions_p[FSS::VIRGOA] = MDirection(MVDirection(-3.0070987886171765,0.2162659001873615), 
                                              MDirection::J2000);
   templist = {"HERCULES_A", "HERCULES A", "HER-A", "HER A", "HerA", "J1651+0459", "3C348", "3C 348", "3C_348"};
-  names_p[FSS::HERCULESA] = Vector<String> (templist); 
+  names_p[FSS::HERCULESA] = Vector<std::string> (templist);
   directions_p[FSS::HERCULESA] = MDirection(MVDirection(-1.871273156204919,0.08713711430959646), 
                                              MDirection::J2000);
   templist = {"3C353", "3C 353", "3C_353", "J1720-0059"};
-  names_p[FSS::THREEC353] = Vector<String> (templist);
+  names_p[FSS::THREEC353] = Vector<std::string> (templist);
   directions_p[FSS::THREEC353] = MDirection(MVDirection(-1.7432823443920011,-0.017099960309150668), 
                                              MDirection::J2000);
   templist = {"CYGNUS_A", "CYGNUS A", "CYG-A", "CYG A", "CygA", "J1959+4044", "3C405", "3C 405", "3C_405"};
-  names_p[FSS::CYGNUSA] =  Vector<String> (templist);
+  names_p[FSS::CYGNUSA] =  Vector<std::string> (templist);
   directions_p[FSS::CYGNUSA] = MDirection(MVDirection(-1.0494987241821205,0.7109409485219165), 
                                              MDirection::J2000);
   templist = {"3C444", "3C 444", "3C_444", "J2214-1701"};
-  names_p[FSS::THREEC444] = Vector<String> (templist);
+  names_p[FSS::THREEC444] = Vector<std::string> (templist);
   directions_p[FSS::THREEC444] = MDirection(MVDirection(-0.46063951349110815,-0.2971727999325764), 
                                               MDirection::J2000);
   templist = {"CASSIOPEIA_A", "CASSIOPEIA A", "CAS-A", "CAS A", "CasA", "J2323+5848", "3C461", "3C 461", "3C_461"};
-  names_p[FSS::CASSIOPEIAA] = Vector<String> (templist);
+  names_p[FSS::CASSIOPEIAA] = Vector<std::string> (templist);
   directions_p[FSS::CASSIOPEIAA] = MDirection(MVDirection(-0.15969762655748126,1.0265153995604648), 
                                             MDirection::J2000);
    
@@ -136,12 +137,12 @@ FluxStdSrcs::FluxStdSrcs()
 
 FluxStdSrcs::~FluxStdSrcs(){ }
 
-FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDirection& dir) const
+FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const std::string& srcName, const MDirection& dir) const
 {
   FSS::Source srcEnum = FSS::UNKNOWN_SOURCE;  
-  String tmpSrcName(srcName);
+  std::string tmpSrcName(srcName);
   casacore::ToUpperCaseInPlace(tmpSrcName);
-  for(std::map<FSS::Source, Vector<String> >::const_iterator it = names_p.begin();
+  for(std::map<FSS::Source, Vector<std::string> >::const_iterator it = names_p.begin();
       it != names_p.end(); ++it){
     for(int i = it->second.nelements(); i--;){
       if(casacore::StringContains(tmpSrcName, it->second[i])){
@@ -155,9 +156,9 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
   // now try cone search usng the flux calibrator table
   if(srcEnum == FSS::UNKNOWN_SOURCE) {
       LogIO os(LogOrigin("FluxStdSrcs", "srcNameToEnum"));
-      String fcaldatapath;
-      String tabName("fluxcalibrator.data");
-      String resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+tabName);
+      std::string fcaldatapath;
+      std::string tabName("fluxcalibrator.data");
+      std::string resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+tabName);
       if (resolvepath != "nrao/VLA/standards/"+tabName) {
           fcaldatapath = resolvepath;
       }
@@ -173,11 +174,11 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
       }
       // input source coordinates (input dir must be in J2000)
       Quantum<Vector<double> > radec = dir.getAngle();
-      String srcRA = casacore::ValueToString(radec.getValue("rad")[0])+"rad";
-      String srcDec = casacore::ValueToString(radec.getValue("rad")[1])+"rad";
+      std::string srcRA = casacore::ValueToString(radec.getValue("rad")[0])+"rad";
+      std::string srcDec = casacore::ValueToString(radec.getValue("rad")[1])+"rad";
       //String radius("0.0001454441rad"); //search radius is set to 30arcsec
-      String radius("4.8481367e-06rad"); //search radius is set to 1arcsec
-      String taql="select Name, RA_J2000, Dec_J2000 from "+fcaldatapath+
+      std::string radius("4.8481367e-06rad"); //search radius is set to 1arcsec
+      std::string taql="select Name, RA_J2000, Dec_J2000 from "+fcaldatapath+
 		 " where anycone([RA_J2000,Dec_J2000]"+",["+srcRA+","+srcDec+"],"+radius+")";
       //cerr<<"taql command="<<taql<<endl;
       os << LogIO::NORMAL
@@ -185,10 +186,10 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
 	 << LogIO::POST;
       Table tmpsubtab = tableCommand(taql).table();
       if(tmpsubtab.nrow()) {
-	  ScalarColumn<String> srcNameCol(tmpsubtab,"Name");
-	  String srcNameInTable = srcNameCol.getColumnCells(RefRows(0,0))[0];
+	  ScalarColumn<std::string> srcNameCol(tmpsubtab,"Name");
+	  std::string srcNameInTable = srcNameCol.getColumnCells(RefRows(0,0))[0];
 	  //cerr<<"srcNameInTable="<<srcNameInTable<<endl;
-	  for (std::map<FSS::Source, Vector<String> >::const_iterator it2 = names_p.begin(); 
+	  for (std::map<FSS::Source, Vector<std::string> >::const_iterator it2 = names_p.begin();
 	       it2 != names_p.end(); ++it2) {
 	      if (casacore::StringContains(srcNameInTable, it2->second[0])) {
 		  srcEnum = it2->first;
@@ -210,7 +211,7 @@ FluxStdSrcs::Source FluxStdSrcs::srcNameToEnum(const String& srcName, const MDir
   return srcEnum;
 }
 
-String FluxStdSrcs::EnumToSrcName(const FSS::Source srcEnum) const
+std::string FluxStdSrcs::EnumToSrcName(const FSS::Source srcEnum) const
 {
    return names_p.find(srcEnum)->second[0];
 }

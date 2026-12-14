@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 /*
  * Utilj.cc
@@ -40,13 +41,13 @@ namespace utilj {
 // Leave a tag to allow manual verification of build setting
 
 #if defined (CASA_THREAD_NEUTRAL)
-      String CasaThreadNeutral = "CasaThreadNeutral:YES";
+      std::string CasaThreadNeutral = "CasaThreadNeutral:YES";
 #else
-      String CasaThreadNeutral = "CasaThreadNeutral:NO";
+      std::string CasaThreadNeutral = "CasaThreadNeutral:NO";
 #endif // defined (CASA_THREAD_NEUTRAL)
 
-String
-formatV (const String & formatString, va_list vaList)
+std::string
+formatV (const std::string & formatString, va_list vaList)
 {
 	char buffer [4096];
 	int nPrinted = vsnprintf (buffer, sizeof (buffer), formatString.c_str(), vaList);
@@ -79,7 +80,7 @@ format (const char * formatString, ...)
 
 
 bool
-getEnv (const String & name, const bool & defaultValue)
+getEnv (const std::string & name, const bool & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -87,7 +88,7 @@ getEnv (const String & name, const bool & defaultValue)
 		return defaultValue;
 	}
 	else{
-		String stringValue = value;
+		std::string stringValue = value;
 		casacore::ToLowerCaseInPlace(stringValue);
 		bool truthValue = true;
 
@@ -104,7 +105,7 @@ getEnv (const String & name, const bool & defaultValue)
 }
 
 int
-getEnv (const String & name, const int & defaultValue)
+getEnv (const std::string & name, const int & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -127,7 +128,7 @@ getEnv (const String & name, const int & defaultValue)
 }
 
 
-String
+std::string
 getTimestamp ()
 {
 	// Get a possibly decent resolution time value
@@ -158,7 +159,7 @@ getTimestamp ()
 }
 
 bool
-isEnvDefined (const String & name)
+isEnvDefined (const std::string & name)
 {
 	char * value = getenv (name.c_str());
 
@@ -166,7 +167,7 @@ isEnvDefined (const String & name)
 }
 
 void
-printBacktrace (ostream & os, const String & prefix)
+printBacktrace (ostream & os, const std::string & prefix)
 {
     void * stack [512];
     int nUsed = backtrace (stack, 512);
@@ -183,7 +184,7 @@ printBacktrace (ostream & os, const String & prefix)
 }
 
 AipsError
-repackageAipsError (AipsError & error, const String & message, const String & file, int line, const String & func)
+repackageAipsError (AipsError & error, const std::string & message, const std::string & file, int line, const std::string & func)
 {
     std::ostringstream os;
 
@@ -227,10 +228,10 @@ sleepMs (int milliseconds)
 
 }
 
-vector<String>
-split (const String & string, const String & splitter, bool ignoreConsecutiveSplitters)
+vector<std::string>
+split (const std::string & string, const std::string & splitter, bool ignoreConsecutiveSplitters)
 {
-    vector<String> result;
+    vector<std::string> result;
 
     int start = 0;
 
@@ -238,11 +239,11 @@ split (const String & string, const String & splitter, bool ignoreConsecutiveSpl
 
         int matchStart = string.find (splitter, start);
 
-        if (matchStart == (int) String::npos){
+        if (matchStart == (int) std::string::npos){
 
             // No match: put rest of string into the result
 
-            String text = string.substr (start);
+            std::string text = string.substr (start);
 
             if (! text.empty()){
 
@@ -252,7 +253,7 @@ split (const String & string, const String & splitter, bool ignoreConsecutiveSpl
             break;
         }
 
-        String text = string.substr (start, matchStart - start);
+        std::string text = string.substr (start, matchStart - start);
 
         if (! (text.empty() &&  ignoreConsecutiveSplitters)){
 
@@ -269,7 +270,7 @@ split (const String & string, const String & splitter, bool ignoreConsecutiveSpl
 }
 
 void
-toStdError (const String & m, const String & prefix)
+toStdError (const std::string & m, const std::string & prefix)
 {
     cerr << prefix << m << endl;
     cerr.flush();
@@ -277,13 +278,13 @@ toStdError (const String & m, const String & prefix)
 
 
 void
-throwIf (bool condition, const String & message, const String & file, int line, const String & func)
+throwIf (bool condition, const std::string & message, const std::string & file, int line, const std::string & func)
 {
 
 	// If the condition is met then throw an AipsError
 
 	if (condition) {
-	    String m = func + ": " + message;
+	    std::string m = func + ": " + message;
 	    AipsErrorTrace e (m.c_str(), file.c_str(), line);
 
 #       if defined (NDEBUG)
@@ -295,7 +296,7 @@ throwIf (bool condition, const String & message, const String & file, int line, 
 }
 
 void
-throwIfError (int errorCode, const String & prefix, const String & file, int line, const String & func)
+throwIfError (int errorCode, const std::string & prefix, const std::string & file, int line, const std::string & func)
 {
 	// If the provided error code is not equal to success (0) then
 	// throw an AipsError using the provided suffix and then details
@@ -340,29 +341,29 @@ DeltaThreadTimes::operator+= (const DeltaThreadTimes & other)
 }
 
 
-String
-DeltaThreadTimes::formatAverage (const String & floatFormat,
+std::string
+DeltaThreadTimes::formatAverage (const std::string & floatFormat,
                            double scale,
-                           const String & units) const // to convert to ms
+                           const std::string & units) const // to convert to ms
 {
-    String realFormat = casacore::FormatString ("(el=%s,cp=%s,%%4.1f%%%%) %s",
+    std::string realFormat = casacore::FormatString ("(el=%s,cp=%s,%%4.1f%%%%) %s",
                                         floatFormat.c_str(), floatFormat.c_str(), units.c_str());
     int n = n_p != 0 ? n_p : 1;
     double c = cpu_p / n * scale;
     double e = elapsed_p / n * scale;
     double p = c / e * 100;
 
-    String result = casacore::FormatString (realFormat.c_str(), e, c, p);
+    std::string result = casacore::FormatString (realFormat.c_str(), e, c, p);
 
     return result;
 }
 
-String
-DeltaThreadTimes::formatStats (const String & floatFormat,
+std::string
+DeltaThreadTimes::formatStats (const std::string & floatFormat,
                          double scale,
-                         const String & units) const  // to convert to ms
+                         const std::string & units) const  // to convert to ms
 {
-    String realFormat = casacore::FormatString ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
+    std::string realFormat = casacore::FormatString ("(el=%s {%s-%s,%s}, cp=%s {%s-%s,%s}, %%4.1f%%%%) %s",
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
                                          floatFormat.c_str(),
@@ -379,13 +380,13 @@ DeltaThreadTimes::formatStats (const String & floatFormat,
     double eS = sqrt (elapsedSsq_p / n_p - e * e);
     double p = c / e * 100;
 
-    String result = casacore::FormatString (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
+    std::string result = casacore::FormatString (realFormat.c_str(), e, elapsedMin_p, elapsedMax_p, eS,
                                     c, cpuMin_p, cpuMax_p, cS, p);
 
     return result;
 }
 
-AipsErrorTrace::AipsErrorTrace ( const String &msg, const String &filename, unsigned int lineNumber,
+AipsErrorTrace::AipsErrorTrace ( const std::string &msg, const std::string &filename, unsigned int lineNumber,
                                  Category c)
 : AipsError (msg, filename, lineNumber, c)
 {
@@ -395,7 +396,7 @@ AipsErrorTrace::AipsErrorTrace ( const String &msg, const String &filename, unsi
 
     message += "\nStack trace (use c++filt to demangle):\n";
     for (int i = 0; i < n; i++){
-        message += trace[i] + String ("\n");
+        message += trace[i] + std::string ("\n");
     }
     free (trace);
 }
@@ -521,7 +522,7 @@ IoStatistics::capture ()
 
     ThrowIf (! is.good(), casacore::FormatString ("Failed to open %s file", statFile_p.c_str()));
 
-    String tag;
+    std::string tag;
 
     is >> tag;
     ThrowIf (tag != "rchar:",
@@ -572,8 +573,8 @@ IoStatistics::getNWrites () const
     return nWrites_p;
 }
 
-String
-IoStatistics::report (float scale, const String & scaleTag) const
+std::string
+IoStatistics::report (float scale, const std::string & scaleTag) const
 {
     IoStatistics t = (* this) * scale;
 

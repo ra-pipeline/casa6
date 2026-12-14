@@ -77,18 +77,18 @@ FlagCalTableHandler::open()
 
 	// Read field names
 	MSFieldColumns fieldSubTable(originalCalTable_p->field());
-	fieldNames_p = new Vector<String>(fieldSubTable.name().getColumn());
+	fieldNames_p = new Vector<std::string>(fieldSubTable.name().getColumn());
 	*logger_p << LogIO::DEBUG1 << "Field names are " << *fieldNames_p << LogIO::POST;
 
 	// Read antenna names and diameters from Antenna table
 	MSAntennaColumns antennaSubTable(originalCalTable_p->antenna());
-	antennaNames_p = new Vector<String>(antennaSubTable.name().getColumn());
+	antennaNames_p = new Vector<std::string>(antennaSubTable.name().getColumn());
 	antennaDiameters_p = new Vector<double>(antennaSubTable.dishDiameter().getColumn());
 	antennaPositions_p = new ROScalarMeasColumn<MPosition>(antennaSubTable.positionMeas());
 	*logger_p << LogIO::DEBUG1 << "There are " << antennaNames_p->size() << " antennas with names: " << *antennaNames_p << LogIO::POST;
 
 	// File the baseline to Ant1xAnt2 map
-	String baseline;
+	std::string baseline;
 	std::pair<int,int> ant1ant2;
 	for (int ant1Idx=0;ant1Idx < static_cast<int>(antennaNames_p->size());ant1Idx++)
 	{
@@ -103,7 +103,7 @@ FlagCalTableHandler::open()
 	}
 
 	// Create "dummy" correlation products list
-	corrProducts_p = new std::vector<String>();
+	corrProducts_p = new std::vector<std::string>();
 	corrProducts_p->push_back("SOL1");
 	corrProducts_p->push_back("SOL2");
 	corrProducts_p->push_back("SOL3");
@@ -142,21 +142,21 @@ FlagCalTableHandler::selectData()
 	calTableInterface_p = new CTInterface(*originalCalTable_p);
 
 	if (measurementSetSelection_p) delete measurementSetSelection_p;
-	const String dummyExpr = String("");
+	const std::string dummyExpr = std::string("");
 	measurementSetSelection_p = new MSSelection();
 	measurementSetSelection_p->reset(*calTableInterface_p,
 									MSSelection::PARSE_LATE,
-									(const String)timeSelection_p,
-									(const String)baselineSelection_p,
-									(const String)fieldSelection_p,
-									(const String)spwSelection_p,
-									(const String)uvwSelection_p,
+									(const std::string)timeSelection_p,
+									(const std::string)baselineSelection_p,
+									(const std::string)fieldSelection_p,
+									(const std::string)spwSelection_p,
+									(const std::string)uvwSelection_p,
 									dummyExpr, // taqlExpr
-									(const String)polarizationSelection_p,
-									(const String)scanSelection_p,
-									(const String)arraySelection_p,
-									(const String)scanIntentSelection_p,
-									(const String)observationSelection_p);
+									(const std::string)polarizationSelection_p,
+									(const std::string)scanSelection_p,
+									(const std::string)arraySelection_p,
+									(const std::string)scanIntentSelection_p,
+									(const std::string)observationSelection_p);
 
 
 	if (selectedCalTable_p) delete selectedCalTable_p;
@@ -165,7 +165,7 @@ FlagCalTableHandler::selectData()
 //	{
 		TableExprNode ten = measurementSetSelection_p->toTableExprNode(calTableInterface_p);
 		selectedCalTable_p = new NewCalTable();
-		bool madeSelection = getSelectedTable(*selectedCalTable_p,*originalCalTable_p,ten,String(""));
+		bool madeSelection = getSelectedTable(*selectedCalTable_p,*originalCalTable_p,ten,std::string(""));
 
 		if (madeSelection == false)
 		{
@@ -276,10 +276,10 @@ FlagCalTableHandler::generateIterator()
 // -----------------------------------------------------------------------
 // Translate sorting columns from Block<Int> format to Block<string> format
 // -----------------------------------------------------------------------
-Block<String>
+Block<std::string>
 FlagCalTableHandler::getSortColumns(Block<int> /*intCols*/)
 {
-	Block<String> strCols(4);
+	Block<std::string> strCols(4);
 	strCols[0] = "OBSERVATION_ID";
 	strCols[1] = "SCAN_NUMBER";
 	strCols[2] = "FIELD_ID";
@@ -403,7 +403,7 @@ FlagCalTableHandler::nextBuffer()
 				logger_p->origin(LogOrigin("FlagCalTableHandler",""));
 				Vector<int> scan = visibilityBuffer_p->scan();
 				Vector<int> observation = visibilityBuffer_p->observationId();
-				String corrs = "[ ";
+				std::string corrs = "[ ";
 				for (unsigned int corr_i=0;corr_i<(unsigned int) visibilityBuffer_p->nCorrelations();corr_i++)
 				{
 					corrs += (*polarizationIndexMap_p)[corr_i] + " ";
@@ -563,7 +563,7 @@ FlagCalTableHandler::flushFlags()
 // -----------------------------------------------------------------------
 // Flush flags to CalTable
 // -----------------------------------------------------------------------
-String
+std::string
 FlagCalTableHandler::getTableName()
 {
 	return originalCalTable_p->tableName();
@@ -594,7 +594,7 @@ FlagCalTableHandler::summarySignal()
 // Check what data columns exist
 // -----------------------------------------------------------------------
 bool
-FlagCalTableHandler::checkIfColumnExists(String column)
+FlagCalTableHandler::checkIfColumnExists(std::string column)
 {
 	return originalCalTable_p->tableDesc().isColumn(column);
 }

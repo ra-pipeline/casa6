@@ -23,6 +23,8 @@
 #ifndef PhaseShiftingTVI_H_
 #define PhaseShiftingTVI_H_
 
+#include <string>
+
 #include <unordered_map>
 
 // Base class
@@ -57,7 +59,7 @@ public:
 						const casacore::Record &configuration);
 
 	// Report the the ViImplementation type
-	virtual casacore::String ViiType() const { return casacore::String("PhaseShifting( ")+getVii()->ViiType()+" )"; };
+	virtual std::string ViiType() const { return std::string("PhaseShifting( ")+getVii()->ViiType()+" )"; };
 
 	// Navigation methods
 	virtual void origin ();
@@ -73,7 +75,7 @@ protected:
     void parseConfiguration(const casacore::Record &configuration);
     void parsePhasecenter(const casacore::Record &configuration);
     void parsePhasecenterDict(const casacore::Record &configuration);
-    casacore::MDirection checkPhaseCenterStr(const casacore::String &phasecenter,
+    casacore::MDirection checkPhaseCenterStr(const std::string &phasecenter,
                                              const std::string &fieldInfo = "");
     casacore::rownr_t getMaxMSFieldID() const;
     std::pair<bool, casacore::MDirection> findConvertedPhaseCenter() const;
@@ -90,7 +92,7 @@ protected:
 	// Set once from Vii/MS at init time, if wideFieldMode_p
 	casacore::MPosition observatoryPosition_p;
 	casacore::MEpoch referenceTime_p;
-	casacore::String referenceTimeUnits_p;
+	std::string referenceTimeUnits_p;
 
 	// buffer to pass shift from shiftUVWPhases() => TVI uvw/data cols
 	casacore::Matrix<double> newUVW_p;

@@ -23,6 +23,8 @@
 #ifndef CalibratingVi2_H_
 #define CalibratingVi2_H_
 
+#include <string>
+
 // Where TransformingVi2 interface is defined
 #include <cstdint>
 #include <msvis/MSVis/TransformingVi2.h>
@@ -43,7 +45,7 @@ public:
   CalibratingParameters();
 
   CalibratingParameters(const casacore::Record& calLibRecord);
-  CalibratingParameters(const casacore::String& callib);
+  CalibratingParameters(const std::string& callib);
   CalibratingParameters(float corrFactor); // temporary, for initial testing
 
   CalibratingParameters(const CalibratingParameters& other);
@@ -79,7 +81,7 @@ public:
   // From cal pars and an MS (used by OTF calibration outside synthesis)
   CalibratingVi2( vi::ViImplementation2 * inputVii,
                   const CalibratingParameters& calpar,
-                  casacore::String msname);
+                  std::string msname);
 
   // From a VE pointer (used within synthesis, e.g., for solving)
   CalibratingVi2( vi::ViImplementation2 * inputVii,
@@ -88,7 +90,7 @@ public:
   ~CalibratingVi2();
   
   // Report the the ViImplementation type
-  virtual casacore::String ViiType() const { return casacore::String("Cal( ")+getVii()->ViiType()+" )"; };
+  virtual std::string ViiType() const { return std::string("Cal( ")+getVii()->ViiType()+" )"; };
 
 
   // Iterating management
@@ -157,7 +159,7 @@ public:
 
   CalSolvingVi2( vi::ViImplementation2 * inputVii,
 		 const CalibratingParameters& calpar,
-		 casacore::String msname);
+		 std::string msname);
 
   CalSolvingVi2( vi::ViImplementation2 * inputVii,
 		 VisEquation *ve,
@@ -172,8 +174,8 @@ public:
   virtual void next ();
 
   // Report the the ViImplementation type
-  virtual casacore::String ViiType() const {
-      return casacore::String("CalForSolve( ")+getVii()->ViiType()+" )";
+  virtual std::string ViiType() const {
+      return std::string("CalForSolve( ")+getVii()->ViiType()+" )";
   }
 
   // Weight spectrum exists _by_defn_ in the solving context

@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGESTATSCALCULATOR_TCC
 #define IMAGEANALYSIS_IMAGESTATSCALCULATOR_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageStatsCalculator.h>
 
 #include <casacore/casa/BasicSL/String.h>
@@ -40,15 +42,15 @@ using namespace casacore;
 namespace casa {
 
 template <class T>
-const String ImageStatsCalculator<T>::_class = "ImageStatsCalculator";
+const std::string ImageStatsCalculator<T>::_class = "ImageStatsCalculator";
 
 template <class T>
-const String ImageStatsCalculator<T>::SIGMA = "sigma";
+const std::string ImageStatsCalculator<T>::SIGMA = "sigma";
 
 template <class T> ImageStatsCalculator<T>::ImageStatsCalculator(
     const SPCIIT image,
     const Record *const &regionPtr,
-    const String& maskInp,
+    const std::string& maskInp,
     bool beVerboseDuringConstruction
 ) : ImageStatsBase<T>(
         image, regionPtr, maskInp
@@ -60,8 +62,8 @@ template <class T> ImageStatsCalculator<T>::~ImageStatsCalculator() {}
 
 template <class T> Record ImageStatsCalculator<T>::calculate() {
     *this->_getLog() << LogOrigin(_class, __func__);
-    std::unique_ptr<std::vector<String> > messageStore(
-        this->_getLogFile() ? new std::vector<String>() : nullptr
+    std::unique_ptr<std::vector<std::string> > messageStore(
+        this->_getLogFile() ? new std::vector<std::string>() : nullptr
     );
     Record retval = statistics(messageStore.get());
     bool writeFile = this->_openLogfile();
@@ -83,7 +85,7 @@ template <class T> Record ImageStatsCalculator<T>::calculate() {
         auto csys = _subImage->coordinates();
         csys.save(r, "");
         try {
-            auto tempIm = ImageFactory::fromShape<T>(casacore::String(""), shape.asVector(), r);
+            auto tempIm = ImageFactory::fromShape<T>(std::string(""), shape.asVector(), r);
             _reportDetailedStats(tempIm, retval);
         }
         catch (const AipsError& x) {
@@ -360,7 +362,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
         oss.str("");
     }
     for (auto ax : reportAxes) {
-        String gg = worldAxes[ax];
+        std::string gg = worldAxes[ax];
         casacore::ToUpperCaseInPlace(gg);
         unsigned int width = gg == "STOKES" ? 6 : gg == "FREQUENCY"?  16: 15;
         if (
@@ -382,7 +384,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     else {
         oss << "Npts          Sum           Mean          Rms           Std_dev       Minimum       Maximum     ";
     }
-    std::map<String, unsigned int> chauvIters;
+    std::map<std::string, unsigned int> chauvIters;
     const auto& stats = this->_getImageStats();
     if (alg == StatisticsData::CHAUVENETCRITERION) {
         chauvIters = stats->getChauvenetNiter();
@@ -414,7 +416,7 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
     IPosition blc = stats->getBlc();
     IPosition position(tempIm->ndim());
     unsigned int width = 13;
-    Vector<Vector<String> > coords(reportAxes.size());
+    Vector<Vector<std::string> > coords(reportAxes.size());
     auto i = 0;
     for (const auto& axis: reportAxes) {
         Vector<double> indices = indgen(imShape[axis], 0.0, 1.0);
@@ -423,13 +425,13 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
             const SpectralCoordinate& spc = csys.spectralCoordinate();
             Vector<double> vels;
             spc.pixelToVelocity(vels, indices);
-            vector<String> sv;
+            vector<std::string> sv;
             for (const auto& v : vels) {
                 std::ostringstream oss;
                 oss << setprecision(prec) << v;
                 sv.push_back(oss.str());
             }
-            coords[i] = Vector<String>(sv);
+            coords[i] = Vector<std::string>(sv);
         }
         else {
             ImageUtilities::pixToWorld(
@@ -498,12 +500,12 @@ template <class T> void ImageStatsCalculator<T>::_reportDetailedStats(
 }
 
 template <class T> Record ImageStatsCalculator<T>::statistics(
-    std::vector<String> *const &messageStore
+    std::vector<std::string> *const &messageStore
 ) {
     LogOrigin myOrigin(_class, __func__);
     *this->_getLog() << myOrigin;
     std::shared_ptr<ImageRegion> region, mask;
-    String mtmp = this->_getMask();
+    std::string mtmp = this->_getMask();
     if (mtmp == "false" || mtmp == "[]") {
         mtmp = "";
     }
@@ -533,7 +535,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
     int precis = -1;
     if (csys.hasDirectionCoordinate()) {
         DirectionCoordinate dirCoord = csys.directionCoordinate();
-        Vector<String> dirUnits = dirCoord.worldAxisUnits();
+        Vector<std::string> dirUnits = dirCoord.worldAxisUnits();
         Vector<double> dirIncs = dirCoord.increment();
         for (unsigned int i=0; i< dirUnits.size(); ++i) {
             Quantity inc(dirIncs[i], dirUnits[i]);
@@ -542,7 +544,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
             precis = (newPrecis > 2 && newPrecis > precis) ? newPrecis : precis;
         }
     }
-    String blcf, trcf;
+    std::string blcf, trcf;
     blcf = CoordinateUtil::formatCoordinate(blc, csys, precis);
     trcf = CoordinateUtil::formatCoordinate(trc, csys, precis);
     auto& stats = this->_getImageStats();
@@ -675,7 +677,7 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
     statsout.define("blcf", blcf);
     statsout.define("trc", trc.asVector());
     statsout.define("trcf", trcf);
-    String tmp;
+    std::string tmp;
     IPosition minPos, maxPos;
     if (! doBiweight && stats->getMinMaxPos(minPos, maxPos)) {
         if (minPos.nelements() > 0) {
@@ -697,9 +699,9 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
         );
     }
     if (messageStore) {
-        std::vector<String> messages = stats->getMessages();
+        std::vector<std::string> messages = stats->getMessages();
         for (
-            std::vector<String>::const_iterator iter=messages.begin();
+            std::vector<std::string>::const_iterator iter=messages.begin();
             iter!=messages.end(); ++iter
         ) {
             messageStore->push_back(*iter + "\n");
@@ -710,23 +712,23 @@ template <class T> Record ImageStatsCalculator<T>::statistics(
 }
 
 template <class T> void ImageStatsCalculator<T>::_logStartup(
-    std::vector<String> *const &messageStore, const String& myAlg,
+    std::vector<std::string> *const &messageStore, const std::string& myAlg,
     const casacore::IPosition& blc, const casacore::IPosition& trc,
-    const casacore::String& blcf, const casacore::String trcf
+    const std::string& blcf, const std::string trcf
 ) const {
     if (! _list) {
         return;
     }
     LogOrigin myOrigin(_class, __func__);
     *this->_getLog() << myOrigin << LogIO::NORMAL;
-    String algInfo = "Statistics calculated using "
+    std::string algInfo = "Statistics calculated using "
         + myAlg + " algorithm";
     *this->_getLog() << algInfo << LogIO::POST;
     if (messageStore) {
         messageStore->push_back(algInfo + "\n");
     }
     // Only write to the logger if the user wants it displayed.
-    Vector<String> x(5);
+    Vector<std::string> x(5);
     std::ostringstream y;
     x[0] = "Regions --- ";
     y << "         -- bottom-left corner (pixel) [blc]:  " << blc;

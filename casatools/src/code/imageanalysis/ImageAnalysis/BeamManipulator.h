@@ -1,6 +1,8 @@
 #ifndef IMAGES_BEAMMANIPULATOR_H
 #define IMAGES_BEAMMANIPULATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageTypedefs.h>
 
 #include <casacore/casa/Quanta/Quantum.h>
@@ -46,7 +48,7 @@ public:
     );
 
     void rotate(
-        const Quantity& angle, const std::vector<String>& prependMsgs
+        const Quantity& angle, const std::vector<std::string>& prependMsgs
     );
 
 	void set(
@@ -65,7 +67,7 @@ private:
 	std::shared_ptr<casacore::LogIO> _log;
 
     void _setUnitIfNecessary(
-        casacore::Quantity& q, const casacore::String& label,
+        casacore::Quantity& q, const std::string& label,
         const casacore::ImageInfo& info, int channel, int polarization
     );
 

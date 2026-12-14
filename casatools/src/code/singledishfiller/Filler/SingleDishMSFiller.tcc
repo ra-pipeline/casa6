@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_SINGLEDISHMSFILLER_TCC_
 #define SINGLEDISH_FILLER_SINGLEDISHMSFILLER_TCC_
 
+#include <string>
+
 #include <singledishfiller/Filler/SingleDishMSFiller.h>
 
 #include <iostream>
@@ -118,7 +120,7 @@ inline void updateSubtable(_Columns &columns, unsigned int irow,
 inline void makeSourceMap(casacore::MSSource const &table, casacore::Record &source_map) {
   POST_START;
 
-  casacore::ScalarColumn<casacore::String> name_column(table, "NAME");
+  casacore::ScalarColumn<std::string> name_column(table, "NAME");
   casacore::ScalarColumn<int> id_column(table, "SOURCE_ID");
   casacore::Vector<int> id = id_column.getColumn();
 
@@ -129,7 +131,7 @@ inline void makeSourceMap(casacore::MSSource const &table, casacore::Record &sou
       casacore::Sort::HeapSort | casacore::Sort::NoDuplicates);
   for (unsigned int i = 0; i < num_id; ++i) {
     unsigned int irow = unique_vector[i];
-    casacore::String const source_name = name_column(irow);
+    std::string const source_name = name_column(irow);
     int const source_id = id[irow];
     source_map.define(source_name, source_id);
   }
@@ -409,7 +411,7 @@ void SingleDishMSFiller<T>::initialize() {
   casacore::ArrayColumn<double> direction_column(mytable, "DIRECTION");
   casacore::TableRecord &record = direction_column.rwKeywordSet();
   casacore::Record meas_info = record.asRecord("MEASINFO");
-  casacore::String ref_string = casacore::MDirection::showType(direction_frame);
+  std::string ref_string = casacore::MDirection::showType(direction_frame);
   meas_info.define("Ref", ref_string);
   record.defineRecord("MEASINFO", meas_info);
 
@@ -455,7 +457,7 @@ template<class T>
 void SingleDishMSFiller<T>::setupMS() {
 //  std::cout << "Start " << __PRETTY_FUNCTION__ << std::endl;
 
-  casacore::String const dunit = reader_->getDataUnit();
+  std::string const dunit = reader_->getDataUnit();
 
   casacore::TableDesc ms_main_description = casacore::MeasurementSet::requiredTableDesc();
   if (is_float_) {
@@ -467,7 +469,7 @@ void SingleDishMSFiller<T>::setupMS() {
     ms_main_description.rwColumnDesc(MS::columnName(MS::DATA)).rwKeywordSet().define("UNIT", dunit);
   }
 
-  casacore::String const scratch_table_name = casacore::File::newUniqueName(".",
+  std::string const scratch_table_name = casacore::File::newUniqueName(".",
       "SingleDishMSFillerTemp").originalName();
   casacore::SetupNewTable newtab(scratch_table_name, ms_main_description, casacore::Table::Scratch);
 
@@ -867,7 +869,7 @@ int SingleDishMSFiller<T>::updateDataDescription(int const &polarization_id,
 
 template<class T>
 int SingleDishMSFiller<T>::updateState(int const &subscan,
-    casacore::String const &obs_mode) {
+    std::string const &obs_mode) {
   casacore::MSState &mytable = ms_->state();
   static casacore::Regex const regex("^OBSERVE_TARGET#ON_SOURCE");
   //static std::vector<casacore::Int> subscan_list;
@@ -892,15 +894,15 @@ int SingleDishMSFiller<T>::updateState(int const &subscan,
 
 template<class T>
 int SingleDishMSFiller<T>::updateFeed(int const &feed_id, int const &spw_id,
-    casacore::String const &pol_type) {
+    std::string const &pol_type) {
   constexpr int num_receptors = 2;
-  static casacore::String const linear_type_arr[2] = { "X", "Y" };
-  static casacore::Vector<casacore::String> linear_type(linear_type_arr, 2, SHARE);
-  static casacore::String const circular_type_arr[2] = { "R", "L" };
-  static casacore::Vector<casacore::String> circular_type(circular_type_arr, 2, SHARE);
+  static std::string const linear_type_arr[2] = { "X", "Y" };
+  static casacore::Vector<std::string> linear_type(linear_type_arr, 2, SHARE);
+  static std::string const circular_type_arr[2] = { "R", "L" };
+  static casacore::Vector<std::string> circular_type(circular_type_arr, 2, SHARE);
   static casacore::Matrix<casacore::Complex> const pol_response(num_receptors, num_receptors,
       casacore::Complex(0));
-  casacore::Vector<casacore::String> *polarization_type = nullptr;
+  casacore::Vector<std::string> *polarization_type = nullptr;
   if (pol_type == "linear") {
     polarization_type = &linear_type;
   } else if (pol_type == "circular") {
@@ -910,13 +912,13 @@ int SingleDishMSFiller<T>::updateFeed(int const &feed_id, int const &spw_id,
   }
   //static std::vector< casacore::Vector<casacore::String> *> polarization_type_pool;
 
-  casacore::String polarization_type_arr[2] = { "X", "Y" };
-  casacore::Vector<casacore::String> polarization_type_storage(polarization_type_arr, 2, SHARE);
+  std::string polarization_type_arr[2] = { "X", "Y" };
+  casacore::Vector<std::string> polarization_type_storage(polarization_type_arr, 2, SHARE);
   casacore::Matrix<double> const beam_offset(2, num_receptors, 0.0);
   casacore::Vector<double> const receptor_angle(num_receptors, 0.0);
   casacore::Vector<double> const position(3, 0.0);
   auto comparer = [&](casacore::MSFeedColumns &columns, unsigned int i) {
-    casacore::Vector<casacore::String> *current_polarization_type = polarization_type_pool_[i];
+    casacore::Vector<std::string> *current_polarization_type = polarization_type_pool_[i];
     bool match = allEQ(*polarization_type, *current_polarization_type) &&
     (feed_id == columns.feedId()(i)) &&
     (spw_id == columns.spectralWindowId()(i));
@@ -1199,8 +1201,8 @@ void SingleDishMSFiller<T>::flush(DataAccumulator &accumulator) {
       int field_id = record_.field_id;
       int scan = record_.scan;
       int subscan = record_.subscan;
-      casacore::String pol_type = record_.pol_type;
-      casacore::String obs_mode = record_.intent;
+      std::string pol_type = record_.pol_type;
+      std::string obs_mode = record_.intent;
       int num_pol = record_.num_pol;
       casacore::Vector<int> &corr_type = record_.corr_type;
       int polarization_id = updatePolarization(corr_type, num_pol);

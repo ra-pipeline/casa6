@@ -25,6 +25,7 @@
 //#
 //# $Id: SkyCompRep.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/ComponentShape.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/ConstantSpectrum.h>
@@ -168,11 +169,11 @@ void SkyCompRep::setSpectrum(const SpectralModel& newSpectrum) {
   itsSpectrumPtr.reset(newSpectrum.clone());
 }
 
-String& SkyCompRep::label() {
+std::string& SkyCompRep::label() {
   return itsLabel;
 }
 
-const String& SkyCompRep::label() const {
+const std::string& SkyCompRep::label() const {
   return itsLabel;
 }
 
@@ -357,10 +358,10 @@ void SkyCompRep::visibility(Cube<DComplex>& visibilities,
 
 }
 
-bool SkyCompRep::fromRecord(String& errorMessage,
+bool SkyCompRep::fromRecord(std::string& errorMessage,
 			    const RecordInterface& record) {
   {
-    const String fluxString("flux");
+    const std::string fluxString("flux");
     if (record.isDefined(fluxString)) {
       const RecordFieldId flux(fluxString);
       if (record.dataType(flux) != TpRecord) {
@@ -382,7 +383,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
     }
   }
   {
-    const String shapeString("shape");
+    const std::string shapeString("shape");
     if (record.isDefined(shapeString)) {
       const RecordFieldId shape(shapeString);
       if (record.dataType(shape) != TpRecord) {
@@ -393,7 +394,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
       const ComponentType::Shape recType = 
 	ComponentShape::getType(errorMessage, shapeRec);
       if (recType >= ComponentType::UNKNOWN_SHAPE) {
-	errorMessage += String("Cannot create a component with a '" +
+	errorMessage += std::string("Cannot create a component with a '" +
 			       ComponentType::name(recType) + "' shape\n");
 	return false;
       }
@@ -420,7 +421,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
     }
   }
   {
-    const String spectrumString("spectrum");
+    const std::string spectrumString("spectrum");
     if (record.isDefined(spectrumString)) {
       const RecordFieldId spectrum(spectrumString);
       if (record.dataType(spectrum) != TpRecord) {
@@ -431,7 +432,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
       const ComponentType::SpectralShape recType = 
 	SpectralModel::getType(errorMessage, spectrumRec);
       if (recType >= ComponentType::UNKNOWN_SPECTRAL_SHAPE) {
-	errorMessage += String("Cannot create a component with a '" +
+	errorMessage += std::string("Cannot create a component with a '" +
 			       ComponentType::name(recType) + "' spectrum\n");
 	return false;
       }
@@ -454,7 +455,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
     }
   }
   {
-    const String labelString("label");
+    const std::string labelString("label");
     if (record.isDefined(labelString)) {
       const RecordFieldId label(labelString);
       if (record.dataType(label) != TpString) {
@@ -469,7 +470,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
     }
   }
   { 
-    const String optParmString("optionalParameters");
+    const std::string optParmString("optionalParameters");
     if (record.isDefined(optParmString)) {
       const RecordFieldId optionalParameters(optParmString);
       if (record.dataType(optionalParameters) != TpArrayDouble) {
@@ -482,7 +483,7 @@ bool SkyCompRep::fromRecord(String& errorMessage,
   return true;
 }
 
-bool SkyCompRep::toRecord(String& errorMessage, 
+bool SkyCompRep::toRecord(std::string& errorMessage,
 			  RecordInterface& record) const {
   {
     Record fluxRec;
@@ -731,7 +732,7 @@ Unit SkyCompRep::defineBrightnessUnits (
 	const bool integralIsJy
 ) {
 	// Define "pixel" units
-	Vector<String> units(2);
+	Vector<std::string> units(2);
 	units.set("rad");
 	DirectionCoordinate dirCoord2 = dirCoord;
 	dirCoord2.setWorldAxisUnits(units);
@@ -745,13 +746,13 @@ Unit SkyCompRep::defineBrightnessUnits (
 			// GaussianBeam rB = restoringBeam;
 			// Double fac = M_PI / 4.0 / log(2.0) * rB.getMajor().getValue(Unit("rad")) * rB.getMinor().getValue(Unit("rad"));
 			double fac = restoringBeam.getArea("rad2");
-            UnitMap::putUser("beam", UnitVal(fac,String("rad2")));
+            UnitMap::putUser("beam", UnitVal(fac,std::string("rad2")));
 		}
 		else {
 			throw AipsError("No beam defined even though the image brightness units are " + brightnessUnitIn.getName());
 		}
 	}
-	UnitMap::putUser("pixel", UnitVal(abs(inc(0)*inc(1)), String("rad2")));
+	UnitMap::putUser("pixel", UnitVal(abs(inc(0)*inc(1)), std::string("rad2")));
 
 	// We must tell the old unit that it has been redefined
 
@@ -802,7 +803,7 @@ Quantity SkyCompRep::peakToIntegralFlux (
 	// Define /beam and /pixel units.
 
 	Unit unitIn = peakFlux.getFullUnit();
-	String unitName = unitIn.getName();
+	std::string unitName = unitIn.getName();
 	bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
 
 	Unit brightnessUnit = SkyCompRep::defineBrightnessUnits(
@@ -871,7 +872,7 @@ Quantity SkyCompRep::integralToPeakFlux (
 	}
 	// Define /beam and /pixel units.
 
-	String unitName = brightnessUnit.getName();
+	std::string unitName = brightnessUnit.getName();
 	bool integralIsJy = ! (unitName == "Jy/beam.km/s" || unitName == "K");
 	Unit unitIn = SkyCompRep::defineBrightnessUnits(
 		os, brightnessUnit, dirCoord,
@@ -920,8 +921,8 @@ double SkyCompRep::convertToJy (const Unit& brightnessUnit)
    // static nature
    SkyCompRep::undefineBrightnessUnits();
 
-   UnitMap::putUser("pixel", UnitVal(1.0,String("")));
-   UnitMap::putUser("beam",  UnitVal(1.0,String("")));
+   UnitMap::putUser("pixel", UnitVal(1.0,std::string("")));
+   UnitMap::putUser("beam",  UnitVal(1.0,std::string("")));
    unitIn = Unit(unitIn.getName());                // Tell system to update this unit
    Quantum<double> tmp(1.0, unitIn);
    double facToJy = 1.0;

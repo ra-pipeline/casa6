@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_NORMALIZER_MIXIN_H_
 #define SYNTHESIS_NORMALIZER_MIXIN_H_
 
+#include <string>
+
 #include <synthesis/ImagerObjects/MPIGlue.h>
 #include <synthesis/ImagerObjects/SynthesisNormalizer.h>
 #include <casacore/casa/OS/File.h>
@@ -69,7 +71,7 @@ protected:
 				//
 				// To ensure restarts work correctly, remove existing files.
 				if (pars.isDefined("partimagenames")) {
-					const std::vector<casacore::String> &part_names =
+					const std::vector<std::string> &part_names =
 						pars.asArrayString("partimagenames").tovector();
 					for (size_t p = 0; p < part_names.size(); ++p) {
 						casacore::File f(part_names[p]);

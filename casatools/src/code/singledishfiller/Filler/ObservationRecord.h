@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_OBSERVATIONRECORD_H_
 #define SINGLEDISH_FILLER_OBSERVATIONRECORD_H_
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MSObservation.h>
 #include <casacore/ms/MeasurementSets/MSObsColumns.h>
@@ -20,16 +22,16 @@ struct ObservationRecord {
   typedef casacore::MSObservationColumns AssociatingColumns;
 
   // mandatory
-  casacore::String telescope_name;
+  std::string telescope_name;
   casacore::Vector<double> time_range;
-  casacore::String observer;
-  casacore::String project;
+  std::string observer;
+  std::string project;
 
   // optional
-  casacore::String schedule_type;
+  std::string schedule_type;
   double release_date;
-  casacore::Vector<casacore::String> schedule;
-  casacore::Vector<casacore::String> log;
+  casacore::Vector<std::string> schedule;
+  casacore::Vector<std::string> log;
 
   // method
   void clear() {

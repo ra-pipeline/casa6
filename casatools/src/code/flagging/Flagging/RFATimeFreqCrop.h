@@ -28,6 +28,8 @@
 #ifndef FLAGGING_RFATIMEFREQCROP_H
 #define FLAGGING_RFATIMEFREQCROP_H
 
+#include <string>
+
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFDataMapper.h> 
 #include <flagging/Flagging/RFFlagCube.h> 
@@ -117,7 +119,7 @@ private:
   VisibilityIterator &vi; 
   VisBuffer &vb;
   // casacore::uInt TimeStamps;
-  casacore::String msname;
+  std::string msname;
   casacore::Vector<int> ant1,ant2;
   
   // casacore::Cube <casacore::Complex> *vv; 	// visCube ptr - for one timestamp
@@ -146,8 +148,8 @@ private:
   // casacore::uInt nPol;
   bool FreqLineFit;
   bool StopAndExit;
-  casacore::String Column;
-  casacore::Vector<casacore::String> Expr;
+  std::string Column;
+  casacore::Vector<std::string> Expr;
  
   casacore::Matrix<bool> RowFlags; // Row Flags
   

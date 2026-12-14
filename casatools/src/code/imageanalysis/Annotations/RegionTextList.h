@@ -18,6 +18,8 @@
 #ifndef ANNOTATIONS_REGIONTEXTLIST_H
 #define ANNOTATIONS_REGIONTEXTLIST_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -92,10 +94,10 @@ public:
     // <src>requireImageRegion</src> is passed to the parser so that file lines are
     // added only for regions inside the image.
     RegionTextList(
-        const casacore::String& filename, const casacore::CoordinateSystem& csys,
-        const casacore::IPosition shape, const casacore::String& prependRegion="",
-        const casacore::String& globalOverrideChans="",
-        const casacore::String& globalOverrrideStokes="",
+        const std::string& filename, const casacore::CoordinateSystem& csys,
+        const casacore::IPosition shape, const std::string& prependRegion="",
+        const std::string& globalOverrideChans="",
+        const std::string& globalOverrrideStokes="",
         const int requireAtLeastThisVersion=RegionTextParser::CURRENT_VERSION,
         bool verbose=true, bool requireImageRegion=true
     );
@@ -110,11 +112,11 @@ public:
     // <src>requireImageRegion</src> is passed to the parser so that file lines are
     // added only for regions inside the image.
     RegionTextList(
-        const casacore::CoordinateSystem& csys, const casacore::String& text,
+        const casacore::CoordinateSystem& csys, const std::string& text,
         const casacore::IPosition shape,
-        const casacore::String& prependRegion="",
-        const casacore::String& globalOverrideChans="",
-        const casacore::String& globalOverrrideStokes="",
+        const std::string& prependRegion="",
+        const std::string& globalOverrideChans="",
+        const std::string& globalOverrrideStokes="",
         bool verbose=true, bool requireImageRegion=true
     );
     //</group>

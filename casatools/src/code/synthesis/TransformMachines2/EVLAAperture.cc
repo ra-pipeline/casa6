@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 // -*- C++ -*-
 //# EVLAAperture.cc: Implementation of the EVLAAperture class
@@ -71,7 +72,7 @@ EVLAAperture &EVLAAperture::operator=(const EVLAAperture &other) {
   }
   return *this;
 }
-int EVLAAperture::getVLABandID(double &vbRefFreq, String &telescopeName,
+int EVLAAperture::getVLABandID(double &vbRefFreq, std::string &telescopeName,
                                const CoordinateSystem &skyCoord) {
   LogIO log_l(LogOrigin("EVLAAperture", "getVLABandID[R&D]"));
 
@@ -152,24 +153,24 @@ void EVLAAperture::setApertureParams(ApertureCalcParams &ap, const float &Freq,
     //ap.aperture->resize(skyShape);
   }
 }
-void EVLAAperture::cacheVBInfo(const String &telescopeName,
+void EVLAAperture::cacheVBInfo(const std::string &telescopeName,
                                const float &diameter) {
   telescopeName_p = telescopeName;
   Diameter_p = diameter;
 }
 
 void EVLAAperture::cacheVBInfo(const VisBuffer2 &vb) {
-  const Vector<String> telescopeNames =
+  const Vector<std::string> telescopeNames =
       vb.subtableColumns().observation().telescopeName().getColumn();
   for (unsigned int nt = 0; nt < telescopeNames.nelements(); nt++) {
     if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA")) {
-      String mesg = "We can handle only (E)VLA antennas for now.\n";
+      std::string mesg = "We can handle only (E)VLA antennas for now.\n";
       mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
       SynthesisError err(mesg);
       throw(err);
     }
     if (telescopeNames(nt) != telescopeNames(0)) {
-      String mesg =
+      std::string mesg =
           "We do not (yet) handle multiple telescopes for A-Projection!\n";
       mesg += "Not yet a \"priority\"!!";
       SynthesisError err(mesg);
@@ -197,12 +198,12 @@ void EVLAAperture::cacheVBInfo(const VisBuffer2 &vb) {
 }
 
 int EVLAAperture::getBandID(const double &freq,
-                            const String & /*telescopeName*/,
-                            const String &bandName) {
+                            const std::string & /*telescopeName*/,
+                            const std::string &bandName) {
   int bandID = 0;
   if (!isNoOp()) {
     // First #-separated token in bandName_p is the name of the band used
-    Vector<String> tokens = SynthesisUtils::parseBandName(bandName);
+    Vector<std::string> tokens = SynthesisUtils::parseBandName(bandName);
     double elfreq = freq;
     if(telescopeName_p=="VLA" && freq < 1.34e9)   //Some unit test data for VLA are below 1.0 GHz
       elfreq = 1.4e9;
@@ -211,9 +212,9 @@ int EVLAAperture::getBandID(const double &freq,
 
   return bandID;
 };
-String EVLAAperture::getVLABandName(const double& freq,  const String& telescopeName) {
+std::string EVLAAperture::getVLABandName(const double& freq,  const std::string& telescopeName) {
   double tol = FLT_EPSILON;
-  String bandName = "EVLA_L";
+  std::string bandName = "EVLA_L";
   if (telescopeName == "VLA") {
 //    if ((freq >= 1.34E9) && (freq <= 1.73E9))   some unit test data goes from 1 to 2 GHz for VLA !
 
@@ -260,7 +261,7 @@ String EVLAAperture::getVLABandName(const double& freq,  const String& telescope
   }
   return bandName;
 }
-int EVLAAperture::getBandID(const double &freq, const String& bandName) {
+int EVLAAperture::getBandID(const double &freq, const std::string& bandName) {
   int bandID = 0;
   if(bandName=="")
     bandName_p = getVLABandName(freq,  telescopeName_p);
@@ -436,7 +437,7 @@ void EVLAAperture::applyDiagSkyJones(ImageInterface<Complex> &outImage,
   ApertureCalcParams ap;
   long memtot=HostInfo::memoryFree();
   double memtobeused= double(memtot)*1024.0;
-  String bandname="";
+  std::string bandname="";
   //cerr << "diagMisc " << outImage.miscInfo() << endl;
   if(outImage.miscInfo().isDefined("bandname"))
     outImage.miscInfo().get("bandname", bandname);

@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_DISKSHAPE_H
 #define COMPONENTS_DISKSHAPE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <components/ComponentModels/ComponentType.h>
@@ -263,7 +265,7 @@ public:
     // return a pointer to this object.
     virtual const ComponentShape* getPtr() const; 
 
-    virtual casacore::String sizeToString() const;
+    virtual std::string sizeToString() const;
 
 private:
     // area of disk

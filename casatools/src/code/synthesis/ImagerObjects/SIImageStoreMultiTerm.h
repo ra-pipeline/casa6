@@ -27,6 +27,8 @@
 #ifndef SYNTHESIS_SIIMAGESTOREMULTITERM_H
 #define SYNTHESIS_SIIMAGESTOREMULTITERM_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -53,14 +55,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   // Default constructor
 
   SIImageStoreMultiTerm();
-  SIImageStoreMultiTerm(const casacore::String &imagename, unsigned int ntaylorterms=1,
+  SIImageStoreMultiTerm(const std::string &imagename, unsigned int ntaylorterms=1,
                         const bool ignorefacets=false,
 			const bool ignoresumwt=false);
 
-  SIImageStoreMultiTerm(const casacore::String &imagename,
+  SIImageStoreMultiTerm(const std::string &imagename,
                         const casacore::CoordinateSystem &imcoordsys,
 			const casacore::IPosition &imshape,
-			const casacore::String &objectname,
+			const std::string &objectname,
 			const casacore::Record &miscinfo,
                         const int nfacets,
 			const bool overwrite=false,
@@ -94,8 +96,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                        const std::shared_ptr<casacore::ImageInterface<float> > &newbetapbcor,
 		       const casacore::CoordinateSystem &csys,
 		       const casacore::IPosition &imshape,
-		       const casacore::String &imagename,
-		       const casacore::String &objectname,
+		       const std::string &imagename,
+		       const std::string &objectname,
 		       const casacore::Record &miscinfo,
 		       const int facet=0, const int nfacets=1,
 		       const int chan=0, const int nchanchunks=1,
@@ -105,7 +107,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   virtual ~SIImageStoreMultiTerm();
 
-  virtual casacore::String getType(){return "multiterm";}
+  virtual std::string getType(){return "multiterm";}
 
   virtual std::shared_ptr<casacore::ImageInterface<float> > psf(unsigned int term=0);
   virtual std::shared_ptr<casacore::ImageInterface<float> > residual(unsigned int term=0);
@@ -127,10 +129,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   //  virtual std::shared_ptr<casacore::ImageInterface<casacore::Float> > gridwt(casacore::uInt term=0);
 
-  void setModelImage(const casacore::Vector<casacore::String> &modelnames );
-  casacore::Vector<casacore::String> getModelImageName();
+  void setModelImage(const casacore::Vector<std::string> &modelnames );
+  casacore::Vector<std::string> getModelImageName();
 
-  bool doesImageExist(casacore::String imagename);
+  bool doesImageExist(std::string imagename);
 
   void resetImages( bool resetpsf, bool resetresidual, bool resetweight );
   void addImages( std::shared_ptr<SIImageStore> imagestoadd, 
@@ -140,10 +142,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void divideWeightBySumwt();
   void normalizePrimaryBeam(const float pblimit=FLT_MIN);
 
-  void divideResidualByWeight(const float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
+  void divideResidualByWeight(const float pblimit=FLT_MIN, const std::string normtype="flatnoise");
   //  void divideSensitivityPatternByWeight();
-  void divideModelByWeight(const float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
-  void multiplyModelByWeight(const float pblimit=FLT_MIN, const casacore::String normtype="flatnoise");
+  void divideModelByWeight(const float pblimit=FLT_MIN, const std::string normtype="flatnoise");
+  void multiplyModelByWeight(const float pblimit=FLT_MIN, const std::string normtype="flatnoise");
 
   /*
   casacore::Bool checkValidity(const casacore::Bool ipsf, const casacore::Bool iresidual, const casacore::Bool iweight, 
@@ -158,8 +160,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   unsigned int getNTaylorTerms(bool dopsf=false);  // {return dopsf ? (2*itsNTerms-1) : itsNTerms;};
 
-  void restore(casacore::GaussianBeam& rbeam, casacore::String& usebeam,unsigned int term=0, float psfcutoff=0.35 );
-  void calculateAlphaBeta(casacore::String imtype);
+  void restore(casacore::GaussianBeam& rbeam, std::string& usebeam,unsigned int term=0, float psfcutoff=0.35 );
+  void calculateAlphaBeta(std::string imtype);
   void pbcor();
 
   /*
@@ -175,7 +177,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   virtual bool hasSensitivity(){return itsWeights.nelements()>0 && itsWeights[0];}
   //  virtual casacore::Bool hasModel() {return itsModels.nelements()>0 && itsModels[0];}
-  virtual bool hasModel() {return doesImageExist(itsImageName+imageExts(MODEL)+casacore::String(".tt0"));}
+  virtual bool hasModel() {return doesImageExist(itsImageName+imageExts(MODEL)+std::string(".tt0"));}
   virtual bool hasPsf(){return itsPsfs.nelements()>0 && itsPsfs[0];}
   virtual bool hasResidual() {return itsResiduals.nelements()>0 && itsResiduals[0];}
   virtual bool hasSumWt() {return itsSumWts.nelements()>0 && itsSumWts[0];}
@@ -185,10 +187,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  virtual Bool hasModel() {return doesImageExist(itsImageName+imageExts(MODEL)+String(".tt0"));}
   //  virtual Bool hasMask() {return doesImageExist(itsImageName+imageExts(MASK)+String(".tt0"));}
   //  virtual Bool hasPsf() {return doesImageExist(itsImageName+imageExts(PSF)+String(".tt0"));}
-  virtual bool hasResidualImage() {return doesImageExist(itsImageName+imageExts(RESIDUAL)+casacore::String(".tt0"));}
+  virtual bool hasResidualImage() {return doesImageExist(itsImageName+imageExts(RESIDUAL)+std::string(".tt0"));}
   //  virtual Bool hasSumWt() {return doesImageExist(itsImageName+imageExts(SUMWT)+String(".tt0"));}
-  virtual bool hasRestored() {return doesImageExist(itsImageName+imageExts(IMAGE)+casacore::String(".tt0"));}
-  virtual bool hasPB() {return doesImageExist(itsImageName+imageExts(PB)+casacore::String(".tt0"));}
+  virtual bool hasRestored() {return doesImageExist(itsImageName+imageExts(IMAGE)+std::string(".tt0"));}
+  virtual bool hasPB() {return doesImageExist(itsImageName+imageExts(PB)+std::string(".tt0"));}
 
   //  {return ( itsParentSumWts.nelements()==0 || itsParentSumWts[0].null() ) ? false : getUseWeightImage( *(itsParentSumWts[0]) ); };
 

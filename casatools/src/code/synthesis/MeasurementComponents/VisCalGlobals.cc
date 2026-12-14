@@ -25,6 +25,7 @@
 //#
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/VisCalGlobals.h>
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
@@ -51,9 +52,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 // Create a specialized VisCal from VisSet
-VisCal* createVisCal(const String& type, VisSet& vs) {
+VisCal* createVisCal(const std::string& type, VisSet& vs) {
 
-  String uptype=type;
+  std::string uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
@@ -65,9 +66,9 @@ VisCal* createVisCal(const String& type, VisSet& vs) {
 };
 
 // Create a specialized VisCal from msname, nAnt, nSpw
-VisCal* createVisCal(const String& type, String msname, int MSnAnt, int MSnSpw) {
+VisCal* createVisCal(const std::string& type, std::string msname, int MSnAnt, int MSnSpw) {
 
-  String uptype=type;
+  std::string uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
@@ -79,9 +80,9 @@ VisCal* createVisCal(const String& type, String msname, int MSnAnt, int MSnSpw) 
 };
 
 // Create a specialized VisCal from MSMetaInfoForCal
-VisCal* createVisCal(const String& type, const MSMetaInfoForCal& msmc) {
+VisCal* createVisCal(const std::string& type, const MSMetaInfoForCal& msmc) {
 
-  String uptype=type;
+  std::string uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
 
   if (uptype=="P" || uptype=="P JONES") 
@@ -94,7 +95,7 @@ VisCal* createVisCal(const String& type, const MSMetaInfoForCal& msmc) {
 
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const String& type, const int& nAnt) {
+VisCal* createVisCal(const std::string& type, const int& nAnt) {
 
   // TBD: handle P w/out an MS?
   //  if (type=="P") 
@@ -106,9 +107,9 @@ VisCal* createVisCal(const String& type, const int& nAnt) {
 
 
 // Create a specialized SolvableVisCal from VisSet
-SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
+SolvableVisCal* createSolvableVisCal(const std::string& type, VisSet& vs) {
 
-  String uptype=type;
+  std::string uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
   const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
 
@@ -263,8 +264,8 @@ SolvableVisCal* createSolvableVisCal(const String& type, VisSet& vs) {
 
 
 // Create a specialized VisCal from msname, nAnt, nSpw
-SolvableVisCal* createSolvableVisCal(const String& type, String msname, int MSnAnt, int MSnSpw) {
-  String uptype=type;
+SolvableVisCal* createSolvableVisCal(const std::string& type, std::string msname, int MSnAnt, int MSnSpw) {
+  std::string uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
   const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
 
@@ -424,8 +425,8 @@ SolvableVisCal* createSolvableVisCal(const String& type, String msname, int MSnA
 
 
 // Create a specialized VisCal from MSMetaInfoForCal
-SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal& msmc) {
-  String uptype=type;
+SolvableVisCal* createSolvableVisCal(const std::string& type, const MSMetaInfoForCal& msmc) {
+  std::string uptype=type;
   casacore::ToUpperCaseInPlace(uptype);
   const auto typePrefix = casacore::GetStringUpToExcluding(uptype, "+");
 
@@ -595,7 +596,7 @@ SolvableVisCal* createSolvableVisCal(const String& type, const MSMetaInfoForCal&
 };
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const String& type, const int& nAnt) {
+SolvableVisCal* createSolvableVisCal(const std::string& type, const int& nAnt) {
 
   if      (type=="B") 
     return new BJones(nAnt);
@@ -625,13 +626,13 @@ namespace viscal {
 
 // Parameter axis slicer for caltables
 //   (experimental)
-Slice calParSlice(String caltabname, String what, String pol)
+Slice calParSlice(std::string caltabname, std::string what, std::string pol)
 {
-  String caltype=calTableType(caltabname);  // From SolvableVisCal.h (for now)
+  std::string caltype=calTableType(caltabname);  // From SolvableVisCal.h (for now)
   return calParSliceByType(caltype,what,pol);
 }
 
-Slice calParSliceByType(String caltype, String what, String pol)
+Slice calParSliceByType(std::string caltype, std::string what, std::string pol)
 {
   // Upcase all inputs
   //  TBD: do this with local copies

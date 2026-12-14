@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Copyright (C) 1993,1994,1995,1996,1999,2001
 //# Associated Universities, Inc. Washington DC, USA.
@@ -239,14 +240,14 @@ void SkyComponentFactory::worldWidthsToPixel(
 
 	// Find units
 
-	String majorUnit = wParameters(2).getFullUnit().getName();
-	String minorUnit = wParameters(3).getFullUnit().getName();
+	std::string majorUnit = wParameters(2).getFullUnit().getName();
+	std::string minorUnit = wParameters(3).getFullUnit().getName();
 
 	// This saves me trying to handle mixed pixel/world units which is a pain for coupled coordinates
 
 	ThrowIf(
-		(majorUnit==String("pix") && minorUnit!=String("pix"))
-		|| (majorUnit!=String("pix") && minorUnit==String("pix")),
+		(majorUnit==std::string("pix") && minorUnit!=std::string("pix"))
+		|| (majorUnit!=std::string("pix") && minorUnit==std::string("pix")),
         "If pixel units are used, both major and minor axes must have pixel units"
 	);
 
@@ -256,7 +257,7 @@ void SkyComponentFactory::worldWidthsToPixel(
 	Coordinate::Type type1 = cSys.type(c1);
 	ThrowIf(
 		type0 != type1
-		&& (majorUnit!=String("pix") || minorUnit!=String("pix")),
+		&& (majorUnit!=std::string("pix") || minorUnit!=std::string("pix")),
         "The coordinate types for the convolution axes are different. "
         "Therefore the units of the major and minor axes of "
         "the convolution kernel widths must both be pixels."
@@ -273,7 +274,7 @@ void SkyComponentFactory::worldWidthsToPixel(
 
 	// Deal with pixel units separately.    Both are in pixels if either is in pixels.
 
-	if (majorUnit==String("pix")) {
+	if (majorUnit==std::string("pix")) {
 		dParameters(0) = max(wParameters(2).getValue(), wParameters(3).getValue());
 		dParameters(1) = min(wParameters(2).getValue(), wParameters(3).getValue());
 
@@ -312,7 +313,7 @@ void SkyComponentFactory::worldWidthsToPixel(
 
 		// Check units are angular
 
-		Unit rad(String("rad"));
+		Unit rad(std::string("rad"));
 		ThrowIf(
 			! wParameters(2).check(rad.getValue()),
 			"The units of the major axis must be angular"
@@ -494,7 +495,7 @@ double SkyComponentFactory::_worldWidthToPixel (
 	// Units of the axes must be consistent for now.
 	// I will be able to relax this criterion when I get the time
 
-	Vector<String> units = cSys.worldAxisUnits();
+	Vector<std::string> units = cSys.worldAxisUnits();
 	Unit unit0(units(worldAxis0));
 	Unit unit1(units(worldAxis1));
 	ThrowIf(
@@ -543,7 +544,7 @@ Quantum<double> SkyComponentFactory::_pixelWidthToWorld (
 	// Units of the axes must be consistent for now.
 	// I will be able to relax this criterion when I get the time
 
-	Vector<String> units = cSys.worldAxisUnits().copy();
+	Vector<std::string> units = cSys.worldAxisUnits().copy();
 	Unit unit0(units(worldAxis0));
 	Unit unit1(units(worldAxis1));
 	ThrowIf(

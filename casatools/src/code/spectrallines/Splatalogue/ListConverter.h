@@ -28,6 +28,8 @@
 #ifndef SPLAT_LISTCONVERTER_H
 #define SPLAT_LISTCONVERTER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 #include <casacore/casa/Arrays/Vector.h>
@@ -75,7 +77,7 @@ namespace casa {
 class ListConverter {
 public:
 	// Constructor
-	ListConverter(const casacore::Vector<casacore::String>& filename, const casacore::String& table);
+	ListConverter(const casacore::Vector<std::string>& filename, const std::string& table);
 
 	//destuctor
 	~ListConverter();
@@ -88,8 +90,8 @@ private:
 	casacore::LogIO *_log;
 	ListConverter();
 	casacore::Vector<casacore::RegularFile> _listFiles;
-	casacore::String _tableName, _freqUnit, _smu2Unit, _elUnit, _euUnit;
-	casacore::Vector<casacore::String> _species, _chemName, _qns, _lineList;
+	std::string _tableName, _freqUnit, _smu2Unit, _elUnit, _euUnit;
+	casacore::Vector<std::string> _species, _chemName, _qns, _lineList;
 	casacore::Vector<bool> _recommended;
 	casacore::Vector<double> _frequency;
 	casacore::Vector<float> _intensity, _smu2, _logA, _eL, _eU;

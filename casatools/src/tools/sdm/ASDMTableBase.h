@@ -1,6 +1,8 @@
 #ifndef _ASDMTABLEBASE_H_
 #define _ASDMTABLEBASE_H_
 
+#include <string>
+
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/tables/Tables/TableDesc.h>
 #include <casacore/tables/Tables/ScaColDesc.h>
@@ -164,8 +166,8 @@ namespace asdm {
             return result;
         }
 
-        template<typename enumT, typename CenumT>  casacore::Vector<casacore::String> enum2CASA1D (const std::vector<enumT>& v) {
-            casacore::Vector<casacore::String> result;
+        template<typename enumT, typename CenumT>  casacore::Vector<std::string> enum2CASA1D (const std::vector<enumT>& v) {
+            casacore::Vector<std::string> result;
             if (v.size() == 0) return result;
 
             result.resize(v.size());
@@ -174,8 +176,8 @@ namespace asdm {
             return result;
         }
 
-        template<typename enumT, typename CenumT>  casacore::Matrix<casacore::String> enum2CASA2D (const std::vector<std::vector<enumT> >& v) {
-            casacore::Matrix<casacore::String> result;
+        template<typename enumT, typename CenumT>  casacore::Matrix<std::string> enum2CASA2D (const std::vector<std::vector<enumT> >& v) {
+            casacore::Matrix<std::string> result;
             if (v.size() == 0 || v.at(0).size() == 0) return result;
 
             result.resize(v.size(), v.at(0).size());
@@ -185,8 +187,8 @@ namespace asdm {
             return result;
         }
 
-        template<typename enumT, typename CenumT>  casacore::Cube<casacore::String> enum2CASA3D (const std::vector<std::vector<std::vector<enumT> > >& v) {
-            casacore::Cube<casacore::String> result;
+        template<typename enumT, typename CenumT>  casacore::Cube<std::string> enum2CASA3D (const std::vector<std::vector<std::vector<enumT> > >& v) {
+            casacore::Cube<std::string> result;
             if (v.size() == 0 || v.at(0).size() == 0 || v.at(0).at(0) == 0) return result;
 
             result.resize(v.size(), v.at(0).size(), v.at(0).at(0).size());

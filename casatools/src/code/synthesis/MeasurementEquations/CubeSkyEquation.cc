@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# CubeSkyEquation.cc: Implementation of Cube Optimized Sky Equation classes
 //# Copyright (C) 2007
@@ -423,8 +424,8 @@ void  CubeSkyEquation::predict(bool incremental, MS::PredefinedColumns col) {
 	    oldmsid=vb->msId();
 	    for (int model=0; model < (sm_->numberOfModels());++model){
 	      Record ftrec;
-	      String error;
-	      String modImage=vi.ms().getPartNames()[0];
+	      std::string error;
+	      std::string modImage=vi.ms().getPartNames()[0];
 	      if(!(vi.ms().source().isNull()))
 		modImage=(vi.ms()).source().tableName();
 	      modImage=File::newUniqueName(modImage, "FT_MODEL").absoluteName();
@@ -874,8 +875,8 @@ void CubeSkyEquation::gradientsChiSquared(bool /*incr*/, bool commitModel){
 		      oldmsid=vb->msId();
 		      for (int model=0; model < (sm_->numberOfModels());++model){
 			Record ftrec;
-			String error;
-			String modImage=wvi_p->ms().getPartNames()[0];
+			std::string error;
+			std::string modImage=wvi_p->ms().getPartNames()[0];
 			if(!(wvi_p->ms().source().isNull()))
 			  modImage=(wvi_p->ms()).source().tableName();
 			modImage=File::newUniqueName(modImage, "FT_MODEL").absoluteName();
@@ -1723,7 +1724,7 @@ CubeSkyEquation::getFreqRange(ROVisibilityIterator& vi,
     VisBufferAutoPtr vb (vi);
     ROScalarMeasColumn<MFrequency> freqFrame=vb->msColumns().spectralWindow().refFrequencyMeas();
     unsigned int nrows=vb->msColumns().spectralWindow().nrow();
-    String firstString = freqFrame(0).getRefString();
+    std::string firstString = freqFrame(0).getRefString();
     bool allFramesSame=true;
     for (unsigned int i=0;i<nrows;i++)
         if (freqFrame(i).getRefString() != firstString)

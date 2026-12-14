@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_CASACasaImageBeamSet
 #define IMAGEANALYSIS_CASACasaImageBeamSet
 
+#include <string>
+
 #include <casacore/images/Images/ImageBeamSet.h>
 
 namespace casa {
@@ -93,7 +95,7 @@ public:
     // Assignment can change the shape (copy semantics).
 	CasaImageBeamSet& operator=(const CasaImageBeamSet& other);
 
-    static const casacore::String& className();
+    static const std::string& className();
 
 	// Get a beam to which all other beams in the set can be convolved.
 	// If all other beams can be convolved to the maximum area beam in the set, that beam will be returned.

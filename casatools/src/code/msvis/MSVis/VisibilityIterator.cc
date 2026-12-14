@@ -1,3 +1,4 @@
+#include <string>
 #include "VisibilityIterator.h"
 #include "VisibilityIteratorImpl.h"
 #include "VisibilityIteratorImplAsync.h"
@@ -65,7 +66,7 @@ PrefetchColumns::prefetchAllColumnsExcept (int firstColumn, ...)
 
 }
 
-String
+std::string
 PrefetchColumns::columnName (int id)
 {
     assert (id >= 0 && id < VisBufferComponents::N_VisBufferComponents);
@@ -73,7 +74,7 @@ PrefetchColumns::columnName (int id)
     // This method is called only occasionally for debuggin so at this time a
     // brute-force implmentation is acceptable.
 
-    map<int,String> names;
+    map<int,std::string> names;
 
     names [VisBufferComponents::Ant1] = "Ant1";
     names [VisBufferComponents::Ant2] = "Ant2";
@@ -360,7 +361,7 @@ ROVisibilityIterator::antenna2 (Vector<int>& ant2) const
     return readImpl_p->antenna2 (ant2);
 }
 
-const Vector<String>&
+const Vector<std::string>&
 ROVisibilityIterator::antennaMounts () const
 {
     CheckImplementationPointerR ();
@@ -568,7 +569,7 @@ ROVisibilityIterator::fieldId () const
     return readImpl_p->fieldId ();
 }
 
-String
+std::string
 ROVisibilityIterator::fieldName () const
 {
     CheckImplementationPointerR ();
@@ -1394,7 +1395,7 @@ ROVisibilityIterator::slurp () const
     readImpl_p->slurp ();
 }
 
-String
+std::string
 ROVisibilityIterator::sourceName () const
 {
     CheckImplementationPointerR ();
@@ -1472,7 +1473,7 @@ ROVisibilityIterator::uvwMat (Matrix<double>& uvwmat) const
 }
 
 ROVisibilityIterator&
-ROVisibilityIterator::velInterpolation (const String& type)
+ROVisibilityIterator::velInterpolation (const std::string& type)
 {
     CheckImplementationPointerR ();
 

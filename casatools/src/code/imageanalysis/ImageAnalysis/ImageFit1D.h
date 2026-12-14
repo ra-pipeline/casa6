@@ -29,6 +29,8 @@
 #ifndef IMAGES_IMAGEFIT1D_H
 #define IMAGES_IMAGEFIT1D_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -266,9 +268,9 @@ using FitterType = typename casacore::NumericTraits<T>::PrecisionType;
 
     // Helper function.  Sets up the casacore::CoordinateSystem to reflect the choice of
     // abcissa unit and the doppler (if the axis is spectral).
-    static bool setAbcissaState (casacore::String& errMsg, ImageFit1D<T>::AbcissaType& type,
-                                 casacore::CoordinateSystem& cSys, const casacore::String& xUnit,
-                                 const casacore::String& doppler, unsigned int pixelAxis);
+    static bool setAbcissaState (std::string& errMsg, ImageFit1D<T>::AbcissaType& type,
+                                 casacore::CoordinateSystem& cSys, const std::string& xUnit,
+                                 const std::string& doppler, unsigned int pixelAxis);
 
 
     // flag the solution as invalid based on external criteria.

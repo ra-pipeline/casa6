@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_DATASAMPLING_H
 #define SYNTHESIS_DATASAMPLING_H
 
+#include <string>
+
 #include <casacore/images/Images/ImageInterface.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -122,7 +124,7 @@ public:
 
   const casacore::Array<float>& getPRF() const;
 
-  casacore::String getIDLScript() const {return IDLScript_p;};
+  std::string getIDLScript() const {return IDLScript_p;};
 
 protected:
 
@@ -133,7 +135,7 @@ protected:
 
   int lastRow;
 
-  casacore::String IDLScript_p;
+  std::string IDLScript_p;
 
   void ok();
 

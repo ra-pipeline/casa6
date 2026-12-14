@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEHISTORY_H
 #define IMAGEANALYSIS_IMAGEHISTORY_H
 
+#include <string>
+
 #include <imageanalysis/ImageTypedefs.h>
 
 #include <casacore/casa/namespace.h>
@@ -43,50 +45,46 @@ public:
 
     // add a line to the history
     void addHistory(
-        const casacore::String& origin, const casacore::String& history
+        const std::string& origin, const std::string& history
     );
 
     void addHistory(
-        const casacore::LogOrigin& origin, const casacore::String& history
+        const casacore::LogOrigin& origin, const std::string& history
     );
     // add multiple history lines, all which have the same origin
     void addHistory(
-        const casacore::String& origin,
-        const std::vector<casacore::String>& history
+        const std::string& origin,
+        const std::vector<std::string>& history
     );
 
     void addHistory(
         const casacore::LogOrigin& origin,
-        const std::vector<casacore::String>& history
+        const std::vector<std::string>& history
     );
 
     void addHistory(
-        const casacore::String& origin, const std::vector<std::string>& history
+        const std::vector<std::pair<casacore::LogOrigin, std::string> >& history
     );
 
     void addHistory(
-        const std::vector<std::pair<casacore::LogOrigin, casacore::String> >& history
-    );
-
-    void addHistory(
-        const std::vector<std::pair<casacore::String, casacore::String>>& history
+        const std::vector<std::pair<std::string, std::string>>& history
     );
 
     // erase all messages. Cannot be undone!
     void clear();
 
-    std::vector<casacore::String> get(bool list) const;
+    std::vector<std::string> get(bool list) const;
     std::vector<std::string> getAsStdStrings(bool list) const;
 
     // return a vector<String> containing a formatted application 
     // summary. Nothing is written to them image that is useful for
     // history writing.
-    static std::vector<std::pair<casacore::String, casacore::String>> 
+    static std::vector<std::pair<std::string, std::string>>
     getApplicationHistory(
-        const casacore::LogOrigin& origin, const casacore::String& taskname,
-        const vector<casacore::String>& paramNames,
+        const casacore::LogOrigin& origin, const std::string& taskname,
+        const vector<std::string>& paramNames,
         const vector<casac::variant>& paramValues,
-        const casacore::String& imageName
+        const std::string& imageName
     );
 
     // <group>
@@ -96,7 +94,7 @@ public:
     template <class U> void append(SPIIU image);
     // </group>
 
-    casacore::String getClass() const { const static casacore::String s = "ImageHistory"; return s; }
+    std::string getClass() const { const static std::string s = "ImageHistory"; return s; }
 
     casacore::LogIO& getLogSink();
 

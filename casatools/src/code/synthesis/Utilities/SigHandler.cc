@@ -1,3 +1,4 @@
+#include <string>
 #include <iostream>
 // -*- C++ -*-
 //# SigHandler.cc: Implementation of the signal handling  class
@@ -65,7 +66,7 @@ namespace casa {
   }
 
   void SigHandler::theHandler(int sig){
-    String smoke="n ABORT ";
+    std::string smoke="n ABORT ";
     if(sig==SIGINT) smoke="n INTERRUPT ";
     std::cerr << ("Caught a"+smoke+ " signal. Please wait ...");
     killOn_p=true;

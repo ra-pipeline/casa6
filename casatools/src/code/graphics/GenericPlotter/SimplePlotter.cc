@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <graphics/GenericPlotter/SimplePlotter.h>
 #include <casacore/casa/BasicMath/Math.h>
 #include <vector>
@@ -50,7 +51,7 @@ SimplePlotter::SimplePlotter(PlotFactoryPtr factory): m_factory(factory) {
         m_symbol->setAreaFill("blue");
         m_areaFill = factory->areaFill("black", PlotAreaFill::MESH3);
     } else {
-        String error = "SimplePlotter::SimplePlotter(): Invalid plotter "
+        std::string error = "SimplePlotter::SimplePlotter(): Invalid plotter "
                        "implementation.  If you're trying to use qwt, make"
                        " sure you have the library installed and the "
                        "AIPS_HAS_QWT compiler flag turned on.";
@@ -72,15 +73,15 @@ void SimplePlotter::releaseDrawing() { m_canvas->releaseDrawing(); }
 
 // Plotter Customization Methods //
 
-void SimplePlotter::setWindowTitle(const String& windowTitle) {
+void SimplePlotter::setWindowTitle(const std::string& windowTitle) {
     m_plotter->setWindowTitle(windowTitle);
 }
 
-void SimplePlotter::setCanvasTitle(const String& canvasTitle) {
+void SimplePlotter::setCanvasTitle(const std::string& canvasTitle) {
     m_canvas->setTitle(canvasTitle);
 }
 
-void SimplePlotter::setAxesLabels(const String& xLabel, const String& yLabel) {
+void SimplePlotter::setAxesLabels(const std::string& xLabel, const std::string& yLabel) {
     m_canvas->setAxisLabel(X_BOTTOM, xLabel);
     m_canvas->setAxisLabel(Y_LEFT, yLabel);
 }
@@ -117,14 +118,14 @@ void SimplePlotter::showSymbols(bool showSymbols) {
                                       PlotSymbol::NOSYMBOL);
 }
 
-void SimplePlotter::setLine(const String& color, PlotLine::Style style,
+void SimplePlotter::setLine(const std::string& color, PlotLine::Style style,
         double width) {
     m_line->setColor(color);
     m_line->setStyle(style);
     m_line->setWidth(width);
 }
 
-void SimplePlotter::setSymbol(PlotSymbol::Symbol symbol, const String& color,
+void SimplePlotter::setSymbol(PlotSymbol::Symbol symbol, const std::string& color,
         double size, bool outline) {
     m_symbol->setSymbol(symbol);
     m_symbol->setAreaFill(color, PlotAreaFill::FILL);
@@ -133,7 +134,7 @@ void SimplePlotter::setSymbol(PlotSymbol::Symbol symbol, const String& color,
                       1.0);
 }
 
-void SimplePlotter::setAreaFill(const String& color,
+void SimplePlotter::setAreaFill(const std::string& color,
         PlotAreaFill::Pattern pattern) {
     m_areaFill->setColor(color);
     m_areaFill->setPattern(pattern);
@@ -717,7 +718,7 @@ PlotPointPtr SimplePlotter::plotPoint(double x, double y) {
 // Shapes, Annotations, etc. //
 
 PlotAnnotationPtr SimplePlotter::annotation(double x, double y,
-        const String& text) {
+        const std::string& text) {
     PlotAnnotationPtr annotation =  m_factory->annotation(text, x, y);
     m_canvas->drawAnnotation(annotation);
     return annotation;
@@ -815,12 +816,12 @@ void SimplePlotter::clearSelectedRegions() {
 
 // Export Methods //
 
-String SimplePlotter::fileChooserDialog(const String& title,
-        const String& directory) {
+std::string SimplePlotter::fileChooserDialog(const std::string& title,
+        const std::string& directory) {
     return m_plotter->fileChooserDialog(title, directory);
 }
 
-bool SimplePlotter::exportPDF(const String& location, bool highQuality,
+bool SimplePlotter::exportPDF(const std::string& location, bool highQuality,
         int dpi) {
     PlotExportFormat format(PlotExportFormat::PDF, location);
     if(highQuality) format.resolution = PlotExportFormat::HIGH;
@@ -829,7 +830,7 @@ bool SimplePlotter::exportPDF(const String& location, bool highQuality,
     return exportToFile(format);
 }
 
-bool SimplePlotter::exportPS(const String& location, bool highQuality,
+bool SimplePlotter::exportPS(const std::string& location, bool highQuality,
         int dpi) {
     PlotExportFormat format(PlotExportFormat::PS, location);
     if(highQuality) format.resolution = PlotExportFormat::HIGH;
@@ -838,7 +839,7 @@ bool SimplePlotter::exportPS(const String& location, bool highQuality,
     return exportToFile(format);
 }
 
-bool SimplePlotter::exportJPG(const String& location, bool highQuality,
+bool SimplePlotter::exportJPG(const std::string& location, bool highQuality,
         int width, int height) {
     PlotExportFormat format(PlotExportFormat::JPG, location);
     if(highQuality) format.resolution = PlotExportFormat::HIGH;
@@ -848,7 +849,7 @@ bool SimplePlotter::exportJPG(const String& location, bool highQuality,
     return exportToFile(format);
 }
 
-bool SimplePlotter::exportPNG(const String& location, bool highQuality,
+bool SimplePlotter::exportPNG(const std::string& location, bool highQuality,
         int width, int height) {
     PlotExportFormat format(PlotExportFormat::PNG, location);
     if(highQuality) format.resolution = PlotExportFormat::HIGH;

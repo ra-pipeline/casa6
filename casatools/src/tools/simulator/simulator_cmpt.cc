@@ -61,7 +61,7 @@ simulator::open(const std::string& ms)
     // In case already open, close it!
     close();
 
-    String lems(ms);
+    std::string lems(ms);
     itsSim=new Simulator(lems);
     if(itsSim !=0)
       rstat=true;
@@ -296,8 +296,8 @@ bool rstat(false);
   try {
   
     if(itsSim !=0){
-      casacore::String sspwname(spwname);
-      Vector<String> ssourcenames(toVectorString(sourcenames));
+      std::string sspwname(spwname);
+      Vector<std::string> ssourcenames(toVectorString(sourcenames));
 //      Vector<String> ssourcenames();
 //     Vector<String> inFiles;
 //     if (infiles.type() == ::casac::variant::BOOLVEC) {
@@ -310,9 +310,9 @@ bool rstat(false);
 //	*itsLog << LogIO::WARN << "Unrecognized infiles datatype"
 //		<< LogIO::POST;
 //     }
-      Vector<String> sstarttimes(toVectorString(starttimes));
-      Vector<String> sstoptimes(toVectorString(stoptimes));
-      Vector<String> sdirections(toVectorString(directions));
+      Vector<std::string> sstarttimes(toVectorString(starttimes));
+      Vector<std::string> sstoptimes(toVectorString(stoptimes));
+      Vector<std::string> sdirections(toVectorString(directions));
 
       unsigned int nptg=sstarttimes.nelements();
       AlwaysAssert(sstoptimes.nelements() == nptg, AipsError);
@@ -562,7 +562,7 @@ bool rstat(false);
      casacore::Quantity qfreqres(casaQuantity(freqresolution));
      MFrequency::Types freqType;
      if (!refcode.empty()) {
-       String code = refcode;
+       std::string code = refcode;
        casacore::ToUpperCaseInPlace(code);
        if (!MFrequency::getType(freqType, code)) {
 	 *itsLog << "Invalid frequency reference '" << code
@@ -633,7 +633,7 @@ simulator::predict(const std::vector<std::string>& modelImage, const std::string
 	auto unit =_imageF
 	  ? _imageF->units().getName()
 	  : _imageC->units().getName();
-	String jyPix("Jy/pixel");
+	std::string jyPix("Jy/pixel");
 	
 	if (unit!=jyPix) {
 	  LogIO os(LogOrigin("simulator", "predict"));	
@@ -709,11 +709,11 @@ simulator::setvp(const bool dovp, const bool usedefaultvp,
     if(itsSim !=0){
       casacore::Quantity skyposthr(180, "deg");
       casacore::Quantity parang(360, "deg");
-      if ((String(parangleinc.toString()) != casacore::String("")) &&
-	  (String(parangleinc.toString()) != casacore::String("[]")) )
+      if ((std::string(parangleinc.toString()) != std::string("")) &&
+	  (std::string(parangleinc.toString()) != std::string("[]")) )
 	parang=casaQuantity(parangleinc);
-      if ((String(skyposthreshold.toString()) != casacore::String("")) &&
-	  (String(skyposthreshold.toString()) != casacore::String("[]")))
+      if ((std::string(skyposthreshold.toString()) != std::string("")) &&
+	  (std::string(skyposthreshold.toString()) != std::string("[]")))
 	skyposthr=casaQuantity(skyposthreshold);
       rstat=itsSim->setvp(dovp, usedefaultvp, vptable, dosquint,parang, 
 			  skyposthr, pblimit);

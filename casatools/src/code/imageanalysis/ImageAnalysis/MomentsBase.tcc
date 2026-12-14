@@ -26,6 +26,7 @@
 //# $Id: MomentsBase.tcc 20652 2009-07-06 05:04:32Z Malte.Marquarding $
 //   
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Record.h>
@@ -142,7 +143,7 @@ bool MomentsBase<T>::setSmoothMethod(const casacore::Vector<int>& smoothAxesU,
    const unsigned int n = kernelWidthsU.nelements();
    casacore::Vector<casacore::Quantum<double> > t(n);
    for (unsigned int i=0; i<n; i++) {
-      t(i) = casacore::Quantum<double>(kernelWidthsU(i),casacore::String("pix"));
+      t(i) = casacore::Quantum<double>(kernelWidthsU(i),std::string("pix"));
    }
    return setSmoothMethod(smoothAxesU, kernelTypesU, t);
 }
@@ -180,7 +181,7 @@ template <class T> void MomentsBase<T>::setSnr(
 
 
 template <class T>
-bool MomentsBase<T>::setSmoothOutName(const casacore::String& smoothOutU)
+bool MomentsBase<T>::setSmoothOutName(const std::string& smoothOutU)
 //
 // Assign the desired smoothed image output file name
 // 
@@ -192,7 +193,7 @@ bool MomentsBase<T>::setSmoothOutName(const casacore::String& smoothOutU)
 //
    if (!overWriteOutput_p) {
       casacore::NewFile x;
-      casacore::String error;
+      std::string error;
       if (!x.valueOK(smoothOutU, error)) {
          return false;
       }
@@ -211,7 +212,7 @@ void MomentsBase<T>::setVelocityType(casacore::MDoppler::Types velocityType)
 
 
 template <class T>
-casacore::Vector<int> MomentsBase<T>::toMethodTypes (const casacore::String& methods)
+casacore::Vector<int> MomentsBase<T>::toMethodTypes (const std::string& methods)
 // 
 // Helper function to convert a string containing a list of desired smoothed kernel types
 // to the correct <src>casacore::Vector<casacore::Int></src> required for the <src>setSmooth</src> function.
@@ -222,7 +223,7 @@ casacore::Vector<int> MomentsBase<T>::toMethodTypes (const casacore::String& met
 {
    casacore::Vector<int> methodTypes(3);
    if (!methods.empty()) {
-      casacore::String tMethods = methods;
+      std::string tMethods = methods;
       casacore::ToUpperCaseInPlace(tMethods);
 
       int i = 0;
@@ -373,8 +374,8 @@ template <class T> void MomentsBase<T>::_checkMethod () {
 }
 
 template <class T> bool MomentsBase<T>::_setOutThings(
-    casacore::String& suffix, casacore::Unit& momentUnits,
-    const casacore::Unit& imageUnits, const casacore::String& momentAxisUnits,
+    std::string& suffix, casacore::Unit& momentUnits,
+    const casacore::Unit& imageUnits, const std::string& momentAxisUnits,
     const int moment, bool convertToVelocity
 ) {
     // Set the output image suffixes and units
@@ -391,7 +392,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
     //   momentUnits  The brightness units of the moment image. Depends upon moment type
     //   suffix       suffix for output file name
     //   casacore::Bool         true if could set units for moment image, false otherwise
-    casacore::String temp;
+    std::string temp;
     auto goodUnits = true;
     auto goodImageUnits = ! imageUnits.getName().empty();
     auto goodAxisUnits = ! momentAxisUnits.empty();
@@ -405,7 +406,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
         suffix = ".integrated";
         temp = imageUnits.getName() + "." + momentAxisUnits;
         if (convertToVelocity) {
-            temp = imageUnits.getName() + casacore::String(".km/s");
+            temp = imageUnits.getName() + std::string(".km/s");
         }
         goodUnits = (goodImageUnits && goodAxisUnits);
     }
@@ -413,7 +414,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
         suffix = ".weighted_coord";
         temp = momentAxisUnits;
         if (convertToVelocity) {
-            temp = casacore::String("km/s");
+            temp = std::string("km/s");
         }
         goodUnits = goodAxisUnits;
     }
@@ -421,7 +422,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
         suffix = ".weighted_dispersion_coord";
         temp = momentAxisUnits + "." + momentAxisUnits;
         if (convertToVelocity) {
-            temp = casacore::String("km/s");
+            temp = std::string("km/s");
         }
         goodUnits = goodAxisUnits;
     }
@@ -454,7 +455,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
         suffix = ".maximum_coord";
         temp = momentAxisUnits;
         if (convertToVelocity) {
-            temp = casacore::String("km/s");
+            temp = std::string("km/s");
         }
         goodUnits = goodAxisUnits;
     }
@@ -467,7 +468,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
         suffix = ".minimum_coord";
         temp = momentAxisUnits;
         if (convertToVelocity) {
-            temp = casacore::String("km/s");
+            temp = std::string("km/s");
         }
         goodUnits = goodAxisUnits;
     }
@@ -475,7 +476,7 @@ template <class T> bool MomentsBase<T>::_setOutThings(
         suffix = ".median_coord";
         temp = momentAxisUnits;
         if (convertToVelocity) {
-            temp = casacore::String("km/s");
+            temp = std::string("km/s");
         }
         goodUnits = goodAxisUnits;
     }

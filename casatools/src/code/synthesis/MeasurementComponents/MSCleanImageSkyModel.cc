@@ -26,6 +26,7 @@
 //# $Id$
 
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <synthesis/MeasurementComponents/MSCleanImageSkyModel.h>
 #include <casacore/casa/OS/File.h>
@@ -201,7 +202,7 @@ bool MSCleanImageSkyModel::solve(SkyEquation& se) {
 	
 
 	bool doClean=true;
-	String algorithm="msclean";
+	std::string algorithm="msclean";
 	if(hasMask(0)) {
 	  IPosition blcMask(mask(0).shape().nelements(), 0);
 	  IPosition trcMask(mask(0).shape()-1);

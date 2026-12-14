@@ -8,6 +8,8 @@
 #ifndef VISIBILITYPROCESSING_H_
 #define VISIBILITYPROCESSING_H_
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -87,7 +89,7 @@ public:
     int getIteration () const;
     int getSubchunkNumber () const;
 
-    casacore::String toString () const;
+    std::string toString () const;
 
 private:
 
@@ -127,15 +129,15 @@ public:
     typedef enum {Unknown, Input = 1, Output = 2, InOut = Input | Output} Type;
 
     VpPort ();
-    VpPort (VisibilityProcessor * vp, const casacore::String & name, Type type);
+    VpPort (VisibilityProcessor * vp, const std::string & name, Type type);
     ~VpPort () {}
 
     bool operator< (const VpPort & other) const;
     bool operator== (const VpPort & other) const;
 
     bool empty () const;
-    casacore::String getFullName () const; // returns Vp0.Vp1...VpN.portName
-    casacore::String getName () const; // returns portName
+    std::string getFullName () const; // returns Vp0.Vp1...VpN.portName
+    std::string getName () const; // returns portName
     Type getType () const; // Returns the port's type as something from the Type enum
     bool isConnectedInput () const; // true if port has been connected up as an input
     bool isConnectedOutput () const; // true if port has been connected up as an output
@@ -158,7 +160,7 @@ private:
 
     bool connectedInput_p;
     bool connectedOutput_p;
-    casacore::String name_p;
+    std::string name_p;
     VisibilityProcessor * visibilityProcessor_p; // [use]
     Type type_p;
 
@@ -171,19 +173,19 @@ class VpPorts : public std::vector<VpPort> {
 
 public:
 
-    bool contains (const casacore::String & name) const;
+    bool contains (const std::string & name) const;
     bool contains (const VpPort & port) const;
-    VpPort get (const casacore::String & name) const;
-    casacore::String toString () const;
+    VpPort get (const std::string & name) const;
+    std::string toString () const;
 
 protected:
 
-    VpPort & getRef (const casacore::String & name);
+    VpPort & getRef (const std::string & name);
 
     template <typename Itr>
     static
     Itr
-    find(const casacore::String & name, Itr begin, Itr end)
+    find(const std::string & name, Itr begin, Itr end)
     {
         Itr i;
 
@@ -218,7 +220,7 @@ public:
     // is thrown if a requested port is not present unless missingIsOk is set to true.
 
     VpData getSelection (const VpPorts &, bool missingIsOk = false) const;
-    casacore::String getNames () const; // Returns a comma-separated list of the port names.
+    std::string getNames () const; // Returns a comma-separated list of the port names.
 };
 
 
@@ -246,9 +248,9 @@ public:
     typedef std::tuple <ChunkCode, VpData> ProcessingResult;
 
     VisibilityProcessor ();
-    VisibilityProcessor (const casacore::String & name,
-                         const std::vector<casacore::String> & inputNames,
-                         const std::vector<casacore::String> & outputNames = std::vector<casacore::String>(),
+    VisibilityProcessor (const std::string & name,
+                         const std::vector<std::string> & inputNames,
+                         const std::vector<std::string> & outputNames = std::vector<std::string>(),
                          bool makeIoPorts = false);
     virtual ~VisibilityProcessor () {}
 
@@ -271,11 +273,11 @@ public:
     // The full name of a VP is a dotted list of the names of all the containing
     // VPs ending with the name of this VP (e.g., vp0.vp1...vpN.thisVp).
 
-    casacore::String getFullName () const;
+    std::string getFullName () const;
 
     // Returns the input port having the specified name.  Exception if port is undefined.
 
-    VpPort getInput (const casacore::String & name) const;
+    VpPort getInput (const std::string & name) const;
 
     // Returns a collection of the input ports for this VP; optionally only the
     // connected ports are returned.
@@ -284,7 +286,7 @@ public:
 
     // Returns the name of this VP
 
-    casacore::String getName () const;
+    std::string getName () const;
 
     // Returns the number of Subchunks processed (mainly for testing)
 
@@ -297,7 +299,7 @@ public:
 
     // Returns the output port having the specified name.  Exception if port is undefined.
 
-    VpPort getOutput (const casacore::String & name) const;
+    VpPort getOutput (const std::string & name) const;
 
     // Returns a collection of the output ports for this VP; optionally only the
     // connected ports are returned.
@@ -333,7 +335,7 @@ protected:
 
     // Defines the set of possible input ports for this VP
 
-    VpPorts definePorts (const std::vector<casacore::String> & portNames, VpPort::Type type, const casacore::String & typeName);
+    VpPorts definePorts (const std::vector<std::string> & portNames, VpPort::Type type, const std::string & typeName);
 
     // Requests processing of the provided (possibly empty) input data.  This is called on each
     // subchunk (then inputData will be nonempty) and at the end of a chunk and the end of the
@@ -348,7 +350,7 @@ protected:
     // method; some ports may also be excluded from this list by name.
 
     VpPorts portsUnconnected (const VpPorts & ports, bool (VpPort::* isConnected) () const,
-                              const std::vector<casacore::String> & except = std::vector<casacore::String> ()) const;
+                              const std::vector<std::string> & except = std::vector<std::string> ()) const;
 
     // Called when data processing is about to beging; this allows the VP to perform any
     // initialization that it desires now that it is completely connected into the graph.
@@ -357,10 +359,10 @@ protected:
 
     // Methods to ease the validation process.
 
-    void throwIfAnyInputsUnconnected (const std::vector<casacore::String> & exceptThese = std::vector<casacore::String> ()) const;
-    void throwIfAnyInputsUnconnectedExcept (const casacore::String & exceptThisOne) const;
-    void throwIfAnyOutputsUnconnected (const std::vector<casacore::String> & exceptThese = std::vector<casacore::String> ()) const;
-    void throwIfAnyOutputsUnconnectedExcept (const casacore::String & exceptThisOne) const;
+    void throwIfAnyInputsUnconnected (const std::vector<std::string> & exceptThese = std::vector<std::string> ()) const;
+    void throwIfAnyInputsUnconnectedExcept (const std::string & exceptThisOne) const;
+    void throwIfAnyOutputsUnconnected (const std::vector<std::string> & exceptThese = std::vector<std::string> ()) const;
+    void throwIfAnyOutputsUnconnectedExcept (const std::string & exceptThisOne) const;
     void throwIfAnyPortsUnconnected () const;
 
     // Called to allow the node to validate its initial state.  An casacore::AipsError should be thrown if
@@ -370,15 +372,15 @@ protected:
 
 private:
 
-    VpPort & getInputRef (const casacore::String & name);
-    VpPort & getOutputRef (const casacore::String & name);
+    VpPort & getInputRef (const std::string & name);
+    VpPort & getOutputRef (const std::string & name);
     void setContainer (const VpContainer *);
 
     ROVisibilityIterator * getVi (); // returns the VI used for this data set
     VpEngine * getVpEngine(); // returns the engine executing this VP
 
     const VpContainer * container_p; // [use]
-    casacore::String name_p; // name of this VP
+    std::string name_p; // name of this VP
     int nSubchunks_p; // number of subchunks processed
     int nSubchunksUnique_p; // number of unique subchunks processed
     VpEngine * vpEngine_p; // pointer to VpEngine processing this VP (can be null)
@@ -387,7 +389,7 @@ private:
 };
 
 std::ostream & operator<< (std::ostream & os, const VisibilityProcessor::ProcessingType & processingType);
-casacore::String toString (VisibilityProcessor::ProcessingType p);
+std::string toString (VisibilityProcessor::ProcessingType p);
 
 class VisibilityProcessorStub : public VisibilityProcessor {
 
@@ -396,7 +398,7 @@ class VisibilityProcessorStub : public VisibilityProcessor {
 
 public:
 
-    VisibilityProcessorStub (const casacore::String & name)
+    VisibilityProcessorStub (const std::string & name)
     : VisibilityProcessor (name, utilj::Strings(), utilj::Strings())
     {}
 
@@ -433,9 +435,9 @@ class SplitterVp : public VisibilityProcessor {
 
 public:
 
-    SplitterVp (const casacore::String & name,
-                const casacore::String & inputName,
-                const std::vector<casacore::String> & outputNames);
+    SplitterVp (const std::string & name,
+                const std::string & inputName,
+                const std::vector<std::string> & outputNames);
 
     ~SplitterVp () {}
 
@@ -458,11 +460,11 @@ public:
     // a vi++ operation); advancing the flow graph's VI will cause a
     // run time exception.
 
-    WriterVp (const casacore::String & name,
+    WriterVp (const std::string & name,
               VisibilityIterator * vi = NULL,
               bool advanceVi = false,
-              const casacore::String & input = "In",
-              const casacore::String & output = "Out");
+              const std::string & input = "In",
+              const std::string & output = "Out");
 
     // This paradoxical method allows the user to create a single data flow graph
     // and then programmatically decide at run time whether data should be actually
@@ -496,9 +498,9 @@ public:
     // These inputs and outputs will potentially be connected to the inputs and
     // outputs of the VPs that are contained in the container.
 
-    VpContainer (const casacore::String & name,
-                 const std::vector<casacore::String> & inputs = std::vector<casacore::String> (1, "In"),
-                 const std::vector<casacore::String> & outputs = std::vector<casacore::String> ());
+    VpContainer (const std::string & name,
+                 const std::vector<std::string> & inputs = std::vector<std::string> (1, "In"),
+                 const std::vector<std::string> & outputs = std::vector<std::string> ());
 
     virtual ~VpContainer () {}
 
@@ -509,12 +511,12 @@ public:
     // Connects the specified output to the specified input.  The VP pointer may be
     // omitted if the port belongs to the container.
 
-    virtual void connect (VisibilityProcessor * sourceVp, const casacore::String &  sourcePortName,
-                          VisibilityProcessor * sinkVp, const casacore::String &  sinkPortName);
-    virtual void connect (const casacore::String &  sourcePortName,
-                          VisibilityProcessor * sinkVp, const casacore::String &  sinkPortName);
-    virtual void connect (VisibilityProcessor * sourceVp, const casacore::String &  sourcePortName,
-                          const casacore::String &  sinkPortName);
+    virtual void connect (VisibilityProcessor * sourceVp, const std::string &  sourcePortName,
+                          VisibilityProcessor * sinkVp, const std::string &  sinkPortName);
+    virtual void connect (const std::string &  sourcePortName,
+                          VisibilityProcessor * sinkVp, const std::string &  sinkPortName);
+    virtual void connect (VisibilityProcessor * sourceVp, const std::string &  sourcePortName,
+                          const std::string &  sinkPortName);
 
     virtual void chunkStart (const SubchunkIndex & sci);
 
@@ -558,7 +560,7 @@ private:
 
         template <typename In>
         VpSet (In begin, In end) : std::set<VisibilityProcessor *> (begin, end) {}
-        casacore::String getNames () const;
+        std::string getNames () const;
     };
 
     Network network_p; // connections between the ports of the connected nodes
@@ -574,9 +576,9 @@ private:
     void orderContents ();
     void remapPorts (VpData & data, const VisibilityProcessor *);
     std::pair<VpPort,VpPort> validateConnectionPorts (VisibilityProcessor * sourceVp,
-                                                 const casacore::String &  sourcePortName,
+                                                 const std::string &  sourcePortName,
                                                  VisibilityProcessor * sinkVp,
-                                                 const casacore::String &  sinkPortName);
+                                                 const std::string &  sinkPortName);
 };
 
 class VpEngine {
@@ -593,15 +595,15 @@ public:
 
     void process (VisibilityProcessor & processor,
                   ROVisibilityIterator & vi,
-                  const casacore::String & inputPortName);
+                  const std::string & inputPortName);
 
     void process (VisibilityProcessor & processor,
                   ROVisibilityIterator & vi,
                   const VpPort & inputPort = VpPort ());
 
     static int getLogLevel ();
-    static void log (const casacore::String & format, ...);
-    static casacore::String getAipsRcBase ();
+    static void log (const std::string & format, ...);
+    static std::string getAipsRcBase ();
 
 private:
 

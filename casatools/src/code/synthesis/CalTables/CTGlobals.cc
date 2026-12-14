@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/CalTables/CTGlobals.h>
 #include <synthesis/CalTables/NewCalTable.h>
 #include <synthesis/CalTables/CTIter.h>
@@ -47,7 +48,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
 void smoothCT(NewCalTable ct,
-	      const String& smtype,
+	      const std::string& smtype,
 	      const double& smtime,
 	      Vector<int> selfields,
         const bool ratesmooth) {
@@ -72,7 +73,7 @@ void smoothCT(NewCalTable ct,
   IPosition trc(3,0,0,0), ftrc(3,0,0,0);
   IPosition vec(1,0);
 
-  Block<String> cols(4);
+  Block<std::string> cols(4);
   cols[0]="SPECTRAL_WINDOW_ID";
   cols[1]="FIELD_ID";
   cols[2]="ANTENNA1";
@@ -179,7 +180,7 @@ void smoothCT(NewCalTable ct,
 	
 }
 
-void assignCTScanField(NewCalTable& ct, String msName, 
+void assignCTScanField(NewCalTable& ct, std::string msName,
 		       bool doField, bool doScan, bool doObs) {
 
   // TBD: verify msName is present and is an MS
@@ -202,7 +203,7 @@ void assignCTScanField(NewCalTable& ct, String msName,
   Vector<int> obslist(nScan,-1);
   Vector<unsigned int> ord;
   {
-    Block<String> cols(1);
+    Block<std::string> cols(1);
     cols[0]="SCAN_NUMBER";
     TableIterator mstiter(mstab,cols);
     
@@ -243,7 +244,7 @@ void assignCTScanField(NewCalTable& ct, String msName,
   //UNUSED: Double rTime=timelo(ord(0));
 
   // Now iterate throught the NCT and set field and scan according to time
-  Block<String> cols(1);
+  Block<std::string> cols(1);
   cols[0]="TIME";
   CTIter ctiter(ct,cols);
 

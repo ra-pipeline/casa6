@@ -25,6 +25,7 @@
 //#
 //# $Id: SpectralIndex.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/PowerLogPoly.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -185,11 +186,11 @@ Vector<double> PowerLogPoly::errors() const {
 }
 
 bool PowerLogPoly::fromRecord(
-  String& errorMessage,  const RecordInterface& record) {
+  std::string& errorMessage,  const RecordInterface& record) {
   if (! SpectralModel::fromRecord(errorMessage, record)) {
     return false;
   }
-  if (!record.isDefined(String("coeffs"))) {
+  if (!record.isDefined(std::string("coeffs"))) {
     errorMessage += "The record must have an 'coeffs' field";
     return false;
   }
@@ -237,7 +238,7 @@ bool PowerLogPoly::fromRecord(
 }
 
 bool PowerLogPoly::toRecord(
-  String& errorMessage, RecordInterface& record) const {
+  std::string& errorMessage, RecordInterface& record) const {
   if (! SpectralModel::toRecord(errorMessage, record)) {
     return false;
   }
@@ -248,7 +249,7 @@ bool PowerLogPoly::toRecord(
 }
 
 bool PowerLogPoly::convertUnit(
-  String&, const RecordInterface& 
+  std::string&, const RecordInterface&
 ) {
   // parameters are dimensionless, no conversion can be done
   return true;

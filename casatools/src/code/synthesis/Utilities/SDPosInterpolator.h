@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SDPOSINTERPOLATOR_H
 #define SYNTHESIS_SDPOSINTERPOLATOR_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <casacore/casa/Quanta/MVAngle.h>
@@ -48,20 +50,20 @@ class SDPosInterpolator {
 public:
     SDPosInterpolator(
         const VisBuffer& vb,
-        const casacore::String& pointingDirCol_p
+        const std::string& pointingDirCol_p
     );
     SDPosInterpolator(
         const vi::VisBuffer2& vb,
-        const casacore::String& pointingDirCol_p
+        const std::string& pointingDirCol_p
     );
     SDPosInterpolator(
         const casacore::MSPointing& pointingTable,
-        const casacore::String& columnName,
+        const std::string& columnName,
         const size_t nant
     );
     SDPosInterpolator(
         const casacore::MSPointingColumns& pointingColumns,
-        const casacore::String& columnName,
+        const std::string& columnName,
         const size_t nant
     );
     SDPosInterpolator(
@@ -91,7 +93,7 @@ private:
 
     void setup(
         const casacore::MSPointingColumns& act_mspc,
-        const casacore::String& pointingDirCol_p,
+        const std::string& pointingDirCol_p,
         const size_t nant
     );
     void setup(

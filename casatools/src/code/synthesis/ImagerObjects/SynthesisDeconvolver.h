@@ -27,6 +27,8 @@
 #ifndef SYNTHESIS_SYNTHESISDECONVOLVER_H
 #define SYNTHESIS_SYNTHESISDECONVOLVER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -121,7 +123,7 @@ class SynthesisDeconvolver
   void setMinorCycleControl(const casacore::Record& minorCycleControlRec);
 protected:
 
-  std::shared_ptr<SIImageStore> makeImageStore( casacore::String imagename, bool noRequireSumwt );
+  std::shared_ptr<SIImageStore> makeImageStore( std::string imagename, bool noRequireSumwt );
   //Merge the outputRecord from channels into one that looks like the cube one
   void mergeReturnRecord(const casacore::Record& chanRec, casacore::Record& outRec, const int chan);
   casacore::Record getSubsetRobustStats(const int chanBeg, const int chanEnd);
@@ -158,8 +160,8 @@ protected:
 
   casacore::IPosition itsImageShape;
   
-  casacore::String itsImageName;
-  casacore::Vector<casacore::String> itsStartingModelNames;
+  std::string itsImageName;
+  casacore::Vector<std::string> itsStartingModelNames;
   bool itsAddedModel;
 
 
@@ -172,17 +174,17 @@ protected:
   unsigned int itsDeconvolverId;
   casacore::Vector<float> itsScales;
 
-  casacore::String itsUseBeam;
+  std::string itsUseBeam;
 
   ///// for mask
-  casacore::String itsMaskType;
-  casacore::Vector<casacore::String> itsMaskList;
-  casacore::String itsMaskString;
+  std::string itsMaskType;
+  casacore::Vector<std::string> itsMaskList;
+  std::string itsMaskString;
   float itsPBMask;
-  casacore::String itsAutoMaskAlgorithm;
-  casacore::String itsMaskThreshold;
+  std::string itsAutoMaskAlgorithm;
+  std::string itsMaskThreshold;
   float itsFracOfPeak;
-  casacore::String itsMaskResolution;
+  std::string itsMaskResolution;
   float itsMaskResByBeam;
   int itsNMask;
   bool itsAutoAdjust;

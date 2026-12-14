@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_IMAGESTATSBASE_H
 #define IMAGEANALYSIS_IMAGESTATSBASE_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <imageanalysis/ImageAnalysis/ImageStatsData.h>
@@ -110,12 +112,12 @@ protected:
     ImageStatsBase(
         const SPCIIT image,
         const casacore::Record *const &regionPtr,
-        const casacore::String& maskInp,
-        const casacore::String& outname="",
+        const std::string& maskInp,
+        const std::string& outname="",
         bool overwrite=false
     );
 
-    casacore::String _configureAlgorithm();
+    std::string _configureAlgorithm();
 
     std::unique_ptr<casacore::ImageStatistics<T>>& _getImageStats() {
         return _statistics;

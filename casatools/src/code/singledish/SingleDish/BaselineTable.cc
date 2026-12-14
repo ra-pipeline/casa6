@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# BaselineTable.cc: this code defines baseline table
 //# Copyright (C) 2015
@@ -51,7 +52,7 @@ using namespace casacore;
 using namespace casacore;
 namespace casa {
 
-const String BaselineTable::name_ = "APPLY_BASELINE";
+const std::string BaselineTable::name_ = "APPLY_BASELINE";
 
 BaselineTable::BaselineTable(const MeasurementSet& parent)
 {
@@ -66,7 +67,7 @@ BaselineTable::BaselineTable(const MeasurementSet& parent)
   TableMeasValueDesc measVal(td, "TIME");
   TableMeasDesc<MEpoch> mepochCol(measVal, measRef);
   mepochCol.write(td);
-  String tabname = parent.tableName()+"/"+name_;
+  std::string tabname = parent.tableName()+"/"+name_;
   SetupNewTable aNewTab(tabname, td, Table::Scratch);
   table_ = Table(aNewTab, Table::Memory);
   attachBaseColumns();
@@ -81,7 +82,7 @@ BaselineTable::BaselineTable(const MeasurementSet& parent)
   setup();
 }
 
-BaselineTable::BaselineTable(const String &name)
+BaselineTable::BaselineTable(const std::string &name)
 {
   table_ = Table(name, Table::Update);
   attachBaseColumns();
@@ -156,7 +157,7 @@ void BaselineTable::attachOptionalColumns()
 
 void BaselineTable::save(const std::string &filename)
 {
-  String inname(filename);
+  std::string inname(filename);
   Path path(inname);
   inname = path.expandedName();
   table_.deepCopy(inname, Table::New);

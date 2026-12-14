@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_VISJONESTABLE_H
 #define CALIBRATION_VISJONESTABLE_H
 
+#include <string>
+
 #include <synthesis/CalTables/CalTable.h>
 #include <synthesis/CalTables/VisJonesDesc.h>
 
@@ -80,7 +82,7 @@ class VisJonesTable : public CalTable
 
    // Construct from a specified table name and table access option. 
    // Used for creating new tables or opening existing tables.
-   VisJonesTable (const casacore::String& tableName,
+   VisJonesTable (const std::string& tableName,
 		  casacore::Table::TableOption access = casacore::Table::Old);
 
  private:

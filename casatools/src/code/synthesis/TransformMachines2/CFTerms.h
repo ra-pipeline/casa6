@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_CFTERMS_H
 #define SYNTHESIS_TRANSFORM2_CFTERMS_H
 
+#include <string>
+
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -64,7 +66,7 @@ namespace casa{
     virtual void setOpCode(OpCodes code) {opCode_p = code;}
     virtual bool isNoOp() {return opCode_p==NOOP;};
 
-    virtual casacore::String name() = 0;
+    virtual std::string name() = 0;
 
     virtual void applySky(casacore::ImageInterface<float>& outputImages,
 			  const VisBuffer2& vb, 
@@ -132,15 +134,15 @@ namespace casa{
 
     virtual bool rotationallySymmetric() = 0;
 
-    void setBandName(const casacore::String& bandName) {bandName_p = bandName;};
-    casacore::String& getBandName() {return bandName_p;};
+    void setBandName(const std::string& bandName) {bandName_p = bandName;};
+    std::string& getBandName() {return bandName_p;};
 
   protected:
     casacore::LogIO& logIO() {return logIO_p;}
     casacore::LogIO logIO_p;
     casacore::Vector<int> polMap_p_base;
     OpCodes opCode_p;
-    casacore::String telescopeName_p, bandName_p;
+    std::string telescopeName_p, bandName_p;
   };
 
   }///refim

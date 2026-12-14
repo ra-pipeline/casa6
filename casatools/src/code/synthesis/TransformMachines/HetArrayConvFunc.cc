@@ -26,6 +26,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <cstdint>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -90,7 +91,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     init(PBMathInterface::AIRY);
   }
 
-  HetArrayConvFunc::HetArrayConvFunc(const PBMathInterface::PBClass typeToUse, const String vpTable): SimplePBConvFunc(),
+  HetArrayConvFunc::HetArrayConvFunc(const PBMathInterface::PBClass typeToUse, const std::string vpTable): SimplePBConvFunc(),
 												      convFunctionMap_p(0), nDefined_p(0), msId_p(-1), actualConvIndex_p(-1), vpTable_p(vpTable)
   {
     calcFluxScale_p=true;
@@ -99,7 +100,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   HetArrayConvFunc::HetArrayConvFunc(const RecordInterface& rec, bool calcFluxneeded):  SimplePBConvFunc(), convFunctionMap_p(0), nDefined_p(0), msId_p(-1), actualConvIndex_p(-1) {
-    String err;
+    std::string err;
     fromRecord(err, rec, calcFluxneeded);
   }
 
@@ -124,12 +125,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       antIndexToDiamIndex_p.set(-1);
       int diamIndex=antDiam2IndexMap_p.size( );
       Vector<double> dishDiam=ac.dishDiameter().getColumn();
-      Vector<String>dishName=ac.name().getColumn();
-      String telescop=vb.msColumns().observation().telescopeName()(0);
+      Vector<std::string>dishName=ac.name().getColumn();
+      std::string telescop=vb.msColumns().observation().telescopeName()(0);
       PBMath::CommonPB whichPB;
       if(pbClass_p==PBMathInterface::COMMONPB){
-	String band;
-	String commonPBName;
+	std::string band;
+	std::string commonPBName;
 	// This frequency is ONLY required to determine which PB model to use:
 	// The VLA, the ATNF, and WSRT have frequency - dependent PB models
 	Quantity freq( vb.msColumns().spectralWindow().refFrequency()(0), "Hz");
@@ -138,7 +139,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	PBMath::whichCommonPBtoUse( telescop, freq, band, whichPB, commonPBName );
 
 	////////////////////
-	String commonpbstr;
+	std::string commonpbstr;
 	PBMath::nameCommonPB(whichPB, commonpbstr);
 	//cerr << "ms " << vb.msName() << "  pb " << commonpbstr << endl;
 
@@ -159,7 +160,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	  else{
 	    if(dishDiam[k] > 0.0){ //there may be stations with no dish on
-          antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(casacore::ValueToString(dishDiam(k)), diamIndex));
+          antDiam2IndexMap_p.insert(std::pair<std::string, int>(casacore::ValueToString(dishDiam(k)), diamIndex));
 	      antIndexToDiamIndex_p(k)=diamIndex;
 	      antMath_p.resize(diamIndex+1);
 	      //cerr << "diamindex " << diamIndex << " antMath_p,size " << antMath_p.nelements() << endl;
@@ -236,18 +237,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       else if(pbClass_p== PBMathInterface::IMAGE) { 
 	
 	VPManager *vpman=VPManager::Instance();
-	if(vpTable_p != String(""))
+	if(vpTable_p != std::string(""))
 	  vpman->loadfromtable(vpTable_p);
 	///else it is already loaded in the static object
 	Vector<Record> recs;
-	Vector<Vector<String> > antnames;
+	Vector<Vector<std::string> > antnames;
 	
 	if(vpman->imagepbinfo(antnames, recs)){
 	  Vector<bool> dishDefined(dishName.nelements(), false);
 	  int nbeams=antnames.nelements();
 	  ///will be keying on file image file name here 
 	  for (unsigned int k=0; k < dishDiam.nelements(); ++k){
-	    String key;
+	    std::string key;
 	    bool beamDone=false;
 	    int recordToUse=0;
 	    for (int j =0; j < nbeams; ++j){
@@ -264,7 +265,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    }
 	    if(!beamDone && dishDefined[k]){
 	      key=recs[recordToUse].isDefined("realimage") ? recs[recordToUse].asString("realimage") : recs[recordToUse].asString("compleximage");
-	      antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(key, diamIndex));
+	      antDiam2IndexMap_p.insert(std::pair<std::string, int>(key, diamIndex));
 	      antIndexToDiamIndex_p(k)=diamIndex;
 	      antMath_p.resize(diamIndex+1);
 	      if(recs[recordToUse].isDefined("realimage") && recs[recordToUse].isDefined("imagimage")){
@@ -295,12 +296,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	///Have to use telescop part as string as in multims case different
 	//telescopes may have same dish size but different commonpb
 	// VLA and EVLA for e.g.
-    if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )){
-	  antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+    if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+std::string(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )){
+	  antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+std::string(casacore::ValueToString(dishDiam(0)))]);
 	  //cerr << " 0 telescop " << telescop << " index " << antDiam2IndexMap_p(telescop+String("_")+casacore::String(casacore::ValueToString(dishDiam(0)))) << endl;
 	}
 	else{   
-	  antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
+	  antDiam2IndexMap_p.insert(std::pair<std::string, int>(telescop+"_"+std::string(casacore::ValueToString(dishDiam(0))), diamIndex));
 	  antIndexToDiamIndex_p.set(diamIndex);
 	  antMath_p.resize(diamIndex+1);
 	  antMath_p[diamIndex].reset(PBMath::pbMathInterfaceForCommonPB(whichPB, true));
@@ -849,12 +850,12 @@ typedef unsigned long long ooLong;
        int numConv=convFunctions_p.nelements();
        rec.define("ndefined", numConv);
        //rec.define("convfunctionmap", convFunctionMap_p);
-       std::map<String, int>::iterator it=vbConvIndex_p.begin();
+       std::map<std::string, int>::iterator it=vbConvIndex_p.begin();
        for (std::int64_t k=0; k < numConv; ++k){
-	 rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-	 rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
-	 rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
-	 rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+	 rec.define("convfunctions"+std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+	 rec.define("convweights"+std::string(casacore::ValueToString(k)), *(convWeights_p[k]));
+	 rec.define("convsizes"+std::string(casacore::ValueToString(k)), *(convSizes_p[k]));
+	 rec.define("convsupportblock"+std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
 	 rec.define("key"+casacore::ValueToString(k), it->first);
 	rec.define("val"+casacore::ValueToString(k), it->second);
 	it++;
@@ -872,7 +873,7 @@ typedef unsigned long long ooLong;
 
    }
 
-  bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, bool calcfluxscale){
+  bool HetArrayConvFunc::fromRecord(std::string& err, const RecordInterface& rec, bool calcfluxscale){
     //Force pbmath stuff and saved image stuff
     nchan_p=0;
     msId_p=-1;
@@ -892,11 +893,11 @@ typedef unsigned long long ooLong;
 	convWeights_p[k].reset(new Array<Complex>());
 	convSizes_p[k].reset(new Vector<int>());
 	convSupportBlock_p[k].reset(new Vector<int>());
-	rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-	rec.get("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
-	rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
-	rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-	String key;
+	rec.get("convfunctions"+std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+	rec.get("convweights"+std::string(casacore::ValueToString(k)), *(convWeights_p[k]));
+	rec.get("convsizes"+std::string(casacore::ValueToString(k)), *(convSizes_p[k]));
+	rec.get("convsupportblock"+std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+	std::string key;
 	int val;
 	rec.get("key"+casacore::ValueToString(k), key);
 	rec.get("val"+casacore::ValueToString(k), val);
@@ -1169,9 +1170,9 @@ typedef unsigned long long ooLong;
       //cout << "in pix de point off " << pixdepoint << endl;
       return 2;
     }
-    String pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
+    std::string pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
     //Int fieldid=vb.fieldId();
-    String msid=vb.msName(true);
+    std::string msid=vb.msName(true);
     //If channel or pol length has changed underneath...then its time to 
     //restart the map
     /*

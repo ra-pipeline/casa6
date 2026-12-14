@@ -1,11 +1,12 @@
 #ifndef IMAGES_PIXELVALUEMANIPULATORDATA_H
 #define IMAGES_PIXELVALUEMANIPULATORDATA_H
 
+#include <string>
+
 #include <casacore/casa/typeinfo.h>
 
 namespace casacore{
 
-class String;
 }
 
 namespace casa {
@@ -51,7 +52,7 @@ public:
 	// convert a string to a spectral type. Acceptable values are (case insensitive,
 	// minimum match supported): "default", "optical velocity", "radio velocity",
 	// "wavelength", "air wavelength", and "" (which returns DEFAULT)
-	static SpectralType spectralType(const casacore::String& specString);
+	static SpectralType spectralType(const std::string& specString);
 
 };
 }

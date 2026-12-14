@@ -41,12 +41,14 @@
 
 #ifndef MAX_LOGICAL_RECORD_SIZE
 #define MAX_LOGICAL_RECORD_SIZE 850000u
+
+#include <string>
 #endif
 
 // this is an expediant, we should get it from the IERS table
 #define LEAP_SECONDS 33
 
-String VLADiskInput::getTodaysFile(int relDay){
+std::string VLADiskInput::getTodaysFile(int relDay){
   int LeapSeconds = LEAP_SECONDS;
   time_t curTime, holdTime;          /* time vars */
   struct tm *tmTime;                 /* time structure */
@@ -64,7 +66,7 @@ String VLADiskInput::getTodaysFile(int relDay){
   aDate.width(2);
   aDate << tmTime->tm_mon+1 << "-" << tmTime->tm_mday;
   aDate << ".dat";
-  return(String(aDate.str()));
+  return(std::string(aDate.str()));
 }
 
 // simple function see what today is
@@ -93,7 +95,7 @@ void VLADiskInput::reattachCurrent(){
 
 // Here's the online version to read data from the VLA online data repository
 
-VLADiskInput::VLADiskInput(const String& onlineFlag)
+VLADiskInput::VLADiskInput(const std::string& onlineFlag)
   :VLAArchiveInput()
 {
    // Need to check for :-x to set the relative day.
@@ -103,7 +105,7 @@ VLADiskInput::VLADiskInput(const String& onlineFlag)
       if(!dataDir){
           dataDir = strdup("/home/vis-serv-mirror/vladata");
       }
-      visDir = String(dataDir);
+      visDir = std::string(dataDir);
       Path nrtFile = Path(getTodaysFile());
       itsFile = new RegularFileIO(RegularFile(nrtFile));
       onlineFill = true;

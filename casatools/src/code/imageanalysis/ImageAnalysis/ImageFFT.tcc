@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGEFFT_TCC
 #define IMAGEANALYSIS_IMAGEFFT_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageFFT.h>
 
 #include <casacore/casa/Arrays/Matrix.h>
@@ -192,7 +194,7 @@ void ImageFFT<T>::_copyMost(casacore::ImageInterface<U>& out) const {
 
 template <class T> template <class U>
 void ImageFFT<T>::_fixBUnit(casacore::ImageInterface<U>& out) const {
-    String bu = out.units().getName();
+    std::string bu = out.units().getName();
     if (bu == "Jy/beam" || bu == "Jy/pixel" ) {
         out.setUnits("Jy");
     }

@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFASPECTRALREJ_H
 #define FLAGGING_RFASPECTRALREJ_H
 
+#include <string>
+
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFDataMapper.h> 
 #include <flagging/Flagging/RFFlagCube.h> 
@@ -78,7 +80,7 @@ public:
   virtual IterMode iterRow  (unsigned int ir);
   virtual IterMode endData  ();
 
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
   
 protected:

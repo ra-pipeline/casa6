@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_LINEARPOLARIZATIONANGLECALCULATOR_H
 #define IMAGEANALYSIS_LINEARPOLARIZATIONANGLECALCULATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImagePolTask.h>
 
 namespace casa {
@@ -62,19 +64,19 @@ public:
     LinearPolarizationAngleCalculator() = delete;
 
     LinearPolarizationAngleCalculator(
-        const SPCIIF image, const casacore::String& outname,
+        const SPCIIF image, const std::string& outname,
         bool overwrite
     );
 
     virtual ~LinearPolarizationAngleCalculator();
 
-    String getClass() const;
+    std::string getClass() const;
 
     SPIIF compute(bool radians);
 
 private:
 
-    const static String CLASS_NAME;
+    const static std::string CLASS_NAME;
 
 };
 

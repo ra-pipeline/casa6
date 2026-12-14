@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SIMPLESIIMAGESTORE_H
 #define SYNTHESIS_SIMPLESIIMAGESTORE_H
 
+#include <string>
+
 #include <synthesis/ImagerObjects/SIImageStore.h>
 /**
  * 
@@ -38,7 +40,7 @@ class SimpleSIImageStore : public SIImageStore
 {
 public:
 	
-	SimpleSIImageStore(casacore::String &imageName,
+	SimpleSIImageStore(std::string &imageName,
 	       const std::shared_ptr<casacore::ImageInterface<float> > &modelim,
 	       const std::shared_ptr<casacore::ImageInterface<float> > &residim,
 	       const std::shared_ptr<casacore::ImageInterface<float> > &psfim,
@@ -52,7 +54,7 @@ public:
                     const std::shared_ptr<casacore::ImageInterface<float> > &tempworkimage=nullptr,       
 		   const bool useweightimage=false);
 	
-	virtual casacore::String getType(){return "SimpleSIImageStore";};
+	virtual std::string getType(){return "SimpleSIImageStore";};
 	
 	virtual std::shared_ptr<casacore::ImageInterface<float> > psf(unsigned int term=0);
 	virtual std::shared_ptr<casacore::ImageInterface<float> > residual(unsigned int term=0);

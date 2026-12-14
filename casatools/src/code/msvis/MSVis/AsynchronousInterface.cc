@@ -1,3 +1,4 @@
+#include <string>
 #include "AsynchronousInterface.h"
 #include "VLAT.h"
 
@@ -103,11 +104,11 @@ AsynchronousInterface::initializeLogging ()
     // If the log file variable is defined then start
     // up the logger
 
-    const String logFileVariable = "Casa_VIA_LogFile";
-    const String logLevelVariable = "Casa_VIA_LogLevel";
+    const std::string logFileVariable = "Casa_VIA_LogFile";
+    const std::string logLevelVariable = "Casa_VIA_LogLevel";
 
-    String logFilename;
-    bool logFileFound = AipsrcValue<String>::find (logFilename,
+    std::string logFilename;
+    bool logFileFound = AipsrcValue<std::string>::find (logFilename,
                                                    ROVisibilityIterator::getAsyncRcBase () + ".debug.logFile",
                                                    "");
 
@@ -435,10 +436,10 @@ SelectChannelModifier::print (ostream & os) const
     os << "}";
 }
 
-String
+std::string
 SelectChannelModifier::toCsv (const Block< Vector<int> > & bv) const
 {
-    String result = "{";
+    std::string result = "{";
 
     for (Block<Vector<int> >::const_iterator v = bv.begin(); v != bv.end(); ++ v){
         if (result.size() != 1)
@@ -454,10 +455,10 @@ SelectChannelModifier::toCsv (const Block< Vector<int> > & bv) const
 
 }
 
-String
+std::string
 SelectChannelModifier::toCsv (const Vector<int> & v) const
 {
-    String result = "";
+    std::string result = "";
     for (Vector<int>::const_iterator i = v.begin(); i != v.end(); ++ i){
         if (! result.empty())
             result += ",";
@@ -780,10 +781,10 @@ VlaData::isValidSubChunk (SubChunkPair subchunk) const
     return validSubChunk;
 }
 
-String
+std::string
 VlaData::makeReport ()
 {
-    String report;
+    std::string report;
 
     DeltaThreadTimes duration = (timing_p.timeStop_p - timing_p.timeStart_p); // seconds
     report += casacore::FormatString ("\nLookahead Stats: nCycles=%d, duration=%.3f sec\n...\n",

@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEPOLTASK_H
 #define IMAGEANALYSIS_IMAGEPOLTASK_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 namespace casa {
@@ -89,7 +91,7 @@ public:
 
     virtual ~ImagePolTask();
 
-    virtual casacore::String getClass() const;
+    virtual std::string getClass() const;
 
     /*
     // Get the linearly polarized intensity image and its
@@ -111,7 +113,7 @@ public:
 protected:
 
     ImagePolTask(
-        const SPCIIF image, const casacore::String& outname,
+        const SPCIIF image, const std::string& outname,
         bool overwrite
     );
 
@@ -165,7 +167,7 @@ private:
         = casacore::Matrix<bool>(4, 4, false);
     float _oldClip = 0.0;
 
-    static const casacore::String CLASS_NAME;
+    static const std::string CLASS_NAME;
 
     bool _checkBeams(
         const std::vector<StokesTypes>& stokes,
@@ -210,7 +212,7 @@ private:
     float _sigma(StokesTypes index, float clip);
 
     // Return I, Q, U or V for specified integer index (0-3)
-    casacore::String _stokesName (StokesTypes index) const;
+    std::string _stokesName (StokesTypes index) const;
 
 };
 

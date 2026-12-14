@@ -28,6 +28,8 @@
 #ifndef FLAGGING_RFASELECTOR_H
 #define FLAGGING_RFASELECTOR_H
 
+#include <string>
+
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFDataMapper.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -80,7 +82,7 @@ public:
   virtual void iterFlag(unsigned int itime);
   virtual void startData(bool verbose);
 
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
 
   bool fortestingonly_parseMinMax( float &vmin,float &vmax,const casacore::RecordInterface &spec,unsigned int f0 );
@@ -97,14 +99,14 @@ protected:
   
     
   template<class T> bool reformRange( casacore::Matrix<T> &rng,const casacore::Array<T> &arr );
-  template<class T> bool parseRange( casacore::Matrix<T> &rng,const casacore::RecordInterface &parm,const casacore::String &id );
+  template<class T> bool parseRange( casacore::Matrix<T> &rng,const casacore::RecordInterface &parm,const std::string &id );
   template<class T> bool find( unsigned int &index,const T &obj,const casacore::Vector<T> &arr );
   
-  bool parseTimes  ( casacore::Array<double> &times,const casacore::RecordInterface &parm,const casacore::String &id,bool secs=false );
-  void addString   ( casacore::String &str,const casacore::String &s1,const char *sep=" " );
+  bool parseTimes  ( casacore::Array<double> &times,const casacore::RecordInterface &parm,const std::string &id,bool secs=false );
+  void addString   ( std::string &str,const std::string &s1,const char *sep=" " );
   virtual void processRow  ( unsigned int ifr,unsigned int it );
   bool parseMinMax ( float &vmin,float &vmax,const casacore::RecordInterface &spec,unsigned int f0 );
-  void addClipInfo ( const casacore::Vector<casacore::String> &expr,float vmin,float vmax,bool clip, bool channel_average );
+  void addClipInfo ( const casacore::Vector<std::string> &expr,float vmin,float vmax,bool clip, bool channel_average );
   void parseClipField  ( const casacore::RecordInterface &spec,bool clip );
   void addClipInfoDesc ( const casacore::Block<ClipInfo> &clip );
 
@@ -120,22 +122,22 @@ protected:
   double upperlimit;
 
 // description of agent
-  casacore::String desc_str;
+  std::string desc_str;
 // selection arguments
   casacore::Matrix<double> sel_freq,sel_time,sel_timerng,sel_uvrange;
   casacore::Matrix<int>    sel_chan;
   casacore::Vector<int>    sel_corr,sel_spwid,sel_fieldid, sel_stateid;
-  casacore::Vector<casacore::String>  sel_fieldnames;
+  casacore::Vector<std::string>  sel_fieldnames;
   casacore::LogicalVector  sel_ifr,flagchan,sel_feed;
   bool          sel_autocorr,unflag;
   casacore::Block<ClipInfo> sel_clip,sel_clip_row;
   casacore::LogicalVector  sel_clip_active;
   bool            sum_sel_clip_active;
   double        quack_si, quack_dt;
-  casacore::String        quack_mode;
+  std::string        quack_mode;
   bool          quack_increment;
   casacore::Vector<int>   sel_scannumber,sel_arrayid,sel_observation;
-  casacore::String        sel_column;
+  std::string        sel_column;
 
   bool select_fullrow,flag_everything, shadow, elevation;
 

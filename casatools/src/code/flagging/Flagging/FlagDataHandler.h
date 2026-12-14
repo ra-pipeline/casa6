@@ -58,7 +58,7 @@ typedef std::map< unsigned short,unsigned short >::iterator polartizationMapIter
 typedef std::map< std::pair<int,int>,std::vector<unsigned int> > antennaPairMap;
 typedef std::map< double,std::vector<unsigned int> > subIntegrationMap;
 typedef std::map< unsigned short,unsigned short > polarizationMap;
-typedef std::map< unsigned int,casacore::String > polarizationIndexMap;
+typedef std::map< unsigned int,std::string > polarizationIndexMap;
 typedef std::vector< std::vector<double> > antennaPointingMap;
 typedef std::map< int,std::vector<double> > scanStartStopMap;
 typedef std::map< int,double > lambdaMap;
@@ -333,8 +333,8 @@ public:
 		CALSOL4
 	};
 
-	VisMapper(casacore::String expression,polarizationMap *polMap,CubeView<casacore::Complex> *leftVis,CubeView<casacore::Complex> *rightVis=NULL);
-	VisMapper(casacore::String expression,polarizationMap *polMap);
+	VisMapper(std::string expression,polarizationMap *polMap,CubeView<casacore::Complex> *leftVis,CubeView<casacore::Complex> *rightVis=NULL);
+	VisMapper(std::string expression,polarizationMap *polMap);
 	~VisMapper();
 
     void setParentCubes(CubeView<casacore::Complex> *leftVis,CubeView<casacore::Complex> *rightVis=NULL);
@@ -371,7 +371,7 @@ public:
 
 
 protected:
-    void setExpressionMapping(casacore::String expression,polarizationMap *polMap);
+    void setExpressionMapping(std::string expression,polarizationMap *polMap);
 	float real(casacore::Complex val) {return val.real();}
 	float imag(casacore::Complex val) {return val.imag();}
 	float abs(casacore::Complex val) {return std::abs(val);}
@@ -416,7 +416,7 @@ private:
 	CubeView<casacore::Complex> *rightVis_p;
 	casacore::IPosition reducedLength_p;
 	polarizationMap *polMap_p;
-	casacore::String expression_p;
+	std::string expression_p;
 };
 
 class FlagMapper
@@ -831,9 +831,9 @@ public:
 	virtual bool nextChunk() = 0;
 	virtual bool nextBuffer() = 0;
 	virtual bool flushFlags() = 0;
-	virtual casacore::String getTableName() = 0;
+	virtual std::string getTableName() = 0;
 	virtual bool parseExpression(casacore::MSSelection &/*parser*/) = 0;
-	virtual bool checkIfColumnExists(casacore::String /*column*/) = 0;
+	virtual bool checkIfColumnExists(std::string /*column*/) = 0;
 	virtual bool checkIfSourceModelColumnExists() {return false;}
 	virtual bool summarySignal() = 0;
 
@@ -892,15 +892,15 @@ public:
 	casacore::LogIO *logger_p;
 
 	// Measurement set section
-	casacore::String tablename_p;
+	std::string tablename_p;
 	casacore::MSSelection *measurementSetSelection_p;
-	casacore::Vector<casacore::String> *antennaNames_p;
+	casacore::Vector<std::string> *antennaNames_p;
 	std::map< std::string, std::pair<int,int> > baselineToAnt1Ant2_p;
 	std::map< std::pair<int,int>, std::string > Ant1Ant2ToBaseline_p;
 	casacore::ScalarMeasColumn<casacore::MPosition> *antennaPositions_p;
 	casacore::Vector<double> *antennaDiameters_p;
-	casacore::Vector<casacore::String> *fieldNames_p;
-	std::vector<casacore::String> *corrProducts_p;
+	casacore::Vector<std::string> *fieldNames_p;
+	std::vector<std::string> *corrProducts_p;
 
 	// RO Visibility Iterator
 	VisBufferComponents2 *prefetchColumns_p;
@@ -950,7 +950,7 @@ public:
     bool enableChanAvg_p;
     double timeAverageBin_p;
     casacore::Vector <int> chanAverageBin_p;
-    casacore::String dataColumnType_p;
+    std::string dataColumnType_p;
     vi::AveragingOptions timeAvgOptions_p;
     casacore::Record chanAvgOptions_p;
 
@@ -966,16 +966,16 @@ protected:
 	// casacore::Data Selection ranges
 	bool anySelection_p;
 	bool inrowSelection_p;
-	casacore::String arraySelection_p;
-	casacore::String fieldSelection_p;
-	casacore::String scanSelection_p;
-	casacore::String timeSelection_p;
-	casacore::String spwSelection_p;
-	casacore::String baselineSelection_p;
-	casacore::String uvwSelection_p;
-	casacore::String polarizationSelection_p;
-	casacore::String scanIntentSelection_p;
-	casacore::String observationSelection_p;
+	std::string arraySelection_p;
+	std::string fieldSelection_p;
+	std::string scanSelection_p;
+	std::string timeSelection_p;
+	std::string spwSelection_p;
+	std::string baselineSelection_p;
+	std::string uvwSelection_p;
+	std::string polarizationSelection_p;
+	std::string scanIntentSelection_p;
+	std::string observationSelection_p;
 
 	// Async I/O stuff
 	bool asyncio_enabled_p;

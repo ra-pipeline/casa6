@@ -26,6 +26,7 @@
 //# $Id: WBCleanImageSkyModel.cc 13615 2010-12-20 14:04:00 UrvashiRV$
 //# v2.6 : Added psf-patch support to reduce memory footprint.
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <synthesis/MeasurementComponents/WBCleanImageSkyModel.h>
 #include <synthesis/MeasurementEquations/CubeSkyEquation.h>
@@ -562,8 +563,8 @@ float WBCleanImageSkyModel::computeFluxLimit(float &fractionOfPsf)
 }
 
 /***********************************************************************/
-bool WBCleanImageSkyModel::calculateAlphaBeta(const Vector<String> &restoredNames, 
-                                                                           const Vector<String> &residualNames)
+bool WBCleanImageSkyModel::calculateAlphaBeta(const Vector<std::string> &restoredNames,
+                                                                           const Vector<std::string> &residualNames)
 {
   LogIO os(LogOrigin("WBCleanImageSkyModel", "calculateAlphaBeta", WHERE));
   //UNUSED: Int index=0;
@@ -573,7 +574,7 @@ bool WBCleanImageSkyModel::calculateAlphaBeta(const Vector<String> &restoredName
   for(int field=0;field<nfields_p;field++)
     {
       int baseindex = getModelIndex(field,0);
-      String alphaname,betaname, alphaerrorname;
+      std::string alphaname,betaname, alphaerrorname;
       if(  restoredNames[baseindex].ends_with("tt0") )
 	{
 	  alphaname = (restoredNames[baseindex]).substr(0,(restoredNames[baseindex]).length()-3) + "alpha";
@@ -582,8 +583,8 @@ bool WBCleanImageSkyModel::calculateAlphaBeta(const Vector<String> &restoredName
 	}
       else
 	{
-	  alphaname = (restoredNames[baseindex]) +  String(".alpha");
-	  betaname = (restoredNames[baseindex]) +  String(".beta");
+	  alphaname = (restoredNames[baseindex]) +  std::string(".alpha");
+	  betaname = (restoredNames[baseindex]) +  std::string(".beta");
 	}
       
       /* Create empty alpha image, and alpha error image */
@@ -778,7 +779,7 @@ int WBCleanImageSkyModel::writeResultsToDisk()
       else if(ntaylor_p==2) smoothed.resize(2);
       
       int baseindex = getModelIndex(field,0);
-      String alphaname,betaname;
+      std::string alphaname,betaname;
       if(  imageNames[baseindex].ends_with("tt0") )
 	{
 	  alphaname = (imageNames[baseindex]).substr(0,(imageNames[baseindex]).length()-3) + "alpha";
@@ -786,8 +787,8 @@ int WBCleanImageSkyModel::writeResultsToDisk()
 	}
       else
 	{
-	  alphaname = (imageNames[baseindex]) +  String(".alpha");
-	  betaname = (imageNames[baseindex]) +  String(".beta");
+	  alphaname = (imageNames[baseindex]) +  std::string(".alpha");
+	  betaname = (imageNames[baseindex]) +  std::string(".beta");
 	}
       
       StokesImageUtil::FitGaussianPSF(PSF(baseindex), beam);
@@ -1027,9 +1028,9 @@ int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se, bool writeToDisk)
 	    {
 	      //need unique name as multiple processes can be running in the 
 	      //same workingdir
-	      String tmpName=image_p[thismodel]->name();
-	      casacore::EraseStringFrom(tmpName, String(".model.tt0"), 0);
-	      storeAsImg(tmpName+".TempPsf."+casacore::String(casacore::ValueToString(taylor)),PSF(index));
+	      std::string tmpName=image_p[thismodel]->name();
+	      casacore::EraseStringFrom(tmpName, std::string(".model.tt0"), 0);
+	      storeAsImg(tmpName+".TempPsf."+std::string(casacore::ValueToString(taylor)),PSF(index));
 	    }
 	}
       
@@ -1049,7 +1050,7 @@ int WBCleanImageSkyModel::makeSpectralPSFs(SkyEquation& se, bool writeToDisk)
  *          Store a Templattice as an image
  *************************************/
 
-  int WBCleanImageSkyModel::storeAsImg(String fileName, ImageInterface<float>& theImg)
+  int WBCleanImageSkyModel::storeAsImg(std::string fileName, ImageInterface<float>& theImg)
   {
   PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
   LatticeExpr<float> le(theImg);
@@ -1284,7 +1285,7 @@ void WBCleanImageSkyModel::restoreOverlappingModels(){
     }// for taylor
 }
 
-bool WBCleanImageSkyModel::mergeDataError(ImageInterface<float> &data, ImageInterface<float> &error, const String &outImg)
+bool WBCleanImageSkyModel::mergeDataError(ImageInterface<float> &data, ImageInterface<float> &error, const std::string &outImg)
 ///Bool WBCleanImageSkyModel::mergeDataError(const String &dataImg, const String &errorImg, const String &outImg)
 {
   LogIO os(LogOrigin("WBImageSkyModel",__FUNCTION__));

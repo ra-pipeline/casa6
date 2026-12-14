@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# MsAverager.cc: Implementation of MsAverager.h
 //# Copyright (C) 1996,1997,1998,1999,2000,2002,2003
@@ -54,9 +55,9 @@
 using namespace casacore;
 namespace casa { 
 
-const String MsAverager::clname = "MsAverager";
+const std::string MsAverager::clname = "MsAverager";
 
-const String MsAverager::DataColumn[] = {"DATA", "CORRECTEDDATA", 
+const std::string MsAverager::DataColumn[] = {"DATA", "CORRECTEDDATA",
                                          "MODELDATA", "RESIDUAL"};
 
 MsAverager::MsAverager(MS* ms, OutputMode mode) {
@@ -100,7 +101,7 @@ void MsAverager::reset(MS* ms, OutputMode mode) {
    //vs = new VisSet(*pMS, sort, allChannels, intrvl);
 
    TableDesc td = pMS->tableDesc();
-   String aveTable=String("casapy.scratch-0.table");
+   std::string aveTable=std::string("casapy.scratch-0.table");
    if (!Table::isOpened(aveTable)) {
       SetupNewTable aveSetup(aveTable, td, Table::Scratch);
       StManAipsIO stm;
@@ -152,17 +153,17 @@ void MsAverager::setAverager(
                    const Matrix<int>& cList,
                    const Matrix<int>& bls,
                    double aveT, int aveC, 
-                   const String& col,
-                   const String& aveM,
+                   const std::string& col,
+                   const std::string& aveM,
                    const bool& aveF,
                    const bool& crossscan,
                    const bool& crossbline,
                    const bool& crossarray,
                    const bool& aveVelo,
-                   const String& restfre,
-                   const String& fram,
-                   const String& doppl) {
-    String fnname = "average";
+                   const std::string& restfre,
+                   const std::string& fram,
+                   const std::string& doppl) {
+    std::string fnname = "average";
     //static uInt loop = 0;
 
     for (int i = aMS.nrow() - 1; i >= 0; i--) {
@@ -1244,20 +1245,20 @@ void MsAverager::showAveMap(Matrix<int> &/*rMap*/, Matrix<int> &/*cMap*/) {
    //cout << "aveChanMap=" << std::setprecision(12) << cMap;
 }
 
-bool MsAverager::hasColumn(casacore::String const& col) {
-    Vector<String> cols = pMS->tableDesc().columnNames();
+bool MsAverager::hasColumn(std::string const& col) {
+    Vector<std::string> cols = pMS->tableDesc().columnNames();
     for (unsigned int i = 0; i < cols.nelements(); i++) {
        if (cols(i) == col)
           return true;
     } 
     LogIO os(LogOrigin("MsAverager", "hasColumn"));
-    os << LogIO::WARN << String("No column '") + col + "' in the MS"
+    os << LogIO::WARN << std::string("No column '") + col + "' in the MS"
        << LogIO::POST;
 
     return false;
 }
 
-bool MsAverager::isDataColumn(casacore::String const& col) {
+bool MsAverager::isDataColumn(std::string const& col) {
     return col == "DATA" 
         || col == "CORRECTEDDATA"
         || col == "MODELDATA"
@@ -1278,7 +1279,7 @@ void MsAverager::getMS(MS& ms) {
        //SLog::slog()->out(String("MS is not available in 'ListBuffer' mode"),
              //"getMS", clname, LogMessage::WARN);
        LogIO os(LogOrigin("MsAverager", "getMS"));
-       os << LogIO::WARN << String("MS is not available in 'ListBuffer' mode")
+       os << LogIO::WARN << std::string("MS is not available in 'ListBuffer' mode")
 		   << LogIO::POST;
        return;
     }
@@ -1293,7 +1294,7 @@ void MsAverager::getXY(Vector<double>& x, casacore::Vector<double>& y,
      //SLog::slog()->out(String("MS is not available in 'TableMS' mode"),
              //"getXY", clname, LogMessage::WARN);
      LogIO os(LogOrigin("MsAverager", "getXY"));
-     os << LogIO::WARN << String("MS is not available in 'TableMS' mode")
+     os << LogIO::WARN << std::string("MS is not available in 'TableMS' mode")
 		   << LogIO::POST;
      return;
   }

@@ -28,6 +28,8 @@
 #ifndef SPLAT_SPLATALOGUETABLE_H
 #define SPLAT_SPLATALOGUETABLE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 #include <casacore/casa/Arrays/Vector.h>
@@ -67,56 +69,56 @@ namespace casa {
 class SplatalogueTable : public casacore::Table {
 public:
 
-	const static casacore::String SPECIES;
-	const static casacore::String RECOMMENDED;
-	const static casacore::String CHEMICAL_NAME;
-	const static casacore::String FREQUENCY;
-	const static casacore::String QUANTUM_NUMBERS;
-	const static casacore::String INTENSITY;
-	const static casacore::String SMU2;
-	const static casacore::String LOGA;
-	const static casacore::String EL;
-	const static casacore::String EU;
-	const static casacore::String LINELIST;
-	const static casacore::String ISSPLAT;
+	const static std::string SPECIES;
+	const static std::string RECOMMENDED;
+	const static std::string CHEMICAL_NAME;
+	const static std::string FREQUENCY;
+	const static std::string QUANTUM_NUMBERS;
+	const static std::string INTENSITY;
+	const static std::string SMU2;
+	const static std::string LOGA;
+	const static std::string EL;
+	const static std::string EU;
+	const static std::string LINELIST;
+	const static std::string ISSPLAT;
 
-	const static casacore::String RECORD_VALUE;
-	const static casacore::String RECORD_UNIT;
-	const static casacore::String RECORD_SPECIES;
-	const static casacore::String RECORD_RECOMMENDED;
-	const static casacore::String RECORD_CHEMNAME;
-	const static casacore::String RECORD_FREQUENCY;
-	const static casacore::String RECORD_QNS;
-	const static casacore::String RECORD_INTENSITY;
-	const static casacore::String RECORD_SMU2;
-	const static casacore::String RECORD_LOGA;
-	const static casacore::String RECORD_EL;
-	const static casacore::String RECORD_EU;
-	const static casacore::String RECORD_LINE_LIST;
+	const static std::string RECORD_VALUE;
+	const static std::string RECORD_UNIT;
+	const static std::string RECORD_SPECIES;
+	const static std::string RECORD_RECOMMENDED;
+	const static std::string RECORD_CHEMNAME;
+	const static std::string RECORD_FREQUENCY;
+	const static std::string RECORD_QNS;
+	const static std::string RECORD_INTENSITY;
+	const static std::string RECORD_SMU2;
+	const static std::string RECORD_LOGA;
+	const static std::string RECORD_EL;
+	const static std::string RECORD_EU;
+	const static std::string RECORD_LINE_LIST;
 
 	SplatalogueTable(
 		casacore::SetupNewTable& snt, unsigned int nrow,
-		const casacore::String& freqUnit, const casacore::String& smu2Unit,
-		const casacore::String& elUnit, const casacore::String& euUnit  
+		const std::string& freqUnit, const std::string& smu2Unit,
+		const std::string& elUnit, const std::string& euUnit
 	);
 
 	// open an existing splatalogue table. Checks are done to ensure the table
 	// is indeed a SplatalogueTable and not just a generic table. If
 
-	SplatalogueTable(const casacore::String& tablename);
+	SplatalogueTable(const std::string& tablename);
 
 	// copy semantics. Tests are done to insure the input table is a splatalogue table.
 	SplatalogueTable(const casacore::Table& table);
 
-	casacore::String getFrequencyUnit() const;
+	std::string getFrequencyUnit() const;
 
 	// Pretty print table contents to a String.
-	casacore::String list() const;
+	std::string list() const;
 
 	casacore::Record toRecord() const;
 
 private:
-	casacore::String _freqUnit, _smu2Unit, _elUnit, _euUnit;
+	std::string _freqUnit, _smu2Unit, _elUnit, _euUnit;
 
 	SplatalogueTable();
 	//void _defineTable(const casacore::String& tablename, const casacore::uInt nrow);

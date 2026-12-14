@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEPADDER_H
 #define IMAGES_IMAGEPADDER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/namespace.h>
@@ -72,9 +74,9 @@ public:
 	ImagePadder(
 			const SPCIIF  image,
 		const casacore::Record *const regionRec=0,
-		const casacore::String& box="", const casacore::String& chanInp="",
-		const casacore::String& stokes="", const casacore::String& maskInp="",
-		const casacore::String& outname="", const bool overwrite=""
+		const std::string& box="", const std::string& chanInp="",
+		const std::string& stokes="", const std::string& maskInp="",
+		const std::string& outname="", const bool overwrite=""
 	);
 
 	// </group>
@@ -93,7 +95,7 @@ public:
 	// pixels will not be masked (set to good, mask values = true).
 	void setPaddingPixels(const unsigned int nPixels, const float value=0, const bool good=false);
 
-	casacore::String getClass() const;
+	std::string getClass() const;
 
 protected:
 	inline  CasacRegionManager::StokesControl _getStokesControl() const {
@@ -110,7 +112,7 @@ private:
 	unsigned int _nPixels;
 	float _value;
 	bool _good;
-	static const casacore::String _class;
+	static const std::string _class;
 
 	// disallow default constructor
 	ImagePadder();

@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# ZenithDelayCal.cc: Implementation of Standard VisCal types
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003,2011,2026
@@ -47,7 +48,7 @@ ZenithDelayJones::ZenithDelayJones(VisSet& vs) :
   if (prtlev()>2) cout << "ZenithDelayJones::ZenithDelayJones(vs)" << endl;
 }
 
-ZenithDelayJones::ZenithDelayJones(String msname,int MSnAnt,int MSnSpw) :
+ZenithDelayJones::ZenithDelayJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   TJones(msname,MSnAnt,MSnSpw),
@@ -108,7 +109,7 @@ void ZenithDelayJones::setApply(const Record& applypar) {
 
 }
 
-String ZenithDelayJones::applyinfo() {
+std::string ZenithDelayJones::applyinfo() {
 
   // *****SPECIALIZE?
   
@@ -270,7 +271,7 @@ void ZenithDelayJones::calcAllJones() {
 std::function<double(double)> ZenithDelayJones::getAirmassModel() {
   // Extract the value for the airmass model from the caltable keyword "AMassMod"
   // and return a lambda with the airmass model.
-  casacore::String ammod;
+  std::string ammod;
   const TableRecord& tr(ct_->keywordSet());
   if (tr.isDefined("AMassMod")) {
     ammod=tr.asString("AMassMod");

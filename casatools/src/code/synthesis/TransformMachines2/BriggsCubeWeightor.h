@@ -32,6 +32,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_BRIGGSCUBEWEIGHTOR_H
 #define SYNTHESIS_TRANSFORM2_BRIGGSCUBEWEIGHTOR_H
 
+#include <string>
+
 #include <map>
 #include <set>
 #include <synthesis/TransformMachines2/GridFT.h>
@@ -50,14 +52,14 @@ class BriggsCubeWeightor{
   public:
 
    BriggsCubeWeightor();
-   BriggsCubeWeightor(vi::VisibilityIterator2& vi, const casacore::String& rmode,
+   BriggsCubeWeightor(vi::VisibilityIterator2& vi, const std::string& rmode,
 		       const casacore::Quantity& noise, const double robust,
 		       const casacore::ImageInterface<casacore::Complex>& templateimage,
                       const casacore::RecordInterface& inrec, const double& fracBW,
 		       const int superUniformBox=0,
 		      const bool multiField=false);
    //This constructor will require that init be called at a later stage
-   BriggsCubeWeightor(const casacore::String& rmode,
+   BriggsCubeWeightor(const std::string& rmode,
 		       const casacore::Quantity& noise,
 		      const double robust, const double& fracBW, const
 		      int superUniformBox=0,
@@ -68,17 +70,17 @@ class BriggsCubeWeightor{
     // inRec is a record interface from FTMachine that is used to set the state of the weight gridder ftmachines
     //contains frame info etc.
     void init(vi::VisibilityIterator2& vi,const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inRec);
-    casacore::String initImgWeightCol(vi::VisibilityIterator2& vi,const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inRec);
+    std::string initImgWeightCol(vi::VisibilityIterator2& vi,const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inRec);
 	
   private:
     void initializeFTMachine(const unsigned int index, const casacore::ImageInterface<casacore::Complex>& templateimage, const casacore::RecordInterface& inrec);
     void cube2Matrix(const casacore::Cube<bool>& fcube, casacore::Matrix<bool>& fMat);
 
-    casacore::String makeScratchImagingWeightTable(std::shared_ptr<casacore::Table>& weightTable, const casacore::String& postfix);
+    std::string makeScratchImagingWeightTable(std::shared_ptr<casacore::Table>& weightTable, const std::string& postfix);
 	void getWeightUniform(const casacore::Array<float>& wgtDensity, casacore::Matrix<float>& imweight, const vi::VisBuffer2& vb);
 	void readWeightColumn(casacore::Matrix<float>& imweight, const vi::VisBuffer2& vb);
   void fillImgWeightCol(vi::VisibilityIterator2& vi, const casacore::Record&  inRec, const int msid, const int obsid, std::vector<pair<int, int> >& fieldsToUse, const unsigned int swingpad, const casacore::IPosition& origShp, casacore::CoordinateSystem cs);
-  int estimateSwingChanPad(vi::VisibilityIterator2& vi, const int msid, const int obsid, const casacore::CoordinateSystem& cs, const int imNChan, const casacore::String& ephemtab="");
+  int estimateSwingChanPad(vi::VisibilityIterator2& vi, const int msid, const int obsid, const casacore::CoordinateSystem& cs, const int imNChan, const std::string& ephemtab="");
   bool compareframe(const casacore::MFrequency::Types frame,
                               const vi::VisBuffer2& vb);
   casacore::Block<
@@ -86,13 +88,13 @@ class BriggsCubeWeightor{
       grids_p;
 
   casacore::Block<std::shared_ptr<refim::GridFT>> ft_p;
-  std::map<casacore::String, int> multiFieldMap_p;
+  std::map<std::string, int> multiFieldMap_p;
   std::map<int, std::set<int>> msObsMap_p;
   casacore::Block<casacore::Vector<float>> f2_p, d2_p;
   float uscale_p, vscale_p;
   int uorigin_p, vorigin_p;
   int nx_p, ny_p;
-  casacore::String rmode_p;
+  std::string rmode_p;
   casacore::Quantity noise_p;
   double robust_p;
   int superUniformBox_p;
@@ -109,7 +111,7 @@ class BriggsCubeWeightor{
   std::shared_ptr<casacore::Table> wgtTab_p;
   std::map<std::pair<unsigned int, casacore::rownr_t>, casacore::rownr_t>
       vbrowms2wgtrow_p;
-  casacore::String imWgtColName_p;
+  std::string imWgtColName_p;
  };
    }//# end namespace refim
 } // end namespace casa

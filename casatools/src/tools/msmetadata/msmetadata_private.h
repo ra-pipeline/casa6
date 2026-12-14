@@ -46,11 +46,11 @@ static std::vector<unsigned int> _setUIntToVectorUInt(const std::set<unsigned in
 
 static std::vector<long> _setIntToVectorInt(const std::set<int>& inset);
 
-static std::vector<std::string> _setStringToVectorString(const std::set<casacore::String>& inset);
+static std::vector<std::string> _setStringToVectorString(const std::set<std::string>& inset);
 
-static std::vector<std::string> _vectorStringToStdVectorString(const std::vector<casacore::String>& inset);
+static std::vector<std::string> _vectorStringToStdVectorString(const std::vector<std::string>& inset);
 
-static std::vector<casacore::String> _vectorStdStringToVectorString(const std::vector<std::string>& inset);
+static std::vector<std::string> _vectorStdStringToVectorString(const std::vector<std::string>& inset);
 
 static std::vector<long> _vectorUIntToVectorInt(const std::vector<unsigned int>& inset);
 
@@ -64,15 +64,15 @@ void _init(const casacore::MeasurementSet *const &ms, const float maxcache);
 
 template <class T>
 static std::set<T> _idsFromExpansion(
-	const std::map<casacore::String, std::set<T> >& mymap, const casacore::String& matchString
+	const std::map<std::string, std::set<T> >& mymap, const std::string& matchString
 );
 
 static std::set<int> _idsFromExpansion(
-	const std::map<casacore::String, std::set<uint> >& mymap, const casacore::String& matchString
+	const std::map<std::string, std::set<uint> >& mymap, const std::string& matchString
 );
 
-static std::vector<casacore::String> _match(
-	const vector<casacore::String>& candidates, const casacore::String& matchString
+static std::vector<std::string> _match(
+	const vector<std::string>& candidates, const std::string& matchString
 );
 
-static std::string _escapeExpansion(const casacore::String& stringToEscape);
+static std::string _escapeExpansion(const std::string& stringToEscape);

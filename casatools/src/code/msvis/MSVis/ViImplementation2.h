@@ -28,6 +28,7 @@
 #if ! defined (MSVIS_ViImplementation2_H_121115_0950)
 #define MSVIS_ViImplementation2_H_121115_0950
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL.h>
 #include <msvis/MSVis/VisBufferComponents2.h>
@@ -52,7 +53,6 @@ class MSDerivedValues;
 class RecordInterface;
 
 class Slice;
-class String;
 template <typename T, int n> class SquareMatrix;
 
 class MSAntennaColumns;
@@ -165,7 +165,7 @@ public:
     virtual ~ViImplementation2 () {}
 
     // Report the the ViImplementation type
-    virtual casacore::String ViiType() const = 0;
+    virtual std::string ViiType() const = 0;
 
     //   +==================================+
     //   |                                  |
@@ -190,7 +190,7 @@ public:
     virtual void result(casacore::Record& res) const = 0;
 
     // Report Name of slowest column that changes at end of current iteration
-    virtual casacore::String keyChange() const = 0;
+    virtual std::string keyChange() const = 0;
 
     virtual bool isWritable () const = 0;
 
@@ -295,7 +295,7 @@ public:
 
     // Return the current Field Name
 
-    virtual casacore::String fieldName () const = 0;
+    virtual std::string fieldName () const = 0;
 
     // Return flag for each polarization, channel and row
 
@@ -336,7 +336,7 @@ public:
 
     // Return the current Source Name
 
-    virtual casacore::String sourceName () const = 0;
+    virtual std::string sourceName () const = 0;
 
     // Return the STATE_IDs
 
@@ -509,7 +509,7 @@ public:
 
     // return a string mount identifier for each antenna
 
-    virtual const casacore::Vector<casacore::String> & antennaMounts () const = 0;
+    virtual const casacore::Vector<std::string> & antennaMounts () const = 0;
     //    virtual casacore::Vector<casacore::MPosition> antennaPositions () const;
     //casacore::MSDerivedValues makeMsd ();
 
@@ -546,7 +546,7 @@ public:
     virtual int getNMs () const = 0;
 
     // Name of current nominal MS
-    virtual casacore::String msName() const = 0;
+    virtual std::string msName() const = 0;
 
     // Call to use the slurp i/o method for all scalar columns. This
     // will set the casacore::BucketCache cache size to the full column length

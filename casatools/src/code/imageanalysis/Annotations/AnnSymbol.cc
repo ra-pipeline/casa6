@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# GaussianShape.cc:
 //# Copyright (C) 1998,1999,2000
@@ -32,17 +33,17 @@ namespace casa {
 
 std::map<char, AnnSymbol::Symbol> AnnSymbol::_symbolMap;
 
-const String AnnSymbol::_class = "AnnSymbol";
+const std::string AnnSymbol::_class = "AnnSymbol";
 
 AnnSymbol::AnnSymbol(
 	const Quantity& x, const Quantity& y,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const char symbolChar,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrame,
-	const String& dopplerString,
+	const std::string& freqRefFrame,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes>& stokes
 ) : AnnotationBase(
@@ -54,7 +55,7 @@ AnnSymbol::AnnSymbol(
 	_init(x, y);
 	if ((_symbol = charToSymbol(symbolChar)) == UNKNOWN) {
 		throw AipsError(
-			String(1, symbolChar)
+			std::string(1, symbolChar)
 				+ " does not correspond to a known symbol"
 		);
 	}
@@ -92,7 +93,7 @@ void AnnSymbol::_init(const Quantity& x, const Quantity& y) {
 	}
 	_inputDirection[0].first = x;
 	_inputDirection[0].second = y;
-	_checkAndConvertDirections(String(__FUNCTION__), _inputDirection);
+	_checkAndConvertDirections(std::string(__FUNCTION__), _inputDirection);
 }
 
 MDirection AnnSymbol::getDirection() const {

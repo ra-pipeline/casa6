@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_PSTERM_H
 #define SYNTHESIS_TRANSFORM2_PSTERM_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/Utils.h>
 
 #include <casacore/casa/Arrays/Vector.h>
@@ -84,7 +86,7 @@ namespace casa{
 		  const int inner);
     void normalizeImage(casacore::Lattice<casacore::Complex>& skyImage,
 			const casacore::Matrix<float>& weights);
-    virtual casacore::String name() {return casacore::String("PS Term");};
+    virtual std::string name() {return std::string("PS Term");};
 
     //----------------------------------------------------------
     // Implementation of pure-virtual methods of CFTerms parent class.

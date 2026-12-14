@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <stdcasa/CasapyWatcher.h>
 
 using namespace std;
@@ -68,7 +69,7 @@ void CasapyWatcher::unregisterWatcher(CasapyWatcher* watcher) {
 }
 
 
-void CasapyWatcher::logChanged_(const String& sinkLocation) {
+void CasapyWatcher::logChanged_(const std::string& sinkLocation) {
     if ( WATCHERS == 0 ) return;
     for ( unsigned int i = 0; i < WATCHERS->size(); i++ )
 	(*WATCHERS)[i]->logChanged(sinkLocation);
@@ -91,7 +92,7 @@ void CasapyWatcher::casapyClosing_() {
 
 CasapyWatcher::CasapyWatcher() { }
 CasapyWatcher::~CasapyWatcher() { unregisterWatcher(this); }
-void CasapyWatcher::logChanged(const String& /*sinkLocation*/) { }
+void CasapyWatcher::logChanged(const std::string& /*sinkLocation*/) { }
 void CasapyWatcher::logChanged(LogMessage::Priority /*filterPriority*/) { }
 void CasapyWatcher::casapyClosing() { }
 

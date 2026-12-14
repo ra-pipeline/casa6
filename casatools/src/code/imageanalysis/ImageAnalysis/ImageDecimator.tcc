@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <imageanalysis/ImageAnalysis/ImageDecimator.h>
 
@@ -9,8 +10,8 @@ namespace casa {
 template<class T> ImageDecimator<T>::ImageDecimator(
     const SPCIIT image,
     const casacore::Record *const region,
-    const casacore::String& maskInp,
-    const casacore::String& outname, bool overwrite
+    const std::string& maskInp,
+    const std::string& outname, bool overwrite
 ) : ImageTask<T>(
         image, "", region, "", "", "",
         maskInp, outname, overwrite
@@ -40,7 +41,7 @@ template<class T> void ImageDecimator<T>::setAxis(unsigned int n) {
         n >= ndim,
         "The axis number along which the decimation "
         "is to occur must be less than the number of "
-        "axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
+        "axes in the image which is " + std::string(casacore::ValueToString(ndim))
     );
     _axis = n;
 }
@@ -111,7 +112,7 @@ template<class T> SPIIT ImageDecimator<T>::decimate() const {
         }
     }
     else if (_function == ImageDecimatorData::MEAN) {
-        casacore::String comment;
+        std::string comment;
         ImageCollapser<T> collapser(
             subImage, casacore::IPosition(1, _axis), false,
             ImageCollapserData::MEAN, "", false

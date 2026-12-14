@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/MeasurementEquations/ClarkCleanLatModel.h>
 #include <synthesis/MeasurementEquations/ClarkCleanProgress.h>
 #include <casacore/casa/Arrays/Slice.h>
@@ -1245,11 +1246,11 @@ float ClarkCleanLatModel::absMaxBeyondDist(const IPosition & maxDist,
 
 bool ClarkCleanLatModel::stopnow() {
   if (itsChoose == true) {
-    Vector<String> choices(2);
+    Vector<std::string> choices(2);
     choices(0) = "Continue";
     choices(1) = "Stop Now";
     choices(2) = "Don't ask again";
-    String choice = Choice::choice("Do you want to continue or stop?",
+    std::string choice = Choice::choice("Do you want to continue or stop?",
 				   choices);
     if (choice == choices(1)) {
       itsLog << "Clark clean stopped at user request" << LogIO::POST;

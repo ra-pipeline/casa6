@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_EJONES_H
 #define SYNTHESIS_EJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -47,7 +49,7 @@ public:
 
   // Constructor
   EGainCurve(VisSet& vs);
-  EGainCurve(casacore::String msname,int MSnAnt,int MSnSpw);
+  EGainCurve(std::string msname,int MSnAnt,int MSnSpw);
   EGainCurve(const MSMetaInfoForCal& msmc);
 
   virtual ~EGainCurve();
@@ -56,8 +58,8 @@ public:
   virtual Type type() { return VisCal::E; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "EGainCurve"; };
-  virtual casacore::String longTypeName() { return "EGainCurve (Gain(elev) corrections)"; };
+  virtual std::string typeName()     { return "EGainCurve"; };
+  virtual std::string longTypeName() { return "EGainCurve (Gain(elev) corrections)"; };
 
   // Gain curve coeffs are casacore::Float parameters
   virtual VisCalEnum::VCParType parType() { return VisCalEnum::REAL; };
@@ -105,19 +107,19 @@ private:
   using SolvableVisJones::setApply;  
 
   // Name of the gain curve source table
-  casacore::String gainCurveSrc_;
+  std::string gainCurveSrc_;
 
   // The observation start time (for selecting gain curves)
   double obstime_;
 
   // The ant name list (for selecting gain curves)
-  casacore::Vector<casacore::String> antnames_;
+  casacore::Vector<std::string> antnames_;
 
   // The spw ref frequencies (for selecting gain curves)
   casacore::Vector<double> spwfreqs_;
 
   // The spw band names (for selecting gain curves)
-  casacore::Vector<casacore::String> spwbands_;
+  casacore::Vector<std::string> spwbands_;
 
   // Zenith angles
   casacore::Vector<double> za_;
@@ -131,14 +133,14 @@ public:
 
   // Constructor
   EPowerCurve(VisSet& vs);
-  EPowerCurve(casacore::String msname,int MSnAnt,int MSnSpw);
+  EPowerCurve(std::string msname,int MSnAnt,int MSnSpw);
   EPowerCurve(const MSMetaInfoForCal& msmc);
 
   virtual ~EPowerCurve();
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "EPowerCurve"; };
-  virtual casacore::String longTypeName() { return "EPowerCurve (Gain(elev) corrections)"; };
+  virtual std::string typeName()     { return "EPowerCurve"; };
+  virtual std::string longTypeName() { return "EPowerCurve (Gain(elev) corrections)"; };
 
   // Generate gain curves caltable via specify
   void setSpecify(const casacore::Record& specify);
@@ -152,12 +154,12 @@ protected:
   // Calculate the EPowerCurve matrix for all ants
   virtual void calcAllJones();
 
-  casacore::String& gainCurveTabName() { return gainCurveTabName_; };
+  std::string& gainCurveTabName() { return gainCurveTabName_; };
 
 private:
 
   // Gain curve table name
-  casacore::String gainCurveTabName_;
+  std::string gainCurveTabName_;
 };
 
 } //# NAMESPACE CASA - END

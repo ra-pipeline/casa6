@@ -1,6 +1,7 @@
 #if ! defined (Msvis_AveragingTvi2_H_121211_1236)
 #define Msvis_AveragingTvi2_H_121211_1236
 
+#include <string>
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/TransformingVi2.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
@@ -34,7 +35,7 @@ public:
     ~AveragingTvi2 ();
 
     // Report the the ViImplementation type
-    virtual casacore::String ViiType() const { return casacore::String("TimeAve( ")+getVii()->ViiType()+" )"; };
+    virtual std::string ViiType() const { return std::string("TimeAve( ")+getVii()->ViiType()+" )"; };
 
     /////////////////////////////////////////////////////////////////////////
     //

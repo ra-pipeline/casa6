@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 // -*- C++ -*-
@@ -199,11 +200,11 @@ namespace casa{
   {
     float sampling; miscInfo.get("Sampling",sampling);
     int xSupport, ySupport; miscInfo.get("Xsupport",xSupport);miscInfo.get("Ysupport",ySupport);
-    String fileName; miscInfo.get("Name",fileName);
+    std::string fileName; miscInfo.get("Name",fileName);
     double conjFreq; miscInfo.get("ConjFreq", conjFreq);
     int conjPoln; miscInfo.get("ConjPoln", conjPoln);
-    String telescopeName; miscInfo.get("TelescopeName", telescopeName);
-    String bandName; miscInfo.get("BandName", bandName);
+    std::string telescopeName; miscInfo.get("TelescopeName", telescopeName);
+    std::string bandName; miscInfo.get("BandName", bandName);
     float diameter; miscInfo.get("Diameter", diameter);
     // In the absense of evidence, assume that users are sensible and
     // are using AWProjection where it is really need it and not for
@@ -222,16 +223,16 @@ namespace casa{
   }
   RigidVector<int, 3> CFBuffer::setParams(const int& inu, const int& iw, const int& /*ipx*/, const int& /*ipy*/,
 					  const double& freqValue,
-					  const String& bandName,
+					  const std::string& bandName,
 					  const double& wValue,
 					  const int& muellerElement,
 					  CoordinateSystem& cs,
 					  float& sampling,
 					  int& xSupport, int& ySupport, 
-					  const String& fileName,
+					  const std::string& fileName,
 					  const double& conjFreq,
 					  const int& conjPoln,
-					  const String& telescopeName,
+					  const std::string& telescopeName,
 					  const float& diameter)
   {
     RigidVector<int,3> ndx=getIndex(freqValue, wValue, muellerElement);
@@ -282,7 +283,7 @@ namespace casa{
   void CFBuffer::setParams(int& /*nx*/, int& /*ny*/, CoordinateSystem& /*cs*/, float& /*sampling*/, 
 			   int& /*xSupport*/, int& /*ySupport*/, const double& /*freqValue*/, 
 			   const double& /*wValue*/, const int& /*muellerElement*/,
-			   const String& /*fileName*/)
+			   const std::string& /*fileName*/)
   {
     /*
     RigidVector<Int,3> ndx=setParams(cs, sampling, xSupport, ySupport,
@@ -477,7 +478,7 @@ namespace casa{
 	for (int k=0;k<cfCells_p.shape()(2);k++)
 	  {
 	    std::ostringstream name;
-	    name << String(cfName) << "_CF_" << i << "_" << j << "_" << k << ".im";
+	    name << std::string(cfName) << "_CF_" << i << "_" << j << "_" << k << ".im";
 	    //cerr << "CFB Name : " << name.str() << endl;
 	    // const char *formedName;
 	    // if (cfName != "" ) formedName = name.str().c_str();

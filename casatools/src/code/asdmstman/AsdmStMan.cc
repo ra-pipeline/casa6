@@ -27,6 +27,7 @@
 //#
 //# $Id: AsdmStMan.cc 21600 2012-07-16 09:59:20Z diepen $
 
+#include <string>
 #include <cstdint>
 #include <asdmstman/AsdmStMan.h>
 #include <asdmstman/AsdmColumn.h>
@@ -55,7 +56,7 @@ using namespace std;
 using namespace casacore;
 namespace casa {
 
-  AsdmStMan::AsdmStMan (const String& dataManName)
+  AsdmStMan::AsdmStMan (const std::string& dataManName)
   : DataManager    (),
     itsDataManName (dataManName),
     itsBDF         (0),
@@ -63,7 +64,7 @@ namespace casa {
     itsNBl(0)
   {}
 
-  AsdmStMan::AsdmStMan (const String& dataManName,
+  AsdmStMan::AsdmStMan (const std::string& dataManName,
 			const Record&)
   : DataManager    (),
     itsDataManName (dataManName),
@@ -93,12 +94,12 @@ namespace casa {
     return new AsdmStMan (*this);
   }
 
-  String AsdmStMan::dataManagerType() const
+  std::string AsdmStMan::dataManagerType() const
   {
     return "AsdmStMan";
   }
 
-  String AsdmStMan::dataManagerName() const
+  std::string AsdmStMan::dataManagerName() const
   {
     return itsDataManName;
   }
@@ -109,23 +110,23 @@ namespace casa {
   }
 
 
-  DataManagerColumn* AsdmStMan::makeScalarColumn (const String& name,
+  DataManagerColumn* AsdmStMan::makeScalarColumn (const std::string& name,
 						  int,
-						  const String&)
+						  const std::string&)
   {
     throw DataManError(name + " is unknown scalar column for AsdmStMan");
   }
 
-  DataManagerColumn* AsdmStMan::makeDirArrColumn (const String& name,
+  DataManagerColumn* AsdmStMan::makeDirArrColumn (const std::string& name,
 						  int dataType,
-						  const String& dataTypeId)
+						  const std::string& dataTypeId)
   {
     return makeIndArrColumn (name, dataType, dataTypeId);
   }
 
-  DataManagerColumn* AsdmStMan::makeIndArrColumn (const String& name,
+  DataManagerColumn* AsdmStMan::makeIndArrColumn (const std::string& name,
 						  int dtype,
-						  const String&)
+						  const std::string&)
   {
     AsdmColumn* col;
     if (name == "DATA") {
@@ -145,7 +146,7 @@ namespace casa {
     return col;
   }
 
-  DataManager* AsdmStMan::makeObject (const String& group, const Record& spec)
+  DataManager* AsdmStMan::makeObject (const std::string& group, const Record& spec)
   {
     // This function is called when reading a table back.
     return new AsdmStMan (group, spec);
@@ -254,7 +255,7 @@ namespace casa {
     // Fill the specification record (only used for reporting purposes).
     itsSpec.define ("version", itsVersion);
     itsSpec.define ("bigEndian", asBigEndian);
-    itsSpec.define ("BDFs", Vector<String>(itsBDFNames.begin(),itsBDFNames.end()));
+    itsSpec.define ("BDFs", Vector<std::string>(itsBDFNames.begin(),itsBDFNames.end()));
     // Set to nothing read yet.
     itsStartRow   = -1;
     itsEndRow     = -1;
@@ -621,13 +622,13 @@ namespace casa {
     getAuto (ix, buf, bl);
   }
 
-  void AsdmStMan::getBDFNames(Block<String>& bDFNames)
+  void AsdmStMan::getBDFNames(Block<std::string>& bDFNames)
   {
     bDFNames = itsBDFNames;
     return;
   }
 
-  bool AsdmStMan::setBDFNames(Block<String>& bDFNames)
+  bool AsdmStMan::setBDFNames(Block<std::string>& bDFNames)
   {
     if(bDFNames.size() == itsBDFNames.size()){
       itsBDFNames = bDFNames;

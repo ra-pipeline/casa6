@@ -27,6 +27,8 @@
 #ifndef _MSVIS_SD_DOUBLE_CIRCLE_FILTER_H_
 #define _MSVIS_SD_DOUBLE_CIRCLE_FILTER_H_
 
+#include <string>
+
 #include <map>
 
 #include <casacore/casa/aips.h>
@@ -40,7 +42,6 @@ namespace casacore {
 // forward declaration
 class MeasurementSet;
 class Record;
-class String;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -60,7 +61,7 @@ public:
   }
 
   // return string representation of the filter type
-  casacore::String filterType() const;
+  std::string filterType() const;
 
   // filter query
   // isResidue returns true if given vb doesn't pass through the filter
@@ -83,7 +84,7 @@ public:
 private:
   void initFilter();
 
-  casacore::String ms_name_;
+  std::string ms_name_;
   casacore::Record const &configuration_;
 
   // parameter for filtering

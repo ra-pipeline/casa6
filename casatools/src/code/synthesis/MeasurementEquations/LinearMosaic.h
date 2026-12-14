@@ -35,6 +35,8 @@
 #ifndef SYNTHESIS_LINEARMOSAIC_H
 #define SYNTHESIS_LINEARMOSAIC_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/ArrayFwd.h>
 #include <memory>
 namespace casacore{
@@ -51,11 +53,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   public:
 	  LinearMosaic();
-	  LinearMosaic(const casacore::String outim, const casacore::String outwgt, const casacore::MDirection& imcen, const int nx, const int ny,
+	  LinearMosaic(const std::string outim, const std::string outwgt, const casacore::MDirection& imcen, const int nx, const int ny,
 			  const casacore::Quantity cellx=casacore::Quantity(0.0, "arcsec"), const casacore::Quantity celly=casacore::Quantity(0.0, "arcsec"), const int linmostype=2);
 	  //casacore::Coordinate System of output image along with the different pointing images and weight images
 	  // linmostype 1 or 2.. ie. mosaic in PB or PB^2
-	  LinearMosaic(const casacore::String outim, const casacore::String outwgt, const casacore::MDirection& imcen, const int nx, const int ny,
+	  LinearMosaic(const std::string outim, const std::string outwgt, const casacore::MDirection& imcen, const int nx, const int ny,
                                   casacore::Vector<std::shared_ptr<casacore::ImageInterface<float> > >& ims,
                                   casacore::Vector<std::shared_ptr<casacore::ImageInterface<float> > >& wgtims, const int linmostype=2);
 	  bool makeMosaic(casacore::ImageInterface<float>& outim, casacore::ImageInterface<float>& outwgt,
@@ -68,15 +70,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  void setOutImages(casacore::ImageInterface<float>& outim, casacore::ImageInterface<float>& outwgt, const int imageWeightType=1, const int weightType=2);
 	  // Disk based image of the above
 	  void setlinmostype(const int linmostype);
-	  void saultWeightImage(const casacore::String& outimname, const float& fracPeakWgt);
-	  void setOutImages(const casacore::String& outim, const casacore::String& outwgt, const int imageWeightType=1, const int weightType=2);
+	  void saultWeightImage(const std::string& outimname, const float& fracPeakWgt);
+	  void setOutImages(const std::string& outim, const std::string& outwgt, const int imageWeightType=1, const int weightType=2);
   private:
 	  bool addOnToImage(casacore::ImageInterface<float>& outim, casacore::ImageInterface<float>& outwgt, const casacore::ImageInterface<float>& inIm,
 			  const casacore::ImageInterface<float>& inWgt, bool unWeightOutImage=true);
-	  void makeEmptyImage(const casacore::String imagename, const casacore::CoordinateSystem& cs, const casacore::MDirection& imcen, const int nx, const int ny, const int npol, const int nchan);
+	  void makeEmptyImage(const std::string imagename, const casacore::CoordinateSystem& cs, const casacore::MDirection& imcen, const int nx, const int ny, const int npol, const int nchan);
 	  void createOutImages(const casacore::CoordinateSystem& cs, const int npol, const int nchan );
 	  std::shared_ptr<casacore::ImageInterface<float> > outImage_p, outWgt_p;
-	  casacore::String outImName_p, outWgtName_p;
+	  std::string outImName_p, outWgtName_p;
 	  int nx_p, ny_p;
 	  casacore::MDirection imcen_p;
 	  casacore::Quantity cellx_p, celly_p;

@@ -29,6 +29,8 @@
 #ifndef CASA_TSLOGSINK_H
 #define CASA_TSLOGSINK_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Logging/LogSink.h>
@@ -102,14 +104,14 @@ public:
   virtual bool postLocally (const casacore::LogMessage& message);
 
   // Returns the id for this class...
-  static casacore::String localId( );
+  static std::string localId( );
   // Returns the id of the casacore::LogSink in use...
-  casacore::String id( ) const;
+  std::string id( ) const;
   const casacore::LogFilterInterface& filter() const;
   casacore::LogSinkInterface& filter(const casacore::LogFilterInterface &newfilter);
 #ifndef AIPSLOG4CPLUS
   void cerrToo(bool);
-  void setLogSink(casacore::String logname = "");
+  void setLogSink(std::string logname = "");
 #endif
 
 private:

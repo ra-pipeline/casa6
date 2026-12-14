@@ -27,6 +27,8 @@
 #ifndef PLOTANNOTATION_H_
 #define PLOTANNOTATION_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/PlotItem.h>
 
 #include <casacore/casa/BasicSL/String.h>
@@ -51,10 +53,10 @@ public:
     // ABSTRACT METHODS //
     
     // Returns the text of the annotation.
-    virtual casacore::String text() const = 0;
+    virtual std::string text() const = 0;
     
     // Sets the text of the annotation.
-    virtual void setText(const casacore::String& newText) = 0;
+    virtual void setText(const std::string& newText) = 0;
     
     // Returns a copy of the font used in the annotation.
     virtual PlotFontPtr font() const = 0;
@@ -101,7 +103,7 @@ public:
     // <group>
     virtual void setFont(const PlotFontPtr font) {
         if(font != nullptr) setFont(*font); }
-    virtual void setFontColor(const casacore::String& color) {
+    virtual void setFontColor(const std::string& color) {
         PlotFontPtr f = font();
         f->setColor(color);
         setFont(*f);
@@ -114,7 +116,7 @@ public:
         if(line != nullptr) setOutline(*line);
         else             setOutlineShown(false);
     }
-    virtual void setOutline(const casacore::String& color,
+    virtual void setOutline(const std::string& color,
             PlotLine::Style style = PlotLine::SOLID, double width = 1.0) {
         PlotLinePtr line = outline();
         line->setColor(color);
@@ -128,7 +130,7 @@ public:
     // <group>
     virtual void setBackground(const PlotAreaFillPtr area) {
         if(area != nullptr) setBackground(*area); }
-    virtual void setBackground(const casacore::String& color,
+    virtual void setBackground(const std::string& color,
             PlotAreaFill::Pattern pattern = PlotAreaFill::FILL) {
         PlotAreaFillPtr bg = background();
         bg->setColor(color);

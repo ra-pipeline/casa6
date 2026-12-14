@@ -25,6 +25,7 @@
 //#
 //# $Id: Flux.tcc 21292 2012-11-28 14:58:19Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -313,7 +314,7 @@ value (casacore::Stokes::StokesTypes stokes, bool toJy)
          stokes==casacore::Stokes::U || stokes==casacore::Stokes::V)  &&
          cPol==ComponentType::STOKES) {
 //
-      casacore::String error("Failed to extract Flux from SkyComponent because not enough Stokes values");
+      std::string error("Failed to extract Flux from SkyComponent because not enough Stokes values");
       if (stokes==casacore::Stokes::I) {
          if (values.nelements()<1) os << error << casacore::LogIO::EXCEPTION;
          value.setValue(values(0));
@@ -487,10 +488,10 @@ casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& FluxRep<T>
 }
 
 template<class T> bool FluxRep<T>::
-fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record) {
+fromRecord(std::string& errorMessage, const casacore::RecordInterface& record) {
   ComponentType::Polarisation newPol = ComponentType::UNKNOWN_POLARISATION;
   {
-    const casacore::String polarisationString("polarisation");
+    const std::string polarisationString("polarisation");
     if (!record.isDefined(polarisationString)) {
       casacore::LogIO logErr(casacore::LogOrigin("FluxRep", "fromRecord()"));
       logErr << casacore::LogIO::WARN 
@@ -510,11 +511,11 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
 	errorMessage += "The 'polarisation' field must have only 1 element\n";
 	return false;
       } 
-      const casacore::String polVal = record.asString(polarisation);
+      const std::string polVal = record.asString(polarisation);
       newPol = ComponentType::polarisation(polVal);
       if (newPol == ComponentType::UNKNOWN_POLARISATION) {
-	errorMessage += casacore::String("The polarisation type is not known.\n") +
-	  casacore::String("Allowed values are 'Stokes', 'Linear' & 'Circular'\n");
+	errorMessage += std::string("The polarisation type is not known.\n") +
+	  std::string("Allowed values are 'Stokes', 'Linear' & 'Circular'\n");
 	return false;
       }
     }
@@ -547,8 +548,8 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
 	     << casacore::LogIO::POST;
     } else {
       if (qh.nelements() != 4u) {
-	errorMessage += casacore::String("Must specify all 4 flux values\n")
-	  + casacore::String("if the polarisation representation is not Stokes\n");
+	errorMessage += std::string("Must specify all 4 flux values\n")
+	  + std::string("if the polarisation representation is not Stokes\n");
 	return false;
       }
       if (qh.isQuantumVectorDouble()) {
@@ -588,7 +589,7 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
     }
   }
   {
-    const casacore::String errorString("error");
+    const std::string errorString("error");
     if (record.isDefined(errorString)) {
       const casacore::RecordFieldId error(errorString);
       casacore::Vector<casacore::DComplex> err(4, casacore::DComplex(0.0, 0.0));
@@ -622,7 +623,7 @@ fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& reco
 }
 
 template<class T> bool FluxRep<T>::
-toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const {
+toRecord(std::string& errorMessage, casacore::RecordInterface& record) const {
   if (!ok()) {
     errorMessage += "Inconsistancies in the FluxRep object\n";
     return false;
@@ -898,12 +899,12 @@ casacore::Vector<typename casacore::NumericTraits<T>::ConjugateType>& Flux<T>::e
 }
 
 template<class T> bool Flux<T>::
-fromRecord(casacore::String& errorMessage, const casacore::RecordInterface& record) {
+fromRecord(std::string& errorMessage, const casacore::RecordInterface& record) {
   return itsFluxPtr->fromRecord(errorMessage, record);
 }
 
 template<class T> bool Flux<T>::
-toRecord(casacore::String& errorMessage, casacore::RecordInterface& record) const {
+toRecord(std::string& errorMessage, casacore::RecordInterface& record) const {
   return itsFluxPtr->toRecord(errorMessage, record);
 }
 

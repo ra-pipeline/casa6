@@ -23,15 +23,16 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //   
+#include <string>
 #include <imageanalysis/ImageAnalysis/SepImageConvolverTask.h>
 
 namespace casa {
 
-template <class T> const casacore::String SepImageConvolverTask<T>::CLASS_NAME = "SepImageConvolverTask";
+template <class T> const std::string SepImageConvolverTask<T>::CLASS_NAME = "SepImageConvolverTask";
 
 template <class T> SepImageConvolverTask<T>::SepImageConvolverTask(
     const SPCIIT image, const casacore::Record *const &region,
-    const casacore::String& mask, const casacore::String& outname, const bool overwrite
+    const std::string& mask, const std::string& outname, const bool overwrite
 ) : ImageTask<T>(image, "", region, "", "", "", mask, outname, overwrite),
     _kernels(), _scale(0) {
     this->_construct(true);

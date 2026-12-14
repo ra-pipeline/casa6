@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_SYSCALRECORD_H_
 #define SINGLEDISH_FILLER_SYSCALRECORD_H_
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/OS/Path.h>
 #include <casacore/measures/Measures/MPosition.h>
@@ -153,8 +155,8 @@ struct SysCalTableRecord {
 
   // returns true if two SysCalTableRecord objects are exactly same
   bool operator==(SysCalTableRecord const &record) {
-    casacore::String ms_name = casacore::Path(ms_->tableName()).resolvedName();
-    casacore::String ms_name_record = casacore::Path(record.ms_->tableName()).resolvedName();
+    std::string ms_name = casacore::Path(ms_->tableName()).resolvedName();
+    std::string ms_name_record = casacore::Path(record.ms_->tableName()).resolvedName();
     return ms_name == ms_name_record && irow_ == record.irow_
         && antenna_id == record.antenna_id && feed_id == record.feed_id
         && spw_id == record.spw_id && num_chan == record.num_chan

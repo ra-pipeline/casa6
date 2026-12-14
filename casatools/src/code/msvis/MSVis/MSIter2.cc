@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <memory>
 
 #include <msvis/MSVis/MSIter2.h>
@@ -220,7 +221,7 @@ void MSIter2::construct2(const Block<int>& sortColumns,
   if (sortColumns.nelements()==0 &&
       bms_p[0].keywordSet().isDefined("SORT_COLUMNS")) {
     // note that we use the order of the first MS for all MS's
-    Vector<String> colNames = bms_p[0].keywordSet().asArrayString("SORT_COLUMNS");
+    Vector<std::string> colNames = bms_p[0].keywordSet().asArrayString("SORT_COLUMNS");
     unsigned int n=colNames.nelements();
     cols.resize(n);
     for (unsigned int i=0; i<n; i++) cols[i]=MS::columnType(colNames(i));
@@ -243,7 +244,7 @@ void MSIter2::construct2(const Block<int>& sortColumns,
       throw(AipsError("MSIter() - invalid sort column"));
     }
   }
-  Block<String> columns;
+  Block<std::string> columns;
 
   int iCol=0;
   if (addDefaultSortColumns) {
@@ -320,7 +321,7 @@ void MSIter2::construct2(const Block<int>& sortColumns,
 	bms_p[i].keywordSet().asArrayString("SORT_COLUMNS").nelements()!=
 	columns.nelements() ||
 	!allEQ(bms_p[i].keywordSet().asArrayString("SORT_COLUMNS"),
-	       Vector<String>(columns.begin(),columns.end()))) {
+	       Vector<std::string>(columns.begin(),columns.end()))) {
       // if not, sort and store it (if possible)
       store=(bms_p[i].isWritable() && (bms_p[i].tableType() != Table::Memory));
     } else {
@@ -335,7 +336,7 @@ void MSIter2::construct2(const Block<int>& sortColumns,
 	} else {
 	  // check if #rows in input table is the same as the base table
 	  // i.e., this is the entire table, if so, use sorted version instead
-	  String anttab = bms_p[i].antenna().tableName(); // see comments below
+	  std::string anttab = bms_p[i].antenna().tableName(); // see comments below
 	  Table base (anttab.erase(anttab.length()-8));
 	  if (base.nrow()==bms_p[i].nrow()) {
 	    useSorted = true;
@@ -358,11 +359,11 @@ void MSIter2::construct2(const Block<int>& sortColumns,
 	// subtable (the ms used here might be a reference table)
 	// There is no table function to get this, so we use the name of
 	// the antenna subtable to get at it.
-	String anttab = bms_p[i].antenna().tableName();
+	std::string anttab = bms_p[i].antenna().tableName();
 	sorted.rename(anttab.erase(anttab.length()-7)+"SORTED_TABLE",Table::New);
 	sorted.flush();
 	bms_p[i].rwKeywordSet().defineTable("SORTED_TABLE",sorted);
-	bms_p[i].rwKeywordSet().define("SORT_COLUMNS", Vector<String>(columns.begin( ),columns.end( )));
+	bms_p[i].rwKeywordSet().define("SORT_COLUMNS", Vector<std::string>(columns.begin( ),columns.end( )));
     }
 
     // create the iterator for each MS
@@ -512,7 +513,7 @@ void MSIter2::discernEnforcedTimeBounds(Vector<double>& timebounds,
   std::map<int,double> scanmap;
   int nscan(0);
   for (size_t iMS=0; iMS<nMS_p; iMS++) {
-    TableIterator ti(bms_p[iMS],String("SCAN_NUMBER"));
+    TableIterator ti(bms_p[iMS],std::string("SCAN_NUMBER"));
 
     if (scanBounded) {
       while (!ti.pastEnd()) {
@@ -541,7 +542,7 @@ void MSIter2::discernEnforcedTimeBounds(Vector<double>& timebounds,
 					bool fieldBounded) {
 
   int nsort(1+(fieldBounded?1:0));
-  Block<String> cols(nsort);
+  Block<std::string> cols(nsort);
   cols[0]="SCAN_NUMBER";
   if (fieldBounded) cols[1]="FIELD_ID";
   ScalarColumn<double> timecol,expcol;
@@ -595,7 +596,7 @@ void MSIter2::discernEnforcedTimeBounds(Vector<double>& timebounds,
 					double dt) {
 
   int nsort(1+(fieldBounded?1:0));
-  Block<String> cols(nsort);
+  Block<std::string> cols(nsort);
   cols[0]="SCAN_NUMBER";
   if (fieldBounded) cols[1]="FIELD_ID";
   ScalarColumn<double> timecol,expcol;

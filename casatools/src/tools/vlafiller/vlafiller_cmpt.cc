@@ -84,7 +84,7 @@ vlafiller::fill(const std::string& msname,
    VLALogicalRecord *in(0);
    int logProgress = 0;
    MeasurementSet *out = new MeasurementSet;
-   *out = VLAFiller::getMS(String(msname), overwrite);
+   *out = VLAFiller::getMS(std::string(msname), overwrite);
    char defcalcode = calcode[0];
 
    try
@@ -242,11 +242,11 @@ vlafiller::fill(const std::string& msname,
          {
             // in = VLALogicalRecord(new VLATapeInput(inputName, files));
          } else {
-             throw(AipsError(String("vlatoms - cannot read from: ") +
+             throw(AipsError(std::string("vlatoms - cannot read from: ") +
              fileName.expandedName()));
          }
       } else {
-           String online(inputfile);
+           std::string online(inputfile);
            casacore::ToLowerCaseInPlace(online);
            in = new VLALogicalRecord(new VLAOnlineInput(online, useday));
       }
@@ -270,8 +270,8 @@ vlafiller::fill(const std::string& msname,
       VLAFiller *vla = new VLAFiller(*out, *in, freqtol2, keepautocorr, antnamescheme,applytsys);
       vla->setFilter(filters);
       if(inputfile == "online"){
-	      String t1(project);
-	      String t2(stop);
+	      std::string t1(project);
+	      std::string t2(stop);
          vla->setStopParams(t1, t2);
       }
       vla->fill(logProgress);

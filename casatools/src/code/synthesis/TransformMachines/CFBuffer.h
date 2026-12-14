@@ -27,6 +27,8 @@
 //# $Id$
 #ifndef SYNTHESIS_CFBUFFER_H
 #define SYNTHESIS_CFBUFFER_H
+
+#include <string>
 #include <synthesis/TransformMachines/SynthesisError.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <synthesis/TransformMachines/CFDefs.h>
@@ -304,16 +306,16 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 					    const casacore::TableRecord& miscInfo);
 
     casacore::RigidVector<int, 3> setParams(const int& i, const int& j, const int& ipx, const int& ipy,
-						      const double& freqValue, const casacore::String& bandName,
+						      const double& freqValue, const std::string& bandName,
 						      const double& wValue, 
 						      const int& muellerElement,
 						      casacore::CoordinateSystem& cs,
 						      float& sampling,
 						      int& xSupport, int& ySupport,
-						      const casacore::String& fileName=casacore::String(),
+						      const std::string& fileName=std::string(),
 						      const double& conjFreq=0.0,
 						      const int& conjPol=-1,
-						      const casacore::String& telescopeName=casacore::String(),
+						      const std::string& telescopeName=std::string(),
 						      const float& diameter=25.0);
     // casacore::RigidVector<casacore::Int, 3> setParams(const casacore::Int& inu, const casacore::Int& iw, const casacore::Int& muellerElement,
     // 				  const casacore::TableRecord& miscInfo);
@@ -327,11 +329,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		   int& xSupport, int& ySupport, 
 		   const double& freqVal, const double& wValue, 
 		   const int& muellerElement,
-		   const casacore::String& fileName);
+		   const std::string& fileName);
     void setPA(float& pa);
-    void setDir(const casacore::String& Dir) {cfCacheDirName_p=Dir;}
+    void setDir(const std::string& Dir) {cfCacheDirName_p=Dir;}
     void clear();
-    const casacore::String& getCFCacheDir() {return cfCacheDirName_p;};
+    const std::string& getCFCacheDir() {return cfCacheDirName_p;};
     casacore::RigidVector<int,3> getIndex(const double& freqVal, const double& wValue, 
 				const int& muellerElement);
     //-------------------------------------------------------------------------
@@ -417,7 +419,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     bool freqNdxMapsReady_p;
     casacore::Vector<casacore::Vector<int> > freqNdxMap_p, conjFreqNdxMap_p;
     void ASSIGNVVofI(int** &target,casacore::Vector<casacore::Vector<int> >& source, bool& doAlloc);
-    casacore::String cfCacheDirName_p;
+    std::string cfCacheDirName_p;
   };
 
 } //# NAMESPACE CASA - END

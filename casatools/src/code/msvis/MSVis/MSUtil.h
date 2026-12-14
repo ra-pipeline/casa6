@@ -28,6 +28,8 @@
 
 #ifndef MSVIS_MSUTIL_H
 #define MSVIS_MSUTIL_H
+
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -78,7 +80,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		 const double freqStart,
 		 const double freqEnd,
 		 const double freqStep,
-		 const casacore::String& ephemtabOrSourceName,
+		 const std::string& ephemtabOrSourceName,
 		 const int fieldId);
      
     // The following wil provide the range of frequency convered in the frame requested by the spw, channel selection 
@@ -124,18 +126,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 							 const casacore::Vector<int>& nchan,
 							 const casacore::MeasurementSet& ms, 
 						      
-						       const casacore::String& ephemPath=casacore::String(""),
+						       const std::string& ephemPath=std::string(""),
 						       const casacore::MDirection& trackDir=casacore::MDirection(casacore::MDirection::APP),
 						       const bool fromEdge=true);
      
     //Return all the selected SPW types selected in the selected casacore::MS if the input ms
     //is a reference MS. Else it will return all the types in the  SPW table
-    static casacore::Vector<casacore::String> getSpectralFrames(casacore::Vector<casacore::MFrequency::Types>& types, const casacore::MeasurementSet& ms);
+    static casacore::Vector<std::string> getSpectralFrames(casacore::Vector<casacore::MFrequency::Types>& types, const casacore::MeasurementSet& ms);
 
     static void getIndexCombination(const casacore::MSColumns& mscol, casacore::Matrix<int>& retval);
   private:
     static void rejectConsecutive(const casacore::Vector<double>& t, casacore::Vector<double>& retval, casacore::Vector<int>& indx);
-    static void setupSourceObsVelSystem(const casacore::String& ephemTable, const casacore::MeasurementSet& ms,   const int& fieldid, casacore::MDoppler& toSource, casacore::MDoppler& toObs, casacore::MeasFrame& mFrame);
+    static void setupSourceObsVelSystem(const std::string& ephemTable, const casacore::MeasurementSet& ms,   const int& fieldid, casacore::MDoppler& toSource, casacore::MDoppler& toObs, casacore::MeasFrame& mFrame);
     
   };
 } //# NAMESPACE CASA - END

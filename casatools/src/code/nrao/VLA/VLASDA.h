@@ -29,6 +29,8 @@
 #ifndef NRAO_VLASDA_H
 #define NRAO_VLASDA_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <nrao/VLA/VLAEnum.h>
 #include <casacore/casa/IO/ByteSource.h>
@@ -227,7 +229,7 @@ public:
 
   // Return the casacore::Array configuration as a string. The string will contain at
   // between one and two characters and be somethings like "A", "D", "AD", etc
-  casacore::String arrayConfig() const;
+  std::string arrayConfig() const;
 
   // Return the source RA and Dec at the standard epoch of this integration
   // (given by the epoch function). The returned casacore::Vector will always have two
@@ -235,7 +237,7 @@ public:
   casacore::Vector<double> sourceDir() const;
 
   // Return the source name as typed in by the observer.
-  casacore::String sourceName() const;
+  std::string sourceName() const;
 
   // Return the source qualifier as typed in by the observer. This is really
   // the scan number. 
@@ -250,16 +252,16 @@ public:
   double obsTime() const;
 
   // Return the observation program id.
-  casacore::String obsId() const;
+  std::string obsId() const;
 
   // Return the observing mode
-  casacore::String obsMode() const;
+  std::string obsMode() const;
 
   // Return the observing mode in full glory
-  casacore::String obsModeFull() const;
+  std::string obsModeFull() const;
 
   // Return the calibration code.
-  casacore::String calCode() const;
+  std::string calCode() const;
 
   // return the reference frame for the field directions.
   // returns MDiretion::N_types when epoch is not valid

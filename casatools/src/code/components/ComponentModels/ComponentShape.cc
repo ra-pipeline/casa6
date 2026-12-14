@@ -25,6 +25,7 @@
 //#
 //# $Id: ComponentShape.cc 21130 2011-10-18 07:39:05Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/ComponentShape.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -79,9 +80,9 @@ ComponentShape::ComponentShape(const ComponentShape& other)
 ComponentShape::~ComponentShape() {
 }
 
-const String& ComponentShape::ident() const {
+const std::string& ComponentShape::ident() const {
   DebugAssert(ComponentShape::ok(), AipsError);
-  static String typeString;
+  static std::string typeString;
   typeString = ComponentType::name(type());
   return typeString;
 }
@@ -177,9 +178,9 @@ void ComponentShape::visibility(Matrix<DComplex>& scale,
   }  
 }
 
-bool ComponentShape::fromRecord(String& errorMessage,
+bool ComponentShape::fromRecord(std::string& errorMessage,
 				const RecordInterface& record) {
-  const String dirString("direction");
+  const std::string dirString("direction");
   if (!record.isDefined(dirString)) {
     // The there is no direction field then the direction is NOT changed!
     return true;
@@ -200,7 +201,7 @@ bool ComponentShape::fromRecord(String& errorMessage,
     return false;
   }
   setRefDirection(mh.asMDirection());
-  const String errorString("error");
+  const std::string errorString("error");
   if (!dirRecord.isDefined(errorString)) {
     // The there is no error field then the error is NOT changed!
     return true;
@@ -223,7 +224,7 @@ bool ComponentShape::fromRecord(String& errorMessage,
   return true;
 }
 
-bool ComponentShape::toRecord(String& errorMessage,
+bool ComponentShape::toRecord(std::string& errorMessage,
 			      RecordInterface& record) const {
   DebugAssert(ComponentShape::ok(), AipsError);
   record.define(RecordFieldId("type"), ComponentType::name(type()));
@@ -266,26 +267,26 @@ bool ComponentShape::ok() const {
   return true;
 }
 
-ComponentType::Shape ComponentShape::getType(String& errorMessage,
+ComponentType::Shape ComponentShape::getType(std::string& errorMessage,
 					     const RecordInterface& record) {
-  const String typeString("type");
+  const std::string typeString("type");
   if (!record.isDefined(typeString)) {
     errorMessage += 
-      String("The 'shape' record does not have a 'type' field.\n");
+      std::string("The 'shape' record does not have a 'type' field.\n");
     return ComponentType::UNKNOWN_SHAPE;
   }
   const RecordFieldId type(typeString);
   if (record.dataType(type) != TpString) {
-    errorMessage += String("The 'type' field, in the shape record,") + 
-      String(" must be a String\n");
+    errorMessage += std::string("The 'type' field, in the shape record,") +
+      std::string(" must be a String\n");
     return ComponentType::UNKNOWN_SHAPE;
   }      
   if (record.shape(type) != IPosition(1,1)) {
-    errorMessage += String("The 'type' field, in the shape record,") + 
-      String(" must have only 1 element\n");
+    errorMessage += std::string("The 'type' field, in the shape record,") +
+      std::string(" must have only 1 element\n");
     return ComponentType::UNKNOWN_SHAPE;
   }      
-  const String& typeVal = record.asString(type);
+  const std::string& typeVal = record.asString(type);
   return ComponentType::shape(typeVal);
 }
 
@@ -334,8 +335,8 @@ bool ComponentShape::badError(const Quantum<double>& quantum) {
 }
 
 bool ComponentShape::fromAngQRecord(Quantum<double>& retVal, 
-				    String& errorMessage,
-				    const String& fieldString, 
+				    std::string& errorMessage,
+				    const std::string& fieldString,
 				    const RecordInterface& record) {
   
   if (!record.isDefined(fieldString)) {

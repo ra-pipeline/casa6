@@ -1,3 +1,4 @@
+#include <string>
 #include <cstdint>
 #include <memory>
 //# MosaicFT.cc: Implementation of MosaicFT class
@@ -93,7 +94,7 @@ using namespace casa;
 using namespace casacore;
 using namespace casa::refim;
 
-  MosaicFT::MosaicFT(SkyJones* sj, MPosition mloc, String stokes,
+  MosaicFT::MosaicFT(SkyJones* sj, MPosition mloc, std::string stokes,
 		   long icachesize, int itilesize, 
 		     bool usezero, bool useDoublePrec, bool useConjConvFunc, bool usePointing)
   : FTMachine(), sj_p(sj),
@@ -119,7 +120,7 @@ MosaicFT::MosaicFT(const RecordInterface& stateRec)
   : FTMachine(), flatPSF_p(false), flatConvSampling_p(-1)
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create MosaicFT: " + error));
   };
@@ -2202,8 +2203,8 @@ std::shared_ptr<TempImage<float> >& MosaicFT::getConvWeightImage(){
   return skyCoverage_p;
 }
 
-bool MosaicFT::toRecord(String&  error,
-			RecordInterface& outRec, bool withImage, const String diskimage)
+bool MosaicFT::toRecord(std::string&  error,
+			RecordInterface& outRec, bool withImage, const std::string diskimage)
 {  
   // Save the current MosaicFT object to an output state record
   bool retval = true;
@@ -2249,7 +2250,7 @@ bool MosaicFT::toRecord(String&  error,
   return retval;
 }
 
-bool MosaicFT::fromRecord(String& error,
+bool MosaicFT::fromRecord(std::string& error,
 			  const RecordInterface& inRec)
 {
   bool retval = true;
@@ -2261,11 +2262,11 @@ bool MosaicFT::fromRecord(String& error,
     return false;
   sj_p=0;
   if(inRec.isDefined("telescope")){
-    String tel=inRec.asString("telescope");
+    std::string tel=inRec.asString("telescope");
     PBMath::CommonPB pbtype;
     Quantity freq(1e12, "Hz");// no useful band...just get default beam
-    String band="";
-    String pbname;
+    std::string band="";
+    std::string pbname;
     PBMath::whichCommonPBtoUse(tel, freq, band, pbtype, pbname);
     if(pbtype != PBMath::UNKNOWN)
       sj_p.reset(new VPSkyJones(tel,pbtype));
@@ -2300,7 +2301,7 @@ bool MosaicFT::fromRecord(String& error,
   inRec.get("usepointingtable", usePointingTable_p);
   if(inRec.isDefined("pbconvfunc")){
     Record subRec=inRec.asRecord("pbconvfunc");
-    String elname=subRec.asString("name");
+    std::string elname=subRec.asString("name");
     // if we are predicting only ...no need to estimate fluxscale
     if(elname=="HetArrayConvFunc"){
     
@@ -2524,7 +2525,7 @@ void MosaicFT::addBeamCoverage(ImageInterface<Complex>& pbImage){
 
 
 
-String MosaicFT::name() const {
+std::string MosaicFT::name() const {
   return machineName_p;
 }
 

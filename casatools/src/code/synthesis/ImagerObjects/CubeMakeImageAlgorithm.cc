@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# CubeMajorCycleAlgorithm.cc: implementation of class to grid cube in parallel/serial 
 //# Copyright (C) 2019
@@ -132,7 +133,7 @@ void CubeMakeImageAlgorithm::task(){
         ift->cleanupTempFiles("");
 	status_p = true;
 }
-String&	CubeMakeImageAlgorithm::name(){
+std::string&	CubeMakeImageAlgorithm::name(){
 	return myName_p;
 }
 

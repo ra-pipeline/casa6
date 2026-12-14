@@ -26,6 +26,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/aips.h>
 
 #include <casacore/casa/Arrays/Matrix.h>
@@ -519,7 +520,7 @@ bool StokesImageUtil::FitGaussianPSF(ImageInterface<float>& psf, ImageBeamSet& e
   float minMaj=FLT_MAX;
   int posMax=0;
   DirectionCoordinate directionCoord=psf.coordinates().directionCoordinate(psf.coordinates().findCoordinate(Coordinate::DIRECTION));
-  String dirunit=directionCoord.worldAxisUnits()(0);
+  std::string dirunit=directionCoord.worldAxisUnits()(0);
   for(int k=0; k < nchan; ++k){
 	  if(fitted(k) && (maxMaj < tempBeam(k,0).getMajor(dirunit))){
 		  maxMaj=tempBeam(k,0).getMajor(dirunit);
@@ -701,7 +702,7 @@ void StokesImageUtil::FindNpoints(int& npoints, IPosition& blc,  IPosition& trc,
     
 }
 
-void StokesImageUtil::ResamplePSF(Matrix<float>& psf, int& oversampling, Matrix<float>& resampledPsf, String& InterpMethod)
+void StokesImageUtil::ResamplePSF(Matrix<float>& psf, int& oversampling, Matrix<float>& resampledPsf, std::string& InterpMethod)
 {
     int nx = psf.shape()(0);
     int ny = psf.shape()(1);
@@ -746,7 +747,7 @@ bool StokesImageUtil::FitGaussianPSF(ImageInterface<float>& psf, Vector<float>& 
   float npix = 20;
   int expand_pixel = 5;
   int target_npoints = 3001;
-  String InterpMethod = "CUBIC";
+  std::string InterpMethod = "CUBIC";
 
   //##########################################################
   
@@ -909,7 +910,7 @@ try{
      
   if(!loopSolutionFound)
   {
-    throw(AipsError(String("Error in StokesImageUtil::FitGaussianPSF: error in loop solution.")));
+    throw(AipsError(std::string("Error in StokesImageUtil::FitGaussianPSF: error in loop solution.")));
   }
 
   if (!converg) {
@@ -1805,7 +1806,7 @@ CoordinateSystem StokesImageUtil::StokesCoordFromMS(const IPosition& shape, Vect
   // Polarization: If the specified whichStokes are ok, we use them
   // otherwise we guess
   if(int(whichStokes.nelements())!=npol) {
-    Vector<String> polType=msc.feed().polarizationType()(feedID);
+    Vector<std::string> polType=msc.feed().polarizationType()(feedID);
     whichStokes.resize(npol);
     // Polarization
     if(doCStokes) {

@@ -64,7 +64,7 @@ bool calanalysis::open( const std::string& caltable ) {
   // Allocate the CalAnalysis instance and return true
 
   try {
-    poCA = new CalAnalysis( String(caltable) );
+    poCA = new CalAnalysis( std::string(caltable) );
   }
 
   catch( AipsError oAE ) {
@@ -216,10 +216,10 @@ std::vector<std::string> calanalysis::field( const bool name ) {
 
   if ( name ) {
 
-    Table oTable( poCA->calName()+String("/FIELD"), Table::Old );
-    ScalarColumn<String> oROSC( oTable, String("NAME") );
+    Table oTable( poCA->calName()+std::string("/FIELD"), Table::Old );
+    ScalarColumn<std::string> oROSC( oTable, std::string("NAME") );
 
-    Vector<String> oFieldString;
+    Vector<std::string> oFieldString;
     oROSC.getColumn( oFieldString, true );
 
     for ( unsigned int f=0; f<uiNumField; f++ ) field[f] = oFieldString[f];
@@ -278,10 +278,10 @@ std::vector<std::string> calanalysis::antenna( const bool name ) {
 
   if ( name ) {
 
-    Table oTable( poCA->calName()+String("/ANTENNA"), Table::Old );
-    ScalarColumn<String> oROSC( oTable, String("NAME") );
+    Table oTable( poCA->calName()+std::string("/ANTENNA"), Table::Old );
+    ScalarColumn<std::string> oROSC( oTable, std::string("NAME") );
 
-    Vector<String> oAntennaString;
+    Vector<std::string> oAntennaString;
     oROSC.getColumn( oAntennaString, true );
 
     for ( unsigned int a=0; a<uiNumAntenna; a++ ) antenna[a] = oAntennaString[a];
@@ -447,7 +447,7 @@ std::vector<std::string> calanalysis::feed( void ) {
 
   // Get the feeds and return them
 
-  Vector<String> oFeed( poCA->feed() );
+  Vector<std::string> oFeed( poCA->feed() );
   unsigned int uiNumFeed = oFeed.nelements();
 
   std::vector<std::string> feed( uiNumFeed );
@@ -542,10 +542,10 @@ std::vector<std::string> calanalysis::spw( const bool name ) {
 
   if ( name ) {
 
-    Table oTable( poCA->calName()+String("/SPECTRAL_WINDOW"), Table::Old );
-    ScalarColumn<String> oROSC( oTable, String("NAME") );
+    Table oTable( poCA->calName()+std::string("/SPECTRAL_WINDOW"), Table::Old );
+    ScalarColumn<std::string> oROSC( oTable, std::string("NAME") );
 
-    Vector<String> oSPWString;
+    Vector<std::string> oSPWString;
     oROSC.getColumn( oSPWString, true );
 
     for ( unsigned int s=0; s<uiNumSPW; s++ ) spw[s] = oSPWString[s];
@@ -995,10 +995,10 @@ bool calanalysis::parseField( const ::casac::variant& field,
   // Convert the input variant into a String instance, trim it, and set it to
   // "*" if it is equal to ""
 
-  String oFieldString( toCasaString( field ) );
+  std::string oFieldString( toCasaString( field ) );
   casacore::TrimInPlace(oFieldString);
 
-  if ( oFieldString == String("") ) oFieldString = String( "*" );
+  if ( oFieldString == std::string("") ) oFieldString = std::string( "*" );
 
 
   // Get the field selection
@@ -1048,10 +1048,10 @@ bool calanalysis::parseAntenna( const ::casac::variant& antenna,
   // Convert the input variant into a String instance, trim it, and set it to
   // "*" if it is equal to ""
 
-  String oAntennaString( toCasaString( antenna ) );
+  std::string oAntennaString( toCasaString( antenna ) );
   casacore::TrimInPlace(oAntennaString);
 
-  if ( oAntennaString == String("") ) oAntennaString = String( "*" );
+  if ( oAntennaString == std::string("") ) oAntennaString = std::string( "*" );
 
 
   // Get the antenna1 and antenna2 selections
@@ -1110,7 +1110,7 @@ bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
 
   // Convert the input variant to a String instance and trim it
 
-  String oTimeRangeString( toCasaString( timerange ) );
+  std::string oTimeRangeString( toCasaString( timerange ) );
   casacore::TrimInPlace(oTimeRangeString);
 
 
@@ -1118,7 +1118,7 @@ bool calanalysis::parseTimeRange( const ::casac::variant& timerange,
 
   Vector<double> oTimeRange;
 
-  if ( oTimeRangeString != String("") ) {
+  if ( oTimeRangeString != std::string("") ) {
 
     oTimeRange = Vector<double>(timerange.toDoubleVec());
 
@@ -1176,10 +1176,10 @@ bool calanalysis::parseSPW( const ::casac::variant& spw,
   // Convert the input variant into a String instance, trim it, and set it to
   // "*" if it is equal to ""
 
-  String oSPWString( toCasaString( spw ) );
+  std::string oSPWString( toCasaString( spw ) );
   casacore::TrimInPlace(oSPWString);
 
-  if ( oSPWString == String("") ) oSPWString = String( "*" );
+  if ( oSPWString == std::string("") ) oSPWString = std::string( "*" );
 
 
   // Get the spectral windows and corresponding channels.  Duplicate spectral
@@ -1252,7 +1252,7 @@ bool calanalysis::parseSPW( const ::casac::variant& spw,
 // --- //
 
 bool calanalysis::parseFeed( const ::casac::variant& feed,
-    Vector<String>& oFeed ) {
+    Vector<std::string>& oFeed ) {
 
   // Initialize the instances required for calibration table selection
 
@@ -1264,13 +1264,13 @@ bool calanalysis::parseFeed( const ::casac::variant& feed,
 
   // Convert the input variant to a String instance and trim it
 
-  String oFeedString( toCasaString( feed ) );
+  std::string oFeedString( toCasaString( feed ) );
   casacore::TrimInPlace(oFeedString);
 
 
   // If the input is the String("") default, get all feeds
 
-  if ( oFeedString == String("") ) {
+  if ( oFeedString == std::string("") ) {
     oFeed.resize();
     oFeed = poCA->feed();
     return( true );
@@ -1281,7 +1281,7 @@ bool calanalysis::parseFeed( const ::casac::variant& feed,
 
   try {
 
-    String* aoFeed = new String [10000]; // Arbitrarily large
+    std::string* aoFeed = new std::string [10000]; // Arbitrarily large
     unsigned int uiNumFeed = split( oFeedString, aoFeed, 10000, ',' );
     if ( uiNumFeed > 10000 ) {
       delete [] aoFeed;
@@ -1289,11 +1289,11 @@ bool calanalysis::parseFeed( const ::casac::variant& feed,
       return( false );
     }
 
-    Vector<String> oFeedTemp( uiNumFeed );
+    Vector<std::string> oFeedTemp( uiNumFeed );
 
     for ( unsigned int f=0; f<uiNumFeed; f++ ) {
       casacore::TrimInPlace(aoFeed[f]); casacore::ToUpperCaseInPlace(aoFeed[f]);
-      if ( !CalAnalysis::exists<String>( aoFeed[f], poCA->feed() ) ) {
+      if ( !CalAnalysis::exists<std::string>( aoFeed[f], poCA->feed() ) ) {
         delete [] aoFeed;
         oFeed.resize();
         return( false );
@@ -1304,7 +1304,7 @@ bool calanalysis::parseFeed( const ::casac::variant& feed,
     delete [] aoFeed;
 
     oFeed.resize();
-    CalAnalysis::unique<String>( oFeedTemp, oFeed );
+    CalAnalysis::unique<std::string>( oFeedTemp, oFeed );
 
     if ( oFeed.nelements() != 1 && oFeed.nelements() != 2 ) {
       oFeed.resize();
@@ -1337,7 +1337,7 @@ bool calanalysis::parseAxis( const std::string& axis,
 
   // Convert the input string to an uppercase CASA string of length 1
 
-  String axisTemp( toCasaString( axis ) );
+  std::string axisTemp( toCasaString( axis ) );
   casacore::TrimInPlace(axisTemp);
   if ( axisTemp == "" ) axisTemp = "T";
   casacore::ToUpperCaseInPlace(axisTemp); axisTemp = axisTemp[0];
@@ -1368,7 +1368,7 @@ bool calanalysis::parseRAP( const std::string& ap, CalAnalysis::RAP& eRAP ) {
 
   // Convert the input string to an uppercase CASA string of length 1
 
-  String apTemp( toCasaString( ap ) );
+  std::string apTemp( toCasaString( ap ) );
   casacore::TrimInPlace(apTemp);
   if ( apTemp == "" ) apTemp = "A";
   casacore::ToUpperCaseInPlace(apTemp); apTemp = apTemp[0];
@@ -1467,7 +1467,7 @@ bool calanalysis::parseOrder( const std::string& order,
 
   // Convert the input string to an uppercase CASA string of length 1
 
-  String orderTemp( toCasaString( order ) );
+  std::string orderTemp( toCasaString( order ) );
   casacore::TrimInPlace(orderTemp);
   if ( orderTemp == "" ) orderTemp = "A";
   casacore::ToUpperCaseInPlace(orderTemp); orderTemp = orderTemp[0];
@@ -1501,7 +1501,7 @@ bool calanalysis::parseType( const std::string& type,
 
   // Convert the input string to an uppercase CASA string of length 1
 
-  String typeTemp( toCasaString( type ) );
+  std::string typeTemp( toCasaString( type ) );
   casacore::TrimInPlace(typeTemp);
   if ( typeTemp == "" ) typeTemp = "L";
   casacore::ToUpperCaseInPlace(typeTemp); typeTemp = typeTemp[0];

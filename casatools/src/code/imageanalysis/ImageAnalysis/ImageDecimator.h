@@ -1,6 +1,8 @@
 #ifndef IMAGES_IMAGEEDECIMATOR_H
 #define IMAGES_IMAGEEDECIMATOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <imageanalysis/ImageAnalysis/ImageDecimatorData.h>
@@ -33,8 +35,8 @@ public:
     ImageDecimator(
         const SPCIIT image,
         const casacore::Record *const region,
-        const casacore::String& maskInp,
-        const casacore::String& outname, bool overwrite
+        const std::string& maskInp,
+        const std::string& outname, bool overwrite
     );
 
     // destructor
@@ -42,7 +44,7 @@ public:
 
     SPIIT decimate() const;
 
-    casacore::String getClass() const { const static casacore::String s = "ImageDecimator"; return s; }
+    std::string getClass() const { const static std::string s = "ImageDecimator"; return s; }
 
     // every nth plane will be kept
     void setFactor(unsigned int n);

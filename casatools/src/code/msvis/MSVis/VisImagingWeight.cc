@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# VisImagingWeight.cc: imaging weight calculation for a give buffer
 //# Copyright (C) 2009-2018
@@ -47,7 +48,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     }
 
-  VisImagingWeight::VisImagingWeight(const String& type) : doFilter_p(false),  robust_p(0.0), rmode_p("norm"), noise_p(Quantity(0.0, "Jy")) , activeFieldIndex_p(-1){
+  VisImagingWeight::VisImagingWeight(const std::string& type) : doFilter_p(false),  robust_p(0.0), rmode_p("norm"), noise_p(Quantity(0.0, "Jy")) , activeFieldIndex_p(-1){
   
 
         wgtType_p=type;
@@ -60,7 +61,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
 
 
-  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, const String& rmode, const Quantity& noise,
+  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, const std::string& rmode, const Quantity& noise,
                                      const double robust, const int nx, const int ny,
                                      const Quantity& cellx, const Quantity& celly,
                                      const int uBox, const int vBox, const bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise), activeFieldIndex_p(-1) {
@@ -88,8 +89,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // Detect usable WEIGHT_SPECTRUM
       bool doWtSp=(vb->weightSpectrum().nelements()>0);
 
-      String mapid=casacore::ValueToString(vb->msId())+"_"+casacore::ValueToString(vb->fieldId());
-      multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, 0));
+      std::string mapid=casacore::ValueToString(vb->msId())+"_"+casacore::ValueToString(vb->fieldId());
+      multiFieldMap_p.insert(std::pair<std::string, int>(mapid, 0));
       gwt_p[0].reset(new TempLattice<float>(IPosition(2, nx,ny), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
@@ -111,7 +112,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                   }
 
                   if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
-                      multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, fields));
+                      multiFieldMap_p.insert(std::pair<std::string, int>(mapid, fields));
               }
           }
       }
@@ -230,7 +231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<std::shared_ptr<TempLattice<float> > >& grids, const String& rmode, const Quantity& noise,
+  VisImagingWeight::VisImagingWeight(ROVisibilityIterator& vi, Block<std::shared_ptr<TempLattice<float> > >& grids, const std::string& rmode, const Quantity& noise,
                                      const double robust, const Quantity& cellx, const Quantity& celly,
                                      const bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise) {
 
@@ -250,7 +251,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       
       multiFieldMap_p.clear();
       int fields=0;
-      String mapid;
+      std::string mapid;
       for (vi.originChunks();vi.moreChunks();vi.nextChunk()) {
     for (vi.origin();vi.more();vi++) {
       if(vb->newFieldId()){
@@ -262,7 +263,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
           }
         }
         if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
-          multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, fields));
+          multiFieldMap_p.insert(std::pair<std::string, int>(mapid, fields));
       }
     }
       }
@@ -301,7 +302,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 }
 
   VisImagingWeight::VisImagingWeight(vi::VisibilityIterator2& visIter,
-                     const String& rmode, const Quantity& noise,
+                     const std::string& rmode, const Quantity& noise,
                                      const double robust, const int nx, const int ny,
                                      const Quantity& cellx, const Quantity& celly,
                                      const int uBox, const int vBox, const bool multiField) : doFilter_p(false), robust_p(robust), rmode_p(rmode), noise_p(noise), activeFieldIndex_p(-1) {
@@ -327,9 +328,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       multiFieldMap_p.clear();
       visIter.originChunks();
       visIter.origin();
-      String mapid=casacore::ValueToString(vb->msId())+"_"+casacore::ValueToString(vb->fieldId()[0]);
+      std::string mapid=casacore::ValueToString(vb->msId())+"_"+casacore::ValueToString(vb->fieldId()[0]);
 
-      multiFieldMap_p.insert( std::pair<casacore::String, int>(mapid, 0) );
+      multiFieldMap_p.insert( std::pair<std::string, int>(mapid, 0) );
       gwt_p[0].reset(new TempLattice<float>(IPosition(2,nx_p, ny_p), 0));
       gwt_p[0]->set(0.0);
       a_gwt_p.resize(nx_p, ny_p);
@@ -353,7 +354,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                       }
                   }
                   if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
-                      multiFieldMap_p.insert(std::pair<casacore::String, int>(mapid, fields));
+                      multiFieldMap_p.insert(std::pair<std::string, int>(mapid, fields));
               }
           }
       }
@@ -488,7 +489,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       nx_p=im.shape()(0);
       ny_p=im.shape()(1);
       DirectionCoordinate dc=im.coordinates().directionCoordinate(0);
-      dc.setWorldAxisUnits(Vector<String>(2, "rad"));
+      dc.setWorldAxisUnits(Vector<std::string>(2, "rad"));
       double cellx=dc.increment()(0);
       double celly=dc.increment()(1);
       uscale_p=nx_p*cellx;
@@ -530,11 +531,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     int mapsize;
     rec.get("multimapsize", mapsize);
     for(int k=0; k < mapsize; ++k){
-      String key;
+      std::string key;
       int val;
-      rec.get("key"+casacore::String(casacore::ValueToString(k)), key);
-      rec.get("val"+casacore::String(casacore::ValueToString(k)), val);
-      multiFieldMap_p.insert(std::pair<casacore::String, int>(key, val));
+      rec.get("key"+std::string(casacore::ValueToString(k)), key);
+      rec.get("val"+std::string(casacore::ValueToString(k)), val);
+      multiFieldMap_p.insert(std::pair<std::string, int>(key, val));
     }
     
 
@@ -591,8 +592,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rec.define("numfield", int(multiFieldMap_p.size()));
       unsigned int keycount=0;
       for (auto iter = multiFieldMap_p.begin( ); iter != multiFieldMap_p.end( ); ++iter, ++keycount){
-    rec.define("key"+casacore::String(casacore::ValueToString(keycount)), iter->first);
-    rec.define("val"+casacore::String(casacore::ValueToString(keycount)), iter->second);
+    rec.define("key"+std::string(casacore::ValueToString(keycount)), iter->first);
+    rec.define("val"+std::string(casacore::ValueToString(keycount)), iter->second);
       }
       rec.define("multimapsize",keycount);
       if(doFilter_p){
@@ -607,7 +608,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       im.setMiscInfo(rec);
 
     }
-  void VisImagingWeight::setFilter(const String& type, const Quantity& bmaj,
+  void VisImagingWeight::setFilter(const std::string& type, const Quantity& bmaj,
                    const Quantity& bmin, const Quantity& bpa)
   {
 
@@ -730,7 +731,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
       //cout << " WEIG " << nx_p << "  " << ny_p << "   " << gwt_p[0].shape() << endl;
       //cout << "f2 " << f2_p[0] << " d2 " << d2_p[0] << " uscale " << uscale_p << " vscal " << vscale_p << " origs " << uorigin_p << "  " << vorigin_p << endl;
-      String mapid=casacore::ValueToString(msId)+"_"+casacore::ValueToString(fieldId);
+      std::string mapid=casacore::ValueToString(msId)+"_"+casacore::ValueToString(fieldId);
       //cout << "min max gwt " << min(gwt_p[0]) << "    " << max(gwt_p[0]) << " mapid " << mapid <<endl;
 
       if( multiFieldMap_p.find(mapid) == multiFieldMap_p.end( ) )
@@ -878,7 +879,7 @@ void VisImagingWeight::weightNatural(Matrix<Float>& imagingWeight, const Matrix<
         return *this;
     }
 
-    String VisImagingWeight::getType() const{
+    std::string VisImagingWeight::getType() const{
 
         return wgtType_p;
 

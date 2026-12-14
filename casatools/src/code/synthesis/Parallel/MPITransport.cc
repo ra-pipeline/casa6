@@ -27,6 +27,7 @@
 
 #ifdef HAVE_MPI
 
+#include <string>
 #include <memory>
 
 #include <casacore/casa/Containers/Record.h>
@@ -251,7 +252,7 @@ int MPITransport::put(const Record &r){
    return(0);
 }
 
-int MPITransport::put(const String &s){
+int MPITransport::put(const std::string &s){
    unsigned int ndim(s.length());
    setDestAndTag(sendTo, myOp);
       // Send the length of the string
@@ -477,7 +478,7 @@ int MPITransport::get(Record &r){
    return(0);
 }
 
-int MPITransport::get(String &s){
+int MPITransport::get(std::string &s){
    MPI_Status status;
    (void) status; // warning: unused status
    setSourceAndTag(getFrom, myOp);

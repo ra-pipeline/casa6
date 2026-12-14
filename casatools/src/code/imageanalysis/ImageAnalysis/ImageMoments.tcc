@@ -26,6 +26,7 @@
 //# $Id: ImageMoments.tcc 20652 2009-07-06 05:04:32Z Malte.Marquarding $
 //   
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMoments.h>
 
 #include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
@@ -187,7 +188,7 @@ bool ImageMoments<T>::setSmoothMethod(
 
             // For Hanning, width is always 3pix
 
-            casacore::Quantity tmp(3.0, casacore::String("pix"));
+            casacore::Quantity tmp(3.0, std::string("pix"));
             kernelWidths_p(i) = tmp;
         }
         else if (kernelTypes_p(i) == casacore::VectorKernel::BOXCAR) {
@@ -232,7 +233,7 @@ bool ImageMoments<T>::setSmoothMethod(
 
 template <class T>
 vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMoments(
-    bool doTemp, const casacore::String& outName, bool removeAxis
+    bool doTemp, const std::string& outName, bool removeAxis
 ) {
     casacore::LogOrigin myOrigin("ImageMoments", __func__);
     os_p << myOrigin;
@@ -258,7 +259,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
     convertToVelocity_p = (momentAxis_p == spectralAxis)
         && (cSys.spectralCoordinate().restFrequency() > 0);
     os_p << myOrigin;
-    casacore::String momentAxisUnits = cSys.worldAxisUnits()(worldMomentAxis_p);
+    std::string momentAxisUnits = cSys.worldAxisUnits()(worldMomentAxis_p);
     os_p << casacore::LogIO::NORMAL << endl << "Moment axis type is "
         << cSys.worldAxisNames()(worldMomentAxis_p) << casacore::LogIO::POST;
     // If the moment axis is a spectral axis, indicate we want to convert to velocity
@@ -306,7 +307,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
     // Resize the vector of pointers for output images
     vector<std::shared_ptr<casacore::MaskedLattice<T> > > outPt(nMoments);
     // Loop over desired output moments
-    casacore::String suffix;
+    std::string suffix;
     bool goodUnits;
     bool giveMessage = true;
     const auto imageUnits = _image->units();
@@ -321,8 +322,8 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
         // Create output image(s).    Either casacore::PagedImage or TempImage
         SPIIT imgp;
         if (!doTemp) {
-            const casacore::String in = _image->name(false);
-            casacore::String outFileName;
+            const std::string in = _image->name(false);
+            std::string outFileName;
             if (moments_p.size() == 1) {
                 if (outName.empty()) {
                     outFileName = in + suffix;
@@ -341,7 +342,7 @@ vector<std::shared_ptr<casacore::MaskedLattice<T> > > ImageMoments<T>::createMom
             }
             if (!overWriteOutput_p) {
                 casacore::NewFile x;
-                casacore::String error;
+                std::string error;
                 if (!x.valueOK(outFileName, error)) {
                     throw casacore::AipsError(error);
                 }

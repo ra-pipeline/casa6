@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SOLVEDATABUFFER_H
 #define SYNTHESIS_SOLVEDATABUFFER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <casacore/casa/Arrays/Array.h>
@@ -88,7 +90,7 @@ public:
   //void divideCorrByModel();
 
   // Apply amp-only or phase-only to data
-  void enforceAPonData(const casacore::String& apmode);
+  void enforceAPonData(const std::string& apmode);
 
   // Zero flagged weights, and optionally the cross-hand weights
   void enforceSolveWeights(const bool pHandOnly);
@@ -111,7 +113,7 @@ public:
   void cleanUp();
 
   // Return pol basis
-  casacore::String polBasis() const;
+  std::string polBasis() const;
 
   // VB2-like data access methods (mostly const)
   int nRows() const { return vb_->nRows(); };
@@ -279,7 +281,7 @@ public:
   double aggregateTimeCentroid() const;
 
   // Return pol basis
-  casacore::String polBasis() const;
+  std::string polBasis() const;
 
   // How many antennas 
   //   Currently, this insists on uniformity over all SDBs
@@ -312,7 +314,7 @@ public:
   bool Ok();
 
   // Aggregated methods
-  void enforceAPonData(const casacore::String& apmode);
+  void enforceAPonData(const std::string& apmode);
   void enforceSolveWeights(const bool pHandOnly);
   void sizeResiduals(const int& nPar, const int& nDiff);
   void initResidWithModel();
@@ -331,7 +333,7 @@ public:
   // Extend baseline-dependent flags to all SDBs in the list
   //  This uniformizes the baseline-dependent flags
   //  NB: Cross-hands only, for now!
-  int extendCrossHandBaselineFlags(casacore::String& message);
+  int extendCrossHandBaselineFlags(std::string& message);
 
 private:
 

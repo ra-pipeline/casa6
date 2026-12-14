@@ -29,6 +29,7 @@
 // uncomment the following line:
 //#define COPYTIMER
 
+#include <string>
 #include <msvis/MSVis/SubMS.h>
 #include <asdmstman/AsdmStMan.h>
 #include <casacore/ms/MSSel/MSSelection.h>
@@ -135,7 +136,7 @@ double sigToWeight(double sig)
 //inline Complex operator*(const Complex& val, Double f) { return val*Float(f); }
 //
 
-  SubMS::SubMS(String& theMS, Table::TableOption option) :
+  SubMS::SubMS(std::string& theMS, Table::TableOption option) :
     ms_p(MeasurementSet(theMS, option)),
     mssel_p(ms_p),
     msc_p(NULL),
@@ -222,12 +223,12 @@ std::set<int> SubMS::findBadSpws(MeasurementSet& ms, Vector<int> spwv)
 }
   
   // This is the version used by split.
-  bool SubMS::selectSpw(const String& spwstr, const Vector<int>& steps)
+  bool SubMS::selectSpw(const std::string& spwstr, const Vector<int>& steps)
   {
     LogIO os(LogOrigin("SubMS", "selectSpw()"));
 
     MSSelection mssel;
-    String myspwstr(spwstr == "" ? "*" : spwstr);
+    std::string myspwstr(spwstr == "" ? "*" : spwstr);
 
     mssel.setSpwExpr(myspwstr);
 
@@ -463,7 +464,7 @@ std::set<int> SubMS::findBadSpws(MeasurementSet& ms, Vector<int> spwv)
   }
 
   // selectSpw must be called first because this uses spwRelabel_p!
-  bool SubMS::selectCorrelations(const String& corrstr)
+  bool SubMS::selectCorrelations(const std::string& corrstr)
   {
     LogIO os(LogOrigin("SubMS", "selectCorrelations()"));
     MSSelection mssel;
@@ -513,17 +514,17 @@ bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
 }
 
   // This is the one used by split.
-  bool SubMS::setmsselect(const String& spw, const String& field,
-                          const String& baseline, const String& scan,
-                          const String& uvrange, const String& taql,
-                          const Vector<int>& step, const String& subarray,
-                          const String& correlation, const String& intent,
-                          const String& obs)
+  bool SubMS::setmsselect(const std::string& spw, const std::string& field,
+                          const std::string& baseline, const std::string& scan,
+                          const std::string& uvrange, const std::string& taql,
+                          const Vector<int>& step, const std::string& subarray,
+                          const std::string& correlation, const std::string& intent,
+                          const std::string& obs)
   {
     LogIO os(LogOrigin("SubMS", "setmsselect()"));
     bool  ok;
     
-    String myspwstr(spw == "" ? "*" : spw);
+    std::string myspwstr(spw == "" ? "*" : spw);
     Record selrec = ms_p.msseltoindex(myspwstr, field);
 
     ok = selectSource(selrec.asArrayInt("field"));
@@ -541,7 +542,7 @@ bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     
     if(baseline != ""){
       Vector<int> antid(0);
-      Vector<String> antstr(1,baseline);
+      Vector<std::string> antstr(1,baseline);
       selectAntenna(antid, antstr);
     }
     scanString_p    = scan;
@@ -562,12 +563,12 @@ bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
   }
 
   // This is the older version, used elsewhere.
-  void SubMS::setmsselect(const String& spw, const String& field, 
-                          const String& baseline, const String& scan,
-                          const String& obs, const String& uvrange, 
-                          const String& taql, const Vector<int>& nchan, 
+  void SubMS::setmsselect(const std::string& spw, const std::string& field,
+                          const std::string& baseline, const std::string& scan,
+                          const std::string& obs, const std::string& uvrange,
+                          const std::string& taql, const Vector<int>& nchan,
                           const Vector<int>& start, const Vector<int>& step,
-                          const String& subarray, const String& intent)
+                          const std::string& subarray, const std::string& intent)
   {
     Vector<int> inchan(1, -1);
     Vector<int> istart(1, 0);
@@ -638,7 +639,7 @@ bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
     
     if(baseline != ""){
       Vector<int> antid(0);
-      Vector<String> antstr(1,baseline);
+      Vector<std::string> antstr(1,baseline);
       selectAntenna(antid, antstr);
     }
     scanString_p    = scan;
@@ -686,9 +687,9 @@ bool SubMS::getCorrMaps(MSSelection& mssel, const MeasurementSet& ms,
   }
   
 bool SubMS::pickAntennas(Vector<int>& selected_antennaids,
-			 Vector<String>& selected_antenna_strs,
+			 Vector<std::string>& selected_antenna_strs,
 			 const Vector<int>& antennaids,
-			 const Vector<String>& antennaSel)
+			 const Vector<std::string>& antennaSel)
 {
   bool didSelect = true;
   if((antennaids.nelements() == 1) && (antennaids[0] == -1)){
@@ -703,14 +704,14 @@ bool SubMS::pickAntennas(Vector<int>& selected_antennaids,
   return didSelect;
 }
   
-  void SubMS::selectTime(double timeBin, String timerng)
+  void SubMS::selectTime(double timeBin, std::string timerng)
   {  
     timeBin_p   = timeBin;
     timeRange_p = timerng;
   }  
   
-  bool SubMS::makeSubMS(String& msname, String& colname,
-                        const Vector<int>& tileShape, const String& combine)
+  bool SubMS::makeSubMS(std::string& msname, std::string& colname,
+                        const Vector<int>& tileShape, const std::string& combine)
   {
     LogIO os(LogOrigin("SubMS", "makeSubMS()"));
 
@@ -868,7 +869,7 @@ bool SubMS::pickAntennas(Vector<int>& selected_antennaids,
 
   }
   
-  MeasurementSet* SubMS::makeScratchSubMS(const String& colname,
+  MeasurementSet* SubMS::makeScratchSubMS(const std::string& colname,
                                           const bool forceInMemory)
   {
     return makeScratchSubMS(parseColumnNames(colname, ms_p), forceInMemory);
@@ -906,7 +907,7 @@ bool SubMS::pickAntennas(Vector<int>& selected_antennaids,
     }
     mscIn_p=new MSColumns(mssel_p);
     double sizeInMB= 1.5 * n_bytes() / (1024.0 * 1024.0);
-    String msname=AppInfo::workFileName(static_cast<unsigned int>(sizeInMB), "TempSubMS");
+    std::string msname=AppInfo::workFileName(static_cast<unsigned int>(sizeInMB), "TempSubMS");
     
     MeasurementSet* outpointer=setupMS(msname, nchan_p[0], ncorr_p[0],  
                                        mscIn_p->observation().telescopeName()(0),
@@ -1228,8 +1229,8 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     return true;
   }
 
-  MeasurementSet* SubMS::setupMS(const String& MSFileName, const int nchan,
-                                 const int nCorr, const String& telescop,
+  MeasurementSet* SubMS::setupMS(const std::string& MSFileName, const int nchan,
+                                 const int nCorr, const std::string& telescop,
                                  const Vector<MS::PredefinedColumns>& colNames,
                                  const int obstype,
                                  const bool compress,
@@ -1242,7 +1243,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 		   compress, asdmStManUse);
     //return setupMS(MSFileName, nchan, nCorr, colNames, tileShape.asVector());
   }
-  MeasurementSet* SubMS::setupMS(const String& MSFileName, const int nchan,
+  MeasurementSet* SubMS::setupMS(const std::string& MSFileName, const int nchan,
                                  const int nCorr, 
                                  const Vector<MS::PredefinedColumns>& colNamesTok,
                                  const Vector<int>& tshape, const bool compress,
@@ -1273,7 +1274,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     // Make the MS table
     TableDesc td = MS::requiredTableDesc();
-    Vector<String> tiledDataNames;
+    Vector<std::string> tiledDataNames;
 
     // Even though we know the data is going to be the same shape throughout I'll
     // still create a column that has a variable shape as this will permit MS's
@@ -1287,7 +1288,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
         MS::addColumnToDesc(td, MS::DATA, 2);
 	if(asdmStManUse==DONT){
 	  if (compress) MS::addColumnCompression(td,MS::DATA,true);
-	  String hcolName=String("Tiled")+String("DATA");
+	  std::string hcolName=std::string("Tiled")+std::string("DATA");
 	  td.defineHypercolumn(hcolName, 3,
 			       stringToVector("DATA"));
 	  tiledDataNames.resize(1);
@@ -1323,7 +1324,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	//  Add tiled versions for these columns except for DATA and FLOAT_DATA when AsdmStMan is in use.
 	if(asdmStManUse==DONT ||
 	   (colNamesTok[i] != MS::DATA && colNamesTok[i] != MS::FLOAT_DATA)){
-	  String hcolName = String("Tiled") + MS::columnName(colNamesTok[i]);
+	  std::string hcolName = std::string("Tiled") + MS::columnName(colNamesTok[i]);
 	  td.defineHypercolumn(hcolName, 3,
 			       stringToVector(MS::columnName(colNamesTok[i])));
 	  tiledDataNames[i] = hcolName;
@@ -1490,7 +1491,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     { // Set the TableInfo
       TableInfo& info(ms->tableInfo());
       info.setType(TableInfo::type(TableInfo::MEASUREMENTSET));
-      info.setSubType(String("UVFITS"));
+      info.setSubType(std::string("UVFITS"));
       info.readmeAddLine
         ("This is a measurement set Table holding astronomical observations");
     }
@@ -1832,18 +1833,18 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     MSFieldColumns msField(msOut_p.field());
 
     const MSFieldColumns& fieldIn = mscIn_p->field(); 
-    ScalarColumn<String> code(fieldIn.code());
+    ScalarColumn<std::string> code(fieldIn.code());
     ArrayColumn<double>  delayDir(fieldIn.delayDir());
     ScalarColumn<bool>   flagRow(fieldIn.flagRow());
-    ScalarColumn<String> name(fieldIn.name());
+    ScalarColumn<std::string> name(fieldIn.name());
     ScalarColumn<int>    numPoly(fieldIn.numPoly());
     ArrayColumn<double>  phaseDir(fieldIn.phaseDir());
     ArrayColumn<double>  refDir(fieldIn.referenceDir());
     ScalarColumn<int>    sourceId(fieldIn.sourceId());
     ScalarColumn<double> time(fieldIn.time());
     
-    String refstr;
-    String nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
+    std::string refstr;
+    std::string nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
 
     // Need to correctly define the direction measures.
     // DelayDir
@@ -1856,7 +1857,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       delayDir.keywordSet().asRecord("MEASINFO").get("VarRefCol", refstr);
       msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol",refstr);
       nameVarRefColDelayDir = refstr;
-      Vector<String> refTypeV;
+      Vector<std::string> refTypeV;
       delayDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
       msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes",refTypeV);      
       Vector<unsigned int> refCodeV;
@@ -1876,7 +1877,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       phaseDir.keywordSet().asRecord("MEASINFO").get("VarRefCol", refstr);
       msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol",refstr);
       nameVarRefColPhaseDir = refstr;
-      Vector<String> refTypeV;
+      Vector<std::string> refTypeV;
       phaseDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
       msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes",refTypeV);      
       Vector<unsigned int> refCodeV;
@@ -1896,7 +1897,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       refDir.keywordSet().asRecord("MEASINFO").get("VarRefCol", refstr);
       msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol",refstr);
       nameVarRefColRefDir = refstr;
-      Vector<String> refTypeV;
+      Vector<std::string> refTypeV;
       refDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
       msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes",refTypeV);      
       Vector<unsigned int> refCodeV;
@@ -1946,7 +1947,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
         ScalarColumn<int> eID(fieldIn.ephemerisId());
 	if(eID.hasContent()){
-	  String destPathName = Path(msOut_p.field().tableName()).absoluteName();
+	  std::string destPathName = Path(msOut_p.field().tableName()).absoluteName();
 	  for(unsigned int k = 0; k < fieldid_p.nelements(); ++k){
 
 	    int theEphId = eID(fieldid_p[k]);
@@ -2063,11 +2064,11 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	}
   }
 
-  int SubMS::regridSpw(String& regridMessage,
-		       const String& outframe,
-		       const String& regridQuant,
+  int SubMS::regridSpw(std::string& regridMessage,
+		       const std::string& outframe,
+		       const std::string& regridQuant,
 		       const double regridVeloRestfrq,
-		       const String& regridInterpMeth,
+		       const std::string& regridInterpMeth,
 		       const double regridCenter, 
 		       const double regridBandwidth, 
 		       const double regridChanWidth,
@@ -2115,7 +2116,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     bool msModified = false;
 
-    String oframe = outframe;
+    std::string oframe = outframe;
     casacore::ToUpperCaseInPlace(oframe);
     bool doRadVelCorr = (oframe=="SOURCE");
 
@@ -2251,7 +2252,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       IPosition dataShape(2, nCorr, xout[0].size());
       int obstype = 0; // default
       MSObservationColumns obsCols(ms_p.observation());
-      String telescop = obsCols.telescopeName()(mCols.observationId()(0));
+      std::string telescop = obsCols.telescopeName()(mCols.observationId()(0));
       IPosition tileShape = MSTileLayout::tileShape(dataShape, obstype, telescop);
 
       createPartnerColumn(origMSTD, "CORRECTED_DATA", "oldCORRECTED_DATA", 3, tileShape);
@@ -2447,7 +2448,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 
 	  MFrequency::Ref fromFrame = MFrequency::Ref(fromFrameTypeV[iDone], MeasFrame(fldDir, mObsPosV[iDone], theObsTime));
-	  Unit unit(String("Hz"));
+	  Unit unit(std::string("Hz"));
 	  MFrequency::Convert freqTrans2(unit, fromFrame, outFrameV[iDone]);
 
 	  MDoppler radVelCorr; // no correction
@@ -2836,8 +2837,8 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 
   bool SubMS::createPartnerColumn(TableDesc& modMSTD,
-				  const String& oldName, 
-				  const String& newName,
+				  const std::string& oldName,
+				  const std::string& newName,
 				  const int& hypercolumnDim,
 				  const IPosition& tileShape
 				  ){
@@ -2848,9 +2849,9 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       // move the column away
       ms_p.renameColumn(newName, oldName);
       // rename the hypercolumn
-      String hcName(myColDesc.dataManagerGroup());
-      String oldHcName = hcName;
-      String newHcName = hcName + "B";
+      std::string hcName(myColDesc.dataManagerGroup());
+      std::string oldHcName = hcName;
+      std::string newHcName = hcName + "B";
       if(!oldHcName.empty() && ms_p.actualTableDesc().isHypercolumn(oldHcName)){
 	ms_p.renameHypercolumn(newHcName, oldHcName);
       }
@@ -2874,10 +2875,10 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			       const double regridBandwidth, 
 			       const double regridChanWidthC, 
 			       const double regridVeloRestfrq, 
-			       const String regridQuant,
+			       const std::string regridQuant,
 			       const Vector<double>& transNewXinC, 
 			       const Vector<double>& transCHAN_WIDTHC,
-			       String& message,
+			       std::string& message,
 			       const bool centerIsStartC,
 			       const bool startIsEndC,
 			       const int nchanC,
@@ -4076,19 +4077,19 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
   }
 
   bool SubMS::convertGridPars(LogIO& os,
-			      const String& mode, 
+			      const std::string& mode,
 			      const int nchan, 
-			      const String& start, 
-			      const String& width,
-			      const String& interp, 
-			      const String& restfreq, 
-			      const String& outframe,
-			      const String& veltype,
-			      String& t_mode,
-			      String& t_outframe,
-			      String& t_regridQuantity,
+			      const std::string& start,
+			      const std::string& width,
+			      const std::string& interp,
+			      const std::string& restfreq,
+			      const std::string& outframe,
+			      const std::string& veltype,
+			      std::string& t_mode,
+			      std::string& t_outframe,
+			      std::string& t_regridQuantity,
 			      double& t_restfreq,
-			      String& t_regridInterpMeth,
+			      std::string& t_regridInterpMeth,
 			      double& t_cstart, 
 			      double& t_bandwidth,
 			      double& t_cwidth,
@@ -4105,7 +4106,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       os << LogOrigin("SubMS", "convertGridPars");
       
       casacore::QuantumHolder qh;
-      String error;
+      std::string error;
 
       t_mode = mode;
       t_restfreq = 0.; 
@@ -4271,13 +4272,13 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			    const MFrequency::Types theOldRefFrame,
 			    const MEpoch theObsTime,
 			    const MPosition mObsPos,
-			    const String& mode, 
+			    const std::string& mode,
 			    const int nchan, 
-			    const String& start, 
-			    const String& width,
-			    const String& restfreq, 
-			    const String& outframe,
-			    const String& veltype,
+			    const std::string& start,
+			    const std::string& width,
+			    const std::string& restfreq,
+			    const std::string& outframe,
+			    const std::string& veltype,
 			    const bool verbose,
 			    const MRadialVelocity mRV // only used for outframe=="SOURCE"
 			    ){
@@ -4316,26 +4317,26 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 			    const MFrequency::Types theOldRefFrame,
 			    const MEpoch theObsTime,
 			    const MPosition mObsPos,
-			    const String& mode, 
+			    const std::string& mode,
 			    const int nchan, 
-			    const String& start, 
-			    const String& width,
-			    const String& restfreq, 
-			    const String& outframe,
-			    const String& veltype,
+			    const std::string& start,
+			    const std::string& width,
+			    const std::string& restfreq,
+			    const std::string& outframe,
+			    const std::string& veltype,
 			    const bool verbose,
 			    const MRadialVelocity mRV // only used for outframe=="SOURCE"
 			    ){
 
     Vector<double> newChanLoBound; 
     Vector<double> newChanHiBound;
-    String t_phasec;
+    std::string t_phasec;
 
-    String t_mode;
-    String t_outframe;
-    String t_regridQuantity;
+    std::string t_mode;
+    std::string t_outframe;
+    std::string t_regridQuantity;
     double t_restfreq;
-    String t_regridInterpMeth;
+    std::string t_regridInterpMeth;
     double t_cstart;
     double t_bandwidth;
     double t_cwidth;
@@ -4378,7 +4379,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     bool needTransform = true;
     bool doRadVelCorr = false;
     MFrequency::Types theFrame;
-    String oframe = outframe;
+    std::string oframe = outframe;
     casacore::ToUpperCaseInPlace(oframe);
     if(outframe==""){ // no ref frame given 
       // keep the reference frame as is
@@ -4436,7 +4437,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     if(needTransform){
       transNewXin.resize(oldNUM_CHAN);
       // set up conversion
-      Unit unit(String("Hz"));
+      Unit unit(std::string("Hz"));
       MFrequency::Ref fromFrame = MFrequency::Ref(theOldRefFrame, MeasFrame(phaseCenter, mObsPos, theObsTime));
       MFrequency::Ref toFrame = MFrequency::Ref(theFrame, MeasFrame(phaseCenter, mObsPos, theObsTime));
       MFrequency::Convert freqTrans(unit, fromFrame, toFrame);
@@ -4485,7 +4486,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     // calculate new grid
 
-    String message;
+    std::string message;
 
     if(!regridChanBounds(newChanLoBound, 
 			 newChanHiBound,
@@ -4548,10 +4549,10 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 				  vector< Vector<double> >& xin, 
 				  vector<int>& method,
 				  bool& msModified,
-				  const String& outframe,
-				  const String& regridQuant,
+				  const std::string& outframe,
+				  const std::string& regridQuant,
 				  const double regridVeloRestfrq,
-				  const String& regridInterpMeth,
+				  const std::string& regridInterpMeth,
 				  const double regridCenter, 
 				  const double regridBandwidth, 
 				  const double regridChanWidth,
@@ -4559,7 +4560,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 				  const MDirection regridPhaseCenter,
 				  const bool writeTables,
 				  LogIO& os,
-				  String& regridMessage,
+				  std::string& regridMessage,
 				  const bool centerIsStart,
 				  const bool startIsEnd,
 				  const int nchan,
@@ -4674,7 +4675,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
     // but use a tabulated version if available (as in clean)
     {
       MPosition Xpos;
-      String Xobservatory;
+      std::string Xobservatory;
       MSObservationColumns XObsCols(ms_p.observation());
       if (ms_p.observation().nrow() > 0) {
 	Xobservatory = XObsCols.telescopeName()(mainCols.observationId()(0));
@@ -4739,7 +4740,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       bool doRegrid = false;
       int equivalentSpwFieldPair = -1;
 
-      String message;
+      std::string message;
 
       //  The pair (theFieldId, theSPWId) is looked up in the "done table". 
       int iDone = -1;
@@ -4778,7 +4779,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	needTransform = true;
 	bool doRadVelCorr = false;
 	MFrequency::Types theFrame;
-	String oframe = outframe;
+	std::string oframe = outframe;
 	casacore::ToUpperCaseInPlace(oframe);
 	if(outframe==""){ // no ref frame given 
 	  // keep the reference frame as is
@@ -4809,7 +4810,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  theFieldDir = FIELDCols.phaseDirMeas(theFieldId, mainCols.time()(mainTabRow));
 
 	  if(FIELDCols.needInterTime(theFieldId)){
-	    String ephPath = FIELDCols.ephemPath(theFieldId);
+	    std::string ephPath = FIELDCols.ephemPath(theFieldId);
 	    os << LogIO::NORMAL << "Note: Field with id " << theFieldId; 
 	    if(ephPath.size()>0){
 	      os << ", uses ephemeris " << ephPath << LogIO::POST;
@@ -4828,7 +4829,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  theFieldDir = FIELDCols.phaseDirMeas(regridPhaseCenterFieldId, mainCols.time()(mainTabRow));
 	  theFieldIdToUse = regridPhaseCenterFieldId;
 	  if(FIELDCols.needInterTime(regridPhaseCenterFieldId)){
-	    String ephPath = FIELDCols.ephemPath(regridPhaseCenterFieldId);
+	    std::string ephPath = FIELDCols.ephemPath(regridPhaseCenterFieldId);
 	    os << LogIO::NORMAL << "Note: Field to be used as phase center, id " << regridPhaseCenterFieldId; 
 	    if(ephPath.size()>0){
 	      os << ", uses ephemeris " << ephPath << LogIO::POST;
@@ -4889,7 +4890,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
 	  transNewXin.resize(oldNUM_CHAN);
 	  // set up conversion
-	  Unit unit(String("Hz"));
+	  Unit unit(std::string("Hz"));
 	  MFrequency::Ref fromFrame = MFrequency::Ref(theOldRefFrame, MeasFrame(theFieldDir, mObsPos, theObsTime));
 	  MFrequency::Ref toFrame = MFrequency::Ref(theFrame, MeasFrame(theFieldDir, mObsPos, theObsTime));
 	  MFrequency::Convert freqTrans(unit, fromFrame, toFrame);
@@ -5008,7 +5009,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  // the same time, determine if the transformation is non-linear. If
 	  // so set trafoNonlin (further below).)
 	  
-	  String methodName;
+	  std::string methodName;
 	  
 	  if(regridQuant=="" ||
 	     (regridCenter<-1E30 &&  regridBandwidth <= 0. && regridChanWidth <= 1. 
@@ -5024,7 +5025,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 	  else { // a regrid quantity was chosen
 	    // determine interpolation method (this is common for all possible
 	    // values of regridQuant)
-	    String meth=regridInterpMeth;
+	    std::string meth=regridInterpMeth;
 	    casacore::ToLowerCaseInPlace(meth);
 	    if(casacore::StringContains(meth, "nearest")){
 	      theMethod = (int) InterpolateArray1D<double,Complex>::nearestNeighbour;
@@ -5412,7 +5413,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
       return true;
     }
 
-    String tempNewName = ms_p.tableName()+".spwCombined"; // temporary name for the MS to store the result
+    std::string tempNewName = ms_p.tableName()+".spwCombined"; // temporary name for the MS to store the result
 
     { // begin scope for MS related objects
 
@@ -6805,7 +6806,7 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
     } // end scope for MS related objects
  
-    String oldName(ms_p.tableName());
+    std::string oldName(ms_p.tableName());
 
     // detach old MS
     ms_p = MeasurementSet();
@@ -6829,11 +6830,11 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 
   }
 
-  const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col)
+  const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(std::string col)
   {
     // Memoize both for efficiency and so that the info message at the bottom
     // isn't unnecessarily repeated.
-    static String my_colNameStr = "";
+    static std::string my_colNameStr = "";
     static Vector<MS::PredefinedColumns> my_colNameVect;
 
     casacore::ToUpperCaseInPlace(col);
@@ -6882,12 +6883,12 @@ bool SubMS::fillAllTables(const Vector<MS::PredefinedColumns>& datacols)
 // verifyColumns() after calling this.  Unlike the other version, it knows
 // about FLOAT_DATA and LAG_DATA.  It throws an exception if a
 // _specifically_ requested column is absent.
-const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
+const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(std::string col,
                                                   const MeasurementSet& msref)
 {
   // Memorize both for efficiency and so that the info message at the bottom
   // isn't unnecessarily repeated.
-  static String my_colNameStr = "";
+  static std::string my_colNameStr = "";
   static Vector<MS::PredefinedColumns> my_colNameVect;
 
   Vector<MS::PredefinedColumns> wanted;       // Data columns to pick up if present.
@@ -6950,11 +6951,11 @@ const Vector<MS::PredefinedColumns>& SubMS::parseColumnNames(String col,
   return my_colNameVect;
 }
 
-unsigned int SubMS::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& colvec)
+unsigned int SubMS::dataColStrToEnums(const std::string& col, Vector<MS::PredefinedColumns>& colvec)
 {
   LogIO os(LogOrigin("SubMS", "dataColStrToEnums()"));
-  String tmpNames(col);
-  Vector<String> tokens;
+  std::string tmpNames(col);
+  Vector<std::string> tokens;
   casacore::ToUpperCaseInPlace(tmpNames);
     
   // split name string into individual names
@@ -6963,7 +6964,7 @@ unsigned int SubMS::dataColStrToEnums(const String& col, Vector<MS::PredefinedCo
   pch = strtok((char*)tmpNames.c_str(), " ,");
   while (pch != NULL){
     tokens.resize(i + 1, true);
-    tokens[i] = String(pch);
+    tokens[i] = std::string(pch);
     ++i;
     pch = strtok(NULL, " ,");
   }
@@ -7225,8 +7226,8 @@ void SubMS::setFitOrder(int fitorder, bool advise)
   }
 }
 
-bool SubMS::shouldWatch(bool& conflict, const String& col,
-                        const String& uncombinable,
+bool SubMS::shouldWatch(bool& conflict, const std::string& col,
+                        const std::string& uncombinable,
                         const bool verbose) const
 {
   bool wantWatch = !casacore::StringContains(combine_p, col);
@@ -7247,7 +7248,7 @@ bool SubMS::shouldWatch(bool& conflict, const String& col,
   return wantWatch;
 }
 
-bool SubMS::setSortOrder(Block<int>& sort, const String& uncombinable,
+bool SubMS::setSortOrder(Block<int>& sort, const std::string& uncombinable,
                          const bool verbose) const
 {
   bool conflict = false;
@@ -7710,7 +7711,7 @@ unsigned int SubMS::addOptionalColumns(const Table& inTab, Table& outTab,
   if(!beLazy || nInCol > outTab.actualTableDesc().ncolumn()){
     LogIO os(LogOrigin("SubMS", "addOptionalColumns()"));
 
-    Vector<String> oldColNames = inTD.columnNames();
+    Vector<std::string> oldColNames = inTD.columnNames();
       
     for(unsigned int k = 0; k < nInCol; ++k){
       if(!outTab.actualTableDesc().isColumn(oldColNames[k])){
@@ -7740,7 +7741,7 @@ bool SubMS::copyCols(Table& out, const Table& in, const bool flush)
 {
   LogIO os(LogOrigin("SubMS", "copyCols()"));
   const TableDesc& inTD = in.actualTableDesc();
-  Vector<String> inColNames = inTD.columnNames();
+  Vector<std::string> inColNames = inTD.columnNames();
   unsigned int nInCol = inTD.ncolumn();
   bool retval = true;
 
@@ -8051,7 +8052,7 @@ bool SubMS::copyGenericSubtables(){
   for(unsigned int i = 0; i < outDesc.ncolumn(); ++i){
     // Only writable cols can have keywords (and thus subtables) defined.
     if(msOut_p.isColumnWritable(i)){
-      const String& name = outDesc[i].name();
+      const std::string& name = outDesc[i].name();
 
       if(inDesc.isColumn(name)){
 	TableColumn outCol(msOut_p, name);
@@ -8432,10 +8433,10 @@ bool SubMS::copySyscal()
   return true;
 }
 
-void SubMS::copySubtable(const String& tabName, const Table& inTab,
+void SubMS::copySubtable(const std::string& tabName, const Table& inTab,
                          const bool doFilter)
 {
-  String outName(msOut_p.tableName() + '/' + tabName);
+  std::string outName(msOut_p.tableName() + '/' + tabName);
 
   if(PlainTable::tableCache()(outName))
     PlainTable::tableCache().remove(outName);
@@ -8446,7 +8447,7 @@ void SubMS::copySubtable(const String& tabName, const Table& inTab,
   msOut_p.initRefs();
 }
 
-bool SubMS::filterOptSubtable(const String& subtabname)
+bool SubMS::filterOptSubtable(const std::string& subtabname)
 {
   LogIO os(LogOrigin("SubMS", "filterOptSubtable()"));
 
@@ -9389,9 +9390,9 @@ inline bool SubMS::areDataShapesConstant()
   	for (unsigned int i=0; i<inKeys.nfields(); i++) {
   		if (inKeys.type(i) == TpString) {
   			// Add keywords for MAIN table columns such as FLOAT_DATA
-  			String ikey = inKeys.name(i);
+                        std::string ikey = inKeys.name(i);
   			if (!outKeys.isDefined (ikey)) {
-  				String keyval;
+                                std::string keyval;
   				inKeys.get(ikey, keyval);
   				outKeys.define(ikey,keyval);
   			}

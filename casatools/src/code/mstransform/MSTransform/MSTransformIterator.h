@@ -23,6 +23,8 @@
 #ifndef MSTransformIterator_H_
 #define MSTransformIterator_H_
 
+#include <string>
+
 // Where TransformingVi2 interface is defined
 #include <msvis/MSVis/TransformingVi2.h>
 
@@ -48,7 +50,7 @@ public:
 
 	virtual vi::VisBuffer2 * getVisBuffer () const {return buffer_p;}
 
-	virtual casacore::String ViiType() const ;
+	virtual std::string ViiType() const ;
 
 	ViImplementation2 * getInputViIterator () const { return inputVii_p; }
 
@@ -68,7 +70,7 @@ protected:
     void propagateChanAvgFlags (const casacore::Cube<bool> &avgFlagCube, casacore::Cube<bool> &expandedFlagCube);
 
 private:
-    casacore::String tmpMSFileName_p;
+    std::string tmpMSFileName_p;
     std::shared_ptr<MSTransformManager> manager_p;
 	MSTransformBufferImpl *buffer_p;
 	casacore::MeasurementSet *transformedMS_p;

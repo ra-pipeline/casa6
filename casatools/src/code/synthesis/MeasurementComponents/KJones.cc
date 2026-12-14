@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/KJones.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -598,7 +599,7 @@ KJones::KJones(VisSet& vs) :
 
 }
 
-KJones::KJones(String msname,int MSnAnt,int MSnSpw) :
+KJones::KJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw)             // immediate parent
@@ -658,19 +659,19 @@ void KJones::setApply(const Record& apply) {
   MSSpWindowColumns ctSpwCol(ctSpw);
   int nCalSpws(ctSpw.nrow());
 
-  String ctvers=ct_->CASAvers();
-  if (ctvers==String("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
-      ctvers==String("5.3.0-100") ||  // a few pre-release versions with reverted behavior
-      ctvers==String("5.3.0-101") ||
-      ctvers==String("5.3.0-102") ||
-      ctvers==String("5.3.0-103") ||
-      ctvers==String("5.3.0-104") ||
-      ctvers==String("5.3.0-105") ||
-      ctvers==String("5.3.0-106") ) {
+  std::string ctvers=ct_->CASAvers();
+  if (ctvers==std::string("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
+      ctvers==std::string("5.3.0-100") ||  // a few pre-release versions with reverted behavior
+      ctvers==std::string("5.3.0-101") ||
+      ctvers==std::string("5.3.0-102") ||
+      ctvers==std::string("5.3.0-103") ||
+      ctvers==std::string("5.3.0-104") ||
+      ctvers==std::string("5.3.0-105") ||
+      ctvers==std::string("5.3.0-106") ) {
     // Old-fashioned; use spw edge freq
     ctSpwCol.refFrequency().getColumn(KrefFreqs_,true);
-    if (typeName()!=String("KMBD Jones") &&
-	typeName()!=String("KAntPos Jones") )
+    if (typeName()!=std::string("KMBD Jones") &&
+	typeName()!=std::string("KAntPos Jones") )
       logSink() << LogIO::WARN 
 		<< " Found pre-5.3.0 CASA delay cal table; using spw REF_FREQUENCY pivot (usually the edge) for phase(freq) calculation." 
 		<< LogIO::POST;
@@ -739,18 +740,18 @@ void KJones::setCallib(const Record& callib,
   // Extract per-spw ref Freq for phase(delay) calculation
   //  from the CalTable
   int nCTSpw(cpp_->nCTSpw());   // number of spws in _caltable_
-  String ctvers=cpp_->CTCASAvers();
-  if (ctvers==String("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
-      ctvers==String("5.3.0-100") ||  // a few pre-release versions with reverted behavior
-      ctvers==String("5.3.0-101") ||
-      ctvers==String("5.3.0-102") ||
-      ctvers==String("5.3.0-103") ||
-      ctvers==String("5.3.0-104") ||
-      ctvers==String("5.3.0-105") ||
-      ctvers==String("5.3.0-106") ) {
+  std::string ctvers=cpp_->CTCASAvers();
+  if (ctvers==std::string("Unknown") ||    // pre-5.3.0-80 (no version recorded in table)
+      ctvers==std::string("5.3.0-100") ||  // a few pre-release versions with reverted behavior
+      ctvers==std::string("5.3.0-101") ||
+      ctvers==std::string("5.3.0-102") ||
+      ctvers==std::string("5.3.0-103") ||
+      ctvers==std::string("5.3.0-104") ||
+      ctvers==std::string("5.3.0-105") ||
+      ctvers==std::string("5.3.0-106") ) {
     KrefFreqs_.assign(cpp_->refFreqIn());
-    if (typeName()!=String("KMBD Jones") &&
-	typeName()!=String("KAntPos Jones") )
+    if (typeName()!=std::string("KMBD Jones") &&
+	typeName()!=std::string("KAntPos Jones") )
       logSink() << LogIO::WARN 
 		<< " Found pre-5.3.0 CASA K (delay) cal table; using spw REF_FREQUENCY pivot (usually the edge) for phase(freq) calculation." 
 		<< LogIO::POST;
@@ -788,7 +789,7 @@ void KJones::setCallib(const Record& callib,
 
   // Catch spwmap indices not available in the caltable
   if (spwMap().nelements()>0 && max(spwMap())>=nCTSpw)
-    throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+Path(ct_->tableName()).baseName()+"); cal spws are all <"+casacore::String(casacore::ValueToString(nCTSpw))+". "));
+    throw(AipsError("Specified spwmap includes calibration spws not available in the caltable ("+Path(ct_->tableName()).baseName()+"); cal spws are all <"+std::string(casacore::ValueToString(nCTSpw))+". "));
   
   // Re-assign KrefFreq_ according spwmap (if any)
   if (spwMap().nelements()>0) {
@@ -1364,7 +1365,7 @@ KcrossJones::KcrossJones(VisSet& vs) :
 
 }
 
-KcrossJones::KcrossJones(String msname,int MSnAnt,int MSnSpw) :
+KcrossJones::KcrossJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -1695,7 +1696,7 @@ KMBDJones::KMBDJones(VisSet& vs) :
   KrefFreqs_.set(0.0);
 }
 
-KMBDJones::KMBDJones(String msname,int MSnAnt,int MSnSpw) :
+KMBDJones::KMBDJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw)             // immediate parent
@@ -1767,7 +1768,7 @@ KAntPosJones::KAntPosJones(VisSet& vs) :
 
 }
 
-KAntPosJones::KAntPosJones(String msname,int MSnAnt,int MSnSpw) :
+KAntPosJones::KAntPosJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   KJones(msname,MSnAnt,MSnSpw),              // immediate parent
@@ -1849,7 +1850,7 @@ void KAntPosJones::setCallib(const Record& callib,
   // Enforce hardwired spwmap in a new revised callib
   Record newcallib;
   newcallib.define("calwt",bool(callib.asBool("calwt")));
-  newcallib.define("tablename",String(callib.asString("tablename")));
+  newcallib.define("tablename",std::string(callib.asString("tablename")));
 
   // Loop over separate callib slices, if any 
   //  (formally, probably not needed, but some pipelines are redundant, e.g., over fields groups)
@@ -1857,7 +1858,7 @@ void KAntPosJones::setCallib(const Record& callib,
     //cout << icls << " name=" << callib.name(icls) << " type=" << callib.type(icls) << " isRecord=" << (callib.type(icls)==TpRecord) << endl;
     if (callib.type(icls)==TpRecord) {
       Record thiscls;
-      String slname(callib.name(icls));
+      std::string slname(callib.name(icls));
       thiscls=callib.asRecord(slname);  // copy
       thiscls.removeField("spwmap");
       thiscls.define("spwmap",Vector<int>(nSpw(),0));
@@ -1919,7 +1920,7 @@ void KAntPosJones::specify(const Record& specify) {
   bool doVLARot(false);
   Matrix<double> vlaRot=Rot3D(0,0.0);
   if (specify.isDefined("caltype") ) {
-    String caltype=upcase(specify.asString("caltype"));
+    std::string caltype=upcase(specify.asString("caltype"));
     if (casacore::StringContains(upcase(caltype), "VLA")) {
       doVLARot=true;
       MPosition vlaCenter;
@@ -2144,7 +2145,7 @@ bool KAntPosJones::vlaTrDelCorrApplicable(bool checkCalTable) {
 
   int nobs(msmc().msmd().nObservations());
   //  MUST be VLA
-  Vector<String> obsnames(msmc().msmd().getObservatoryNames());
+  Vector<std::string> obsnames(msmc().msmd().getObservatoryNames());
   for (int iobs=0;iobs<nobs;++iobs)
     if (!casacore::StringContains(obsnames(iobs), "VLA")) return false;
   
@@ -2154,7 +2155,7 @@ bool KAntPosJones::vlaTrDelCorrApplicable(bool checkCalTable) {
   if (MJDlim_.nelements()==0) {
     MJDlim_.resize(2);
     QuantumHolder qh;
-    String er;
+    std::string er;
     qh.fromString(er,MJD0);
     MJDlim_[0]=qh.asQuantity().getValue();
     qh.fromString(er,MJD1);
@@ -2248,14 +2249,14 @@ void KAntPosJones::initTrDelCorr() {
   armAz_.resize(nAnt());
 
   // Local VLA geometry
-  Vector<String> sta(msmc().msmd().getAntennaStations());
+  Vector<std::string> sta(msmc().msmd().getAntennaStations());
   Vector<double> vlapos(msmc().msmd().getObservatoryPosition(0).get("m").getValue("m"));
   Vector<MPosition> mpos(msmc().msmd().getAntennaPositions());
 
   // Process each antenna
   for (int iant=0;iant<nAnt();++iant) {
 
-    String pre("");
+    std::string pre("");
     if (sta(iant).starts_with("EVLA:")) pre="EVLA:";
     if (sta(iant).starts_with("VLA:")) pre="VLA:";
 

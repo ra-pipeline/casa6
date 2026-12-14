@@ -182,7 +182,7 @@ private:
   void format_selection(casacore::Record& selection);
 
   // retrieve a field by name from casacore::Record as casa::String.
-  casacore::String get_field_as_casa_string(casacore::Record const& in_data,
+  std::string get_field_as_casa_string(casacore::Record const& in_data,
                                             string const& field_name);
 
   bool prepare_for_process(string const& in_column_name,

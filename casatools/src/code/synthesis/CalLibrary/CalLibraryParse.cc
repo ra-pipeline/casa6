@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# CalLibraryParse.cc: Class to hold results from cal library parser
 //# Copyright (C) 1994,1995,1997,1998,1999,2000,2001,2003
@@ -77,20 +78,20 @@ void CalLibraryParse::resetParamRecord() {
     addDefaultMap("spwmap");
 }
 
-void CalLibraryParse::addDefaultMap(String key) {
+void CalLibraryParse::addDefaultMap(std::string key) {
     if (paramRec_.isDefined(key) && (paramRec_.dataType(key) == TpString))
         paramRec_.removeField(key);
     paramRec_.define(key, mapList_);
 }
 
-void CalLibraryParse::issueKeywordWarning(String key) {
+void CalLibraryParse::issueKeywordWarning(std::string key) {
     LogIO logIO;
     std::stringstream ss;
     ss << "Cal Library: undefined keyword " << key << " will be ignored.";
     logIO << ss.str() << LogIO::WARN << LogIO::POST;
 }
 
-void CalLibraryParse::addStringParam(String key, String val) {
+void CalLibraryParse::addStringParam(std::string key, std::string val) {
     if (paramRec_.isDefined(key)) {
         if (paramRec_.dataType(key) == TpArrayInt) paramRec_.removeField(key);
         casacore::ReplaceAllInPlace(val, "'", "\"");  // repl ' with " around field
@@ -102,14 +103,14 @@ void CalLibraryParse::addStringParam(String key, String val) {
     }
 }
 
-void CalLibraryParse::addBoolParam(String key, bool val) {
+void CalLibraryParse::addBoolParam(std::string key, bool val) {
     if (key == "calwt")
         calwt_ = val;
     else
         issueKeywordWarning(key);
 }
 
-void CalLibraryParse::addMapParam(String mapname, int val) {
+void CalLibraryParse::addMapParam(std::string mapname, int val) {
     if (paramRec_.isDefined(mapname)) {
         mapName_ = mapname;
         mapList_.resize(1);

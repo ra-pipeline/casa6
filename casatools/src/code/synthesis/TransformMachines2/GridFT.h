@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_GRIDFT_H
 #define SYNTHESIS_TRANSFORM2_GRIDFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -140,15 +142,15 @@ public:
   // that location iso the image center.
   // <group>
   GridFT();
-  GridFT(long cachesize, int tilesize, casacore::String convType="SF",
+  GridFT(long cachesize, int tilesize, std::string convType="SF",
 	 float padding=1.0, bool usezero=true, bool useDoublePrec=false);
-  GridFT(long cachesize, int tilesize, casacore::String convType,
+  GridFT(long cachesize, int tilesize, std::string convType,
 	 casacore::MPosition mLocation, float padding=1.0, bool usezero=true, 
 	 bool useDoublePrec=false);
-  GridFT(long cachesize, int tilesize, casacore::String convType,
+  GridFT(long cachesize, int tilesize, std::string convType,
 	 casacore::MDirection mTangent, float padding=1.0, bool usezero=true,
 	 bool useDoublePrec=false);
-  GridFT(long cachesize, int tilesize, casacore::String convType,
+  GridFT(long cachesize, int tilesize, std::string convType,
 	 casacore::MPosition mLocation, casacore::MDirection mTangent, float passing=1.0,
 	 bool usezero=true, bool useDoublePrec=false);
   // </group>
@@ -215,16 +217,16 @@ public:
   void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Save and restore the GridFT to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-			bool withImage=false, const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec,
+			bool withImage=false, const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
 
   // Can this FTMachine be represented by Fourier convolutions?
   virtual bool isFourier() {return true;}
 
   virtual void setNoPadding(bool nopad){noPadding_p=nopad;};
   virtual void modifyConvFunc(const casacore::Vector<double>& convFunc, int convSupport, int convSampling);
-  virtual casacore::String name() const;
+  virtual std::string name() const;
   virtual void setMiscInfo(const int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(vi::VisBuffer2&/*vb*/, bool /*useCorrected*/) {};
   ///estimate of memory necessary in kB
@@ -271,7 +273,7 @@ protected:
   //  whereas for tiled gridding, this points to the image
   std::shared_ptr<casacore::Lattice<casacore::Complex> > lattice;
 
-  casacore::String convType;
+  std::string convType;
 
   float maxAbsData;
 
@@ -295,7 +297,7 @@ protected:
   bool usePut2_p;
 
   //machine name
-  casacore::String machineName_p;
+  std::string machineName_p;
 
   double timemass_p, timegrid_p, timedegrid_p;
   casacore::Vector<double> convFunc_p;

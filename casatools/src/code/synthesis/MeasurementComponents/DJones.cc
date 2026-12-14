@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/DJones.h>
 #include <synthesis/MeasurementComponents/CalCorruptor.h>
 #include <synthesis/MeasurementComponents/MSMetaInfoForCal.h>
@@ -80,7 +81,7 @@ DJones::DJones(VisSet& vs) :
 }
 
 
-DJones::DJones(String msname,int MSnAnt,int MSnSpw) :
+DJones::DJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw),   // immediate parent
@@ -130,7 +131,7 @@ void DJones::setSolve(const Record& solvepar) {
 
   // Determine if we are solving for source pol or not
   if (solvepar.isDefined("type")) {
-    String type = solvepar.asString("type");
+    std::string type = solvepar.asString("type");
     if (casacore::StringContains(type, "QU")) {
       solvePol_=2;
       logSink() << "Will solve for source polarization (Q,U)" << LogIO::POST;
@@ -490,18 +491,18 @@ void DJones::logResults() {
   // Don't bother, if the Ds are channelized
   if (freqDepPar()) return;
 
-  Vector<String> rl(2);
+  Vector<std::string> rl(2);
   rl(0)="R: ";
   rl(1)="L: ";
 
   MSAntennaColumns antcol(ct_->antenna());
-  Vector<String> antNames(antcol.name().getColumn());
+  Vector<std::string> antNames(antcol.name().getColumn());
 
   logSink() << "The instrumental polarization solutions are: " << LogIO::POST;
 
   logSink().output().precision(4);
 
-  Block<String> cols(3);
+  Block<std::string> cols(3);
   cols[0]="SPECTRAL_WINDOW_ID";
   cols[1]="TIME";
   cols[2]="ANTENNA1";
@@ -630,7 +631,7 @@ DfJones::DfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Df::Df(vs)" << endl;
 }
 
-DfJones::DfJones(String msname,int MSnAnt,int MSnSpw) :
+DfJones::DfJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -673,7 +674,7 @@ DlinJones::DlinJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dlin::Dlin(vs)" << endl;
 }
 
-DlinJones::DlinJones(String msname,int MSnAnt,int MSnSpw) :
+DlinJones::DlinJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -715,7 +716,7 @@ DflinJones::DflinJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dflin::Dflin(vs)" << endl;
 }
 
-DflinJones::DflinJones(String msname,int MSnAnt,int MSnSpw) :
+DflinJones::DflinJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DlinJones(msname,MSnAnt,MSnSpw)             // immediate parent
@@ -759,7 +760,7 @@ DllsJones::DllsJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dlls::Dlls(vs)" << endl;
 }
 
-DllsJones::DllsJones(String msname,int MSnAnt,int MSnSpw) :
+DllsJones::DllsJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -1114,7 +1115,7 @@ DfllsJones::DfllsJones(VisSet& vs)  :
   if (prtlev()>2) cout << "Dflls::Dflls(vs)" << endl;
 }
 
-DfllsJones::DfllsJones(String msname,int MSnAnt,int MSnSpw) :
+DfllsJones::DfllsJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   DllsJones(msname,MSnAnt,MSnSpw)           // immediate parent

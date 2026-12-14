@@ -26,6 +26,7 @@
 //# $Id: $
 
 
+#include <string>
 #include <graphics/GenericPlotter/PlotCanvas.h>
 #include <graphics/GenericPlotter/PlotFactory.h>
 #include <graphics/GenericPlotter/PlotOptions.h>
@@ -50,14 +51,14 @@ vector<PlotCanvas::LegendPosition> PlotCanvas::allLegendPositions() {
     return v;
 }
 
-vector<String> PlotCanvas::allLegendPositionStrings() {
+vector<std::string> PlotCanvas::allLegendPositionStrings() {
     static vector<LegendPosition> p = allLegendPositions();
-    static vector<String> v(p.size());
+    static vector<std::string> v(p.size());
     for(unsigned int i = 0; i < v.size(); i++) v[i] = legendPosition(p[i]);
     return v;
 }
 
-String PlotCanvas::legendPosition(LegendPosition p) {
+std::string PlotCanvas::legendPosition(LegendPosition p) {
     switch(p) {
     case INT_URIGHT: return "Upper Right";
     case INT_LRIGHT: return "Lower Right";
@@ -72,7 +73,7 @@ String PlotCanvas::legendPosition(LegendPosition p) {
     }
 }
 
-PlotCanvas::LegendPosition PlotCanvas::legendPosition(String p, bool* ok) {
+PlotCanvas::LegendPosition PlotCanvas::legendPosition(std::string p, bool* ok) {
     casacore::ToLowerCaseInPlace(p);
     if(ok != NULL) *ok = true;
     if(p == "upper right")      return INT_URIGHT;
@@ -119,8 +120,8 @@ int PlotCanvas::allLayersFlag() {
     return flag;
 }
 
-const String PlotCanvas::OPERATION_DRAW = "draw_items";
-const String PlotCanvas::OPERATION_EXPORT = "export";
+const std::string PlotCanvas::OPERATION_DRAW = "draw_items";
+const std::string PlotCanvas::OPERATION_EXPORT = "export";
 
 
 // Non-Static //
@@ -218,7 +219,7 @@ void PlotCanvas::setBackground(const PlotAreaFillPtr areaFill)   {
 }
 
 
-void PlotCanvas::setBackground(const String& color,
+void PlotCanvas::setBackground(const std::string& color,
         PlotAreaFill::Pattern pattern)    {
     PlotAreaFillPtr bg = background();
     bg->setColor(color);
@@ -553,7 +554,7 @@ void PlotCanvas::setSelectLine(const PlotLinePtr line) {
     else             setSelectLineShown(false);
 }
 
-void PlotCanvas::setSelectLine(const String& color, PlotLine::Style style,
+void PlotCanvas::setSelectLine(const std::string& color, PlotLine::Style style,
         double width) {
     PlotLinePtr line = selectLine();
     line->setColor(color);
@@ -612,7 +613,7 @@ void PlotCanvas::setGridMajorLine(const PlotLinePtr line) {
     if(line != nullptr) setGridMajorLine(*line);
     else             showGridMajor(false);
 }
-void PlotCanvas::setGridMajorLine(const String& color, PlotLine::Style style,
+void PlotCanvas::setGridMajorLine(const std::string& color, PlotLine::Style style,
         double width) {
     PlotLinePtr line = gridMajorLine();
     line->setColor(color);
@@ -626,7 +627,7 @@ void PlotCanvas::setGridMinorLine(const PlotLinePtr line) {
     else             showGridMinor(false);
 }
 
-void PlotCanvas::setGridMinorLine(const String& color, PlotLine::Style style,
+void PlotCanvas::setGridMinorLine(const std::string& color, PlotLine::Style style,
         double width) {
     PlotLinePtr line = gridMinorLine();
     line->setColor(color);
@@ -641,7 +642,7 @@ void PlotCanvas::setLegendLine(const PlotLinePtr line) {
     else             setLegendLine("000000", PlotLine::NOLINE);
 }
 
-void PlotCanvas::setLegendLine(const String& color, PlotLine::Style style,
+void PlotCanvas::setLegendLine(const std::string& color, PlotLine::Style style,
         double width) {
     PlotLinePtr line = legendLine();
     line->setColor(color);
@@ -655,7 +656,7 @@ void PlotCanvas::setLegendFill(const PlotAreaFillPtr area) {
     else             setLegendFill("000000", PlotAreaFill::NOFILL);
 }
 
-void PlotCanvas::setLegendFill(const String& color,
+void PlotCanvas::setLegendFill(const std::string& color,
         PlotAreaFill::Pattern pattern) {
     PlotAreaFillPtr fill = legendFill();
     fill->setColor(color);

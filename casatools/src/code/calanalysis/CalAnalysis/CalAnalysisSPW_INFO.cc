@@ -25,6 +25,7 @@ Modification history:
 // Includes
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <calanalysis/CalAnalysis/CalAnalysis.h>
 
 // -----------------------------------------------------------------------------
@@ -102,11 +103,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-CalAnalysis::SPW_INFO::SPW_INFO( const String& oTableName ) {
+CalAnalysis::SPW_INFO::SPW_INFO( const std::string& oTableName ) {
 
   // Get the NAME column from the spectral window subtable
 
-  String oSPWName( oTableName + "/SPECTRAL_WINDOW" );
+  std::string oSPWName( oTableName + "/SPECTRAL_WINDOW" );
 
   CTSpectralWindow oCalSPW( oSPWName, Table::Old );
   ArrayColumn<double> oFreqACD( MSSpWindowColumns(oCalSPW).chanFreq() );

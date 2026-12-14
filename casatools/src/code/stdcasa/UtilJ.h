@@ -54,7 +54,6 @@
 
 namespace casacore{
 
-class String;
 }
 
 namespace casa {
@@ -65,12 +64,12 @@ class AipsErrorTrace : public casacore::AipsError {
 
 public:
 
-    AipsErrorTrace ( const casacore::String &msg, const casacore::String &filename, unsigned int lineNumber,
+    AipsErrorTrace ( const std::string &msg, const std::string &filename, unsigned int lineNumber,
                      Category c = GENERAL);
 
 };
 
-class Strings : public std::vector<casacore::String> {};
+class Strings : public std::vector<std::string> {};
 
 //template <typename Element, typename Container>
 //bool
@@ -146,11 +145,11 @@ FirstFunctor<F,S> firstFunctor () { return FirstFunctor<F,S> ();}
 
 
 //DEPRECATED (casacore::String format (const char * formatString, ...) /* "Use casacore::FormatString"*/);
-casacore::String formatV (const casacore::String & formatString, va_list vaList);
+std::string formatV (const std::string & formatString, va_list vaList);
 
 template<typename T>
 T
-getEnv (const casacore::String & name, const T & defaultValue)
+getEnv (const std::string & name, const T & defaultValue)
 {
 	char * value = getenv (name.c_str());
 
@@ -163,24 +162,24 @@ getEnv (const casacore::String & name, const T & defaultValue)
 }
 
 bool
-getEnv (const casacore::String & name, const bool & defaultValue);
+getEnv (const std::string & name, const bool & defaultValue);
 
 int
-getEnv (const casacore::String & name, const int & defaultValue);
+getEnv (const std::string & name, const int & defaultValue);
 
 
-casacore::String getTimestamp ();
+std::string getTimestamp ();
 
-bool isEnvDefined (const casacore::String & name);
+bool isEnvDefined (const std::string & name);
 
-std::vector<casacore::String> split (const casacore::String & string, const casacore::String & splitter,
+std::vector<std::string> split (const std::string & string, const std::string & splitter,
                            bool ignoreConsecutiveSplitters = false);
 
 template <typename Itr>
-casacore::String
-join (Itr begin, Itr end, const casacore::String & delimiter)
+std::string
+join (Itr begin, Itr end, const std::string & delimiter)
 {
-    casacore::String result;
+    std::string result;
     Itr i = begin;
 
     if (i != end){
@@ -196,17 +195,17 @@ join (Itr begin, Itr end, const casacore::String & delimiter)
 }
 
 template <typename T>
-casacore::String
-join (const T & strings, const casacore::String & delimiter)
+std::string
+join (const T & strings, const std::string & delimiter)
 {
     return join (strings.begin(), strings.end(), delimiter);
 }
 
 template <typename Itr, typename F>
-casacore::String
-join (Itr begin, Itr end, F f, const casacore::String & delimiter)
+std::string
+join (Itr begin, Itr end, F f, const std::string & delimiter)
 {
-    casacore::String result;
+    std::string result;
     Itr i = begin;
 
     if (i != end){
@@ -234,9 +233,9 @@ mapKeys (const std::map<K,V> & aMap)
 }
 
 casacore::AipsError repackageAipsError (casacore::AipsError & error,
-                                        const casacore::String & message,
-                                        const casacore::String & file,
-                                        int line, const casacore::String & func);
+                                        const std::string & message,
+                                        const std::string & file,
+                                        int line, const std::string & func);
 
 template <typename F, typename S>
 F & second (std::pair<F,S> & pair) { return pair.second;}
@@ -266,24 +265,24 @@ mapValues (const std::map<K,V> & aMap)
     return result;
 }
 
-void printBacktrace (std::ostream & os, const casacore::String & prefix = "");
+void printBacktrace (std::ostream & os, const std::string & prefix = "");
 
 long round (double d);
 
 void sleepMs (int milliseconds);
-void toStdError (const casacore::String & m, const casacore::String & prefix = "*E* ");
-void throwIf (bool condition, const casacore::String & message, const casacore::String & file,
-              int line, const casacore::String & func = casacore::String());
-void throwIfError (int errorCode, const casacore::String & prefix, const casacore::String & file,
-                   int line, const casacore::String & func = casacore::String());
+void toStdError (const std::string & m, const std::string & prefix = "*E* ");
+void throwIf (bool condition, const std::string & message, const std::string & file,
+              int line, const std::string & func = std::string());
+void throwIfError (int errorCode, const std::string & prefix, const std::string & file,
+                   int line, const std::string & func = std::string());
 
 template <typename It, typename Obj>
-casacore::String
-containerToString (It begin, It end, casacore::String (Obj::* func) () const, const casacore::String & delimiter = ",",
-                   const casacore::String & wrapper = "")
+std::string
+containerToString (It begin, It end, std::string (Obj::* func) () const, const std::string & delimiter = ",",
+                   const std::string & wrapper = "")
 {
-    casacore::String result;
-    casacore::String d = "";
+    std::string result;
+    std::string d = "";
 
     for (It i = begin; i != end; i++){
         result += d + wrapper + ((* i) .* func) () + wrapper;
@@ -333,7 +332,7 @@ public:
     double getNReads () const;
     double getNWrites () const;
 
-    casacore::String report (float scale = .001, const casacore::String & scaleTag = casacore::String ("K")) const;
+    std::string report (float scale = .001, const std::string & scaleTag = std::string ("K")) const;
 
 private:
 
@@ -341,7 +340,7 @@ private:
     double nBytesWritten_p;
     double nReads_p;
     double nWrites_p;
-    casacore::String statFile_p;
+    std::string statFile_p;
 };
 
 
@@ -512,12 +511,12 @@ public:
     double cpuAvg () const { return n_p == 0 ? 0 : cpu() / n_p;}
     double elapsed () const { return ThreadTimes::elapsed();}
     double elapsedAvg () const { return n_p == 0 ? 0 : elapsed() / n_p;}
-    casacore::String formatAverage (const casacore::String & floatFormat = "%6.1f",
+    std::string formatAverage (const std::string & floatFormat = "%6.1f",
                           double scale=1000.0,
-                          const casacore::String & units = "ms")  const; // to convert to ms
-    casacore::String formatStats (const casacore::String & floatFormat = "%6.1f",
+                          const std::string & units = "ms")  const; // to convert to ms
+    std::string formatStats (const std::string & floatFormat = "%6.1f",
                         double scale=1000.0,
-                        const casacore::String & units = "ms")  const; // to convert to ms
+                        const std::string & units = "ms")  const; // to convert to ms
     int n() const { return n_p;}
 
 protected:

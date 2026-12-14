@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEHANNINGSMOOTHER_H
 #define IMAGEANALYSIS_IMAGEHANNINGSMOOTHER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/Image1DSmoother.h>
 
 #include <casacore/casa/namespace.h>
@@ -31,14 +33,14 @@ public:
 	ImageHanningSmoother(
 		const SPCIIT image,
 		const casacore::Record *const region,
-		const casacore::String& maskInp,
-		const casacore::String& outname, bool overwrite
+		const std::string& maskInp,
+		const std::string& outname, bool overwrite
 	);
 
 	// destructor
 	~ImageHanningSmoother() {}
 
-	casacore::String getClass() const { const static casacore::String s = "HanningSmoother"; return s; }
+	std::string getClass() const { const static std::string s = "HanningSmoother"; return s; }
 
 protected:
 

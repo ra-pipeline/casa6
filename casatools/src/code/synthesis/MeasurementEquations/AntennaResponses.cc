@@ -28,6 +28,7 @@
 //# $Id: $
 
 //# Includes
+#include <string>
 #include <casacore/casa/aips.h>
 #include <synthesis/MeasurementEquations/AntennaResponses.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -72,11 +73,11 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-  AntennaResponses::AntennaResponses(const String& path){
+  AntennaResponses::AntennaResponses(const std::string& path){
     init(path);
   }
 
-  bool AntennaResponses::init(const String& path){
+  bool AntennaResponses::init(const std::string& path){
     // reset members to empty
 
     paths_p.resize(); 
@@ -114,7 +115,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool AntennaResponses::append(const String& path){
+  bool AntennaResponses::append(const std::string& path){
 
     if(isInit(path)){
       // Returns false if the path was already read before.
@@ -134,20 +135,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // read columns and append to vectors;
 
       ScalarColumn<int> beamIdCol(tab, "BEAM_ID");
-      ScalarColumn<String> nameCol(tab, "NAME");
+      ScalarColumn<std::string> nameCol(tab, "NAME");
       ScalarColumn<int> beamNumberCol(tab, "BEAM_NUMBER");
       ROScalarMeasColumn<MEpoch> startTimeCol(tab, "START_TIME");
-      ScalarColumn<String> antennaTypeCol(tab, "ANTENNA_TYPE");
-      ScalarColumn<String> receiverTypeCol(tab, "RECEIVER_TYPE");
+      ScalarColumn<std::string> antennaTypeCol(tab, "ANTENNA_TYPE");
+      ScalarColumn<std::string> receiverTypeCol(tab, "RECEIVER_TYPE");
       ScalarColumn<int> numSubbandsCol(tab, "NUM_SUBBANDS");
-      ArrayColumn<String> bandNameCol(tab, "BAND_NAME");
+      ArrayColumn<std::string> bandNameCol(tab, "BAND_NAME");
       ROArrayQuantColumn<double> subbandMinFreqCol(tab, "SUBBAND_MIN_FREQ");
       ROArrayQuantColumn<double> subbandMaxFreqCol(tab, "SUBBAND_MAX_FREQ");
       ROScalarMeasColumn<MDirection> centerCol(tab, "CENTER");
       ROScalarMeasColumn<MDirection> validCenterMinCol(tab, "VALID_CENTER_MIN");
       ROScalarMeasColumn<MDirection> validCenterMaxCol(tab, "VALID_CENTER_MAX");
       ArrayColumn<int> functionTypeCol(tab, "FUNCTION_TYPE");   
-      ArrayColumn<String> functionNameCol(tab, "FUNCTION_NAME");
+      ArrayColumn<std::string> functionNameCol(tab, "FUNCTION_NAME");
       ArrayColumn<unsigned int> functionChannelCol(tab, "FUNCTION_CHANNEL");
       ROArrayQuantColumn<double> nomFreqCol(tab, "NOMINAL_FREQ");
       ROArrayQuantColumn<double> rotAngOffsetCol(tab, "RESPONSE_ROTATION_OFFSET");
@@ -230,7 +231,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     } // end if
 
     paths_p.resize(nPaths+1, true);
-    String tempS = path;
+    std::string tempS = path;
     while(tempS.at(tempS.size() - 1)=='/' && tempS.size()>1){ // don't want trailing "/"
       tempS.erase(tempS.size()-1,1);
     }
@@ -245,7 +246,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return (paths_p.nelements()!=0);
   }
 
-  bool AntennaResponses::isInit(const String& path){
+  bool AntennaResponses::isInit(const std::string& path){
     bool found = false;
     for (unsigned int i=0; i<paths_p.nelements(); i++){
       if(paths_p(i) == path){
@@ -256,13 +257,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   bool AntennaResponses::getRowAndIndex(unsigned int& row, unsigned int& subBand,
-					const String& obsName,
+					const std::string& obsName,
 					const MEpoch& obsTime,
 					const MFrequency& freq,
 					const FuncTypes& requFType,
-					const String& antennaType,
+					const std::string& antennaType,
 					const MDirection& center,
-					const String& receiverType,
+					const std::string& receiverType,
 					const int& beamNumber){
     bool rval = false;
     Unit uS("s");
@@ -277,9 +278,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (!MeasTable::Observatory(mp,obsName)) {
       // unknown observatory
       LogIO os(LogOrigin("AntennaResponses",
-			 String("getRowAndIndex"),
+			 std::string("getRowAndIndex"),
 			 WHERE));
-      os << LogIO::NORMAL << String("Unknown observatory ") << obsName 
+      os << LogIO::NORMAL << std::string("Unknown observatory ") << obsName
 	 << LogIO::POST;
       return false;
     }
@@ -368,7 +369,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   bool AntennaResponses::getRowAndIndex(unsigned int& row, unsigned int& subBand,
-					const String& obsName,
+					const std::string& obsName,
 					const int& beamId,
 					const MFrequency& freq){
 
@@ -407,18 +408,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool AntennaResponses::getImageName(String& functionImageName, // the path to the image
+  bool AntennaResponses::getImageName(std::string& functionImageName, // the path to the image
 				      unsigned int& functionChannel, // the channel to use
 				      MFrequency& nomFreq, // nominal frequency of the image (in the given channel)
 				      FuncTypes& fType, // the function type of the image
 				      MVAngle& rotAngOffset, // response rotation angle offset
-				      const String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
+				      const std::string& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 				      const MEpoch& obsTime,
 				      const MFrequency& freq,
 				      const FuncTypes& requFType, // the requested function type
-				      const String& antennaType,
+				      const std::string& antennaType,
 				      const MDirection& center,
-				      const String& receiverType,
+				      const std::string& receiverType,
 				      const int& beamNumber){
     
     unsigned int row, subBand;
@@ -433,7 +434,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else{
       functionImageName = FuncName_p(row)(subBand);
       if(functionImageName.at(std::string::size_type(0))!='/'){ // need to prepend the path
-	String tempS = paths_p(pathIndex_p(row));
+	std::string tempS = paths_p(pathIndex_p(row));
 	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
       }
@@ -447,20 +448,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   // overloaded method with additional output hi and lo ends of validity range
-  bool AntennaResponses::getImageName(String& functionImageName, // the path to the image
+  bool AntennaResponses::getImageName(std::string& functionImageName, // the path to the image
 				      unsigned int& functionChannel, // the channel to use
 				      MFrequency& nomFreq, // nominal frequency of the image (in the given channel)
 				      MFrequency& loFreq, // lower end of the frequency validity range
 				      MFrequency& hiFreq, // upper end of the frequency validity range
 				      FuncTypes& fType, // the function type of the image
 				      MVAngle& rotAngOffset, // response rotation angle offset
-				      const String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
+				      const std::string& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 				      const MEpoch& obsTime,
 				      const MFrequency& freq,
 				      const FuncTypes& requFType, // the requested function type
-				      const String& antennaType,
+				      const std::string& antennaType,
 				      const MDirection& center,
-				      const String& receiverType,
+				      const std::string& receiverType,
 				      const int& beamNumber){
     
     unsigned int row, subBand;
@@ -475,7 +476,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else{
       functionImageName = FuncName_p(row)(subBand);
       if(functionImageName.at(std::string::size_type(0))!='/'){ // need to prepend the path
-	String tempS = paths_p(pathIndex_p(row));
+	std::string tempS = paths_p(pathIndex_p(row));
 	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
       }
@@ -494,12 +495,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		
   // overloaded method: similar to previous but using beamId
   // (instead of obs. time, ant. type,  rec. type, and center)
-  bool AntennaResponses::getImageName(String& functionImageName,
+  bool AntennaResponses::getImageName(std::string& functionImageName,
 				      unsigned int& functionChannel,
 				      MFrequency& nomFreq, // nominal frequency of the image
 				      FuncTypes& fType, // the function type of the image
 				      MVAngle& rotAngOffset, // response rotation angle offset
-				      const String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
+				      const std::string& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 				      const int& beamId,
 				      const MFrequency& freq){
     unsigned int row, subBand;
@@ -518,7 +519,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //       }
       functionImageName = FuncName_p(row)(subBand);
       if(functionImageName.at(std::string::size_type(0))!='/'){ // need to prepend the path
-	String tempS = paths_p(pathIndex_p(row));
+	std::string tempS = paths_p(pathIndex_p(row));
 	std::string::size_type p = tempS.find_last_of('/',tempS.size());
 	functionImageName = tempS.substr(0,p) + "/" + std::string(functionImageName);
       }
@@ -530,13 +531,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  bool AntennaResponses::getAntennaTypes(Vector<String>& antTypes,
-					 const String& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
+  bool AntennaResponses::getAntennaTypes(Vector<std::string>& antTypes,
+					 const std::string& obsName, // (the observatory name, e.g. "ALMA" or "ACA")
 					 const MEpoch& obsTime,
 					 const MFrequency& freq,
 					 const FuncTypes& requFType,
 					 const MDirection& center,
-					 const String& receiverType,
+					 const std::string& receiverType,
 					 const int& beamNumber){
     bool rval = false;
     Unit uS("s");
@@ -553,9 +554,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if (!MeasTable::Observatory(mp,obsName)) {
       // unknown observatory
       LogIO os(LogOrigin("AntennaResponses",
-			 String("getAntennaTypes"),
+			 std::string("getAntennaTypes"),
 			 WHERE));
-      os << LogIO::NORMAL << String("Unknown observatory ") << obsName 
+      os << LogIO::NORMAL << std::string("Unknown observatory ") << obsName
 	 << LogIO::POST;
       return false;
     }
@@ -574,7 +575,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // loop over rows
     unsigned int i,j;
-    std::map<String, int > antTypeMap;
+    std::map<std::string, int > antTypeMap;
     for(i=0; i<numRows_p; i++){
       if(ObsName_p(i) == obsName
 	 && StartTime_p(i).get(uS) <= obsTime.get(uS)
@@ -618,7 +619,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    // memorize the antenna type
 	    if( antTypeMap.find(AntennaType_p(i)) == antTypeMap.end( ) ){
 	      rval = true;
-	      antTypeMap.insert(std::pair<String, int >(AntennaType_p(i),1));
+	      antTypeMap.insert(std::pair<std::string, int >(AntennaType_p(i),1));
 	    }
 	  }
 	}
@@ -639,22 +640,22 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   bool AntennaResponses::putRow(unsigned int& row,
-				const String& obsName,
+				const std::string& obsName,
 				const int& beamId,
-				const Vector<String>& bandName,
+				const Vector<std::string>& bandName,
 				const Vector<MVFrequency>& subbandMinFreq,
 				const Vector<MVFrequency>& subbandMaxFreq,
 				const Vector<FuncTypes>& funcType,
-				const Vector<String>& funcName,
+				const Vector<std::string>& funcName,
 				const Vector<unsigned int>& funcChannel,
 				const Vector<MVFrequency>& nomFreq,
 				const Vector<MVAngle>& rotAngOffset,
-				const String& antennaType,
+				const std::string& antennaType,
 				const MEpoch& startTime,
 				const MDirection& center,
 				const MDirection& validCenterMin,
 				const MDirection& validCenterMax,
-				const String& receiverType,
+				const std::string& receiverType,
 				const int& beamNumber){
     // Put the given row into the present antenna reponses table (in memory).
 
@@ -662,9 +663,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // not consistent.
     if(paths_p.nelements()==0){
       LogIO os(LogOrigin("AntennaResponses",
-			 String("putRow"),
+			 std::string("putRow"),
 			 WHERE));
-      os << LogIO::NORMAL << String("Table not initialized.") << obsName 
+      os << LogIO::NORMAL << std::string("Table not initialized.") << obsName
 	 << LogIO::POST;
       return false;
     }
@@ -680,8 +681,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	 tNumSubbands == nomFreq.nelements() &&
 	 tNumSubbands == rotAngOffset.nelements())
        ){
-      LogIO os(LogOrigin("AntennaResponses", String("putRow"), WHERE));
-      os << LogIO::NORMAL << String("Inconsistent vector dimensions.") << obsName 
+      LogIO os(LogOrigin("AntennaResponses", std::string("putRow"), WHERE));
+      os << LogIO::NORMAL << std::string("Inconsistent vector dimensions.") << obsName
 	 << LogIO::POST;
       return false;
     }
@@ -694,18 +695,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       }
     }
     if(!isUnique){
-      LogIO os(LogOrigin("AntennaResponses", String("putRow"), WHERE));
+      LogIO os(LogOrigin("AntennaResponses", std::string("putRow"), WHERE));
       os << LogIO::WARN << "Beam id " <<  beamId << " not unique." 
 	 << LogIO::POST;
       return false;
     }
     //   - center, validCenterMin, and validCenterMax have the same MDirection type
-    String dirRef = center.getRefString();
+    std::string dirRef = center.getRefString();
     if(!(dirRef == validCenterMin.getRefString() &&
 	 dirRef == validCenterMax.getRefString())
        ){
       LogIO os(LogOrigin("AntennaResponses",
-			 String("putRow"),
+			 std::string("putRow"),
 			 WHERE));
       os << LogIO::WARN << "Inconsistent direction type." 
 	 << LogIO::POST;
@@ -767,7 +768,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  void AntennaResponses::create(const String& path){
+  void AntennaResponses::create(const std::string& path){
 
     // set up table description
 
@@ -775,13 +776,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     tD.comment() = "antenna responses table";
 
     tD.addColumn(ScalarColumnDesc<int> ("BEAM_ID", "unique for the given observatory name"));
-    tD.addColumn(ScalarColumnDesc<String> ("NAME", "name of the observatory as in the Observatories table"));
+    tD.addColumn(ScalarColumnDesc<std::string> ("NAME", "name of the observatory as in the Observatories table"));
     tD.addColumn(ScalarColumnDesc<int> ("BEAM_NUMBER", "for observataories which support several simultaneous beams, zero-based"));
     tD.addColumn(ScalarColumnDesc<double> ("START_TIME", "the time from which onwards this table row is valid, measure fixed to UTC"));
-    tD.addColumn(ScalarColumnDesc<String> ("ANTENNA_TYPE", "for heterogeneous arrays: indication of the antenna type"));
-    tD.addColumn(ScalarColumnDesc<String> ("RECEIVER_TYPE", "permits multiple receivers per band"));
+    tD.addColumn(ScalarColumnDesc<std::string> ("ANTENNA_TYPE", "for heterogeneous arrays: indication of the antenna type"));
+    tD.addColumn(ScalarColumnDesc<std::string> ("RECEIVER_TYPE", "permits multiple receivers per band"));
     tD.addColumn(ScalarColumnDesc<int> ("NUM_SUBBANDS", "number of elements in the array columns in this table"));
-    tD.addColumn(ArrayColumnDesc<String> ("BAND_NAME", "name of the frequency band"));
+    tD.addColumn(ArrayColumnDesc<std::string> ("BAND_NAME", "name of the frequency band"));
     tD.addColumn(ArrayColumnDesc<double> ("SUBBAND_MIN_FREQ", "minimum frequency of the subband in the observatory frame"));
     tD.addColumn(ArrayColumnDesc<double> ("SUBBAND_MAX_FREQ", "maximum frequency of the subband in the observatory frame"));
     tD.addColumn(ArrayColumnDesc<double> ("CENTER", "the nominal center sky position where this row is valid"));
@@ -789,7 +790,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     tD.addColumn(ArrayColumnDesc<double> ("VALID_CENTER_MIN", "sky position validity range min values"));
     tD.addColumn(ArrayColumnDesc<double> ("VALID_CENTER_MAX", "sky position validity range max values"));
     tD.addColumn(ArrayColumnDesc<int> ("FUNCTION_TYPE"));
-    tD.addColumn(ArrayColumnDesc<String> ("FUNCTION_NAME"));
+    tD.addColumn(ArrayColumnDesc<std::string> ("FUNCTION_NAME"));
     tD.addColumn(ArrayColumnDesc<unsigned int> ("FUNCTION_CHANNEL"));
     tD.addColumn(ArrayColumnDesc<double> ("NOMINAL_FREQ"));
     tD.addColumn(ArrayColumnDesc<double> ("RESPONSE_ROTATION_OFFSET"));
@@ -832,20 +833,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       // fill the table
 
       ScalarColumn<int> beamIdCol(tab, "BEAM_ID");
-      ScalarColumn<String> nameCol(tab, "NAME");
+      ScalarColumn<std::string> nameCol(tab, "NAME");
       ScalarColumn<int> beamNumberCol(tab, "BEAM_NUMBER");
       ScalarMeasColumn<MEpoch> startTimeCol(tab, "START_TIME");
-      ScalarColumn<String> antennaTypeCol(tab, "ANTENNA_TYPE");
-      ScalarColumn<String> receiverTypeCol(tab, "RECEIVER_TYPE");
+      ScalarColumn<std::string> antennaTypeCol(tab, "ANTENNA_TYPE");
+      ScalarColumn<std::string> receiverTypeCol(tab, "RECEIVER_TYPE");
       ScalarColumn<int> numSubbandsCol(tab, "NUM_SUBBANDS");
-      ArrayColumn<String> bandNameCol(tab, "BAND_NAME");
+      ArrayColumn<std::string> bandNameCol(tab, "BAND_NAME");
       ArrayQuantColumn<double> subbandMinFreqCol(tab, "SUBBAND_MIN_FREQ");
       ArrayQuantColumn<double> subbandMaxFreqCol(tab, "SUBBAND_MAX_FREQ");
       ScalarMeasColumn<MDirection> centerCol(tab, "CENTER");
       ScalarMeasColumn<MDirection> validCenterMinCol(tab, "VALID_CENTER_MIN");
       ScalarMeasColumn<MDirection> validCenterMaxCol(tab, "VALID_CENTER_MAX");
       ArrayColumn<int> functionTypeCol(tab, "FUNCTION_TYPE");   
-      ArrayColumn<String> functionNameCol(tab, "FUNCTION_NAME");
+      ArrayColumn<std::string> functionNameCol(tab, "FUNCTION_NAME");
       ArrayColumn<unsigned int> functionChannelCol(tab, "FUNCTION_CHANNEL");
       ArrayQuantColumn<double> nomFreqCol(tab, "NOMINAL_FREQ");
       ArrayQuantColumn<double> rotAngOffsetCol(tab, "RESPONSE_ROTATION_OFFSET");
@@ -910,7 +911,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  AntennaResponses::FuncTypes AntennaResponses::FuncType(const String& sftyp){
+  AntennaResponses::FuncTypes AntennaResponses::FuncType(const std::string& sftyp){
 
     if(sftyp=="NA") return AntennaResponses::NA;
     if(sftyp=="AIF") return AntennaResponses::AIF;
@@ -922,8 +923,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool AntennaResponses::getBandName(String& bandName, 
-				     const String& obsName,
+  bool AntennaResponses::getBandName(std::string& bandName,
+				     const std::string& obsName,
 				     const MVFrequency& freq){    
     // brute force search
     Quantity f = freq.get();

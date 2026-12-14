@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_TJONESMBUF_H
 #define CALIBRATION_TJONESMBUF_H
 
+#include <string>
+
 #include <casacore/measures/Measures/MFrequency.h>
 #include <synthesis/CalTables/SolvableVJMBuf.h>
 #include <synthesis/CalTables/TJonesMCol.h>
@@ -104,26 +106,26 @@ class TJonesPolyMBuf : public TJonesMBuf
 
   // Update the parametrized solution in each of a set of buffer rows
   virtual bool fillMatchingRows (const casacore::Vector<int>& matchingRows,
-				 const casacore::String& sFreqGrpName,
-				 const casacore::String& sPolyType, 
-				 const casacore::String& sPolyMode,
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
+				 const std::string& sPolyMode,
 				 const casacore::Complex& sScaleFactor,
 				 const int& sNPolyAmp, const int& sNPolyPhase, 
 				 const casacore::Vector<double>& sPolyCoeffAmp,
 				 const casacore::Vector<double>& sPolyCoeffPhase,
-				 const casacore::String& sPhaseUnits, 
+				 const std::string& sPhaseUnits,
 				 const casacore::MFrequency& sRefFreq, 
 				 const int& sRefAnt);
 
   // casacore::Data field accessors
-  virtual casacore::Vector<casacore::String>& polyType();
-  virtual casacore::Vector<casacore::String>& polyMode();
+  virtual casacore::Vector<std::string>& polyType();
+  virtual casacore::Vector<std::string>& polyMode();
   virtual casacore::Vector<casacore::Complex>& scaleFactor();
   virtual casacore::Vector<int>& nPolyAmp();
   virtual casacore::Vector<int>& nPolyPhase();
   virtual casacore::Array<double>& polyCoeffAmp();
   virtual casacore::Array<double>& polyCoeffPhase();
-  virtual casacore::Vector<casacore::String>& phaseUnits();
+  virtual casacore::Vector<std::string>& phaseUnits();
 
  protected:
   // Factory method to create a columns accessor object of the 
@@ -151,14 +153,14 @@ class TJonesPolyMBuf : public TJonesMBuf
 
  private:
   // Buffer fields
-  casacore::Vector<casacore::String> polyType_p;
-  casacore::Vector<casacore::String> polyMode_p;
+  casacore::Vector<std::string> polyType_p;
+  casacore::Vector<std::string> polyMode_p;
   casacore::Vector<casacore::Complex> scaleFactor_p;
   casacore::Vector<int> nPolyAmp_p;
   casacore::Vector<int> nPolyPhase_p;
   casacore::Array<double> polyCoeffAmp_p;
   casacore::Array<double> polyCoeffPhase_p;
-  casacore::Vector<casacore::String> phaseUnits_p;
+  casacore::Vector<std::string> phaseUnits_p;
 
   // Buffer field status flags
   bool polyTypeOK_p;
@@ -240,14 +242,14 @@ class TJonesSplineMBuf : public TJonesPolyMBuf
 
   // Update the parametrized solution in each of a set of buffer rows
   virtual bool fillMatchingRows (const casacore::Vector<int>& matchingRows,
-				 const casacore::String& sFreqGrpName,
-				 const casacore::String& sPolyType, 
-				 const casacore::String& sPolyMode,
+				 const std::string& sFreqGrpName,
+				 const std::string& sPolyType,
+				 const std::string& sPolyMode,
 				 const casacore::Complex& sScaleFactor,
 				 const int& sNPolyAmp, const int& sNPolyPhase, 
 				 const casacore::Vector<double>& sPolyCoeffAmp,
 				 const casacore::Vector<double>& sPolyCoeffPhase,
-				 const casacore::String& sPhaseUnits, 
+				 const std::string& sPhaseUnits,
 				 const int& sNKnotsAmp, 
 				 const int& sNKnotsPhase,
 				 const casacore::Vector<double>& sSplineKnotsAmp,

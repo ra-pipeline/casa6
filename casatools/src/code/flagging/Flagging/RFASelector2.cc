@@ -25,6 +25,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -52,20 +53,20 @@ bool verbose2 = false;
 // Reforms an array of 2N elements into a [2,N] matrix
 // -----------------------------------------------------------------------
 
-template<> Array<int> fieldToArray<int>( const RecordInterface &parm,const String &id )
+template<> Array<int> fieldToArray<int>( const RecordInterface &parm,const std::string &id )
 { return parm.toArrayInt(id); }
-template<> Array<double> fieldToArray<double>( const RecordInterface &parm,const String &id )
+template<> Array<double> fieldToArray<double>( const RecordInterface &parm,const std::string &id )
 { return parm.toArrayDouble(id); }
-template<> Array<String> fieldToArray<String>( const RecordInterface &parm,const String &id )
+template<> Array<std::string> fieldToArray<std::string>( const RecordInterface &parm,const std::string &id )
 { return parm.toArrayString(id); }
 
 
 template bool RFASelector::reformRange<int>( Matrix<int>&,const Array<int>& );
 template bool RFASelector::reformRange<double>( Matrix<double>&,const Array<double>& );
-template bool RFASelector::reformRange<String>( Matrix<String>&,const Array<String>& );
-template bool RFASelector::parseRange<int>( Matrix<int>&,const RecordInterface&,const String&);
-template bool RFASelector::parseRange<double>( Matrix<double>&,const RecordInterface&,const String&);
-template bool RFASelector::parseRange<String>( Matrix<String>&,const RecordInterface&,const String&);
+template bool RFASelector::reformRange<std::string>( Matrix<std::string>&,const Array<std::string>& );
+template bool RFASelector::parseRange<int>( Matrix<int>&,const RecordInterface&,const std::string&);
+template bool RFASelector::parseRange<double>( Matrix<double>&,const RecordInterface&,const std::string&);
+template bool RFASelector::parseRange<std::string>( Matrix<std::string>&,const RecordInterface&,const std::string&);
 
 // -----------------------------------------------------------------------
 // RFA_selector::find
@@ -74,7 +75,7 @@ template bool RFASelector::parseRange<String>( Matrix<String>&,const RecordInter
 
 template bool RFASelector::find<unsigned int>(unsigned int&,const unsigned int&,const Vector<unsigned int>&);
 template bool RFASelector::find<int>(unsigned int&,const int&,const Vector<int>&);
-template bool RFASelector::find<String>(unsigned int&,const String&,const Vector<String>&);
+template bool RFASelector::find<std::string>(unsigned int&,const std::string&,const Vector<std::string>&);
 
 // parseTimes
 // Converts a field that is an array of Int/Double or Strings into 
@@ -82,17 +83,17 @@ template bool RFASelector::find<String>(unsigned int&,const String&,const Vector
 // are fed through MVTime::read to convert into MJDs (or MJSs, if 
 // secs is true).
 // -----------------------------------------------------------------------
-bool RFASelector::parseTimes ( Array<double> &times,const RecordInterface &parm,const String &id,bool secs )
+bool RFASelector::parseTimes ( Array<double> &times,const RecordInterface &parm,const std::string &id,bool secs )
 {
   LogIO os(LogOrigin("RFASelector", "parseTimes()", WHERE));
   if( !isFieldSet(parm,id) )
     return false;
   if( fieldType(parm,id,TpString,TpArrayString) ) // String date/times
   {
-    Array<String> tt( parm.asArrayString(id) );
+    Array<std::string> tt( parm.asArrayString(id) );
     times.resize(tt.shape());
     bool deltt,deltimes;
-    const String *ptt = tt.getStorage(deltt);
+    const std::string *ptt = tt.getStorage(deltt);
     double *ptimes = times.getStorage(deltimes);
     int scale = secs ? 24*3600 : 1;
     for( unsigned int i=0; i<tt.nelements(); i++ )
@@ -120,7 +121,7 @@ bool RFASelector::parseTimes ( Array<double> &times,const RecordInterface &parm,
 // addString
 // Helper method to build up description strings
 // -----------------------------------------------------------------------
-void RFASelector::addString( String &str,const String &s1,const char *sep )
+void RFASelector::addString( std::string &str,const std::string &s1,const char *sep )
 {
   if( str.length() )
     str += sep;
@@ -190,7 +191,7 @@ static double normalize( double value,double base,double cycle )
 // -----------------------------------------------------------------------
 // addClipInfo
 // -----------------------------------------------------------------------
-void RFASelector::addClipInfo( const Vector<String> &expr,
+void RFASelector::addClipInfo( const Vector<std::string> &expr,
                                float vmin,float vmax,
                                bool clip,
                                bool channel_average)
@@ -249,7 +250,7 @@ void RFASelector::parseClipField( const RecordInterface &spec,bool clip )
 // or {expr,max}
     if( spec.name(0)== RF_EXPR )
     {
-      Vector<String> expr = spec.asArrayString(0);
+      Vector<std::string> expr = spec.asArrayString(0);
 
       float vmin,vmax;
       if( !parseMinMax(vmin,vmax,spec,1))
@@ -261,7 +262,7 @@ void RFASelector::parseClipField( const RecordInterface &spec,bool clip )
     {
       for( unsigned int i=0; i<spec.nfields(); i++ )
       {
-        Vector<String> expr(1,spec.name(i));
+        Vector<std::string> expr(1,spec.name(i));
         float vmin=-FLT_MAX,vmax=FLT_MAX;
         if( spec.dataType(i) == TpRecord )
         {
@@ -311,7 +312,7 @@ void RFASelector::addClipInfoDesc ( const Block<ClipInfo> &clip)
 {
   for( unsigned int i=0; i<clip.nelements(); i++ )
   {
-    String ss;
+    std::string ss;
     char s1[32]="",s2[32]="";
 
     if (clip[i].channel_average) {
@@ -332,19 +333,19 @@ void RFASelector::addClipInfoDesc ( const Block<ClipInfo> &clip)
       ss += clip[i].mapper->description();
       if( s1[0] )
       { 
-        ss += String("<") +s1;
+        ss += std::string("<") +s1;
         if( s2[0] ) ss += ",";
       }
       if( s2[0] )
-        ss += String(">")+s2;
+        ss += std::string(">")+s2;
     }
     else
     {
       if( s1[0] )
-        ss += String(s1)+"<=";
+        ss += std::string(s1)+"<=";
       ss += clip[i].mapper->description();
       if( s2[0] )
-        ss += String("<=")+s2;
+        ss += std::string("<=")+s2;
     }
 
     addString(desc_str,ss);
@@ -365,7 +366,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 
   if( fieldType(parm,RF_FREQS,TpArrayString)) // frequency range[s], as measures
   {
-    Matrix<String> sfq;
+    Matrix<std::string> sfq;
     parseRange(sfq,parm,RF_FREQS);
     sel_freq.resize( sfq.shape()) ;
     // parse array of String frequency quanta
@@ -386,33 +387,33 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   }
   if( sel_freq.nelements()) 
   {
-    String fq;
+    std::string fq;
     for( unsigned int i=0; i<sel_freq.ncolumn(); i++) 
     {
       sprintf(s,"%.2f-%.2f",sel_freq(0,i)*1e-6,sel_freq(1,i)*1e-6);
       addString(fq,s,",");
     }
-    addString(desc_str,String(RF_FREQS)+"="+fq+"MHz");
+    addString(desc_str,std::string(RF_FREQS)+"="+fq+"MHz");
   }
 
   // parse input arguments: channels
   if( parseRange(sel_chan,parm,RF_CHANS)) 
   {
-    String sch;
+    std::string sch;
     for( unsigned int i=0; i<sel_chan.ncolumn(); i++) 
     {
       sprintf(s,"%d:%d",sel_chan(0,i),sel_chan(1,i));
       addString(sch,s,",");
     }
-    addString(desc_str,String(RF_CHANS)+"="+sch);
+    addString(desc_str,std::string(RF_CHANS)+"="+sch);
     sel_chan(sel_chan>=0) += -(int)indexingBase();
   }
   
   // parse input arguments: correlations
   if( fieldType(parm,RF_CORR,TpString,TpArrayString))
   {
-    String ss;
-    Vector<String> scorr( parm.asArrayString(RF_CORR)) ;
+    std::string ss;
+    Vector<std::string> scorr( parm.asArrayString(RF_CORR)) ;
     sel_corr.resize( scorr.nelements()) ;
     for( unsigned int i=0; i<scorr.nelements(); i++) 
     {
@@ -421,23 +422,23 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
         os<<"Illegal correlation "<<scorr(i)<<endl<<LogIO::EXCEPTION;
       addString(ss,scorr(i),",");
     }
-    addString(desc_str,String(RF_CORR)+"="+ss);
+    addString(desc_str,std::string(RF_CORR)+"="+ss);
   }
   // read clip column
   if( fieldType(parm,RF_COLUMN,TpString)) 
   {
     parm.get(RF_COLUMN,sel_column);
-    addString(desc_str, String(RF_COLUMN)+"="+sel_column);
+    addString(desc_str, std::string(RF_COLUMN)+"="+sel_column);
   }
   
   // parse input arguments: Spw ID(s)
   if( fieldType(parm,RF_SPWID,TpInt,TpArrayInt)) 
   {
     parm.get(RF_SPWID,sel_spwid);
-    String ss;
+    std::string ss;
     for( unsigned int i=0; i<sel_spwid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_spwid(i)),",");
-    addString(desc_str,String(RF_SPWID)+"="+ss);
+    addString(desc_str,std::string(RF_SPWID)+"="+ss);
     sel_spwid -= (int)indexingBase();
   }
 
@@ -446,58 +447,58 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   {
     parm.get(RF_FIELD,sel_fieldnames);
     sel_fieldnames.apply(stringUpper);
-    String ss;
+    std::string ss;
     for( unsigned int i=0; i<sel_fieldnames.nelements(); i++) 
       addString(ss,sel_fieldnames(i),",");
-    addString(desc_str,String(RF_FIELD)+"="+ss);
+    addString(desc_str,std::string(RF_FIELD)+"="+ss);
   }
   else if( fieldType(parm,RF_FIELD,TpInt,TpArrayInt)) 
   {
     parm.get(RF_FIELD,sel_fieldid);
-    String ss;
+    std::string ss;
     for( unsigned int i=0; i<sel_fieldid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_fieldid(i)),",");
-    addString(desc_str,String(RF_FIELD)+"="+ss);
+    addString(desc_str,std::string(RF_FIELD)+"="+ss);
     sel_fieldid -= (int)indexingBase();
   }
 // parse input arguments: Scan Number(s)
   if( fieldType(parm,RF_SCAN,TpInt,TpArrayInt)) 
   {
     parm.get(RF_SCAN,sel_scannumber);
-    String ss;
+    std::string ss;
     for( unsigned int i=0; i<sel_scannumber.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_scannumber(i)),",");
-    addString(desc_str,String(RF_SCAN)+"="+ss);
+    addString(desc_str,std::string(RF_SCAN)+"="+ss);
     sel_scannumber -= (int)indexingBase();
   }
 // parse input arguments: Scan intent
   if ( fieldType(parm,RF_INTENT,TpInt,TpArrayInt))
   {  
     parm.get(RF_INTENT,sel_stateid);
-    String ss;
+    std::string ss;
     for( unsigned int i=0; i<sel_stateid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_stateid(i)),",");
-    addString(desc_str,String(RF_INTENT)+"="+ss);
+    addString(desc_str,std::string(RF_INTENT)+"="+ss);
     sel_stateid -= (int)indexingBase();
   }
 // parse input arguments: Array ID(s)
   if( fieldType(parm,RF_ARRAY,TpInt,TpArrayInt)) 
   {
     parm.get(RF_ARRAY,sel_arrayid);
-    String ss;
+    std::string ss;
     for( unsigned int i=0; i<sel_arrayid.nelements(); i++) 
       addString(ss,casacore::ValueToString(sel_arrayid(i)),",");
-    addString(desc_str,String(RF_ARRAY)+"="+ss);
+    addString(desc_str,std::string(RF_ARRAY)+"="+ss);
     sel_arrayid -= (int)indexingBase();
   }
   // parse input arguments: Observation ID(s)
     if( fieldType(parm,RF_OBSERVATION,TpInt,TpArrayInt))
     {
       parm.get(RF_OBSERVATION,sel_observation);
-      String ss;
+      std::string ss;
       for( unsigned int i=0; i<sel_observation.nelements(); i++)
         addString(ss,casacore::ValueToString(sel_observation(i)),",");
-      addString(desc_str,String(RF_OBSERVATION)+"="+ss);
+      addString(desc_str,std::string(RF_OBSERVATION)+"="+ss);
       sel_observation -= (int)indexingBase();
     }
 // parse input: specific time ranges 
@@ -509,7 +510,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 	  os << "Illegal \"" << RF_TIMERANGE << "\" array\n" << LogIO::EXCEPTION;
       sel_timerng = timerng*(double)(24*3600);
 
-      String s(String(RF_TIMERANGE) + "("); // + casacore::String(casacore::ValueToString(timerng.ncolumn())));
+      std::string s(std::string(RF_TIMERANGE) + "("); // + casacore::String(casacore::ValueToString(timerng.ncolumn())));
 
       bool del;
       double *ptimes = rng.getStorage(del);
@@ -533,16 +534,16 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
     if( !reformRange(uvrange,uvrng)) 
       os<<"Illegal \""<<RF_UVRANGE<<"\" array\n"<<LogIO::EXCEPTION;
     sel_uvrange = uvrange;
-    addString(desc_str,String(RF_UVRANGE)+"("+casacore::String(casacore::ValueToString(uvrange.ncolumn()))+")");
+    addString(desc_str,std::string(RF_UVRANGE)+"("+std::string(casacore::ValueToString(uvrange.ncolumn()))+")");
   }
 
 // parse input arguments: ANT specified by string ID
   LogicalVector sel_ant(num(ANT),false); 
   if( fieldType(parm,RF_ANT,TpString,TpArrayString)) 
   {
-    Vector<String> sant( parm.asArrayString(RF_ANT)) ;
+    Vector<std::string> sant( parm.asArrayString(RF_ANT)) ;
     sant.apply(stringUpper);
-    const Vector<String> &names( chunk.antNames()) ;
+    const Vector<std::string> &names( chunk.antNames()) ;
     for( unsigned int i=0; i<sant.nelements(); i++) 
     {
       unsigned int iant;
@@ -560,25 +561,25 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   }
   if( sum(sel_ant)) 
   {
-    String sant;
+    std::string sant;
     for( unsigned int i=0; i<num(ANT); i++) 
       if( sel_ant(i)) 
         addString(sant, chunk.antNames()(i),",");
-    addString(desc_str, String(RF_ANT)+"="+sant);
+    addString(desc_str, std::string(RF_ANT)+"="+sant);
   }
 
 // parse input: baselines as "X-Y"
   sel_ifr = LogicalVector(num(IFR),false);
-  String ifrdesc;
-  const Vector<String> &names( chunk.antNames()) ;
+  std::string ifrdesc;
+  const Vector<std::string> &names( chunk.antNames()) ;
   if( fieldType(parm, RF_BASELINE, TpString, TpArrayString)) 
   {
-    Vector<String> ss(parm.asArrayString(RF_BASELINE));
+    Vector<std::string> ss(parm.asArrayString(RF_BASELINE));
     ss.apply(stringUpper);
     for( unsigned int i=0; i<ss.nelements(); i++) 
     {
       unsigned int ant1,ant2;
-      String ants[2];
+      std::string ants[2];
       int res = split(ss(i),ants,2,"-");
       bool wild1 = (ants[0]=="*" || ants[0]=="") ;  // is it a wildcard instead of ID?
       bool wild2 = (ants[1]=="*" || ants[1]=="") ;
@@ -655,8 +656,8 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
 
   if( sum(sel_ifr))
   {
-    String ss;
-    addString(desc_str,String(RF_BASELINE)+"="+ifrdesc);
+    std::string ss;
+    addString(desc_str,std::string(RF_BASELINE)+"="+ifrdesc);
   }
   else // no IFRs were specified
   {
@@ -675,7 +676,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   if( fieldType(parm,RF_FEED,TpInt,TpArrayInt)) 
   {
     sel_feed = LogicalVector(num(FEEDCORR),false);
-    String feeddesc;
+    std::string feeddesc;
     Matrix<int> feed;
     if( parseRange(feed,parm,RF_FEED))
     {
@@ -736,7 +737,7 @@ RFASelector::RFASelector ( RFChunkStats &ch,const RecordInterface &parm) :
   if (parseTimes(ctimes,parm,RF_CENTERTIME))
   {
     ctimes *= (double)(24*3600);
-    String ss (String(RF_CENTERTIME)+"("+casacore::String(casacore::ValueToString(ctimes.nelements()))+")");
+    std::string ss (std::string(RF_CENTERTIME)+"("+std::string(casacore::ValueToString(ctimes.nelements()))+")");
     Vector<double> dt;
     if (parseTimes(dt,parm,RF_TIMEDELTA,true))
     {
@@ -851,7 +852,7 @@ void RFASelector::startData(bool verbose)
 {
     RFAFlagCubeBase::startData(verbose);
   
-    String flagstring = unflag?String("unflag"):String("flag");
+    std::string flagstring = unflag?std::string("unflag"):std::string("flag");
 
     os << LogIO::DEBUGGING << "Data flagged/unflagged : " << desc_str << " " << flagstring;
     if (flag_everything) os << " all" ;
@@ -1508,7 +1509,7 @@ void RFASelector::iterFlag(unsigned int it)
     }
 }
 
-String RFASelector::getDesc ()
+std::string RFASelector::getDesc ()
 {
   return desc_str+" "+RFAFlagCubeBase::getDesc();
 }
@@ -1560,7 +1561,7 @@ const RecordInterface & RFASelector::getDefaults ()
     rec.setComment(RF_TIMERANGE,"Restrict flagging to specific time ranges (2,N array of strings or MJDs");
     rec.setComment(RF_AUTOCORR,"Flag autocorrelations (F/T)");
     rec.setComment(RF_CENTERTIME,"Flag specific timeslots (array of strings or MJDs)");
-    rec.setComment(RF_TIMEDELTA,String("Time delta for ")+RF_CENTERTIME+", in seconds");
+    rec.setComment(RF_TIMEDELTA,std::string("Time delta for ")+RF_CENTERTIME+", in seconds");
     rec.setComment(RF_QUACK,"Use [SI,DT] for VLA quack-flagging");
     rec.setComment(RF_CLIP,"Flag outside a specific range of values");
     rec.setComment(RF_CHANAVG, "Flag based on channel average");

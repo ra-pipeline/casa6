@@ -26,6 +26,7 @@
 //#
 //# $Id$
  
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -1364,7 +1365,7 @@ int PBMath2DImage::support(const CoordinateSystem& cs){
   DirectionCoordinate
    directionCoord=cs.directionCoordinate(dirIndex);
  
- Vector<String> dirunit=directionCoord.worldAxisUnits();
+ Vector<std::string> dirunit=directionCoord.worldAxisUnits();
 
  npixels=npixels/fabs(directionCoord.increment()(0));
  dirIndex=reJonesImage_p->coordinates().findCoordinate(Coordinate::DIRECTION);

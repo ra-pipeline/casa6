@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <msvis/MSVis/CalVisBuffer.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -110,7 +111,7 @@ void CalVisBuffer::updateCoordInfo(const VisBuffer * /*vb=NULL*/, const bool /*d
 
 }    
   
-void CalVisBuffer::enforceAPonData(const String& apmode)
+void CalVisBuffer::enforceAPonData(const std::string& apmode)
 {
 
   // ONLY if something to do

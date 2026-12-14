@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/FringeJones.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
@@ -1240,7 +1241,7 @@ least_squares_driver(SDBList& sdbs, Matrix<float>& casa_param, Matrix<bool>& cas
 //
 
 CTRateAwareTimeInterp1::CTRateAwareTimeInterp1(NewCalTable& ct,
-					       const casacore::String& timetype,
+					       const std::string& timetype,
 					       casacore::Array<float>& result,
 					       casacore::Array<bool>& rflag) :
   CTTimeInterp1(ct,timetype,result,rflag)
@@ -1330,7 +1331,7 @@ FringeJones::FringeJones(VisSet& vs) :
     if (prtlev()>2) cout << "FringeJones::FringeJones(vs)" << endl;
 }
 
-FringeJones::FringeJones(String msname,int MSnAnt,int MSnSpw) :
+FringeJones::FringeJones(std::string msname,int MSnAnt,int MSnSpw) :
     VisCal(msname,MSnAnt,MSnSpw),             // virtual base
     VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
     GJones(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -1922,7 +1923,7 @@ void FringeJones::applyRefAnt() {
   int nUserRefant=refantlist().nelements();
 
   // Get the preferred refant names from the MS
-  String refantName(msmc().antennaName(refantlist()(0)));
+  std::string refantName(msmc().antennaName(refantlist()(0)));
   if (nUserRefant>1) {
     refantName+=" (";
     for (int i=1;i<nUserRefant;++i) {
@@ -2010,7 +2011,7 @@ void FringeJones::applyRefAnt() {
     // Verify that 2nd poln has unflagged solutions, PER SPW
     ROCTMainColumns ctmc(*ct_);
 
-    Block<String> cols(1);
+    Block<std::string> cols(1);
     cols[0]="SPECTRAL_WINDOW_ID";
     CTIter ctiter(*ct_,cols);
     Cube<bool> fl;
@@ -2038,7 +2039,7 @@ void FringeJones::applyRefAnt() {
   bool usedaltrefant(false);
   int currrefant(refantchoices(0)), lastrefant(-1);
 
-  Block<String> cols(2);
+  Block<std::string> cols(2);
   cols[0]="SPECTRAL_WINDOW_ID";
   cols[1]="TIME";
   CTIter ctiter(*ct_,cols);
@@ -2230,7 +2231,7 @@ void FringeJones::applyRefAnt() {
 // Some duplication from CTglobals Smooth
 
 void FringeJones::smooth(Vector<int>& fields,
-                         const String& smtype,
+                         const std::string& smtype,
                          const double& smtime,
                          const bool ratesmooth) {
     NewCalTable ct = *ct_;
@@ -2259,7 +2260,7 @@ void FringeJones::smooth(Vector<int>& fields,
     IPosition trc(3,0,0,0), ftrc(3,0,0,0);
     IPosition vec(1,0);
 
-    Block<String> cols(4);
+    Block<std::string> cols(4);
     cols[0]="SPECTRAL_WINDOW_ID";
     cols[1]="FIELD_ID";
     cols[2]="ANTENNA1";

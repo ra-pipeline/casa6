@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SpectralElement.cc: Describes (a set of related) spectral lines
 //# Copyright (C) 2001,2004
@@ -105,7 +106,7 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 	_paramIndices(0, 2) = 2;
 	unsigned int p = 3;
 	for (unsigned int i=0; i<constraints.nrow(); i++) {
-		String amp;
+		std::string amp;
 		if (constraints(i, 0) != 0) {
 			amp = casacore::ValueToString(constraints(i, 0)) + "*p0";
 		}
@@ -117,7 +118,7 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 			_paramIndices(i+1, 0) = p;
 			p++;
 		}
-		String center;
+		std::string center;
 		if (constraints(i, 1) != 0) {
 			center = "x-(p1+(" + casacore::ValueToString(constraints(i, 1)) + "))";
 		}
@@ -130,7 +131,7 @@ GaussianMultipletSpectralElement::GaussianMultipletSpectralElement(
 			p++;
 
 		}
-		String sigma;
+		std::string sigma;
 		if (constraints(i, 2) != 0) {
 			sigma = casacore::ValueToString(constraints(i, 2)) + "*p2";
 		}
@@ -205,7 +206,7 @@ bool GaussianMultipletSpectralElement::toRecord(RecordInterface& out) const {
 		Record gaussian;
 		_gaussians[i].toRecord(gaussian);
 		gaussians.defineRecord(
-			"*" + casacore::String(casacore::ValueToString(i)), gaussian
+			"*" + std::string(casacore::ValueToString(i)), gaussian
 		);
 	}
 	out.defineRecord("gaussians", gaussians);

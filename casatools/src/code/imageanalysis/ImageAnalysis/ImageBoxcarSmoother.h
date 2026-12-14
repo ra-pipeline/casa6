@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEBOXCARSMOOTHER_H
 #define IMAGEANALYSIS_IMAGEBOXCARSMOOTHER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/Image1DSmoother.h>
 
 #include <casacore/casa/namespace.h>
@@ -30,14 +32,14 @@ public:
 	ImageBoxcarSmoother(
 		const SPCIIT image,
 		const casacore::Record *const region,
-		const casacore::String& maskInp,
-		const casacore::String& outname, bool overwrite
+		const std::string& maskInp,
+		const std::string& outname, bool overwrite
 	);
 
 	// destructor
 	~ImageBoxcarSmoother() {}
 
-	casacore::String getClass() const { const static casacore::String s = "ImageBoxcarSmoother"; return s; }
+	std::string getClass() const { const static std::string s = "ImageBoxcarSmoother"; return s; }
 
     // set witdth of boxcar
     void setWidth(unsigned int w);

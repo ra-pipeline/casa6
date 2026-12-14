@@ -8,6 +8,8 @@
 #ifndef VISBUFFER2ADAPTER_H_
 #define VISBUFFER2ADAPTER_H_
 
+#include <string>
+
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffer2.h>
 #include <msvis/MSVis/VisBufferImpl2.h>
@@ -468,7 +470,7 @@ public:
     //checked if the ms has changed since the last chunk processed
     virtual bool newMS() const { return vb2_p-> isNewMs(); }
     //get the name of the ms the buffer is at empty string if no visiter is attached
-    virtual casacore::String msName(bool =false) const{ return vb2_p-> msName(); }
+    virtual std::string msName(bool =false) const{ return vb2_p-> msName(); }
 
     virtual bool newArrayId () const{ return vb2_p-> isNewArrayId (); }
     virtual bool newFieldId () const{ return vb2_p-> isNewFieldId (); }

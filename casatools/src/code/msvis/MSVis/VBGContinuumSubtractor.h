@@ -28,6 +28,8 @@
 #ifndef MSVIS_VBGCONTINUUMSUBTRACTOR_H
 #define MSVIS_VBGCONTINUUMSUBTRACTOR_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <msvis/MSVis/GroupWorker.h>
@@ -90,8 +92,8 @@ public:
                          const ROVisibilityIterator& invi,
                          const unsigned int fitorder=1,
                          const casacore::MS::PredefinedColumns datacols=casacore::MS::DATA,
-                         const casacore::String& fitspw="*",
-                         const casacore::String& outspw="*");
+                         const std::string& fitspw="*",
+                         const std::string& outspw="*");
 
   //// Copy construct
   //VBGContinuumSubtractor(const VBGContinuumSubtractor& other) {}
@@ -126,8 +128,8 @@ private:
   // 4 and 2 are right out, and FLOAT_DATA isn't handled by this yet.
   casacore::MS::PredefinedColumns datacol_p;
 
-  casacore::String fitspw_p;      // Line-free channels used for the fit.  Can include ;
-  casacore::String outspw_p;      // Channels to write out.  Does not yet support ;.
+  std::string fitspw_p;      // Line-free channels used for the fit.  Can include ;
+  std::string outspw_p;      // Channels to write out.  Does not yet support ;.
   unsigned int   rowsdone_p;    // How many rows have been written so far.
   std::set<int> outspws_p;  // Spws to write out.
   

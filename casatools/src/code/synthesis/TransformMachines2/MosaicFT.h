@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_MOSAICFT_H
 #define SYNTHESIS_TRANSFORM2_MOSAICFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/FTMachine.h>
 #include <synthesis/TransformMachines2/SkyJones.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -143,7 +145,7 @@ public:
   // 12, 16 works in most cases). 
   // <group>
   // Note: this takes ownership of the sj pointer
-  MosaicFT(SkyJones* sj, casacore::MPosition mloc, casacore::String stokes,
+  MosaicFT(SkyJones* sj, casacore::MPosition mloc, std::string stokes,
 	    long cachesize, int tilesize=16, 
 	   bool usezero=true, bool useDoublePrec=false, bool useConjConvFunc=false, bool usePointingTable=false);
   // </group>
@@ -219,16 +221,16 @@ public:
   virtual void getFluxImage(casacore::ImageInterface<float>& image);
 
   // Save and restore the MosaicFT to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-		bool withImage=false, const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec,
+		bool withImage=false, const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
   
   // Can this FTMachine be represented by Fourier convolutions?
   bool isFourier() {return true;}
 
   // Return name of this machine
 
-  virtual casacore::String name() const;
+  virtual std::string name() const;
   virtual bool useWeightImage(){return true;}; 
   
 
@@ -373,9 +375,9 @@ protected:
   std::shared_ptr<SimplePBConvFunc> pbConvFunc_p;
   
  //Later this 
-  casacore::String machineName_p;
+  std::string machineName_p;
   bool doneWeightImage_p;
-  casacore::String stokes_p;
+  std::string stokes_p;
   bool useConjConvFunc_p;
   bool usePointingTable_p;
   double timemass_p, timegrid_p, timedegrid_p;

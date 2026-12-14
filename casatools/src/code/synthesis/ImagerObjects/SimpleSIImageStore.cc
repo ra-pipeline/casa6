@@ -24,6 +24,7 @@
  *         520 Edgemont Road
  *         Charlottesville, VA 22903-2475 USA
  */
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <iostream>
 #include <synthesis/ImagerObjects/SimpleSIImageStore.h>
@@ -34,7 +35,7 @@ using namespace casacore;
 
 namespace casa { //# NAMESPACE CASA - BEGIN
 	
-	SimpleSIImageStore::SimpleSIImageStore  (casacore::String &imageName, const shared_ptr<ImageInterface<float> > &modelim,
+	SimpleSIImageStore::SimpleSIImageStore  (std::string &imageName, const shared_ptr<ImageInterface<float> > &modelim,
 	       const shared_ptr<ImageInterface<float> > &residim, const shared_ptr<ImageInterface<float> > &psfim,
 	       const shared_ptr<ImageInterface<float> > &weightim,const shared_ptr<ImageInterface<float> > &restoredim,
 	       const shared_ptr<ImageInterface<float> > &maskim,const shared_ptr<ImageInterface<float> > &sumwtim,
@@ -55,7 +56,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			}
 			if(useweightimage && !weightim)
 				throw(AipsError("SimpleSIImagestore has to have a valid weightimage for this kind of weighting scheme"));
-			itsImageName = casacore::String(imageName);
+			itsImageName = std::string(imageName);
 			itsPsf = psfim;
 			itsModel=modelim;
 			itsResidual=residim;

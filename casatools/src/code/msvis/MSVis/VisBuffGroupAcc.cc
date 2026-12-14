@@ -26,6 +26,7 @@
 //# $Id: VisBuffAccumulator.cc,v 19.7 2006/01/17 08:22:27 gvandiep Exp $
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <msvis/MSVis/VisBuffGroupAcc.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/ms/MSSel/MSSelection.h>
@@ -86,7 +87,7 @@ void VisBuffGroupAcc::clearChanMask(std::map<int, Vector<bool>*>& chanmask)
 }
 
 bool VisBuffGroupAcc::fillChanMask(std::map<int, Vector<bool>*>& chanmask,
-                                   const String& spwstr,
+                                   const std::string& spwstr,
                                    const MeasurementSet& ms)
 {
   clearChanMask(chanmask);
@@ -215,7 +216,7 @@ void VisBuffGroupAcc::finalizeAverage()
 
 };
   
-void VisBuffGroupAcc::enforceAPonData(const String& apmode)
+void VisBuffGroupAcc::enforceAPonData(const std::string& apmode)
 {
 
   // Delegate to each CalVisBuffer in turn

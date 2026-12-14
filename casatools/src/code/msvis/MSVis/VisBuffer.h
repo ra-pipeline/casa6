@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISBUFFER_H
 #define MSVIS_VISBUFFER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -819,7 +821,7 @@ public:
         return newMS_p;
     }
     //get the name of the ms the buffer is at empty string if no visiter is attached
-    virtual casacore::String msName(bool stripPath=false) const;
+    virtual std::string msName(bool stripPath=false) const;
 
     virtual bool newArrayId () const;
     virtual bool newFieldId () const;

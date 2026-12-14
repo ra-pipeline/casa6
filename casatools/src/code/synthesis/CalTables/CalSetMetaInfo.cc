@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/CalTables/CalSetMetaInfo.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -57,7 +58,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  CalSetMetaInfo::CalSetMetaInfo(const String& root):
+  CalSetMetaInfo::CalSetMetaInfo(const std::string& root):
     rootName(root),
     antTableName("ANTENNA"), 
     fieldTableName("FIELD"), 
@@ -71,7 +72,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     reset(root);
   }
 
-  void CalSetMetaInfo::reset(const String& root)
+  void CalSetMetaInfo::reset(const std::string& root)
   {
     cleanUp();
     setRootName(root);
@@ -88,44 +89,44 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  String CalSetMetaInfo::getAntName(int ant)
+  std::string CalSetMetaInfo::getAntName(int ant)
   {
     return (*calTableMSAC).name().getColumn()(ant);
   }
   //
   //----------------------------------------------------------------
   //
-  Vector<String> CalSetMetaInfo::getAntNames()
+  Vector<std::string> CalSetMetaInfo::getAntNames()
   {
-    return Vector<String>((*calTableMSAC).name().getColumn());
+    return Vector<std::string>((*calTableMSAC).name().getColumn());
   }
   //
   //----------------------------------------------------------------
   //
-  String CalSetMetaInfo::getFieldName(int field)
+  std::string CalSetMetaInfo::getFieldName(int field)
   {
     return (*calTableMSFC).name().getColumn()(field);
   }
   //
   //----------------------------------------------------------------
   //
-  Vector<String> CalSetMetaInfo::getFieldNames()
+  Vector<std::string> CalSetMetaInfo::getFieldNames()
   {
-    return Vector<String>((*calTableMSFC).name().getColumn());
+    return Vector<std::string>((*calTableMSFC).name().getColumn());
   }
   //
   //----------------------------------------------------------------
   //
-  String CalSetMetaInfo::getSpwName(int spw)
+  std::string CalSetMetaInfo::getSpwName(int spw)
   {
 	return (*calTableMSSpC).name().getColumn()(spw);
   }
   //
   //----------------------------------------------------------------
   //
-  Vector<String> CalSetMetaInfo::getSpwNames()
+  Vector<std::string> CalSetMetaInfo::getSpwNames()
   {
-    return Vector<String>((*calTableMSSpC).name().getColumn());
+    return Vector<std::string>((*calTableMSSpC).name().getColumn());
   }
   //
   //----------------------------------------------------------------
@@ -160,20 +161,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //----------------------------------------------------------------
   //
-  void CalSetMetaInfo::copyMetaTables(const String& target)
+  void CalSetMetaInfo::copyMetaTables(const std::string& target)
   {
     {
-      String name(target+"/ANTENNA");
+      std::string name(target+"/ANTENNA");
       MSAntenna antTable(fullSubTableName(antTableName));
       antTable.deepCopy(fullSubTableName(antTableName,target), Table::New);
     }
     {
-      String name(target+"/FIELD");
+      std::string name(target+"/FIELD");
       MSField fieldTable(fullSubTableName(fieldTableName));
       fieldTable.deepCopy(fullSubTableName(fieldTableName,target), Table::New);
     }
     {
-      String name(target+"/SPECTRAL_WINDOW");
+      std::string name(target+"/SPECTRAL_WINDOW");
       MSSpectralWindow spwTable(fullSubTableName(spwTableName));
       spwTable.deepCopy(fullSubTableName(spwTableName,target), Table::New);
     }
@@ -196,7 +197,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     std::ostringstream spwMesg, antMesg, fieldMesg;
     // Verify that the entires in the SPW table are identical
     {
-      Vector<String> thisSpwNames=getSpwNames(),
+      Vector<std::string> thisSpwNames=getSpwNames(),
 	otherSpwNames=otherCSMI.getSpwNames();
       Vector<double> thisSpwRefFreq=getSpwRefFreqs(),
 	otherSpwRefFreq(otherCSMI.getSpwRefFreqs());
@@ -218,7 +219,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     // Verify that the entires in the ANTENNA table are identical
     {
-      Vector<String> thisAntNames=getAntNames(),
+      Vector<std::string> thisAntNames=getAntNames(),
 	otherAntNames=otherCSMI.getAntNames();
       unsigned int n=thisAntNames.nelements();
       antennaVerified = (n <= otherAntNames.nelements());
@@ -235,7 +236,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     // Verify that the entires in the FIELD table are identical
     {
-      Vector<String> thisFieldNames=getFieldNames(),
+      Vector<std::string> thisFieldNames=getFieldNames(),
 	otherFieldNames=otherCSMI.getFieldNames();
       unsigned int n=thisFieldNames.nelements();
       fieldVerified = (n <= otherFieldNames.nelements());

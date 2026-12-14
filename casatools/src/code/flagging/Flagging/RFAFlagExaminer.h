@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFAFLAGEXAMINER_H
 #define FLAGGING_RFAFLAGEXAMINER_H
 
+#include <string>
+
 #include <cstdint>
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFASelector.h> 
@@ -85,7 +87,7 @@ public:
   virtual void initialize();
   virtual void initializeIter(unsigned int it);
   virtual void finalizeIter(unsigned int it);
-  virtual casacore::String getID() {return casacore::String("FlagExaminer");};
+  virtual std::string getID() {return std::string("FlagExaminer");};
 
   virtual casacore::Record getResult();
 

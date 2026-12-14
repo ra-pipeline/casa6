@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_FVISJONESDESC_H
 #define CALIBRATION_FVISJONESDESC_H
 
+#include <string>
+
 #include <synthesis/CalTables/TimeVarVJDesc.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -78,7 +80,7 @@ class FVisJonesDesc : public TimeVarVisJonesDesc
    virtual ~FVisJonesDesc() {};
 
    // Construct from the Jones table type
-   FVisJonesDesc (const casacore::String& type);
+   FVisJonesDesc (const std::string& type);
 
    // Return the table descriptors for the main calibration table
    virtual casacore::TableDesc calMainDesc();
@@ -133,7 +135,7 @@ class FVisJonesIonoDesc : public FVisJonesDesc
    virtual ~FVisJonesIonoDesc() {};
 
    // Construct from the Jones table type
-   FVisJonesIonoDesc (const casacore::String& type);
+   FVisJonesIonoDesc (const std::string& type);
 
    // Return the table descriptors for the main calibration table
    virtual casacore::TableDesc calMainDesc();

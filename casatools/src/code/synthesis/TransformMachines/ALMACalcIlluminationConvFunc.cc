@@ -28,6 +28,7 @@
 //# $Id$
 
 #define USETABLES 1
+#include <string>
 #include <synthesis/TransformMachines/ALMACalcIlluminationConvFunc.h>
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
 #include <casacore/coordinates/Coordinates/SpectralCoordinate.h>
@@ -103,7 +104,7 @@ namespace casa{
     if (maximumCacheSize() > 0) uvGrid.setMaximumCacheSize(maximumCacheSize());
     MVFrequency freqQ(vb.msColumns().spectralWindow().refFrequencyQuant()(0));
     MEpoch obsTime(vb.msColumns().timeQuant()(0));
-    String antType = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[0]); // take the first antenna
+    std::string antType = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[0]); // take the first antenna
     int bandID = BeamCalc::Instance()->getBandID(freqQ.getValue(), "ALMA", ""/*bandname*/, antType, obsTime, otherAntRayPath_p);
 
     regridAperture(skyCS, skyShape, uvGrid, vb, doSquint, bandID);
@@ -122,10 +123,10 @@ namespace casa{
 
     MVFrequency freqQ(vb.msColumns().spectralWindow().refFrequencyQuant()(0));
     MEpoch obsTime(vb.msColumns().timeQuant()(0));
-    String antType = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[0]); // take the first antenna
-    String antType2 = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[1]); // take the first antenna
+    std::string antType = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[0]); // take the first antenna
+    std::string antType2 = ALMAAperture::antTypeStrFromType(ALMAAperture::antennaTypesFromCFKey(cfKey)[1]); // take the first antenna
     
-    antType=String("DA");
+    antType=std::string("DA");
     antType2 = antType;
 
     cout << "cfkey, type1, type2 " << cfKey << " " << antType << " " << antType2 << endl;
@@ -137,8 +138,8 @@ namespace casa{
   }
 
   void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<float>& pbImage,
-					     const String& telescope, const MEpoch& obsTime, 
-					     const String& antType0, const String& /*antType1*/,
+					     const std::string& telescope, const MEpoch& obsTime,
+					     const std::string& antType0, const std::string& /*antType1*/,
 					     const MVFrequency& freqQ, double pa,
 					     bool doSquint)
   {
@@ -155,8 +156,8 @@ namespace casa{
   }
 
   void ALMACalcIlluminationConvFunc::applyPB(ImageInterface<Complex>& pbImage, 
-					     const String& telescope, const MEpoch& obsTime, 
-					     const String& antType0, const String& /*antType1*/,
+					     const std::string& telescope, const MEpoch& obsTime,
+					     const std::string& antType0, const std::string& /*antType1*/,
 					     const MVFrequency& freqQ, double pa,
 					     bool doSquint)
   {
@@ -174,8 +175,8 @@ namespace casa{
   }
 
   void ALMACalcIlluminationConvFunc::applyVP(ImageInterface<Complex>& pbImage, 
-					     const String& telescope, const MEpoch& obsTime, 
-					     const String& antType0, const String& /*antType1*/,
+					     const std::string& telescope, const MEpoch& obsTime,
+					     const std::string& antType0, const std::string& /*antType1*/,
 					     const MVFrequency& freqQ, double pa,
 					     bool doSquint)
   {
@@ -209,7 +210,7 @@ namespace casa{
 
     pa = getPA(vb);
 
-    String telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
+    std::string telescopeName=vb.msColumns().observation().telescopeName().getColumn()[0];
 
     float freqHi;
     Vector<double> chanFreq = vb.frequency();
@@ -358,7 +359,7 @@ namespace casa{
   void ALMACalcIlluminationConvFunc::regridAperture(CoordinateSystem& skyCS,
 						    IPosition& skyShape,
 						    TempImage<Complex>& /*uvGrid*/,
-						    const String& telescope,
+						    const std::string& telescope,
 						    const MVFrequency& freqQ,
 						    float pa,
 						    bool doSquint, 
@@ -371,7 +372,7 @@ namespace casa{
     if (bandID != -1) ap.band = bandID;
     AlwaysAssert(ap.band>=-1, AipsError);
 
-    String telescopeName=telescope;
+    std::string telescopeName=telescope;
 
     float Freq;
 
@@ -481,7 +482,7 @@ namespace casa{
     // Now FT the re-gridded Fourier plane to get the primary beam.
     //
     cout << "**Writing ALMA Apertures for Pol " << inStokes << " to disk" << endl;
-    String rname("aperture_pol"+casacore::ValueToString(inStokes)+".im");
+    std::string rname("aperture_pol"+casacore::ValueToString(inStokes)+".im");
     storeImg(rname, *(ap.aperture) , true);
     cout << "Done writing apertures to disk" << endl;
 
@@ -648,7 +649,7 @@ namespace casa{
     skyMuller(uvgrid);
   }
   
-  void ALMACalcIlluminationConvFunc::loadFromImage(String& /*fileName*/)
+  void ALMACalcIlluminationConvFunc::loadFromImage(std::string& /*fileName*/)
   {
     throw(AipsError("ALMACalcIlluminationConvFunc::loadFromImage() not yet supported."));
   };

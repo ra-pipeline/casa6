@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_STOKESIMAGEUTIL_H
 #define SYNTHESIS_STOKESIMAGEUTIL_H
 
+#include <string>
+
 #include <array>
 
 #include <casacore/casa/aips.h>
@@ -76,8 +78,8 @@ public:
     UNKNOWN=-1
   };
 
-  static const casacore::String & toString(PolRep polRep) {
-      static const std::array<const casacore::String,3> polRepName {"CIRCULAR", "LINEAR", "UNKOWN"};
+  static const std::string & toString(PolRep polRep) {
+      static const std::array<const std::string,3> polRepName {"CIRCULAR", "LINEAR", "UNKOWN"};
       switch(polRep) {
       case PolRep::CIRCULAR:
       case PolRep::LINEAR:
@@ -102,7 +104,7 @@ public:
   static bool FitGaussianPSF(casacore::ImageInterface<float>& psf, casacore::GaussianBeam& beam, float psfcutoff = 0.35);
   static bool FitGaussianPSF(casacore::ImageInterface<float>& psf, casacore::ImageBeamSet& beam, float psfcutoff = 0.35);
   static void FindNpoints(int& npoints , casacore::IPosition& blc,  casacore::IPosition& trc, int nrow, float amin,  int px, int py, casacore::Vector<double>& deltas, casacore::Matrix<double>& x , casacore::Vector<double>& y, casacore::Vector<double>& sigma, casacore::Matrix<float>& lpsf);
-    static  void ResamplePSF(casacore::Matrix<float>& psf, int& oversampling, casacore::Matrix<float>& resampledPsf,casacore::String& InterpMethod);
+    static  void ResamplePSF(casacore::Matrix<float>& psf, int& oversampling, casacore::Matrix<float>& resampledPsf,std::string& InterpMethod);
   //</group>
   // Locat peak of PSF return pos, peak and first plane that satisfies
   // peak >0.9

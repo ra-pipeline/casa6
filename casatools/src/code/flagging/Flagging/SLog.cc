@@ -28,6 +28,7 @@
 //# -------------------------------------------------------------------------
 
 
+#include <string>
 #include <flagging/Flagging/SLog.h>
     
 #define LOGLEVEL 3
@@ -68,20 +69,20 @@ SLog::SLog() {
    out("create logger");
 }
 
-void SLog::FnEnter(String fnname, String clname) {
+void SLog::FnEnter(std::string fnname, std::string clname) {
    out("---->> Enter", fnname, clname, LogMessage::DEBUG1);
 }
     
-void SLog::FnExit(String fnname, String clname) {
+void SLog::FnExit(std::string fnname, std::string clname) {
    out("<<---- Exit", fnname, clname, LogMessage::DEBUG1);
 }
 
-void SLog::FnPass(String fnname, String clname) {
+void SLog::FnPass(std::string fnname, std::string clname) {
    out("-- Pass --", fnname, clname, LogMessage::DEBUG1);
 }
 
-void SLog::out(const String &msg, const String& /*fnname*/,
-               const String& /*clname*/,
+void SLog::out(const std::string &msg, const std::string& /*fnname*/,
+               const std::string& /*clname*/,
 	       LogMessage::Priority msglevel,
 	       bool onconsole) {
    if (msglevel >= LOGLEVEL) {

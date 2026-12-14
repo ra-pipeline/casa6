@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 #include <synthesis/MeasurementComponents/CalCorruptor.h>
 
@@ -79,7 +80,7 @@ PJones::PJones(VisSet& vs) :
   if (prtlev()>2) cout << "P::P(vs)" << endl;
 }
 
-PJones::PJones(String msname,int MSnAnt,int MSnSpw) :
+PJones::PJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   VisJones(msname,MSnAnt,MSnSpw),
@@ -215,7 +216,7 @@ TJones::TJones(VisSet& vs) :
   if (prtlev()>2) cout << "T::T(vs)" << endl;
 }
 
-TJones::TJones(String msname,int MSnAnt,int MSnSpw) :
+TJones::TJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw),   // immediate parent
@@ -512,7 +513,7 @@ void TJones::setSolve(const Record& solve) {
   SolvableVisJones::setSolve(solve);
 
   // parse solmode and rmsthresh
-  solmode()=String("");
+  solmode()=std::string("");
   if (solve.isDefined("solmode"))
     solmode()=solve.asString("solmode");
   casacore::ToUpperCaseInPlace(solmode());
@@ -580,7 +581,7 @@ void TJones::createCorruptor(const VisIter& vi, const Record& simpar, const int 
   if (simpar.isDefined("mode")) {    
     if (prtlev()>2) 
       cout << "initializing T:Corruptor with mode " << simpar.asString("mode") << endl;
-       String simMode=simpar.asString("mode");
+       std::string simMode=simpar.asString("mode");
     
     if (simMode == "test")
       tcorruptor_p->initialize(rxType);
@@ -670,7 +671,7 @@ TfJones::TfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Tf::Tf(vs)" << endl;
 }
 
-TfJones::TfJones(String msname,int MSnAnt,int MSnSpw) :
+TfJones::TfJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   TJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -713,7 +714,7 @@ GJones::GJones(VisSet& vs) :
   if (prtlev()>2) cout << "G::G(vs)" << endl;
 }
 
-GJones::GJones(String msname,int MSnAnt,int MSnSpw) :
+GJones::GJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw),    // immediate parent
@@ -750,7 +751,7 @@ void GJones::setSolve(const Record& solve) {
   SolvableVisJones::setSolve(solve);
 
   // parse solmode and rmsthresh
-  solmode()=String("");
+  solmode()=std::string("");
   if (solve.isDefined("solmode"))
     solmode()=solve.asString("solmode");
   casacore::ToUpperCaseInPlace(solmode());
@@ -1157,7 +1158,7 @@ BJones::BJones(VisSet& vs) :
   if (prtlev()>2) cout << "B::B(vs)" << endl;
 }
 
-BJones::BJones(String msname,int MSnAnt,int MSnSpw) :
+BJones::BJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   GJones(msname,MSnAnt,MSnSpw),             // immediate parent
@@ -1212,7 +1213,7 @@ void BJones::normalize() {
 	      << LogIO::POST;
 
     // Bandpass is normalized per spw, time, antenna, and pol
-    Block<String> col(3);
+    Block<std::string> col(3);
     col[0]="SPECTRAL_WINDOW_ID";
     col[1]="TIME";
     col[2]="ANTENNA1";
@@ -1283,7 +1284,7 @@ void BJones::fillChanGaps() {
 	      << LogIO::POST;
 
     // In this generic version, one normalization factor per spw
-    Block<String> col(3);
+    Block<std::string> col(3);
     col[0]="SPECTRAL_WINDOW_ID";
     col[1]="TIME";
     col[2]="ANTENNA1";
@@ -1474,7 +1475,7 @@ JJones::JJones(VisSet& vs) :
   if (prtlev()>2) cout << "J::J(vs)" << endl;
 }
 
-JJones::JJones(String msname,int MSnAnt,int MSnSpw) :
+JJones::JJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisJones(msname,MSnAnt,MSnSpw)    // immediate parent
@@ -1605,7 +1606,7 @@ JfJones::JfJones(VisSet& vs) :
   if (prtlev()>2) cout << "Jf::Jf(vs)" << endl;
 }
 
-JfJones::JfJones(String msname,int MSnAnt,int MSnSpw) :
+JfJones::JfJones(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   JJones(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -2007,7 +2008,7 @@ TOpac::TOpac(VisSet& vs) :
   if (prtlev()>2) cout << "TOpac::TOpac(vs)" << endl;
 }
 
-TOpac::TOpac(String msname,int MSnAnt,int MSnSpw) :
+TOpac::TOpac(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw), 
   VisMueller(msname,MSnAnt,MSnSpw),
   TJones(msname,MSnAnt,MSnSpw),
@@ -2037,7 +2038,7 @@ void TOpac::setApply(const Record& applypar) {
   za().resize(nAnt());
   za().set(0.0);
 
-  String table("");
+  std::string table("");
   if (applypar.isDefined("table"))
     table=applypar.asString("table");
 
@@ -2096,7 +2097,7 @@ void TOpac::setApply(const Record& applypar) {
 
 }
 
-String TOpac::applyinfo() {
+std::string TOpac::applyinfo() {
 
   if (opacity_.nelements()==0)
     return TJones::applyinfo();
@@ -2190,7 +2191,7 @@ TfOpac::TfOpac(VisSet& vs) :
   if (prtlev()>2) cout << "TfOpac::TfOpac(vs)" << endl;
 }
 
-TfOpac::TfOpac(String msname,int MSnAnt,int MSnSpw) :
+TfOpac::TfOpac(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   TOpac(msname,MSnAnt,MSnSpw)              // immediate parent
@@ -2262,7 +2263,7 @@ MMueller::MMueller(VisSet& vs) :
   if (prtlev()>2) cout << "M::M(vs)" << endl;
 }
 
-MMueller::MMueller(String msname,int MSnAnt,int MSnSpw) :
+MMueller::MMueller(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   SolvableVisMueller(msname,MSnAnt,MSnSpw),    // immediate parent
@@ -2613,7 +2614,7 @@ MfMueller::MfMueller(VisSet& vs) :
   if (prtlev()>2) cout << "Mf::Mf(vs)" << endl;
 }
 
-MfMueller::MfMueller(String msname,int MSnAnt,int MSnSpw) :
+MfMueller::MfMueller(std::string msname,int MSnAnt,int MSnSpw) :
   VisCal(msname,MSnAnt,MSnSpw),             // virtual base
   VisMueller(msname,MSnAnt,MSnSpw),         // virtual base
   MMueller(msname,MSnAnt,MSnSpw)            // immediate parent
@@ -2654,7 +2655,7 @@ void MfMueller::normalize() {
     logSink() << "Normalizing solutions per spw, pol, baseline, time"
 	      << LogIO::POST;
 
-    Block<String> col(4);
+    Block<std::string> col(4);
     col[0]="SPECTRAL_WINDOW_ID";
     col[1]="TIME";
     col[2]="ANTENNA1";

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_VISCAL_H
 #define SYNTHESIS_VISCAL_H
 
+#include <string>
+
 #include <cstdint>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
@@ -65,7 +67,7 @@ public:
   // Enumeration of parameter types (casacore::Complex, Real, or Both)
   enum ParType{Co,Re,CoRe};
 
-  static casacore::String nameOfType(Type type) {
+  static std::string nameOfType(Type type) {
     switch (type) {
     case ANoise: return "ANoise";
     case M: return "M";
@@ -86,7 +88,7 @@ public:
 
   VisCal(VisSet& vs);
   
-  VisCal(casacore::String msname,int MSnAnt,int MSnSpw);
+  VisCal(std::string msname,int MSnAnt,int MSnSpw);
 
   VisCal(const MSMetaInfoForCal& msmc);
   
@@ -99,8 +101,8 @@ public:
   virtual Type type()=0;
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Unknown VisCal"; };
-  virtual casacore::String longTypeName() { return "Unknown VisCal"; };
+  virtual std::string typeName()     { return "Unknown VisCal"; };
+  virtual std::string longTypeName() { return "Unknown VisCal"; };
 
   // Return casacore::Matrix type
   virtual VisCalEnum::MatrixType matrixType() { return VisCalEnum::GLOBAL; };
@@ -155,11 +157,11 @@ public:
   virtual void setCallib(const casacore::Record& callib,const casacore::MeasurementSet& selms);
 
   // Apply info/params, suitable for logging
-  virtual casacore::String applyinfo();
+  virtual std::string applyinfo();
 
   // simulation params - for a VC, sim is apply; for a SVC this will get 
   // overriden
-  inline virtual casacore::String siminfo() { return applyinfo(); };
+  inline virtual std::string siminfo() { return applyinfo(); };
 
   // Trigger calibration of weights
   inline bool& calWt() { return calWt_; };
@@ -194,7 +196,7 @@ public:
   inline int blnidx(const int& a1, 
 		    const int& a2) { return  a1*nAnt() - a1*(a1+1)/2 + a2; };
 
-  inline casacore::String& extraTag() { return extratag_; };
+  inline std::string& extraTag() { return extratag_; };
 
  
   // VI2-related refactor--------------------------------------
@@ -231,7 +233,7 @@ protected:
   // Set applied state flag
   inline void setApplied(const bool& flag) {applied_=flag;};
 
-  inline casacore::String& msName() { return msName_; };
+  inline std::string& msName() { return msName_; };
 
   // General Shape Info 
   inline int& nSpw() { return nSpw_; };
@@ -354,7 +356,7 @@ private:
   void deleteVisCal();
 
   // Associated casacore::MS name
-  casacore::String msName_;
+  std::string msName_;
 
   // The MSMetaInfoForCal pointer
   const MSMetaInfoForCal* msmc_;
@@ -419,7 +421,7 @@ private:
   // Print level
   int prtlev_;
 
-  casacore::String extratag_;  // e.g. to tag as noise scale
+  std::string extratag_;  // e.g. to tag as noise scale
 
 
 };
@@ -436,7 +438,7 @@ public:
   // Constructor
   VisMueller(VisSet& vs);
 
-  VisMueller(casacore::String msname,int MSnAnt,int MSnSpw);
+  VisMueller(std::string msname,int MSnAnt,int MSnSpw);
 
   VisMueller(const MSMetaInfoForCal& msmc);
 
@@ -564,7 +566,7 @@ public:
   // Constructor
   VisJones(VisSet& vs);
 
-  VisJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  VisJones(std::string msname,int MSnAnt,int MSnSpw);
 
   VisJones(const MSMetaInfoForCal& msmc);
 

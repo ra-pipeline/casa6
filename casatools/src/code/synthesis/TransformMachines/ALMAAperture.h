@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_ALMAAPERTURE_H
 #define SYNTHESIS_ALMAAPERTURE_H
 
+#include <string>
+
 #include <casacore/images/Images/PagedImage.h>
 #include <synthesis/TransformMachines/AzElAperture.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -84,7 +86,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			       const VisBuffer& vb,
 			       bool doSquint, int& bandID, double freqVal);
 
-    virtual casacore::String name() {return casacore::String("ALMA Aperture");};
+    virtual std::string name() {return std::string("ALMA Aperture");};
 
     virtual void applySky(casacore::ImageInterface<float>& outputImage,
 			  const VisBuffer& vb, 
@@ -114,9 +116,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     virtual casacore::Vector<int> vbRow2CFKeyMap(const VisBuffer& vb, int& nUnique);
 
-    void cacheVBInfo(const casacore::String& telescopeName, const float& diameter);
+    void cacheVBInfo(const std::string& telescopeName, const float& diameter);
     void cacheVBInfo(const VisBuffer& vb);
-    int getBandID(const double& freq, const casacore::String& telescopeName);
+    int getBandID(const double& freq, const std::string& telescopeName);
 
     virtual void setPolMap(const casacore::Vector<int>& polMap) {polMap_p.resize(0);polMap_p=polMap;};
     virtual void getPolMap(casacore::Vector<int>& polMap) {polMap.resize(0);polMap=polMap_p;};
@@ -133,8 +135,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // derive type number from first two characters in antenna name, 
     // return -1 if not recognised 
-    static ALMAAntennaType antTypeFromName(const casacore::String& name);
-    static casacore::String antTypeStrFromType(const ALMAAntennaType& aType);
+    static ALMAAntennaType antTypeFromName(const std::string& name);
+    static std::string antTypeStrFromType(const ALMAAntennaType& aType);
 
     static int cFKeyFromAntennaTypes(const ALMAAntennaType aT1, const ALMAAntennaType aT2);
     static casacore::Vector<ALMAAntennaType> antennaTypesFromCFKey(const int& cFKey);

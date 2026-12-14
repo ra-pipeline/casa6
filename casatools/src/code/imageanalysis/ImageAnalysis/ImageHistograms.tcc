@@ -25,6 +25,7 @@
 //#
 //# $Id: ImageHistograms.tcc 19941 2007-02-27 05:36:58Z Malte.Marquarding $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageHistograms.h>
 
 #include <casacore/casa/aips.h>
@@ -122,12 +123,12 @@ bool ImageHistograms<T>::setNewImage(const casacore::ImageInterface<T>& image)
 }
 
 template <class T>
-String ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) const
+std::string ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) const
 {
    std::ostringstream oss;
    const int nDisplayAxes = displayAxes_p.nelements();
    if (nDisplayAxes > 0) {
-      casacore::Vector<casacore::String> sWorld(1);
+      casacore::Vector<std::string> sWorld(1);
       casacore::Vector<double> pixels(1);
       casacore::IPosition blc(pInImage_p->ndim(),0);
       casacore::IPosition trc(pInImage_p->shape()-1);
@@ -135,7 +136,7 @@ String ImageHistograms<T>::writeCoordinates(const casacore::IPosition& histPos) 
       casacore::CoordinateSystem cSys = pInImage_p->coordinates();
       for (int j=0; j<nDisplayAxes; j++) {
          const int worldAxis =cSys.pixelAxisToWorldAxis(displayAxes_p(j));
-         const casacore::String name = cSys.worldAxisNames()(worldAxis);
+         const std::string name = cSys.worldAxisNames()(worldAxis);
 
 // Get pixel coordinate relative to current lattice
 

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/TransformMachines/SynthesisError.h>
 
 using namespace casacore;
@@ -33,35 +34,35 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 SynthesisError::SynthesisError (Category c)
 : AipsError("Synthesis Error",c)
 {}
-SynthesisError::SynthesisError (const String& str,Category c)
+SynthesisError::SynthesisError (const std::string& str,Category c)
 : AipsError(str,c)
 {}
 SynthesisError::~SynthesisError () throw()
 {}
 
-void SynthesisError::addMessage(String& mesg)
+void SynthesisError::addMessage(std::string& mesg)
 {
   message = message+mesg;
 }
 
-void SynthesisError::changeMessage(String& mesg)
+void SynthesisError::changeMessage(std::string& mesg)
 {
   message = mesg;
 }
 
-SynthesisFTMachineError::SynthesisFTMachineError (const String& str,Category c)
+SynthesisFTMachineError::SynthesisFTMachineError (const std::string& str,Category c)
 : SynthesisError(str,c)
 {}
 SynthesisFTMachineError::~SynthesisFTMachineError () throw()
 {}
 
-PSFZero::PSFZero(const String& str, Category c)
+PSFZero::PSFZero(const std::string& str, Category c)
   :SynthesisFTMachineError(str,c) 
 {}
 PSFZero::~PSFZero() throw()
 {};
 
-CFNotCached::CFNotCached(const String& str, Category c)
+CFNotCached::CFNotCached(const std::string& str, Category c)
   :SynthesisError(str,c) 
 {}
 CFNotCached::~CFNotCached() throw()

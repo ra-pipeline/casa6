@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_ACCORJONES_H
 #define SYNTHESIS_ACCORJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 
@@ -37,7 +39,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class AccorJones : public SolvableVisJones {
 public:
   AccorJones(VisSet& vs);
-  AccorJones(casacore::String msname,int MSnAnt,int MSnSpw);
+  AccorJones(std::string msname,int MSnAnt,int MSnSpw);
   AccorJones(const MSMetaInfoForCal& msmc);
   AccorJones(const int& nAnt);
 
@@ -47,8 +49,8 @@ public:
   virtual Type type() { return VisCal::G; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "Accor Jones"; };
-  virtual casacore::String longTypeName() { return "Accor Jones (normalization)"; };
+  virtual std::string typeName()     { return "Accor Jones"; };
+  virtual std::string longTypeName() { return "Accor Jones (normalization)"; };
 
   // Type of Jones matrix according to nPar()
   virtual Jones::JonesType jonesType() { return Jones::Diagonal; };

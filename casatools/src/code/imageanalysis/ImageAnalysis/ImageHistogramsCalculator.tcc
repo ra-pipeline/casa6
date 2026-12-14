@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_IMAGEHISTOGRAMSCALCULATOR_TCC
 #define IMAGEANALYSIS_IMAGEHISTOGRAMSCALCULATOR_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageHistogramsCalculator.h>
 
 #include <imageanalysis/ImageAnalysis/ImageHistograms.h>
@@ -34,12 +36,12 @@
 using namespace casacore;
 namespace casa {
 
-template <class T> const String ImageHistogramsCalculator<T>::CLASS_NAME
+template <class T> const std::string ImageHistogramsCalculator<T>::CLASS_NAME
     = "ImageHistogramsCalculator";
 
 template <class T> ImageHistogramsCalculator<T>::ImageHistogramsCalculator(
 	const SPCIIT image, const Record *const &region,
-	const String& mask
+	const std::string& mask
 ) : ImageTask<T>(
         image, "", region, "", "", "", mask, "", false
     ) {

@@ -219,7 +219,7 @@ void SingleDishMS::setSelection(Record const &selection, bool const verbose) {
   // Verbose output
   bool any_selection(false);
   if (verbose && !selection_.empty()) {
-    String timeExpr(""), antennaExpr(""), fieldExpr(""), spwExpr(""),
+    std::string timeExpr(""), antennaExpr(""), fieldExpr(""), spwExpr(""),
            uvDistExpr(""), taQLExpr(""), polnExpr(""), scanExpr(""), arrayExpr(""),
            obsExpr(""), intentExpr("");
     timeExpr = get_field_as_casa_string(selection_, "timerange");
@@ -281,7 +281,7 @@ void SingleDishMS::setSelection(Record const &selection, bool const verbose) {
     }
     {// reindex
       int ifield;
-      ifield = selection_.fieldNumber(String("reindex"));
+      ifield = selection_.fieldNumber(std::string("reindex"));
       if (ifield > -1) {
         bool reindex = selection_.asBool(ifield);
         os << "- Reindex: " << (reindex ? "ON" : "OFF" ) << LogIO::POST;
@@ -304,14 +304,14 @@ void SingleDishMS::setAverage(Record const &average, bool const verbose) {
   if (verbose && !average_.empty()) {
     LogIO os(_ORIGIN);
     int ifield;
-    ifield = average_.fieldNumber(String("timeaverage"));
+    ifield = average_.fieldNumber(std::string("timeaverage"));
     os << "[Averaging Settings]" << LogIO::POST;
     if (ifield < 0 || !average_.asBool(ifield)) {
       os << "No averaging will be done" << LogIO::POST;
       return;
     }
 
-    String timebinExpr(""), timespanExpr(""), tweightExpr("");
+    std::string timebinExpr(""), timespanExpr(""), tweightExpr("");
     timebinExpr = get_field_as_casa_string(average_, "timebin");
     timespanExpr = get_field_as_casa_string(average_, "timespan");
     tweightExpr = get_field_as_casa_string(average_, "tweight");
@@ -340,14 +340,14 @@ void SingleDishMS::setPolAverage(Record const &average, bool const verbose) {
   if (verbose && !pol_average_.empty()) {
     LogIO os(_ORIGIN);
     int ifield;
-    ifield = pol_average_.fieldNumber(String("polaverage"));
+    ifield = pol_average_.fieldNumber(std::string("polaverage"));
     os << "[Polarization Averaging Settings]" << LogIO::POST;
     if (ifield < 0 || !pol_average_.asBool(ifield)) {
       os << "No polarization averaging will be done" << LogIO::POST;
       return;
     }
 
-    String polAverageModeExpr("");
+    std::string polAverageModeExpr("");
     polAverageModeExpr = get_field_as_casa_string(pol_average_, "polaveragemode");
     if (polAverageModeExpr != "") {
       os << "- Mode: " << polAverageModeExpr << LogIO::POST;
@@ -355,10 +355,10 @@ void SingleDishMS::setPolAverage(Record const &average, bool const verbose) {
   }
 }
 
-String SingleDishMS::get_field_as_casa_string(Record const &in_data,
+std::string SingleDishMS::get_field_as_casa_string(Record const &in_data,
                                               string const &field_name) {
   int ifield;
-  ifield = in_data.fieldNumber(String(field_name));
+  ifield = in_data.fieldNumber(std::string(field_name));
   if (ifield > -1)
     return in_data.asString(ifield);
   return "";
@@ -404,7 +404,7 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
   format_selection(configure_param);
   configure_param.define("inputms", msname_);
   configure_param.define("outputms", out_ms_name);
-  String in_name(in_column_name);
+  std::string in_name(in_column_name);
   casacore::ToUpperCaseInPlace(in_name);
   configure_param.define("datacolumn", in_name);
   // merge averaging parameters
@@ -435,7 +435,7 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
 
   std::ostringstream oss;
   configure_param.print(oss);
-  String str(oss.str());
+  std::string str(oss.str());
   os << LogIO::DEBUG1 << " Configuration Record " << LogIO::POST;
   os << LogIO::DEBUG1 << str << LogIO::POST;
   // Open the MS and select data
@@ -450,12 +450,12 @@ bool SingleDishMS::prepare_for_process(string const &in_column_name,
     // timebin is not 0, even if addDefaultSortCols=false.
     timeBin = 0.0;
   } else {
-    String timebin_string;
+    std::string timebin_string;
     configure_param.get(exists, timebin_string);
     timeBin = casaQuantity(timebin_string).get("s").getValue();
 
     int ifield;
-    ifield = configure_param.fieldNumber(String("timeaverage"));
+    ifield = configure_param.fieldNumber(std::string("timeaverage"));
     bool average_time = ifield < 0 ? false : configure_param.asBool(ifield);
     if (timeBin < 0 || (average_time && timeBin == 0.0))
       throw(AipsError("time bin should be positive"));
@@ -480,18 +480,18 @@ void SingleDishMS::format_selection(Record &selection) {
   // At this moment sdh_ is not supposed to be generated yet.
   LogIO os(_ORIGIN);
   // format spw
-  String const spwSel(get_field_as_casa_string(selection, "spw"));
+  std::string const spwSel(get_field_as_casa_string(selection, "spw"));
   selection.define("spw", spwSel == "" ? "*" : spwSel);
 
   // Select only auto-correlation
-  String autoCorrSel("");
+  std::string autoCorrSel("");
   os << "Formatting antenna selection to select only auto-correlation"
      << LogIO::POST;
-  String const antennaSel(get_field_as_casa_string(selection, "antenna"));
+  std::string const antennaSel(get_field_as_casa_string(selection, "antenna"));
   os << LogIO::DEBUG1 << "Input antenna expression = " << antennaSel
      << LogIO::POST;
   if (antennaSel == "") { //Antenna selection is NOT set
-    autoCorrSel = String("*&&&");
+    autoCorrSel = std::string("*&&&");
   } else { //User defined antenna selection
     MeasurementSet MSobj = MeasurementSet(msname_);
     MeasurementSet* theMS = &MSobj;

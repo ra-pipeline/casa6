@@ -1,3 +1,4 @@
+#include <string>
 #include <iostream>
 #include "asdmCasaSaxHandler.h"
 #include <casacore/casa/BasicSL/String.h>
@@ -42,7 +43,7 @@ namespace casa {
 //taglist.txt, while I find a better way
 
 
-asdmCasaSaxHandler::asdmCasaSaxHandler(Table &aTab, const String &tabName):
+asdmCasaSaxHandler::asdmCasaSaxHandler(Table &aTab, const std::string &tabName):
 	flagIn    (false),
 	isRow     (false),
 	itsEntityRef(false),
@@ -81,7 +82,7 @@ int asdmCasaSaxHandler::countIt(char *str)
         return nWords;
 }
 
-Array<String> asdmCasaSaxHandler::sSplit(char *str)
+Array<std::string> asdmCasaSaxHandler::sSplit(char *str)
 {
         char ch;
         char buffer[nMaxBuffer];
@@ -92,7 +93,7 @@ Array<String> asdmCasaSaxHandler::sSplit(char *str)
 
 
 	nWords=countIt(str);
-        Vector<String> wTag(nWords);
+        Vector<std::string> wTag(nWords);
         
 
         do {
@@ -103,7 +104,7 @@ Array<String> asdmCasaSaxHandler::sSplit(char *str)
                ++k;
            }else if (wordStarted) {
                wordStarted = false;
-               wTag[i]=String(buffer,k);
+               wTag[i]=std::string(buffer,k);
                k=0;
 	       ++i;
            }
@@ -136,7 +137,7 @@ Array<double> asdmCasaSaxHandler::sSplit_d(char *str)
                ++k;
            }else if (wordStarted) {
                wordStarted = false;
-               wTag[i]=atof(String(buffer,k).c_str());
+               wTag[i]=atof(std::string(buffer,k).c_str());
                k=0;
                ++i;
            }
@@ -168,7 +169,7 @@ Array<int> asdmCasaSaxHandler::sSplit_i(char *str)
                ++k;
            }else if (wordStarted) {
                wordStarted = false;
-               wTag[i]=atoi(String(buffer,k).c_str());
+               wTag[i]=atoi(std::string(buffer,k).c_str());
                k=0;
                ++i;
            }
@@ -179,7 +180,7 @@ Array<int> asdmCasaSaxHandler::sSplit_i(char *str)
 void asdmCasaSaxHandler::assignColumn(char *str, Array<bool> &boolColumn)
 {
 
-        Vector<String> temp=sSplit(str);
+        Vector<std::string> temp=sSplit(str);
         const int size=atoi(temp(0).c_str());
         int shape[size];
         for (int i=0; i<size; ++i)
@@ -208,16 +209,16 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<bool> &boolColumn)
         }
 }
 
-void asdmCasaSaxHandler::assignColumn(char *str, Array<String> &stringColumn)
+void asdmCasaSaxHandler::assignColumn(char *str, Array<std::string> &stringColumn)
 {
 
-        Vector<String> temp=sSplit(str);
+        Vector<std::string> temp=sSplit(str);
         const int size=atoi(temp(0).c_str());
         int shape[size];
         for (int i=0; i<size; ++i)
                 shape[i]=atoi(temp[i+1].c_str());
 	if (size==1){
-           Vector<String> sColumn(shape[0]," ");
+           Vector<std::string> sColumn(shape[0]," ");
            for (int k=size+1; k<(shape[0]+size+1); ++k){
              sColumn(k-(size+1))=temp[k];
            }
@@ -225,7 +226,7 @@ void asdmCasaSaxHandler::assignColumn(char *str, Array<String> &stringColumn)
 
         }
         if (size==2){
-           Matrix<String> sColumn(shape[0],shape[1]," ");
+           Matrix<std::string> sColumn(shape[0],shape[1]," ");
            for (int k=size+1; k<(shape[0]*shape[1]+size+1); ++k){
              sColumn(int((k-(size+1))/shape[1]),(k-(size+1))%shape[1])=
                      temp[k];
@@ -379,7 +380,7 @@ void  asdmCasaSaxHandler::assignColumn(char *str, Array<Complex> &complexColumn)
 }
 
 
-void asdmCasaSaxHandler::setDescriptor(String tabName)
+void asdmCasaSaxHandler::setDescriptor(std::string tabName)
 {
         //
         //The table descriptor is set below
@@ -387,17 +388,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 	if (tabName=="ScanTable")
 	{
            TableDesc td("ScanTable","1",TableDesc::Scratch);
-	   td.addColumn(ScalarColumnDesc<String>("execBlockId",""));
+	   td.addColumn(ScalarColumnDesc<std::string>("execBlockId",""));
            td.addColumn(ScalarColumnDesc<int>("scanNumber",""));
-           td.addColumn(ScalarColumnDesc<String>("startTime",""));
-           td.addColumn(ScalarColumnDesc<String>("endTime",""));
+           td.addColumn(ScalarColumnDesc<std::string>("startTime",""));
+           td.addColumn(ScalarColumnDesc<std::string>("endTime",""));
            td.addColumn(ScalarColumnDesc<int>("numSubScan",""));
            td.addColumn(ScalarColumnDesc<int>("numIntent",""));
-           td.addColumn(ArrayColumnDesc<String >("scanIntent","",1,2));
+           td.addColumn(ArrayColumnDesc<std::string >("scanIntent","",1,2));
            td.addColumn(ScalarColumnDesc<bool> ("flagRow",""));
            td.addColumn(ScalarColumnDesc<int> ("numField",""));
-           td.addColumn(ScalarColumnDesc<String> ("sourceName",""));
-           td.addColumn(ArrayColumnDesc<String >("fieldName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sourceName",""));
+           td.addColumn(ArrayColumnDesc<std::string >("fieldName",""));
  
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -421,23 +422,23 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
         } else if (tabName=="MainTable") {
 
            TableDesc td("MainTable","1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String>("configDesciptionId",""));
-           td.addColumn(ScalarColumnDesc<String>("fieldId",""));
-           td.addColumn(ScalarColumnDesc<String>("time",""));
-           td.addColumn(ScalarColumnDesc<String>("execBlockId",""));
-           td.addColumn(ArrayColumnDesc<String>("stateId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("configDesciptionId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("fieldId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("time",""));
+           td.addColumn(ScalarColumnDesc<std::string>("execBlockId",""));
+           td.addColumn(ArrayColumnDesc<std::string>("stateId",""));
            td.addColumn(ScalarColumnDesc<int>("scanNumber",""));
            td.addColumn(ScalarColumnDesc<int>("subscanNumber",""));
            td.addColumn(ScalarColumnDesc<int> ("integrationNumber",""));
            td.addColumn(ArrayColumnDesc<double> ("uvw",""));
-           td.addColumn(ArrayColumnDesc<String> ("exposure",""));
-           td.addColumn(ArrayColumnDesc<String> ("timeCentroid",""));
-           td.addColumn(ScalarColumnDesc<String> ("dataOid",""));
+           td.addColumn(ArrayColumnDesc<std::string> ("exposure",""));
+           td.addColumn(ArrayColumnDesc<std::string> ("timeCentroid",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("dataOid",""));
            td.addColumn(ArrayColumnDesc<int>("flagAnt",""));
            td.addColumn(ArrayColumnDesc<int>("flagPol",""));
            td.addColumn(ArrayColumnDesc<int>("flagBaseband",""));
            td.addColumn(ScalarColumnDesc<bool> ("flagRow",""));
-           td.addColumn(ScalarColumnDesc<String> ("interval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("interval",""));
            td.addColumn(ScalarColumnDesc<int> ("subintegrationNumber",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -470,14 +471,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
         } else if (tabName=="AlmaCorrelatorModeTable") {
            
            TableDesc td("AlmaCorrelatorModeTable","1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String>("AlmaCorrelatorModeId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("AlmaCorrelatorModeId",""));
            td.addColumn(ScalarColumnDesc<int>("numBaseband",""));
            td.addColumn(ArrayColumnDesc<int>("basebandIndex",""));
-           td.addColumn(ScalarColumnDesc<String>("accumMode",""));
+           td.addColumn(ScalarColumnDesc<std::string>("accumMode",""));
            td.addColumn(ArrayColumnDesc<int> ("basebandConfig",""));
            td.addColumn(ScalarColumnDesc<int> ("binMode",""));
            td.addColumn(ScalarColumnDesc<bool>("quantization",""));
-           td.addColumn(ScalarColumnDesc<String>("windowFunction",""));
+           td.addColumn(ScalarColumnDesc<std::string>("windowFunction",""));
            td.addColumn(ArrayColumnDesc<int>("axesOrderArray",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -503,20 +504,20 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
         } else if (tabName=="AntennaTable") {
 
            TableDesc td("Antenna","1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String>("antennaId",""));
-           td.addColumn(ScalarColumnDesc<String>("stationId",""));
-           td.addColumn(ScalarColumnDesc<String>("name",""));
-           td.addColumn(ScalarColumnDesc<String>("type",""));
+           td.addColumn(ScalarColumnDesc<std::string>("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("stationId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("name",""));
+           td.addColumn(ScalarColumnDesc<std::string>("type",""));
            td.addColumn(ScalarColumnDesc<double>("xPosition",""));
            td.addColumn(ScalarColumnDesc<double>("yPosition",""));
            td.addColumn(ScalarColumnDesc<double>("zPosition",""));
-           td.addColumn(ScalarColumnDesc<String>("time",""));
+           td.addColumn(ScalarColumnDesc<std::string>("time",""));
            td.addColumn(ScalarColumnDesc<double>("xOffset",""));
            td.addColumn(ScalarColumnDesc<double>("yOffset",""));
            td.addColumn(ScalarColumnDesc<double>("zOffset",""));
            td.addColumn(ScalarColumnDesc<double>("dishDiameter",""));
            td.addColumn(ScalarColumnDesc<bool>("flagRow",""));
-           td.addColumn(ScalarColumnDesc<String>("assocAntennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("assocAntennaId",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -543,17 +544,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
         } else if (tabName=="ConfigDescriptionTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String>("configDescriptionId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("configDescriptionId",""));
            //
            //AntennaId, in this table, is described as vector<string>
            //So in this case, I'll change the datatype instead of keeping
            //string
            // 
-           td.addColumn(ArrayColumnDesc<String> ("antennaId",""));
-           td.addColumn(ArrayColumnDesc<String> ("dataDescriptionId",""));
+           td.addColumn(ArrayColumnDesc<std::string> ("antennaId",""));
+           td.addColumn(ArrayColumnDesc<std::string> ("dataDescriptionId",""));
            td.addColumn(ArrayColumnDesc<int>    ("feedId",""));
-           td.addColumn(ScalarColumnDesc<String>("processorId",""));
-           td.addColumn(ArrayColumnDesc<String> ("switchCycleId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("processorId",""));
+           td.addColumn(ArrayColumnDesc<std::string> ("switchCycleId",""));
            td.addColumn(ScalarColumnDesc<int>   ("numAntenna",""));
            td.addColumn(ScalarColumnDesc<int>   ("numFeed",""));
            td.addColumn(ArrayColumnDesc<int>    ("numSubBand",""));
@@ -593,9 +594,9 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 	  // Now DataDescription Table 
           else if (tabName=="DataDescriptionTable") {
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String>("dataDescriptionId",""));
-           td.addColumn(ScalarColumnDesc<String>("polOrHoloId",""));
-           td.addColumn(ScalarColumnDesc<String>("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("dataDescriptionId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("polOrHoloId",""));
+           td.addColumn(ScalarColumnDesc<std::string>("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<bool>  ("flagRow",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -617,26 +618,26 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
           else if (tabName=="ExecBlockTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("execBlockId",""));
-           td.addColumn(ArrayColumnDesc<String>  ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<String> ("telescopeName",""));
-           td.addColumn(ScalarColumnDesc<String> ("configName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("execBlockId",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("telescopeName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("configName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numAntenna",""));
            td.addColumn(ScalarColumnDesc<double> ("baseRangeMin",""));
            td.addColumn(ScalarColumnDesc<double> ("baseRangeMax",""));
            td.addColumn(ScalarColumnDesc<double> ("baseRangeMinor",""));
            td.addColumn(ScalarColumnDesc<double> ("baseRangeMajor",""));
            td.addColumn(ScalarColumnDesc<double> ("basePa",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<String> ("observerName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("observingLog",""));
-           td.addColumn(ArrayColumnDesc<String>  ("schedulerMode",""));
-           td.addColumn(ScalarColumnDesc<String> ("projectId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("observerName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("observingLog",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("schedulerMode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("projectId",""));
            td.addColumn(ScalarColumnDesc<double> ("siteLongitude",""));
            td.addColumn(ScalarColumnDesc<double> ("siteLatitude",""));
            td.addColumn(ScalarColumnDesc<double> ("siteAltitude",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
-           td.addColumn(ScalarColumnDesc<String> ("execBlockUID",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("execBlockUID",""));
            td.addColumn(ScalarColumnDesc<bool>   ("aborted",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -676,17 +677,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
-           td.addColumn(ArrayColumnDesc<String>  ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ArrayColumnDesc<int>     ("receiverId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ArrayColumnDesc<double>  ("beamOffset",""));
            td.addColumn(ArrayColumnDesc<double>  ("focusReference",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
            td.addColumn(ArrayColumnDesc<Complex> ("polResponse",""));
            td.addColumn(ArrayColumnDesc<double>  ("receptorAngle",""));
-           td.addColumn(ArrayColumnDesc<String>  ("beamId",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("beamId",""));
            td.addColumn(ScalarColumnDesc<int>    ("feedNum",""));
            td.addColumn(ScalarColumnDesc<float>  ("illumOffset",""));
            td.addColumn(ScalarColumnDesc<float>  ("illumOffsetPa",""));
@@ -726,19 +727,19 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
           else if (tabName=="FieldTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("fieldId",""));
-           td.addColumn(ScalarColumnDesc<String> ("fieldName",""));
-           td.addColumn(ScalarColumnDesc<String> ("code",""));
-           td.addColumn(ScalarColumnDesc<String> ("time",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("fieldId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("fieldName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("code",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("time",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
            td.addColumn(ArrayColumnDesc<double>  ("delayDir",""));
            td.addColumn(ArrayColumnDesc<double>  ("phaseDir",""));
            td.addColumn(ArrayColumnDesc<double>  ("referenceDir",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
-           td.addColumn(ArrayColumnDesc<String>  ("assocFieldId",""));
-           td.addColumn(ScalarColumnDesc<String> ("ephemerisId",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("assocFieldId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("ephemerisId",""));
            td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
-           td.addColumn(ScalarColumnDesc<String> ("assocNature",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("assocNature",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -767,7 +768,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
           else if (tabName=="PolarizationTable") {
            
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("polarizationId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("polarizationId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numCorr",""));
            td.addColumn(ArrayColumnDesc<int>     ("corrType",""));
            td.addColumn(ArrayColumnDesc<int>     ("corrProduct",""));
@@ -793,10 +794,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
           else if (tabName=="ProcessorTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("processorId",""));
-           td.addColumn(ScalarColumnDesc<String> ("almaCorrelatorModeId",""));
-           td.addColumn(ScalarColumnDesc<String> ("type",""));
-           td.addColumn(ScalarColumnDesc<String> ("subType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("processorId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("almaCorrelatorModeId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("type",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("subType",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -819,17 +820,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<int>    ("receiverId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numLo",""));
-           td.addColumn(ScalarColumnDesc<String> ("name",""));
-           td.addColumn(ScalarColumnDesc<String> ("frequencyBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("name",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("frequencyBand",""));
            td.addColumn(ArrayColumnDesc<double>  ("freqLo",""));
            td.addColumn(ScalarColumnDesc<double> ("stability",""));
            td.addColumn(ArrayColumnDesc<int>     ("sidebandLo",""));
            td.addColumn(ScalarColumnDesc<double> ("tDewar",""));
-           td.addColumn(ScalarColumnDesc<String> ("stabilityDuration",""));
-           td.addColumn(ScalarColumnDesc<String> ("dewarName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("stabilityDuration",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("dewarName",""));
            td.addColumn(ScalarColumnDesc<bool>   ("stabilityflag",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -860,22 +861,22 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 	 else if (tabName=="SBSummaryTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("sbId",""));
-           td.addColumn(ScalarColumnDesc<String> ("projectId",""));
-           td.addColumn(ScalarColumnDesc<String> ("obsUnitSetId",""));
-           td.addColumn(ScalarColumnDesc<String> ("sbIntent",""));
-           td.addColumn(ScalarColumnDesc<String> ("sbType",""));
-           td.addColumn(ScalarColumnDesc<String> ("sbDuration",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sbId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("projectId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("obsUnitSetId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sbIntent",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sbType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sbDuration",""));
            td.addColumn(ScalarColumnDesc<int>    ("numScan",""));
-           td.addColumn(ArrayColumnDesc<String>  ("scanIntent",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("scanIntent",""));
            td.addColumn(ScalarColumnDesc<int>    ("numberRepeats",""));
-           td.addColumn(ArrayColumnDesc<String>  ("weatherConstraint",""));
-           td.addColumn(ArrayColumnDesc<String>  ("scienceGoal",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("weatherConstraint",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("scienceGoal",""));
            td.addColumn(ScalarColumnDesc<double> ("raCenter",""));
            td.addColumn(ScalarColumnDesc<double> ("decCenter",""));
            td.addColumn(ScalarColumnDesc<double> ("frequency",""));
-           td.addColumn(ScalarColumnDesc<String> ("frequencyBand",""));
-           td.addColumn(ArrayColumnDesc<String>  ("observingMode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("frequencyBand",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("observingMode",""));
  
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -909,21 +910,21 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
 
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numLines",""));
-           td.addColumn(ScalarColumnDesc<String> ("sourceName",""));
-           td.addColumn(ScalarColumnDesc<String> ("code",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sourceName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("code",""));
            td.addColumn(ArrayColumnDesc<double>  ("direction",""));
            td.addColumn(ArrayColumnDesc<double>  ("properMotion",""));
            td.addColumn(ScalarColumnDesc<int>    ("sourceParameterId",""));
-           td.addColumn(ScalarColumnDesc<String> ("catalog",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("catalog",""));
            td.addColumn(ScalarColumnDesc<int>    ("calibrationGroup",""));
            td.addColumn(ArrayColumnDesc<double>  ("position",""));
-           td.addColumn(ArrayColumnDesc<String>  ("transition",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("transition",""));
            td.addColumn(ArrayColumnDesc<double>  ("restFrequency",""));
            td.addColumn(ArrayColumnDesc<double>  ("sysVel",""));
-           td.addColumn(ScalarColumnDesc<String> ("sourceModel",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sourceModel",""));
            td.addColumn(ScalarColumnDesc<double> ("deltaVel",""));
            td.addColumn(ArrayColumnDesc<double>  ("rangeVel",""));
 
@@ -960,7 +961,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SpectralWindowTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numChan",""));
            td.addColumn(ScalarColumnDesc<double> ("refFreq",""));
            td.addColumn(ArrayColumnDesc<double>  ("chanFreq",""));
@@ -970,16 +971,16 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<double> ("totBandwidth",""));
            td.addColumn(ScalarColumnDesc<int>    ("netSideband",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
-           td.addColumn(ArrayColumnDesc<String>  ("assocSpectralWindowId",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("assocSpectralWindowId",""));
            td.addColumn(ScalarColumnDesc<int>    ("dopplerId",""));
-           td.addColumn(ScalarColumnDesc<String> ("name",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("name",""));
            td.addColumn(ScalarColumnDesc<int>    ("measFreqRef",""));
            td.addColumn(ScalarColumnDesc<int>    ("bbcNo",""));
            td.addColumn(ScalarColumnDesc<int>    ("bbcSideband",""));
            td.addColumn(ScalarColumnDesc<int>    ("ifConvChain",""));
            td.addColumn(ScalarColumnDesc<int>    ("freqGroup",""));
-           td.addColumn(ScalarColumnDesc<String> ("freqGroupName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("assocNature",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("freqGroupName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("assocNature",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1016,12 +1017,12 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="StateTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("stateId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("stateId",""));
            td.addColumn(ScalarColumnDesc<bool>   ("sig",""));
            td.addColumn(ScalarColumnDesc<bool>   ("ref",""));
            td.addColumn(ScalarColumnDesc<int>    ("calloadNum",""));
-           td.addColumn(ScalarColumnDesc<String> ("obsMode",""));
-           td.addColumn(ScalarColumnDesc<String> ("obsIntent",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("obsMode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("obsIntent",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
            td.addColumn(ScalarColumnDesc<float>  ("weight",""));
 
@@ -1049,10 +1050,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="StationTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("stationId",""));
-           td.addColumn(ScalarColumnDesc<String> ("name",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("stationId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("name",""));
            td.addColumn(ArrayColumnDesc<double>  ("position",""));
-           td.addColumn(ScalarColumnDesc<String> ("type",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("type",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1074,17 +1075,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SubscanTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("execBlockId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("execBlockId",""));
            td.addColumn(ScalarColumnDesc<int>    ("scanNumber",""));
            td.addColumn(ScalarColumnDesc<int>    ("subscanNumber",""));
-           td.addColumn(ScalarColumnDesc<String> ("startTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("subscanIntent",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("subscanIntent",""));
            td.addColumn(ScalarColumnDesc<int>    ("numberIntegration",""));
            td.addColumn(ArrayColumnDesc<int>     ("numberSubintegration",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
-           td.addColumn(ScalarColumnDesc<String> ("fieldName",""));
-           td.addColumn(ScalarColumnDesc<String> ("subscanMode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("fieldName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("subscanMode",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1112,7 +1113,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SwitchCycleTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("switchCycleId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("switchCycleId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numStep",""));
            td.addColumn(ArrayColumnDesc<double>   ("weightArray",""));
            td.addColumn(ArrayColumnDesc<double>  ("offsetArray",""));
@@ -1138,20 +1139,20 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalCurveTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("typeCurve",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("typeCurve",""));
            td.addColumn(ArrayColumnDesc<double>  ("curve",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
-           td.addColumn(ScalarColumnDesc<String> ("refAntennaName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeOrigin",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("refAntennaName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeOrigin",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1183,22 +1184,22 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalDataTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numScan",""));
            td.addColumn(ArrayColumnDesc<int>     ("scanSet",""));
-           td.addColumn(ScalarColumnDesc<String> ("calType",""));
-           td.addColumn(ScalarColumnDesc<String> ("startTimeObserved",""));
-           td.addColumn(ScalarColumnDesc<String> ("endTimeObserved",""));
-           td.addColumn(ScalarColumnDesc<String> ("calDataType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startTimeObserved",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endTimeObserved",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataType",""));
            td.addColumn(ScalarColumnDesc<int>    ("frequencyGroup",""));
-           td.addColumn(ScalarColumnDesc<String> ("freqGroupName",""));
-           td.addColumn(ScalarColumnDesc<String> ("fieldName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("fieldCode",""));
-           td.addColumn(ArrayColumnDesc<String>  ("sourceName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("sourceCode",""));
-           td.addColumn(ArrayColumnDesc<String>  ("scanIntent",""));
-           td.addColumn(ScalarColumnDesc<String> ("assocCalDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("assocCalNature",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("freqGroupName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("fieldName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("fieldCode",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("sourceName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("sourceCode",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("scanIntent",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("assocCalDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("assocCalNature",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1231,16 +1232,16 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalPhaseTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("basebandName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("basebandName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<int>    ("numBaseline",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
-           td.addColumn(ArrayColumnDesc<String>  ("antennaNames",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("antennaNames",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
            td.addColumn(ArrayColumnDesc<double>  ("decorrelationFactor",""));
            td.addColumn(ArrayColumnDesc<double>  ("uncorrPhaseRms",""));
            td.addColumn(ArrayColumnDesc<double>  ("corrPhaseRms",""));
@@ -1276,16 +1277,16 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalReductionTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numApplied",""));
            td.addColumn(ScalarColumnDesc<int>    ("numParam",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeReduced",""));
-           td.addColumn(ArrayColumnDesc<String>  ("calAppliedArray",""));
-           td.addColumn(ArrayColumnDesc<String>  ("paramSet",""));
-           td.addColumn(ScalarColumnDesc<String> ("messages",""));
-           td.addColumn(ScalarColumnDesc<String> ("software",""));
-           td.addColumn(ScalarColumnDesc<String> ("softwareVersion",""));
-           td.addColumn(ScalarColumnDesc<String> ("invalidConditions",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeReduced",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("calAppliedArray",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("paramSet",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("messages",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("software",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("softwareVersion",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("invalidConditions",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1312,11 +1313,11 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalSeeingTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numBaseLength",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ArrayColumnDesc<double>  ("baseLength",""));
            td.addColumn(ArrayColumnDesc<double>  ("uncorrPhaseRms",""));
@@ -1353,7 +1354,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="BeamTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("beamId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("beamId",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1370,17 +1371,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalAtmosphereTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<int>    ("numFreq",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencySpectrum",""));
-           td.addColumn(ScalarColumnDesc<String> ("syscalType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("syscalType",""));
            td.addColumn(ArrayColumnDesc<double>  ("tSysSpectrum",""));
            td.addColumn(ArrayColumnDesc<double>  ("tRecSpectrum",""));
            td.addColumn(ArrayColumnDesc<double>  ("tAtmSpectrum",""));
@@ -1390,7 +1391,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<double> ("groundPressure",""));
            td.addColumn(ScalarColumnDesc<double> ("groundTemperature",""));
            td.addColumn(ScalarColumnDesc<double> ("groundRelHumidity",""));
-           td.addColumn(ScalarColumnDesc<String> ("subType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("subType",""));
            td.addColumn(ArrayColumnDesc<double>  ("tSys",""));
            td.addColumn(ArrayColumnDesc<double>  ("tRec",""));
            td.addColumn(ArrayColumnDesc<double>  ("tAtm",""));
@@ -1441,13 +1442,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalAmpliTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ArrayColumnDesc<double>  ("apertureEfficiencyError",""));
            td.addColumn(ArrayColumnDesc<double>  ("uncorrectedApertureEfficiency",""));
@@ -1481,19 +1482,19 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalBandpassTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<String> ("basebandName",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("basebandName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
            td.addColumn(ArrayColumnDesc<double>  ("freqLimits",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPhasePoly",""));
            td.addColumn(ScalarColumnDesc<int>    ("numAmpliPoly",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
-           td.addColumn(ScalarColumnDesc<String> ("refAntennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("refAntennaName",""));
            td.addColumn(ArrayColumnDesc<double>  ("phaseCurve",""));
            td.addColumn(ArrayColumnDesc<double>  ("ampliCurve",""));
       
@@ -1526,7 +1527,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="AlmaRadiometerTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("modeId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("modeId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -1545,20 +1546,20 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalDelayTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<String> ("basebandName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("basebandName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("delayOffset",""));
            td.addColumn(ArrayColumnDesc<double>  ("delayError",""));
            td.addColumn(ScalarColumnDesc<double> ("crossDelayOffset",""));
            td.addColumn(ScalarColumnDesc<double> ("crossDelayOffsetError",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
-           td.addColumn(ScalarColumnDesc<String> ("refAntennaName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("refAntennaName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1588,10 +1589,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalDeviceTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numCalload",""));
            td.addColumn(ArrayColumnDesc<double>  ("noiseCal",""));
            td.addColumn(ArrayColumnDesc<double>  ("temperatureLoad",""));
@@ -1619,19 +1620,19 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalFluxTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("sourceName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("sourceName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numFreq",""));
            td.addColumn(ScalarColumnDesc<int>    ("numStokes",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<int>     ("Stokes",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequency",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyWidth",""));
            td.addColumn(ArrayColumnDesc<double>  ("flux",""));
            td.addColumn(ArrayColumnDesc<double>  ("fluxError",""));
-           td.addColumn(ScalarColumnDesc<String> ("fluxMethod",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("fluxMethod",""));
            td.addColumn(ArrayColumnDesc<double>  ("size",""));
            td.addColumn(ArrayColumnDesc<double>  ("sizeError",""));
            td.addColumn(ArrayColumnDesc<double>  ("PA",""));
@@ -1670,18 +1671,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalFocusTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("offset",""));
            td.addColumn(ArrayColumnDesc<double>  ("error",""));
-           td.addColumn(ScalarColumnDesc<String> ("method",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("method",""));
            td.addColumn(ArrayColumnDesc<double>  ("pointingDirection",""));
            td.addColumn(ArrayColumnDesc<bool>    ("wasFixed",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1709,21 +1710,21 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalFocusModelTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numCoeff",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("focusRMS",""));
-           td.addColumn(ArrayColumnDesc<String>  ("coeffName",""));
-           td.addColumn(ArrayColumnDesc<String>  ("coeffFormula",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("coeffName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("coeffFormula",""));
            td.addColumn(ArrayColumnDesc<double>  ("coeffValue",""));
            td.addColumn(ArrayColumnDesc<double>  ("coeffError",""));
            td.addColumn(ArrayColumnDesc<bool>    ("coeffFixed",""));
-           td.addColumn(ScalarColumnDesc<String> ("focusModel",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("focusModel",""));
            td.addColumn(ScalarColumnDesc<int>    ("numSourceObs",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1754,10 +1755,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalGainTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("gain",""));
            td.addColumn(ArrayColumnDesc<bool>    ("gainValid",""));
            td.addColumn(ArrayColumnDesc<double>  ("fit",""));
@@ -1791,24 +1792,24 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalHolographyTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numScrew",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("focusPosition",""));
            td.addColumn(ScalarColumnDesc<double> ("rawRms",""));
            td.addColumn(ScalarColumnDesc<double> ("weightedRms",""));
-           td.addColumn(ArrayColumnDesc<String>  ("screwName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("screwName",""));
            td.addColumn(ArrayColumnDesc<double>  ("screwMotion",""));
            td.addColumn(ArrayColumnDesc<double>  ("screwMotionError",""));
            td.addColumn(ScalarColumnDesc<int>    ("panelModes",""));
            td.addColumn(ScalarColumnDesc<double> ("frequency",""));
-           td.addColumn(ScalarColumnDesc<String> ("beamMapUID",""));
-           td.addColumn(ScalarColumnDesc<String> ("surfaceMapUID",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("beamMapUID",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("surfaceMapUID",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
  
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1841,18 +1842,18 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalPointingTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
 	   td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
 	   td.addColumn(ArrayColumnDesc<double>  ("direction",""));
 	   td.addColumn(ArrayColumnDesc<double>  ("collOffset",""));
 	   td.addColumn(ArrayColumnDesc<double>  ("collError",""));
-           td.addColumn(ScalarColumnDesc<String> ("pointingMethod",""));
-           td.addColumn(ScalarColumnDesc<String> ("mode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("pointingMethod",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("mode",""));
 	   td.addColumn(ArrayColumnDesc<double>  ("beamWidth",""));
 	   td.addColumn(ArrayColumnDesc<double>  ("beamWidthError",""));
            td.addColumn(ScalarColumnDesc<double> ("beamPA",""));
@@ -1892,24 +1893,24 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalPointingModelTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numObs",""));
            td.addColumn(ScalarColumnDesc<int>    ("numCoeff",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ScalarColumnDesc<int>    ("numFormula",""));
            td.addColumn(ScalarColumnDesc<double> ("azimuthRms",""));
            td.addColumn(ScalarColumnDesc<double> ("elevationRms",""));
            td.addColumn(ScalarColumnDesc<double> ("skyRms",""));
-           td.addColumn(ArrayColumnDesc<String>  ("coeffName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("coeffName",""));
            td.addColumn(ArrayColumnDesc<double>  ("coeffVal",""));
            td.addColumn(ArrayColumnDesc<double>  ("coeffError",""));
            td.addColumn(ArrayColumnDesc<bool>    ("coeffFixed",""));
-           td.addColumn(ArrayColumnDesc<String>  ("coeffFormula",""));
-           td.addColumn(ScalarColumnDesc<String> ("pointingModel",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("coeffFormula",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("pointingModel",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1944,21 +1945,21 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalPositionTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numAntenna",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("positionOffset",""));
            td.addColumn(ArrayColumnDesc<double>  ("positionErr",""));
-           td.addColumn(ScalarColumnDesc<String> ("delayRms",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("delayRms",""));
            td.addColumn(ScalarColumnDesc<double> ("phaseRms",""));
            td.addColumn(ScalarColumnDesc<double> ("axesOffset",""));
            td.addColumn(ScalarColumnDesc<bool>   ("axesOffsetFixed",""));
            td.addColumn(ScalarColumnDesc<double> ("axesOffsetErr",""));
-           td.addColumn(ScalarColumnDesc<String> ("positionMethod",""));
-           td.addColumn(ArrayColumnDesc<String>  ("refAntennaNames",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("positionMethod",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("refAntennaNames",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -1989,15 +1990,15 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalPrimaryBeamTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPixelX",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPixelY",""));
            td.addColumn(ScalarColumnDesc<int>    ("numReceptors",""));
-           td.addColumn(ArrayColumnDesc<String>  ("polarizationType",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("polarizationType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
            td.addColumn(ArrayColumnDesc<double>  ("frequencyRange",""));
            td.addColumn(ScalarColumnDesc<double> ("refX",""));
            td.addColumn(ScalarColumnDesc<double> ("refY",""));
@@ -2005,7 +2006,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ScalarColumnDesc<double> ("valY",""));
            td.addColumn(ScalarColumnDesc<double> ("incX",""));
 	   td.addColumn(ScalarColumnDesc<double> ("incY",""));
-           td.addColumn(ScalarColumnDesc<String> ("receiverBand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("receiverBand",""));
            td.addColumn(ArrayColumnDesc<double>  ("amplitude",""));
            td.addColumn(ArrayColumnDesc<double>  ("phase",""));
 
@@ -2041,14 +2042,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="CalWVRTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("calDataId",""));
-           td.addColumn(ScalarColumnDesc<String> ("calReductionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("antennaName",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calDataId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calReductionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaName",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
            td.addColumn(ScalarColumnDesc<int>    ("numChan",""));
-           td.addColumn(ScalarColumnDesc<String> ("startValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("endValidTime",""));
-           td.addColumn(ScalarColumnDesc<String> ("WVRMethod",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("startValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("endValidTime",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("WVRMethod",""));
            td.addColumn(ArrayColumnDesc<double>  ("freqLimits",""));
            td.addColumn(ArrayColumnDesc<double>  ("pathCoeff",""));
            td.addColumn(ArrayColumnDesc<double>  ("chanFreq",""));
@@ -2103,7 +2104,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="EphemerisTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("ephemerisId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("ephemerisId",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2120,7 +2121,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="ObservationTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("observationId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("observationId",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2137,13 +2138,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="FlagCmdTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<String> ("type",""));
-           td.addColumn(ScalarColumnDesc<String> ("reason",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("type",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("reason",""));
            td.addColumn(ScalarColumnDesc<int>    ("level",""));
            td.addColumn(ScalarColumnDesc<int>    ("severity",""));
            td.addColumn(ScalarColumnDesc<bool>   ("applied",""));
-           td.addColumn(ScalarColumnDesc<String> ("command",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("command",""));
 
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2166,10 +2167,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="FocusTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
-           td.addColumn(ScalarColumnDesc<String> ("focusModelId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("focusModelId",""));
            td.addColumn(ScalarColumnDesc<double> ("xFocusPosition",""));
            td.addColumn(ScalarColumnDesc<double> ("yFocusPosition",""));
            td.addColumn(ScalarColumnDesc<double> ("zFocusPosition",""));
@@ -2203,7 +2204,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="FocusModelTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("focusModelId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("focusModelId",""));
  
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2221,10 +2222,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="FreqOffsetTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<double> ("offset",""));
 
 
@@ -2247,13 +2248,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="GainTrackingTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<double> ("attenuator",""));
-           td.addColumn(ScalarColumnDesc<String> ("delayoff1",""));
-           td.addColumn(ScalarColumnDesc<String> ("delayoff2",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("delayoff1",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("delayoff2",""));
            td.addColumn(ScalarColumnDesc<double> ("phaseoff1",""));
            td.addColumn(ScalarColumnDesc<double> ("phaseoff2",""));
            td.addColumn(ScalarColumnDesc<double> ("rateoff1",""));
@@ -2289,15 +2290,15 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="HistoryTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("ExecBlockId",""));
-           td.addColumn(ScalarColumnDesc<String> ("time",""));
-           td.addColumn(ScalarColumnDesc<String> ("message",""));
-           td.addColumn(ScalarColumnDesc<String> ("priority",""));
-           td.addColumn(ScalarColumnDesc<String> ("origin",""));
-           td.addColumn(ScalarColumnDesc<String> ("objectId",""));
-           td.addColumn(ScalarColumnDesc<String> ("application",""));
-           td.addColumn(ScalarColumnDesc<String> ("cliCommand",""));
-           td.addColumn(ScalarColumnDesc<String> ("appParms",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("ExecBlockId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("time",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("message",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("priority",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("origin",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("objectId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("application",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("cliCommand",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("appParms",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2319,9 +2320,9 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="HolographyTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("holographyId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("holographyId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numCorr",""));
-           td.addColumn(ArrayColumnDesc<String>  ("type",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("type",""));
            td.addColumn(ScalarColumnDesc<double> ("distance",""));
            td.addColumn(ScalarColumnDesc<double> ("focus",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
@@ -2347,17 +2348,17 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="PointingTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("pointingModelId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeOrigin",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeOrigin",""));
            td.addColumn(ArrayColumnDesc<double>  ("pointingDirection",""));
            td.addColumn(ArrayColumnDesc<double>  ("target",""));
            td.addColumn(ArrayColumnDesc<double>  ("offset",""));
            td.addColumn(ArrayColumnDesc<double>  ("encoder",""));
            td.addColumn(ScalarColumnDesc<bool>   ("pointingTracking",""));
-           td.addColumn(ScalarColumnDesc<String> ("name",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("name",""));
            td.addColumn(ArrayColumnDesc<double>  ("sourceOffset",""));
            td.addColumn(ScalarColumnDesc<bool>   ("phaseTracking",""));
            td.addColumn(ScalarColumnDesc<bool>   ("overTheTop",""));
@@ -2391,13 +2392,13 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="PointingModelTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<int>    ("pointingModelId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numCoeff",""));
-           td.addColumn(ArrayColumnDesc<String>  ("coeffName",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("coeffName",""));
            td.addColumn(ArrayColumnDesc<double>  ("coeffVal",""));
            td.addColumn(ScalarColumnDesc<int>    ("numFormula",""));
-           td.addColumn(ArrayColumnDesc<String>  ("coeffFormula",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("coeffFormula",""));
 
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2421,7 +2422,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SeeingTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numBaseLength",""));
            td.addColumn(ArrayColumnDesc<int>     ("baseLength",""));
            td.addColumn(ArrayColumnDesc<int>     ("phaseRms",""));
@@ -2451,7 +2452,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            TableDesc td(tName,"1",TableDesc::Scratch);
            td.addColumn(ScalarColumnDesc<int>    ("sourceParameterId",""));
            td.addColumn(ScalarColumnDesc<int>    ("sourceId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numFreq",""));
            td.addColumn(ScalarColumnDesc<int>    ("numStokes",""));
            td.addColumn(ScalarColumnDesc<int>    ("numDep",""));
@@ -2497,9 +2498,9 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SquareLawDetectorTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("squareLawDetectorId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("squareLawDetectorId",""));
            td.addColumn(ScalarColumnDesc<int>    ("numBand",""));
-           td.addColumn(ScalarColumnDesc<String> ("bandType",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("bandType",""));
    
            SetupNewTable newtab(tName, td, Table::New);
            StandardStMan stmanStand_1;
@@ -2518,10 +2519,10 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="SysCalTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
            td.addColumn(ScalarColumnDesc<int>    ("feedId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numLoad",""));
            td.addColumn(ArrayColumnDesc<int>     ("calLoad",""));
            td.addColumn(ArrayColumnDesc<double>  ("feff",""));
@@ -2549,7 +2550,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
            td.addColumn(ArrayColumnDesc<double>  ("dpwvPathSpectrum",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPolyFreq",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeOrigin",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeOrigin",""));
            td.addColumn(ScalarColumnDesc<double> ("freqOrigin",""));
            td.addColumn(ArrayColumnDesc<double>  ("phaseCurve",""));
            td.addColumn(ArrayColumnDesc<double>  ("delayCurve",""));
@@ -2627,22 +2628,22 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="TotalPowerTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("configDescriptionId",""));
-           td.addColumn(ScalarColumnDesc<String> ("fieldId",""));
-           td.addColumn(ScalarColumnDesc<String> ("time",""));
-           td.addColumn(ScalarColumnDesc<String> ("execBlockId",""));
-           td.addColumn(ArrayColumnDesc<String>  ("stateId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("configDescriptionId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("fieldId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("time",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("execBlockId",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("stateId",""));
            td.addColumn(ScalarColumnDesc<int>    ("scanNumber",""));
            td.addColumn(ScalarColumnDesc<int>    ("subscanNumber",""));
            td.addColumn(ScalarColumnDesc<int>    ("integrationNumber",""));
            td.addColumn(ArrayColumnDesc<double>  ("uvw",""));
            td.addColumn(ArrayColumnDesc<double>  ("exposure",""));
-           td.addColumn(ArrayColumnDesc<String>  ("timeCentroid",""));
+           td.addColumn(ArrayColumnDesc<std::string>  ("timeCentroid",""));
            td.addColumn(ArrayColumnDesc<double>  ("floatData",""));
            td.addColumn(ArrayColumnDesc<int>     ("flagAnt",""));
            td.addColumn(ArrayColumnDesc<int>     ("flagPol",""));
            td.addColumn(ScalarColumnDesc<bool>   ("flagRow",""));
-           td.addColumn(ScalarColumnDesc<String> ("interval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("interval",""));
            td.addColumn(ScalarColumnDesc<int>    ("subintegrationNumber",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2676,14 +2677,14 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="WVMCalTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("antennaId",""));
-           td.addColumn(ScalarColumnDesc<String> ("spectralWindowId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("antennaId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("spectralWindowId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<int>    ("numPoly",""));
            td.addColumn(ScalarColumnDesc<double> ("freqOrigin",""));
            td.addColumn(ArrayColumnDesc<double>  ("pathCoeff",""));
-           td.addColumn(ScalarColumnDesc<String> ("calibrationMode",""));
-           td.addColumn(ScalarColumnDesc<String> ("operationMode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("calibrationMode",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("operationMode",""));
            td.addColumn(ScalarColumnDesc<double> ("wvrefModel",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2709,8 +2710,8 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="WeatherTable") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("stationId",""));
-           td.addColumn(ScalarColumnDesc<String> ("timeInterval",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("stationId",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("timeInterval",""));
            td.addColumn(ScalarColumnDesc<double> ("pressure",""));
            td.addColumn(ScalarColumnDesc<double> ("relHumidity",""));
            td.addColumn(ScalarColumnDesc<double> ("temperature",""));
@@ -2756,7 +2757,7 @@ void asdmCasaSaxHandler::setDescriptor(String tabName)
          else if (tabName=="ASDM") {
 
            TableDesc td(tName,"1",TableDesc::Scratch);
-           td.addColumn(ScalarColumnDesc<String> ("Name",""));
+           td.addColumn(ScalarColumnDesc<std::string> ("Name",""));
            td.addColumn(ScalarColumnDesc<int>    ("NumberRows",""));
 
            SetupNewTable newtab(tName, td, Table::New);
@@ -2781,7 +2782,7 @@ void asdmCasaSaxHandler::startElement(const XMLCh *const /*uri*/,
 				  const Attributes & attrs)
 {
 	char *tagName = XMLString::transcode(qname);
-	String eName(tagName);
+	std::string eName(tagName);
 	//
 	//The if is necessary because all the tables are not yet implemented
 	//but maybe a try/catch exception statement may be used instead
@@ -2828,7 +2829,7 @@ void asdmCasaSaxHandler::startElement(const XMLCh *const /*uri*/,
         //which can then be input to the root node
 
  
-	} else if((eName == String("row")||(eName=="Table"))){
+	} else if((eName == std::string("row")||(eName=="Table"))){
                 isRow=true;
                 itsTable.addRow();
         //In principle, when I find <tag>, e.g. <execBlockId>
@@ -2853,8 +2854,8 @@ void asdmCasaSaxHandler::startElement(const XMLCh *const /*uri*/,
 		char  *pPartId=XMLString::transcode(attrs.getValue(xmlPartId));
 		char  *pTypeName=XMLString::transcode(attrs.getValue(xmlTypeName));
 		char  *pDocumentVersion=XMLString::transcode(attrs.getValue(xmlDocumentVersion));
-		String value=String(pId)+"   "+String(pPartId)+"   "+
-                             String(pTypeName)+"   "+String(pDocumentVersion);
+		std::string value=std::string(pId)+"   "+std::string(pPartId)+"   "+
+                             std::string(pTypeName)+"   "+std::string(pDocumentVersion);
                 if (currentElement=="dataOid") 
 		    dataOid.put(nRow,value);
 		else if (currentElement=="projectId")
@@ -2882,7 +2883,7 @@ void asdmCasaSaxHandler::endElement(const XMLCh *const /*uri*/,
 				  const XMLCh * const /*qname*/)
 {
 	char *tagName = XMLString::transcode(localname);
-	String eName(tagName);
+	std::string eName(tagName);
 
         //Here I will look for the end of the row
         //is at the end of the row where I can add 
@@ -2946,7 +2947,7 @@ void asdmCasaSaxHandler::endElement(const XMLCh *const /*uri*/,
 void asdmCasaSaxHandler::characters (const XMLCh *const chars, 
 		                 const unsigned int /*length*/){
 	char *xmlValue = XMLString::transcode(chars);
-	String value(xmlValue);
+	std::string value(xmlValue);
 	if (flagIn) {
 
 	  //Remember that the events where triggered more than once
@@ -2962,7 +2963,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	  if (itsElement == "execBlockId")
   	  {
 		execBlockId.put(nRow,value);
-	  } else if (itsElement == String("scanNumber")) {
+	  } else if (itsElement == std::string("scanNumber")) {
 		scanNumber.put(nRow,atoi(xmlValue));
 	  } else if (itsElement == "startTime") {
 		startTime.put(nRow,value);
@@ -2975,7 +2976,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	  } else if (itsElement == "numField") {
 		numField.put(nRow,atoi(xmlValue));
 	  } else if (itsElement == "scanIntent") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 		scanIntent.put(nRow,temp);
 	  } else if (itsElement == "flagRow") {
@@ -2985,7 +2986,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		    flagRow.put(nRow,false);
 	  } else if (itsElement == "sourceName") {
 		 if (xmlTableName=="CalDataTable"){
-		   Array<String> temp;
+		   Array<std::string> temp;
 		   assignColumn(xmlValue,temp);
 		   sourceNameAUX.put(nRow,temp);
 		 }
@@ -2996,7 +2997,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
                  }
 	  } else if (itsElement == "fieldName") {
                  if (xmlTableName=="ScanTable") {
-		   Array<String> temp;
+		   Array<std::string> temp;
 		   assignColumn(xmlValue,temp);
 		   fieldName.put(nRow,temp);
                  }
@@ -3016,7 +3017,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		  if (xmlTableName=="StateTable")
 			stateIdAUX.put(nRow,value);
 		  else{
-			Array<String> temp;
+			Array<std::string> temp;
 			assignColumn(xmlValue,temp);
 		        stateId.put(nRow,temp);
 		  }
@@ -3031,11 +3032,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
                 uvw.put(nRow,temp);
           } else if (itsElement == "exposure") {
-                Array<String> temp;
+                Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 exposure.put(nRow,temp);
           } else if (itsElement == "timeCentroid") {
-                Array<String> temp;
+                Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 timeCentroid.put(nRow,temp);
           } else if (itsElement == "dataOid") {
@@ -3106,7 +3107,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
                 } 
                 else if ((xmlTableName=="ConfigDescriptionTable")||
                          (xmlTableName=="ExecBlockTable")){
-		    Array<String> temp;
+		    Array<std::string> temp;
 		    assignColumn(xmlValue,temp);
                     antennaIdAUX.put(nRow,temp);
                 }
@@ -3139,7 +3140,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	  //
             else if(itsElement=="dataDescriptionId"){
               if (xmlTableName=="ConfigDescriptionTable"){
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 dataDescriptionId.put(nRow,temp);
               } else if(xmlTableName=="DataDescriptionTable"){
@@ -3160,7 +3161,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		   if(xmlTableName=="SwitchCycleTable")
                       switchCycleIdAUX.put(nRow,value);
 		   else if (xmlTableName=="ConfigDescriptionTable"){
-		      Array<String> temp;
+		      Array<std::string> temp;
 		      assignColumn(xmlValue,temp);
                       switchCycleId.put(nRow,temp);
                    }
@@ -3213,11 +3214,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if(itsElement=="observerName"){
 		observerName.put(nRow,value);
           } else if(itsElement=="observingLog"){
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 		observingLog.put(nRow,temp);
           } else if(itsElement=="schedulerMode"){
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 schedulerMode.put(nRow,temp);
           } else if(itsElement=="projectId"){
@@ -3261,7 +3262,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
 		focusReference.put(nRow,temp);
           } else if (itsElement=="polarizationType"){
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 		polarizationType.put(nRow,temp);
           //
@@ -3279,7 +3280,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
 		receptorAngle.put(nRow,temp);
           } else if (itsElement=="beamId"){
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 		beamId.put(nRow,temp);
           } else if (itsElement=="feedNum"){
@@ -3316,7 +3317,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
 		referenceDir.put(nRow,temp);
           } else if (itsElement=="assocFieldId"){
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 		assocFieldId.put(nRow,temp);
           } else if (itsElement=="ephemerisId"){
@@ -3325,7 +3326,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		sourceId.put(nRow,atoi(xmlValue));
           } else if (itsElement=="assocNature"){
                 if (xmlTableName=="SpectralWindow"){
-		    Array<String> temp;
+		    Array<std::string> temp;
 	            assignColumn(xmlValue,temp);
 		    assocNatureAUX.put(nRow,temp);
                 }
@@ -3403,11 +3404,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement == "numberRepeats") {
                 numberRepeats.put(nRow,atoi(xmlValue)); 
           } else if (itsElement == "weatherConstraint") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 weatherConstraint.put(nRow,temp); 
           } else if (itsElement == "scienceGoal") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 scienceGoal.put(nRow,temp); 
           } else if (itsElement == "raCenter") {
@@ -3425,7 +3426,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement == "frequencyBand") {
                 frequencyBand.put(nRow,value); 
           } else if (itsElement == "observingMode") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 observingMode.put(nRow,temp); 
           }
@@ -3453,7 +3454,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 		assignColumn(xmlValue,temp);
                 position.put(nRow,temp); 
           } else if (itsElement == "transition") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 transition.put(nRow,temp); 
           } else if (itsElement == "restFrequency") {
@@ -3499,7 +3500,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           } else if (itsElement == "netSideband") {
                 totBandwidth.put(nRow,atoi(xmlValue)); 
           } else if (itsElement == "assocSpectralWindowId") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 assocSpectralWindowId.put(nRow,temp); 
           } else if (itsElement == "dopplerId") {
@@ -3628,11 +3629,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           }  else if (itsElement == "freqGroupName") {
                 freqGroupName.put(nRow,value);
           }  else if (itsElement == "fieldCode") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 fieldCode.put(nRow,temp);
           }  else if (itsElement == "sourceCode") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 sourceCode.put(nRow,temp);
           }  else if (itsElement == "assocCalDataId") {
@@ -3650,7 +3651,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
           }  else if (itsElement == "numBaseline") {
                 numBaseline.put(nRow,atoi(xmlValue));
           }  else if (itsElement == "antennaNames") {
-		Array<String> temp;
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
                 antennaNames.put(nRow,temp);
           }  else if (itsElement == "decorrelationFactor") {
@@ -3683,11 +3684,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
 	   } else if (itsElement == "timeReduced") {
 	      timeReduced.put(nRow,value);
 	   } else if (itsElement == "calAppliedArray") {
-		Array<String> temp;	      
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 	        calAppliedArray.put(nRow,temp);
 	   } else if (itsElement == "paramSet") {
-		Array<String> temp;	      
+		Array<std::string> temp;
 		assignColumn(xmlValue,temp);
 	        paramSet.put(nRow,temp);
 	   } else if (itsElement == "messages") {
@@ -3937,11 +3938,11 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
               assignColumn(xmlValue,temp);
               focusRMS.put(nRow,temp);
            } else if (itsElement == "coeffName") {
-              Array<String> temp;
+              Array<std::string> temp;
               assignColumn(xmlValue,temp);
               coeffName.put(nRow,temp);
            } else if (itsElement == "coeffFormula") {
-              Array<String> temp;
+              Array<std::string> temp;
               assignColumn(xmlValue,temp);
               coeffFormula.put(nRow,temp);
            } else if (itsElement == "coeffValue") {
@@ -4002,7 +4003,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "rawRms") {
 	      rawRms.put(nRow,atof(xmlValue));
            } else if (itsElement == "screwName") {
-              Array<String> temp;
+              Array<std::string> temp;
               assignColumn(xmlValue,temp);
               screwName.put(nRow,temp);
            } else if (itsElement == "screwMotion") {
@@ -4105,7 +4106,7 @@ void asdmCasaSaxHandler::characters (const XMLCh *const chars,
            } else if (itsElement == "positionMethod") {
               positionMethod.put(nRow,value);
            } else if (itsElement == "refAntennaNames") {
-              Array<String> temp;
+              Array<std::string> temp;
               assignColumn(xmlValue,temp);
               refAntennaNames.put(nRow,temp);
            }

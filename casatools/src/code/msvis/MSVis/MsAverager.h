@@ -31,6 +31,7 @@
 #define MSAVERAGER_H
 
 
+#include <string>
 #include <casacore/casa/aips.h>
 
 #include <casacore/tables/Tables/SetupNewTab.h>
@@ -132,22 +133,22 @@ public:
               const casacore::Matrix<int>& chanList,
               const casacore::Matrix<int>& baselines,
               double aveTime, int aveChan,
-              const casacore::String& column = "DATA",
-              const casacore::String& aveMode = "VECTOR",
+              const std::string& column = "DATA",
+              const std::string& aveMode = "VECTOR",
               const bool& aveFlag = false,
               const bool& aveScan = false,
               const bool& aveBline = false,
               const bool& aveArray = false,
               const bool& aveVelo = false,
-              const casacore::String& restfreq = "",
-              const casacore::String& frame = "",
-              const casacore::String& doppler = "");
+              const std::string& restfreq = "",
+              const std::string& frame = "",
+              const std::string& doppler = "");
    bool ok() {return aveOK;}
    int outputFormat() {return outputMode;}
 
    void showColumnNames();
-   bool isDataColumn(const casacore::String& colNmae);
-   bool hasColumn(const casacore::String& colName);
+   bool isDataColumn(const std::string& colNmae);
+   bool hasColumn(const std::string& colName);
    static int baselineRow(const int& nAnt, const int& a, const int& b); 
    int baselineRow(const int& a = -1, const int& b = -1); 
 
@@ -161,7 +162,7 @@ public:
    void showMsRow(casacore::MSMainColumns* msc, int row);
    void showAveMap(casacore::Matrix<int>& rmap, casacore::Matrix<int>& cmap);
 
-   const static casacore::String DataColumn[4];
+   const static std::string DataColumn[4];
    int npol() {return nAvePol;}
    int nchan() {return nAveChan;}
    int nAnt() {return nAntenna;}
@@ -171,7 +172,7 @@ private:
    void cleanup();
    casacore::MS* pMS;
    VisSet* vs;
-   casacore::String msName;
+   std::string msName;
    //casacore::MSDerivedValues *msdv;
 
    //averaged, store as MS
@@ -185,7 +186,7 @@ private:
    std::list<VisBuffer*> aveList;
 
    //averaging inputs, ideally, calculate only needed column
-   casacore::String column;
+   std::string column;
 
    //selected channels for each piece for spw expression
    //each row contains [spwid, start, end, stride]
@@ -200,7 +201,7 @@ private:
    casacore::Matrix<int> aveRowMap;
 
    //averaging requirements
-   casacore::String aveMode;
+   std::string aveMode;
    double aveTime;
    int aveChan;
    bool aveFlag;
@@ -219,14 +220,14 @@ private:
    int nAvePol;
    int nAntenna;
 
-   casacore::String restfreq;
-   casacore::String frame;
-   casacore::String doppler;
+   std::string restfreq;
+   std::string frame;
+   std::string doppler;
 
    bool aveOK;
 
    //utility
-   static const casacore::String clname;
+   static const std::string clname;
    //SLog *log;
 
    int outputMode;

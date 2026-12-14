@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <components/SpectralComponents/CompiledSpectralElement.h>
 
 #include <casacore/scimath/Functionals/CompiledFunction.h>
@@ -37,7 +38,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 CompiledSpectralElement::CompiledSpectralElement() {}
 
 CompiledSpectralElement::CompiledSpectralElement(
-		const String& function,
+		const std::string& function,
 		const Vector<double>& param
 ) : SpectralElement(SpectralElement::COMPILED, param)/*, _function(function)*/ {
 	_setFunction(function);
@@ -103,14 +104,14 @@ Double CompiledSpectralElement::operator()(const Double x) const {
 }
 */
 
-const String& CompiledSpectralElement::getFunction() const {
+const std::string& CompiledSpectralElement::getFunction() const {
 	// return _function;
 	std::shared_ptr<Function<double, double> >  f = _getFunction();
 	return dynamic_cast<CompiledFunction<double> *>(SpectralElement::_getFunction().get())->getText();
 }
 
 
-void CompiledSpectralElement::_setFunction(const String& function) {
+void CompiledSpectralElement::_setFunction(const std::string& function) {
 	//_function = function;
 	std::shared_ptr<Function<double, double> > f = _getFunction();
 	CompiledFunction<double> *cf = f ? dynamic_cast<CompiledFunction<double> *>(f.get())

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_ATERM_H
 #define SYNTHESIS_ATERM_H
 
+#include <string>
+
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/System/Casarc.h>
@@ -66,7 +68,7 @@ namespace casa{
     ATerm ();
     virtual ~ATerm () {};
 
-    virtual casacore::String name() = 0;
+    virtual std::string name() = 0;
 
     virtual void makeFullJones(casacore::ImageInterface<casacore::Complex>& pbImage,
 			       const VisBuffer& vb,
@@ -176,8 +178,8 @@ namespace casa{
     };
 
     virtual void cacheVBInfo(const VisBuffer& vb) = 0;
-    virtual void cacheVBInfo(const casacore::String& telescopeName, const float& diameter)=0;
-    virtual int getBandID(const double& freq, const casacore::String& telescopeName, const casacore::String& bandName) = 0;
+    virtual void cacheVBInfo(const std::string& telescopeName, const float& diameter)=0;
+    virtual int getBandID(const double& freq, const std::string& telescopeName, const std::string& bandName) = 0;
     virtual int getVisParams(const VisBuffer& vb, const casacore::CoordinateSystem& skyCoord=casacore::CoordinateSystem()) = 0;
     //
     // The mapping from VisBuffer polarizations map to the Image plane
@@ -192,7 +194,7 @@ namespace casa{
     virtual void rotate(const VisBuffer& vb, CFCell& cfc, const double& rotAngleIncrement=5.0)=0;
     virtual void rotate2(const VisBuffer& vb, CFCell& baseCFS, CFCell& cfc, const double& rotAngleIncrement=5.0)=0;
     virtual int mapAntIDToAntType(const int& /*ant*/) {return 0;};
-    casacore::String getTelescopeName() {return telescopeName_p;};
+    std::string getTelescopeName() {return telescopeName_p;};
     virtual bool rotationallySymmetric() {return true;};
 
   protected:
@@ -202,7 +204,7 @@ namespace casa{
     int cachedOverSampling_p, cachedConvSize_p;
 
     float Diameter_p, Nant_p, HPBW, sigma;
-    casacore::String telescopeName_p;
+    std::string telescopeName_p;
   };
 
 };

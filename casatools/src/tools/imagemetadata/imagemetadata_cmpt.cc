@@ -20,7 +20,7 @@ using namespace casa;
 
 namespace casac {
 
-const String imagemetadata::_class = "imagemetadata";
+const std::string imagemetadata::_class = "imagemetadata";
 
 imagemetadata::imagemetadata() :
 _log(new LogIO()), _mdf(), _mdc() {}
@@ -116,7 +116,7 @@ bool imagemetadata::remove(
 ) {
 	try {
 		_exceptIfDetached();
-		if (String(key) == ImageMetaDataConstants::MASKS) {
+		if (std::string(key) == ImageMetaDataConstants::MASKS) {
 			return _mdf ? _mdf->removeMask(value.toString())
 			    : _mdc->removeMask(value.toString());
 		}

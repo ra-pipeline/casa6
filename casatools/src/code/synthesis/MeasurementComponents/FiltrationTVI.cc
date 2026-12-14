@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <string>
 #include <synthesis/MeasurementComponents/FiltrationTVI.h>
 #include <synthesis/MeasurementComponents/FiltrationTVI.tcc>
 #include <synthesis/MeasurementComponents/SDDoubleCircleFilter.h>
@@ -54,7 +55,7 @@ ViImplementation2 * FiltrationTVIFactory::createVi() const {
   ViImplementation2 *vii = nullptr;
 
   if (!configuration_p.isDefined("type")) {
-    throw AipsError(String("You have to specify Filtering type"));
+    throw AipsError(std::string("You have to specify Filtering type"));
   }
 
   int const type_indicator = configuration_p.asInt("type");

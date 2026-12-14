@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SpectralCollapser.cc: Implementation of class SpectralCollapser
 //# Copyright (C) 1998,1999,2000,2001,2003
@@ -61,13 +62,13 @@ bool SpectralFitter::fit(const Vector<float> &spcVals,
 		const Vector<float> &yVals, const Vector<float> &eVals,
 		const float startVal, const float endVal,
 		const bool fitGauss, const bool fitPoly,
-		const unsigned int nPoly, String &msg) {
+		const unsigned int nPoly, std::string &msg) {
 
 	*_log << LogOrigin("SpectralFitter", "fit", WHERE);
 	_fitStatus=SpectralFitter::UNKNOWN;
 
 	if (spcVals.size() < 1) {
-		msg = String("No spectral values provided!");
+		msg = std::string("No spectral values provided!");
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
 	}
@@ -123,19 +124,19 @@ bool SpectralFitter::fit(const Vector<float> &spcVals,
 	Vector<bool> maskVals;
 	Vector<double> weightVals;
 	if (!_prepareData(spcVals, eVals, startIndex, endIndex, maskVals, weightVals)){
-		msg = String("The error array contains values <0.0!");
+		msg = std::string("The error array contains values <0.0!");
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
 	}
 
 	// make sure that something can be done
 	if ((endIndex-startIndex) + 1 < 2){
-		msg = String("Only one data value selected. Can not fit anything.");
+		msg = std::string("Only one data value selected. Can not fit anything.");
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
 	}
 	else if (fitGauss && ((endIndex-startIndex) + 1 < 3)){
-		msg = String("Only two data value selected. Can not fit a Gaussian.");
+		msg = std::string("Only two data value selected. Can not fit a Gaussian.");
 		*_log << LogIO::WARN << msg << LogIO::POST;
 		return false;
 	}
@@ -181,7 +182,7 @@ bool SpectralFitter::fit(const Vector<float> &spcVals,
 	}
 	else{
 		_fitStatus=SpectralFitter::FAILED;
-	   msg = "Fitter did not converge in " + casacore::String(casacore::ValueToString(_fit.getNumberIterations())) + " iterations";
+	   msg = "Fitter did not converge in " + std::string(casacore::ValueToString(_fit.getNumberIterations())) + " iterations";
 	   *_log << LogIO::NORMAL  << msg << LogIO::POST;
 	   return false;
 	}
@@ -207,8 +208,8 @@ void SpectralFitter::getFit(const Vector<float> &spcVals, Vector<float> &spcFit,
 	convertArray(yFit, tmp);
 }
 
-String SpectralFitter::report(LogIO &os, const String &xUnit, const String &yUnit, const String &yPrefixUnit) const{
-	String resultMsg("");
+std::string SpectralFitter::report(LogIO &os, const std::string &xUnit, const std::string &yUnit, const std::string &yPrefixUnit) const{
+	std::string resultMsg("");
 	SpectralList list = _fit.getList(true);
 
 	switch (_fitStatus){
@@ -222,7 +223,7 @@ String SpectralFitter::report(LogIO &os, const String &xUnit, const String &yUni
 
 		break;
 	case SpectralFitter::FAILED:
-		resultMsg = "Fit did not converge in " + casacore::String(casacore::ValueToString(_fit.getNumberIterations())) + " iterations!";
+		resultMsg = "Fit did not converge in " + std::string(casacore::ValueToString(_fit.getNumberIterations())) + " iterations!";
 		os << LogIO::NORMAL << " " << LogIO::POST;
 		os << LogIO::NORMAL << resultMsg << LogIO::POST;
 		break;
@@ -268,7 +269,7 @@ bool SpectralFitter::_prepareData(const Vector<float> &xVals, const Vector<float
 		}
 		// if the error is zero, discard all errors
 		else if (minVal==0.0){
-			String msg = String("The error array contains values=0.0 ==> ALL error values are discarded!");
+			std::string msg = std::string("The error array contains values=0.0 ==> ALL error values are discarded!");
 			*_log << LogIO::WARN << msg << LogIO::POST;
 			weightVals.resize(0);
 		}
@@ -360,11 +361,11 @@ bool SpectralFitter::_prepareElems(const bool fitGauss, const bool fitPoly, cons
 	return true;
 }
 
-String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String &xUnit, const String &yUnit, const String &yPrefixUnit) const{
+std::string SpectralFitter::_report(LogIO &os, const SpectralList &list, const std::string &xUnit, const std::string &yUnit, const std::string &yPrefixUnit) const{
 	std::ostringstream sstream;
 
-	String spTypeStr;
-	String intUnit(""), slopeUnit(""), xStreamUnit(""), yStreamUnit("");
+	std::string spTypeStr;
+	std::string intUnit(""), slopeUnit(""), xStreamUnit(""), yStreamUnit("");
 	//Vector<Double> params, errors;
 	double gaussAmpV(0.0), gaussCentV(0.0), gaussSigmaV(0.0), gaussFWHMV(0.0);
 	double gaussAmpE(0.0), gaussCentE(0.0), gaussSigmaE(0.0), gaussFWHME(0.0);
@@ -375,24 +376,24 @@ String SpectralFitter::_report(LogIO &os, const SpectralList &list, const String
 
 	// compose the unit for the Gauss integral
 	if (xUnit.size()>0 && yUnit.size()>0) {
-		intUnit = String(" [")+yPrefixUnit+yUnit+String("*")+xUnit+String("]");
+		intUnit = std::string(" [")+yPrefixUnit+yUnit+std::string("*")+xUnit+std::string("]");
 		if (casacore::StringContains(xUnit, "/"))
-			slopeUnit = String(" [")+yPrefixUnit+yUnit+String("/(")+xUnit+String(")]");
+			slopeUnit = std::string(" [")+yPrefixUnit+yUnit+std::string("/(")+xUnit+std::string(")]");
 		else
-			slopeUnit = String(" [")+yPrefixUnit+yUnit+String("/")+xUnit+String("]");
+			slopeUnit = std::string(" [")+yPrefixUnit+yUnit+std::string("/")+xUnit+std::string("]");
 	}
 
 	// compose the units for the fit
 	// values on the x-axis
 	if (xUnit.size()>0)
-		xStreamUnit = String(" [")+xUnit+String("]");
+		xStreamUnit = std::string(" [")+xUnit+std::string("]");
 
 	// compose the units for the fit
 	// values on the y-axis
 	if (yUnit.size()>0)
-		yStreamUnit = String(" [")+ yPrefixUnit + yUnit+String("]");
+		yStreamUnit = std::string(" [")+ yPrefixUnit + yUnit+std::string("]");
 	else if (yPrefixUnit.size()>0)
-		yStreamUnit = String(" (")+yPrefixUnit+String(")");
+		yStreamUnit = std::string(" (")+yPrefixUnit+std::string(")");
 
 	// go over all elements
 	for (unsigned int index=0; index < list.nelements(); index++){

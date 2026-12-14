@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageCropper.h>
 
 #include <imageanalysis/ImageAnalysis/SubImageFactory.h>
@@ -32,14 +33,14 @@
 namespace casa {
 
 template <class T>
-const casacore::String ImageCropper<T>::_class = "ImageCropper";
+const std::string ImageCropper<T>::_class = "ImageCropper";
 
 template <class T>
 ImageCropper<T>::ImageCropper(
 	const std::shared_ptr<const casacore::ImageInterface<T> > image,
-	const casacore::Record *const &regionRec, const casacore::String& box,
-	const casacore::String& chanInp, const casacore::String& stokes,
-	const casacore::String& maskInp, const casacore::String& outname,
+	const casacore::Record *const &regionRec, const std::string& box,
+	const std::string& chanInp, const std::string& stokes,
+	const std::string& maskInp, const std::string& outname,
 	const bool overwrite
 ) : ImageTask<T>(
 		image, "", regionRec, box, chanInp, stokes,
@@ -144,7 +145,7 @@ std::shared_ptr<casacore::ImageInterface<T> > ImageCropper<T>::crop(
 }
 
 template <class T>
-String ImageCropper<T>::getClass() const {
+std::string ImageCropper<T>::getClass() const {
 	return _class;
 }
 

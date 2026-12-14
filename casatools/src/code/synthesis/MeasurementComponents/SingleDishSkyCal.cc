@@ -26,6 +26,7 @@
 //# $Id$
 
 //# Includes
+#include <string>
 #include <iostream>
 #include <sstream>
 #include <iomanip>
@@ -104,7 +105,7 @@ struct CommaSeparatedThousands : std::numpunct<char> {
 // Local Functions
 namespace {
 inline Vector<rownr_t> getOffStateIdList(MeasurementSet const &ms) {
-  String taql("SELECT FLAG_ROW FROM $1 WHERE UPPER(OBS_MODE) ~ m/^OBSERVE_TARGET#OFF_SOURCE/");
+  std::string taql("SELECT FLAG_ROW FROM $1 WHERE UPPER(OBS_MODE) ~ m/^OBSERVE_TARGET#OFF_SOURCE/");
   Table stateSel = tableCommand(taql, ms.state()).table();
   Vector<rownr_t> stateIdList = stateSel.rowNumbers();
   debuglog << "stateIdList[" << stateIdList.nelements() << "]=";
@@ -168,7 +169,7 @@ inline void updateWeight(casa::NewCalTable &ct) {
 class DataColumnAccessor {
 public:
   DataColumnAccessor(casacore::Table const &ms,
-		     casacore::String const colName="DATA")
+		     std::string const colName="DATA")
     : dataCol_(ms, colName) {
   }
   casacore::Matrix<float> operator()(size_t irow) {
@@ -203,7 +204,7 @@ inline  int nominalDataDesc(casacore::MeasurementSet const &ms, int const ant)
   for (size_t i = 0; i < col.nrow(); ++i) {
     spwMap[col(i)] = i;
   }
-  casacore::ScalarColumn<casacore::String> obsModeCol(ms.state(), "OBS_MODE");
+  casacore::ScalarColumn<std::string> obsModeCol(ms.state(), "OBS_MODE");
   casacore::Regex regex("^OBSERVE_TARGET#ON_SOURCE.*");
   for (size_t ispw = 0; ispw < numSpw; ++ispw) {
     if (nchanList[ispw] == 4) {
@@ -222,8 +223,8 @@ inline  int nominalDataDesc(casacore::MeasurementSet const &ms, int const ant)
       for (size_t i = 0; i < msSel.nrow(); ++i) {
 	int stateId = stateIdList[i];
 	if (stateId != previousStateId) {
-	  casacore::String obsmode = obsModeCol(stateId);
-	  if (regex.match(obsmode.c_str(), obsmode.size()) != casacore::String::npos) {
+	  std::string obsmode = obsModeCol(stateId);
+	  if (regex.match(obsmode.c_str(), obsmode.size()) != std::string::npos) {
 	    goodDataDesc = spwMap[ispw];
 	    break;
 	  }
@@ -325,7 +326,7 @@ inline casacore::Vector<double> detectEdge(casacore::Vector<double> timeList, do
   return edgeList;
 }
 
-inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet const &ms,
+inline casacore::Vector<std::string> detectRaster(casacore::MeasurementSet const &ms,
 					       int const ant,
 					       float const fraction,
 					       int const num)
@@ -334,7 +335,7 @@ inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet 
   debuglog << "nominal DATA_DESC_ID=" << dataDesc << debugpost;
   assert(dataDesc >= 0);
   if (dataDesc < 0) {
-    return casacore::Vector<casacore::String>();
+    return casacore::Vector<std::string>();
   }
 
   std::ostringstream oss;
@@ -349,7 +350,7 @@ inline casacore::Vector<casacore::String> detectRaster(casacore::MeasurementSet 
   casacore::Vector<double> timeList = timeCol.getColumn();
   double interval = casacore::min(intervalCol.getColumn());
   casacore::Vector<size_t> gapList = detectGap(timeList);
-  casacore::Vector<casacore::String> edgeAsTimeRange(gapList.size() * 2);
+  casacore::Vector<std::string> edgeAsTimeRange(gapList.size() * 2);
   typedef casacore::Vector<double> (*DetectorFunc)(casacore::Vector<double>, double const,  float const, int const);
   DetectorFunc detect = NULL;
   if (num > 0) {
@@ -450,7 +451,7 @@ struct NearestWeightScalingScheme : public SimpleWeightScalingScheme
   }
 };
 
-inline bool isEphemeris(casacore::String const &name) {
+inline bool isEphemeris(std::string const &name) {
   // Check if given name is included in MDirection types
   int nall, nextra;
   const unsigned int *typ;
@@ -579,17 +580,17 @@ void SingleDishSkyCal::diffSrc(VisBuffer& /*vb*/, Array<Complex>& /*dV*/)
 {
 }
 
-void SingleDishSkyCal::fluxscale(const String& /*outfile*/,
+void SingleDishSkyCal::fluxscale(const std::string& /*outfile*/,
                                  const Vector<int>& /*refFieldIn*/,
                                  const Vector<int>& /*tranFieldIn*/,
                                  const Vector<int>& /*inRefSpwMap*/,
-                                 const Vector<String>& /*fldNames*/,
+                                 const Vector<std::string>& /*fldNames*/,
                                  const float& /*inGainThres*/,
-                                 const String& /*antSel*/,
-                                 const String& /*timerangeSel*/,
-                                 const String& /*scanSel*/,
+                                 const std::string& /*antSel*/,
+                                 const std::string& /*timerangeSel*/,
+                                 const std::string& /*scanSel*/,
                                  fluxScaleStruct& /*oFluxScaleStruct*/,
-                                 const String& /*oListFile*/,
+                                 const std::string& /*oListFile*/,
                                  const bool& /*incremental*/,
                                  const int& /*fitorder*/,
                                  const bool& /*display*/)
@@ -599,7 +600,7 @@ void SingleDishSkyCal::fluxscale(const String& /*outfile*/,
 void SingleDishSkyCal::listCal(const Vector<int> /*ufldids*/, const Vector<int> /*uantids*/,
                                const Matrix<int> /*uchanids*/,
                                //const Int& /*spw*/, const Int& /*chan*/,
-                               const String& /*listfile*/, const int& /*pagerows*/)
+                               const std::string& /*listfile*/, const int& /*pagerows*/)
 {
 }
 
@@ -609,10 +610,10 @@ void SingleDishSkyCal::setApply(const Record& apply)
   // default frequency interpolation option is 'linearflag'
   Record applyCopy(apply);
   if (applyCopy.isDefined("interp")) {
-    String interp = applyCopy.asString("interp");
+    std::string interp = applyCopy.asString("interp");
     if (!(interp.find(',') != std::string::npos)) {
       //fInterpType() = "linearflag";
-      String newInterp = interp + ",linearflag";
+      std::string newInterp = interp + ",linearflag";
       applyCopy.define("interp", newInterp);
     }
   }
@@ -625,7 +626,7 @@ void SingleDishSkyCal::setApply(const Record& apply)
 }
 
 void SingleDishSkyCal::fillCalibrationTable(casacore::MeasurementSet const &reference_data){
-    String dataColName = (reference_data.tableDesc().isColumn("FLOAT_DATA")) ? "FLOAT_DATA" : "DATA";
+    std::string dataColName = (reference_data.tableDesc().isColumn("FLOAT_DATA")) ? "FLOAT_DATA" : "DATA";
 
     if ( dataColName == "FLOAT_DATA")
         fillCalibrationTable<FloatDataColumnAccessor>(reference_data);
@@ -1262,7 +1263,7 @@ MeasurementSet SingleDishPositionSwitchCal::selectReferenceData(MeasurementSet c
 }
 
 void SingleDishPositionSwitchCal::fillCalibrationTable(casacore::MeasurementSet const &reference_data){
-    String dataColName = (reference_data.tableDesc().isColumn("FLOAT_DATA")) ? "FLOAT_DATA" : "DATA";
+    std::string dataColName = (reference_data.tableDesc().isColumn("FLOAT_DATA")) ? "FLOAT_DATA" : "DATA";
 
     if ( dataColName == "FLOAT_DATA")
         fillCalibrationTable<FloatDataColumnAccessor>(reference_data);
@@ -1456,7 +1457,7 @@ MeasurementSet SingleDishRasterCal::selectReferenceData(MeasurementSet const &ms
   const Record specify;
   std::ostringstream oss;
   oss << "SELECT FROM $1 WHERE ";
-  String delimiter = "";
+  std::string delimiter = "";
   // for (Int iant = 0; iant < nAnt(); ++iant) {
   //   Vector<String> timeRangeList = detectRaster(msName(), iant, fraction_, numEdge_);
   //   debuglog << "timeRangeList=" << ::toString(timeRangeList) << debugpost;
@@ -1474,11 +1475,11 @@ MeasurementSet SingleDishRasterCal::selectReferenceData(MeasurementSet const &ms
   //   delimiter = " || ";
   // }
   // use ANTENNA 0 for reference antenna
-  Vector<String> timeRangeList = detectRaster(ms, 0, fraction_, numEdge_);
+  Vector<std::string> timeRangeList = detectRaster(ms, 0, fraction_, numEdge_);
   debuglog << "timeRangeList=" << ::toString(timeRangeList) << debugpost;
   oss << delimiter;
   oss << "(ANTENNA1 == ANTENNA2 && (";
-  String separator = "";
+  std::string separator = "";
   for (size_t i = 0; i < timeRangeList.size(); ++i) {
     if (timeRangeList[i].size() > 0) {
       oss << separator << "(" << timeRangeList[i] << ")";
@@ -1565,9 +1566,9 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   case MDirection::AZELSW :
   case MDirection::AZELGEO :
   case MDirection::AZELSWGEO : {
-        const String& ref_frame_name = MDirection::showType(ref_frame_type);
+        const std::string& ref_frame_name = MDirection::showType(ref_frame_type);
         debuglog << "Reference frame of pointings coordinates is non-celestial: " << ref_frame_name << debugpost;
-        String j2000(MDirection::showType(MDirection::J2000));
+        std::string j2000(MDirection::showType(MDirection::J2000));
         debuglog << "Pointings coordinates will be converted to: " << j2000 << debugpost;
       calc.setFrame(j2000);
       }
@@ -1577,18 +1578,18 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   //   . FIELD_ID column is removed
   //   . FIELD table is directly indexed using the FIELD_ID value in MAIN
   const MSField& tbl_field = ms.field();
-  const String &field_col_name_str = tbl_field.columnName(MSField::MSFieldEnums::SOURCE_ID);
+  const std::string &field_col_name_str = tbl_field.columnName(MSField::MSFieldEnums::SOURCE_ID);
   ScalarColumn<int> source_id_col(tbl_field, field_col_name_str);
   const MSAntenna& tbl_antenna = ms.antenna();
-  const String &col_name_str = tbl_antenna.columnName(MSAntenna::MSAntennaEnums::NAME);
-  ScalarColumn<String> antenna_name(tbl_antenna,col_name_str);
+  const std::string &col_name_str = tbl_antenna.columnName(MSAntenna::MSAntennaEnums::NAME);
+  ScalarColumn<std::string> antenna_name(tbl_antenna,col_name_str);
   const MSSpectralWindow& tbl_spectral_window = ms.spectralWindow();
 
   // make a map between SOURCE_ID and source NAME
   const MSSource &tbl_source = ms.source();
   ScalarColumn<int> id_col(tbl_source, tbl_source.columnName(MSSource::MSSourceEnums::SOURCE_ID));
-  ScalarColumn<String> name_col(tbl_source, tbl_source.columnName(MSSource::MSSourceEnums::NAME));
-  std::map<int, String> source_map;
+  ScalarColumn<std::string> name_col(tbl_source, tbl_source.columnName(MSSource::MSSourceEnums::NAME));
+  std::map<int, std::string> source_map;
   for (unsigned int irow = 0; irow < tbl_source.nrow(); ++irow) {
     auto source_id = id_col(irow);
     if (source_map.find(source_id) == source_map.end()) {
@@ -1599,8 +1600,8 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
   Vector<casacore::rownr_t> rowList;
 
   for (unsigned int field_id=0; field_id < tbl_field.nrow(); ++field_id){
-    String field_sel(casacore::ValueToString(static_cast<unsigned int>(field_id)));
-    String const source_name = source_map.at(source_id_col(field_id));
+    std::string field_sel(casacore::ValueToString(static_cast<unsigned int>(field_id)));
+    std::string const source_name = source_map.at(source_id_col(field_id));
 
     // Set ephemeris flag if source name is the one recognized as a moving source
     if (isEphemeris(source_name)) {
@@ -1611,9 +1612,9 @@ MeasurementSet SingleDishOtfCal::selectReferenceData(MeasurementSet const &ms)
     }
 
     for (unsigned int ant_id=0; ant_id < tbl_antenna.nrow(); ++ant_id){
-      String ant_sel(antenna_name(ant_id) + "&&&");
+      std::string ant_sel(antenna_name(ant_id) + "&&&");
       for (unsigned int spw_id=0; spw_id < tbl_spectral_window.nrow(); ++spw_id){
-        String spw_sel(casacore::ValueToString(static_cast<unsigned int>(spw_id)));
+        std::string spw_sel(casacore::ValueToString(static_cast<unsigned int>(spw_id)));
         // Filter user selection by (field_id,antenna,spectral window) triple
         try {
           calc.selectData(ant_sel,spw_sel,field_sel);

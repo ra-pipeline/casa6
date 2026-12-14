@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# FluxStdsQS2.cc: Definition of the flux standards some of which may varies in time
 //# depend on time.
@@ -215,10 +216,10 @@ bool FluxStdPerleyButler2013::setSourceCoeffs()
   bool timevar = true;
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
-  String stddatapath;
-  String stdTabName("PerleyButler2013Coeffs");
+  std::string stddatapath;
+  std::string stdTabName("PerleyButler2013Coeffs");
   
-  String resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+stdTabName);
+  std::string resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+stdTabName);
   if (resolvepath != "nrao/VLA/standards/"+stdTabName) {
       stddatapath = resolvepath;
   }
@@ -275,10 +276,10 @@ bool FluxStdScaifeHeald2012::setSourceCoeffs()
   FSS::Source srcEnum = FCVQS::getSrcEnum();
   //FCQS::Source srcEnum = getSrcEnum();
 
-  String stddatapath;
-  String stdTabName("ScaifeHeald2012Coeffs");
+  std::string stddatapath;
+  std::string stdTabName("ScaifeHeald2012Coeffs");
 
-  String resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+stdTabName);
+  std::string resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+stdTabName);
   if (resolvepath != "nrao/VLA/standards/"+stdTabName) {
       stddatapath = resolvepath;
   }
@@ -349,10 +350,10 @@ bool FluxStdPerleyButler2017::setSourceCoeffs()
   bool timevar = false;
   setFreqUnit("GHz");
   FSS::Source srcEnum = FCVQS::getSrcEnum();
-  String stddatapath;
-  String stdTabName("PerleyButler2017Coeffs");
+  std::string stddatapath;
+  std::string stdTabName("PerleyButler2017Coeffs");
 
-  String resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+stdTabName);
+  std::string resolvepath = casatools::get_state( ).resolve("nrao/VLA/standards/"+stdTabName);
   if (resolvepath != "nrao/VLA/standards/"+stdTabName) {
       stddatapath = resolvepath;
   }

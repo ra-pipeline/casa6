@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGEPRIMARYBEAMCORRECTOR_H
 #define IMAGEANALYSIS_IMAGEPRIMARYBEAMCORRECTOR_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <memory>
 
@@ -80,10 +82,10 @@ public:
 		const SPCIIF image,
 		const SPCIIF pbImage,
 		const casacore::Record * const &regionPtr,
-		const casacore::String& region, const casacore::String& box,
-		const casacore::String& chanInp, const casacore::String& stokes,
-		const casacore::String& maskInp,
-		const casacore::String& outname, const bool overwrite,
+		const std::string& region, const std::string& box,
+		const std::string& chanInp, const std::string& stokes,
+		const std::string& maskInp,
+		const std::string& outname, const bool overwrite,
 		const float cutoff, const bool useCutoff, const Mode mode
 	);
 
@@ -91,10 +93,10 @@ public:
 		const SPCIIF image,
 		const casacore::Array<float>& pbArray,
 		const casacore::Record * const &regionPtr,
-		const casacore::String& region, const casacore::String& box,
-		const casacore::String& chanInp, const casacore::String& stokes,
-		const casacore::String& maskInp,
-		const casacore::String& outname, const bool overwrite,
+		const std::string& region, const std::string& box,
+		const std::string& chanInp, const std::string& stokes,
+		const std::string& maskInp,
+		const std::string& outname, const bool overwrite,
 		const float cutoff, const bool useCutoff, const Mode mode
 	);
 
@@ -107,7 +109,7 @@ public:
 	// collapsed image.
 	SPIIF correct(bool wantReturn);
 
-	casacore::String getClass() const;
+	std::string getClass() const;
 
 protected:
 
@@ -121,7 +123,7 @@ private:
 	float _cutoff{0};
 	Mode _mode{DIVIDE};
 	bool _useCutoff{true}, _concatHistories{true};
-	const static casacore::String _class;
+	const static std::string _class;
 
 	void _checkPBSanity();
 };

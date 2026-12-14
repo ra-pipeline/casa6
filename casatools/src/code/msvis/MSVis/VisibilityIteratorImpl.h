@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISIBILITYITERATORIMPL_H
 #define MSVIS_VISIBILITYITERATORIMPL_H
 
+#include <string>
+
 #include <stack>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -303,7 +305,7 @@ public:
     virtual const casacore::Cube<double> & receptorAngles () const;
 
     // return a string mount identifier for each antenna
-    virtual const casacore::Vector<casacore::String> & antennaMounts () const;
+    virtual const casacore::Vector<std::string> & antennaMounts () const;
 
     // Return a cube containing pairs of coordinate offsets for each
     // receptor of each feed (values are in radians, coordinate system is fixed
@@ -356,12 +358,12 @@ public:
     }
 
     // Return the current Field Name
-    virtual casacore::String fieldName () const {
+    virtual std::string fieldName () const {
         return msIter_p.fieldName ();
     }
 
     // Return the current Source Name
-    virtual casacore::String sourceName () const {
+    virtual std::string sourceName () const {
         return msIter_p.sourceName ();
     }
 
@@ -561,7 +563,7 @@ public:
     // At present the choice is limited to : nearest and linear, linear
     // is the default.
     // TODO: add cubic, spline and possibly FFT
-    virtual VisibilityIteratorReadImpl & velInterpolation (const casacore::String & /*type*/) {return * this; }
+    virtual VisibilityIteratorReadImpl & velInterpolation (const std::string & /*type*/) {return * this; }
 
     // Channel selection - only the selected channels will be returned by the
     // access functions. The default spectralWindow is the current one (or 0)
@@ -725,7 +727,7 @@ protected:
 
 //    void getInterpolatedFloatDataFlagWeight () const;
 
-    bool usesTiledDataManager (const casacore::String & columnName, const casacore::MeasurementSet & ms) const;
+    bool usesTiledDataManager (const std::string & columnName, const casacore::MeasurementSet & ms) const;
 
     // get the visibility data (observed, corrected or model);
     // deals with casacore::Float and casacore::Complex observed data (DATA or FLOAT_DATA)
@@ -902,7 +904,7 @@ protected:
         casacore::Vector<double>    selFreq_p;
         casacore::MDoppler::Types   vDef_p;
         casacore::MVRadialVelocity  vInc_p;
-        casacore::String            vInterpolation_p;
+        std::string            vInterpolation_p;
         bool              velSelection_p;
         bool              vPrecise_p;
         casacore::MVRadialVelocity  vStart_p;
@@ -976,7 +978,7 @@ inline const casacore::Cube<double> & VisibilityIteratorReadImpl::receptorAngles
     return msIter_p.receptorAngles ();
 }
 
-inline const casacore::Vector<casacore::String> & VisibilityIteratorReadImpl::antennaMounts () const
+inline const casacore::Vector<std::string> & VisibilityIteratorReadImpl::antennaMounts () const
 {
     return msIter_p.antennaMounts ();
 }

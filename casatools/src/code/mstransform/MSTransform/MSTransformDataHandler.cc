@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# MSTransformDataHandler.cc: This file contains the implementation of the MSTransformDataHandler class.
 //#
@@ -38,7 +39,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-    MSTransformDataHandler::MSTransformDataHandler(const String& theMS, Table::TableOption option,
+    MSTransformDataHandler::MSTransformDataHandler(const std::string& theMS, Table::TableOption option,
                                                    bool virtualModelCol,bool virtualCorrectedCol,
                                                    bool reindex) :
 		  ms_p(MeasurementSet(theMS, option)),
@@ -120,11 +121,11 @@ MSTransformDataHandler::~MSTransformDataHandler()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(String col)
+const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(std::string col)
 {
 	// Memorize both for efficiency and so that the info
 	// message at the bottom isn't unnecessarily repeated.
-	static String my_colNameStr = "";
+	static std::string my_colNameStr = "";
 	static Vector<MS::PredefinedColumns> my_colNameVect;
 
 	casacore::ToUpperCaseInPlace(col);
@@ -182,7 +183,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(St
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	String col,
+const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	std::string col,
                                                                                 bool produceModel,
 																				const MeasurementSet& msref,
 																				bool virtualModelCol,
@@ -190,7 +191,7 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 {
 	// Memorize both for efficiency and so that the info
 	// message at the bottom isn't unnecessarily repeated.
-	static String my_colNameStr = "";
+	static std::string my_colNameStr = "";
 	static Vector<MS::PredefinedColumns> my_colNameVect;
 
 	// Data columns to pick up if present.
@@ -288,11 +289,11 @@ const Vector<MS::PredefinedColumns>& MSTransformDataHandler::parseColumnNames(	S
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-unsigned int MSTransformDataHandler::dataColStrToEnums(const String& col, Vector<MS::PredefinedColumns>& colvec)
+unsigned int MSTransformDataHandler::dataColStrToEnums(const std::string& col, Vector<MS::PredefinedColumns>& colvec)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
-	String tmpNames(col);
-	Vector<String> tokens;
+	std::string tmpNames(col);
+	Vector<std::string> tokens;
 	casacore::ToUpperCaseInPlace(tmpNames);
 
 	// split name string into individual names
@@ -302,7 +303,7 @@ unsigned int MSTransformDataHandler::dataColStrToEnums(const String& col, Vector
 	while (pch != NULL)
 	{
 		tokens.resize(it + 1, true);
-		tokens[it] = String(pch);
+		tokens[it] = std::string(pch);
 		++it;
 		pch = strtok(NULL, " ,");
 	}
@@ -369,17 +370,17 @@ unsigned int MSTransformDataHandler::dataColStrToEnums(const String& col, Vector
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::setmsselect(	const String& spw, const String& field,
-                        					const String& baseline, const String& scan,
-                        					const String& uvrange, const String& taql,
-                        					const Vector<int>& step, const String& subarray,
-                        					const String& correlation, const String& intent,
-                        					const String& obs, const String& feed)
+bool MSTransformDataHandler::setmsselect(	const std::string& spw, const std::string& field,
+                                                                const std::string& baseline, const std::string& scan,
+                                                                const std::string& uvrange, const std::string& taql,
+                                                                const Vector<int>& step, const std::string& subarray,
+                                                                const std::string& correlation, const std::string& intent,
+                                                                const std::string& obs, const std::string& feed)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 	bool ok;
 
-	String myspwstr(spw == "" ? "*" : spw);
+	std::string myspwstr(spw == "" ? "*" : spw);
 	Record selrec = ms_p.msseltoindex(myspwstr, field);
 
 	ok = selectSource(selrec.asArrayInt("field"));
@@ -399,7 +400,7 @@ bool MSTransformDataHandler::setmsselect(	const String& spw, const String& field
 	if (baseline != "")
 	{
 		Vector<int> antid(0);
-		Vector<String> antstr(1, baseline);
+		Vector<std::string> antstr(1, baseline);
 		selectAntenna(antid, antstr);
 	}
 
@@ -463,12 +464,12 @@ bool MSTransformDataHandler::selectSource(const Vector<int>& fieldid)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::selectSpw(const String& spwstr,const Vector<int>& steps)
+bool MSTransformDataHandler::selectSpw(const std::string& spwstr,const Vector<int>& steps)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
 	MSSelection mssel;
-	String myspwstr(spwstr == "" ? "*" : spwstr);
+	std::string myspwstr(spwstr == "" ? "*" : spwstr);
 	spwString_p = myspwstr; 
 	
 	mssel.setSpwExpr(myspwstr);
@@ -665,7 +666,7 @@ std::set<int> MSTransformDataHandler::findSpwsNotInDD(MeasurementSet& ms,Vector<
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::selectAntenna(const Vector<int>& antennaids,const Vector<String>& antennaSel)
+void MSTransformDataHandler::selectAntenna(const Vector<int>& antennaids,const Vector<std::string>& antennaSel)
 {
 	antennaSel_p = MSTransformDataHandler::pickAntennas(antennaId_p, antennaSelStr_p, antennaids,antennaSel);
 	return;
@@ -675,9 +676,9 @@ void MSTransformDataHandler::selectAntenna(const Vector<int>& antennaids,const V
 //
 // -----------------------------------------------------------------------
 bool MSTransformDataHandler::pickAntennas(	Vector<int>& selected_antennaids,
-			 	 	 	 	 	 	 	 	Vector<String>& selected_antenna_strs,
+                                                                                        Vector<std::string>& selected_antenna_strs,
 			 	 	 	 	 	 	 	 	const Vector<int>& antennaids,
-			 	 	 	 	 	 	 	 	const Vector<String>& antennaSel)
+                                                                                        const Vector<std::string>& antennaSel)
 {
 	bool didSelect = true;
 
@@ -705,7 +706,7 @@ bool MSTransformDataHandler::pickAntennas(	Vector<int>& selected_antennaids,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::selectArray(const String& subarray)
+void MSTransformDataHandler::selectArray(const std::string& subarray)
 {
 	arrayExpr_p = subarray;
 	return;
@@ -714,7 +715,7 @@ void MSTransformDataHandler::selectArray(const String& subarray)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::selectCorrelations(const String& corrstr)
+bool MSTransformDataHandler::selectCorrelations(const std::string& corrstr)
 {
     LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -787,7 +788,7 @@ bool MSTransformDataHandler::getCorrMaps(MSSelection& mssel,
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::selectTime(double timeBin, String timerng)
+void MSTransformDataHandler::selectTime(double timeBin, std::string timerng)
 {
 	timeBin_p   = timeBin;
 	timeRange_p = timerng;
@@ -796,12 +797,12 @@ void MSTransformDataHandler::selectTime(double timeBin, String timerng)
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::makeMSBasicStructure(String& msname,
-                                                  String& colname,
+bool MSTransformDataHandler::makeMSBasicStructure(std::string& msname,
+                                                  std::string& colname,
                                                   bool produceModel,
                                                   bool createWeightSpectrumCols,
                                                   const Vector<int>& tileShape,
-                                                  const String& combine,
+                                                  const std::string& combine,
                                                   Table::TableOption option)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
@@ -1174,8 +1175,8 @@ bool MSTransformDataHandler::makeSelection()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const int nchan,
-                                                const int nCorr, const String& telescop,
+MeasurementSet* MSTransformDataHandler::setupMS(const std::string& MSFileName, const int nchan,
+                                                const int nCorr, const std::string& telescop,
                                                 const Vector<MS::PredefinedColumns>& colNames,
                                                 bool createWeightSpectrumCols,
                                                 const int obstype, const bool compress,
@@ -1192,7 +1193,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
- MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const int nchan,
+ MeasurementSet* MSTransformDataHandler::setupMS(const std::string& MSFileName, const int nchan,
                                                  const int nCorr,
                                                  const Vector<MS::PredefinedColumns>& colNamesTok,
                                                  bool createWeightSpectrumCols,
@@ -1219,7 +1220,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 
 	// Make the MS table
 	TableDesc td = MS::requiredTableDesc();
-	Vector<String> tiledDataNames;
+	Vector<std::string> tiledDataNames;
 
 	if (option == Table::Scratch)
 	{
@@ -1250,7 +1251,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 		if (asdmStManUse == DONT)
 		{
 			if (compress) MS::addColumnCompression(td, MS::DATA, true);
-			String hcolName = String("Tiled") + String("DATA");
+			std::string hcolName = std::string("Tiled") + std::string("DATA");
 			td.defineHypercolumn(hcolName, 3, stringToVector("DATA"));
 			tiledDataNames.resize(1);
 			tiledDataNames[0] = hcolName;
@@ -1281,7 +1282,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 			}
 			if (asdmStManUse == DONT || colNamesTok[i] != MS::DATA)
 			{
-				String hcolName = String("Tiled") + MS::columnName(colNamesTok[i]);
+				std::string hcolName = std::string("Tiled") + MS::columnName(colNamesTok[i]);
 				td.defineHypercolumn(hcolName, 3,stringToVector(MS::columnName(colNamesTok[i])));
 				tiledDataNames[i] = hcolName;
 			}
@@ -1436,7 +1437,7 @@ MeasurementSet* MSTransformDataHandler::setupMS(const String& MSFileName, const 
 	// Set the TableInfo
 	TableInfo& info(ms->tableInfo());
 	info.setType(TableInfo::type(TableInfo::MEASUREMENTSET));
-	info.setSubType(String("UVFITS"));
+	info.setSubType(std::string("UVFITS"));
 	info.readmeAddLine("This is a measurement set Table holding astronomical observations");
 
 	return ms;
@@ -1575,18 +1576,18 @@ bool MSTransformDataHandler::fillFieldTable()
 	MSFieldColumns msField(msOut_p.field());
 
 	const MSFieldColumns& fieldIn = mscIn_p->field();
-	ScalarColumn<String> code(fieldIn.code());
+	ScalarColumn<std::string> code(fieldIn.code());
 	ArrayColumn<double> delayDir(fieldIn.delayDir());
 	ScalarColumn<bool> flagRow(fieldIn.flagRow());
-	ScalarColumn<String> name(fieldIn.name());
+	ScalarColumn<std::string> name(fieldIn.name());
 	ScalarColumn<int> numPoly(fieldIn.numPoly());
 	ArrayColumn<double> phaseDir(fieldIn.phaseDir());
 	ArrayColumn<double> refDir(fieldIn.referenceDir());
 	ScalarColumn<int> sourceId(fieldIn.sourceId());
 	ScalarColumn<double> time(fieldIn.time());
 
-	String refstr;
-	String nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
+	std::string refstr;
+	std::string nameVarRefColDelayDir, nameVarRefColPhaseDir, nameVarRefColRefDir;
 
 	// Need to correctly define the direction measures.
 
@@ -1604,7 +1605,7 @@ bool MSTransformDataHandler::fillFieldTable()
 		msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol", refstr);
 		nameVarRefColDelayDir = refstr;
 
-		Vector<String> refTypeV;
+		Vector<std::string> refTypeV;
 		delayDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
 		msField.delayDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes", refTypeV);
 
@@ -1634,7 +1635,7 @@ bool MSTransformDataHandler::fillFieldTable()
 		msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol", refstr);
 		nameVarRefColPhaseDir = refstr;
 
-		Vector<String> refTypeV;
+		Vector<std::string> refTypeV;
 		phaseDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
 		msField.phaseDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes", refTypeV);
 
@@ -1664,7 +1665,7 @@ bool MSTransformDataHandler::fillFieldTable()
 		msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("VarRefCol", refstr);
 		nameVarRefColRefDir = refstr;
 
-		Vector<String> refTypeV;
+		Vector<std::string> refTypeV;
 		refDir.keywordSet().asRecord("MEASINFO").get("TabRefTypes", refTypeV);
 		msField.referenceDir().rwKeywordSet().asrwRecord("MEASINFO").define("TabRefTypes", refTypeV);
 
@@ -1797,8 +1798,8 @@ bool MSTransformDataHandler::copyEphemerisTable(MSFieldColumns & msField)
 			nField = eID.nrow();
 		}
 
-		String destPathName = Path(msOut_p.field().tableName()).absoluteName();
-		ScalarColumn<String> name(fieldIn.name());
+		std::string destPathName = Path(msOut_p.field().tableName()).absoluteName();
+		ScalarColumn<std::string> name(fieldIn.name());
 
 		for (unsigned int k = 0; k < nField; ++k)
 		{
@@ -2241,8 +2242,8 @@ bool MSTransformDataHandler::fillSPWTable()
         if (haveSpwDI) msSpW.dopplerId().put(outSPWId, inSpWCols.dopplerId()(spw_p[k]));
         if (haveSpwSWF) 
         {
-            ScalarColumn<String> inSwfCol(mssel_p.spectralWindow(), "SDM_WINDOW_FUNCTION");
-            ScalarColumn<String> outSwfCol(msOut_p.spectralWindow(), "SDM_WINDOW_FUNCTION");
+            ScalarColumn<std::string> inSwfCol(mssel_p.spectralWindow(), "SDM_WINDOW_FUNCTION");
+            ScalarColumn<std::string> outSwfCol(msOut_p.spectralWindow(), "SDM_WINDOW_FUNCTION");
             outSwfCol.put(outSPWId, inSwfCol(spw_p[k]));
         }
         if (haveSpwSNB) 
@@ -2253,8 +2254,8 @@ bool MSTransformDataHandler::fillSPWTable()
         }
         if (haveSpwCorrBit) 
         {
-            ScalarColumn<String> inCorrBitCol(mssel_p.spectralWindow(), "SDM_CORR_BIT");
-            ScalarColumn<String> outCorrBitCol(msOut_p.spectralWindow(), "SDM_CORR_BIT");
+            ScalarColumn<std::string> inCorrBitCol(mssel_p.spectralWindow(), "SDM_CORR_BIT");
+            ScalarColumn<std::string> outCorrBitCol(msOut_p.spectralWindow(), "SDM_CORR_BIT");
             outCorrBitCol.put(outSPWId, inCorrBitCol(spw_p[k]));
         }
 
@@ -2267,12 +2268,12 @@ bool MSTransformDataHandler::fillSPWTable()
 
 				// Get the list of selected SPWs and association nature
 				Array<int> assocSpwId = inSpWCols.assocSpwId()(spw_p[k]);
-				Array<String> assocNature = inSpWCols.assocNature()(spw_p[k]);
+				Array<std::string> assocNature = inSpWCols.assocNature()(spw_p[k]);
 
 				// Find which associated SPWs are selected, and store the transformed Id
 				std::vector<int>::iterator findIt;
 				std::vector<int> selectedAssocSpwId;
-				std::vector<String> selectedAssocNature;
+				std::vector<std::string> selectedAssocNature;
 				for (unsigned int idx=0;idx<assocSpwId.size();idx++)
 				{
 					IPosition pos(1,idx);
@@ -2292,7 +2293,7 @@ bool MSTransformDataHandler::fillSPWTable()
 				// Store selected association nature
 				if (haveSpwAN)
 				{
-					Vector<String> selectedAssocNatureVector(selectedAssocNature);
+					Vector<std::string> selectedAssocNatureVector(selectedAssocNature);
 					msSpW.assocNature().put(min_k, selectedAssocNatureVector);
 				}
 			}
@@ -2323,7 +2324,7 @@ unsigned int MSTransformDataHandler::addOptionalColumns(const Table& inTab, Tabl
 	{
 		LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
-		Vector<String> oldColNames = inTD.columnNames();
+		Vector<std::string> oldColNames = inTD.columnNames();
 
 		for (unsigned int k = 0; k < nInCol; ++k)
 		{
@@ -2406,9 +2407,9 @@ void MSTransformDataHandler::relabelSources()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-void MSTransformDataHandler::copySubtable(const String& tabName, const Table& inTab,const bool doFilter)
+void MSTransformDataHandler::copySubtable(const std::string& tabName, const Table& inTab,const bool doFilter)
 {
-	String outName(msOut_p.tableName() + '/' + tabName);
+	std::string outName(msOut_p.tableName() + '/' + tabName);
 
 	if (PlainTable::tableCache()(outName)) PlainTable::tableCache().remove(outName);
 	inTab.deepCopy(outName, Table::New, false, Table::AipsrcEndian, doFilter);
@@ -2756,7 +2757,7 @@ bool MSTransformDataHandler::copyFeed()
 // -----------------------------------------------------------------------
 //  Get the processorId corresponding to a given DDI
 // -----------------------------------------------------------------------
-int MSTransformDataHandler::getProcessorId(int dataDescriptionId, String msname)
+int MSTransformDataHandler::getProcessorId(int dataDescriptionId, std::string msname)
 {
     std::ostringstream taql;
     taql << "SELECT PROCESSOR_ID from " << msname;
@@ -2764,7 +2765,7 @@ int MSTransformDataHandler::getProcessorId(int dataDescriptionId, String msname)
     taql << " LIMIT 1";
 
     casacore::TableProxy *firstSelectedRow = new TableProxy(tableCommand(taql.str()).table());
-    Record colWrapper = firstSelectedRow->getVarColumn(String("PROCESSOR_ID"),0,1,1);
+    Record colWrapper = firstSelectedRow->getVarColumn(std::string("PROCESSOR_ID"),0,1,1);
     casacore::Vector<int> processorId = colWrapper.asArrayInt("r1");
 
     delete firstSelectedRow;
@@ -3094,7 +3095,7 @@ bool MSTransformDataHandler::copyWeather()
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::filterOptSubtable(const String& subtabname)
+bool MSTransformDataHandler::filterOptSubtable(const std::string& subtabname)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3217,7 +3218,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 	}
 
 	// Find ephemerides files
-	std::vector<String> ephemerides;
+	std::vector<std::string> ephemerides;
 	for (unsigned int i = 0; i < inkws.nfields(); ++i)
 	{
 		if (inkws.type(i) == TpTable && casacore::StringContains(inkws.name(i), "EPHEM"))
@@ -3245,7 +3246,7 @@ bool MSTransformDataHandler::copyGenericSubtables()
 		// Only writable cols can have keywords (and thus subtables) defined.
 		if (msOut_p.isColumnWritable(i))
 		{
-			const String& name = outDesc[i].name();
+			const std::string& name = outDesc[i].name();
 
 			if (inDesc.isColumn(name))
 			{
@@ -3272,11 +3273,11 @@ bool MSTransformDataHandler::copyGenericSubtables()
 // -----------------------------------------------------------------------
 // Method to merge SPW sub-tables from SubMSs to create the MMS level SPW sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
+bool MSTransformDataHandler::mergeSpwSubTables(Vector<std::string> filenames)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
 	if (Table::isReadable(ms_0.spectralWindowTableName()) and !ms_0.spectralWindow().isNull())
@@ -3303,7 +3304,7 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
 			spwStart = spwStart + rowIndex;
 			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
-				String filename_i = filenames(subms_index);
+				std::string filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
 				MSSpectralWindow spwTable_i = ms_i.spectralWindow();
 
@@ -3359,8 +3360,8 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
                         if (spwTable_i.tableDesc().isColumn("SDM_WINDOW_FUNCTION") &&
                             spwTable_i.tableDesc().columnDescSet().isDefined("SDM_WINDOW_FUNCTION"))
                         {
-                            ScalarColumn<String> swfCol_i(spwTable_i, "SDM_WINDOW_FUNCTION");
-                            ScalarColumn<String> swfCol_0(spwTable_0, "SDM_WINDOW_FUNCTION");
+                            ScalarColumn<std::string> swfCol_i(spwTable_i, "SDM_WINDOW_FUNCTION");
+                            ScalarColumn<std::string> swfCol_0(spwTable_0, "SDM_WINDOW_FUNCTION");
                             swfCol_0.put(rowIndex, swfCol_i(subms_row_index));
                         }
 
@@ -3374,8 +3375,8 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
                         if (spwTable_i.tableDesc().isColumn("SDM_CORR_BIT") &&
                             spwTable_i.tableDesc().columnDescSet().isDefined("SDM_CORR_BIT"))
                         {
-                            ScalarColumn<String> corrBitCol_i(spwTable_i, "SDM_CORR_BIT");
-                            ScalarColumn<String> corrBitCol_0(spwTable_0, "SDM_CORR_BIT");
+                            ScalarColumn<std::string> corrBitCol_i(spwTable_i, "SDM_CORR_BIT");
+                            ScalarColumn<std::string> corrBitCol_0(spwTable_0, "SDM_CORR_BIT");
                             corrBitCol_0.put(rowIndex, corrBitCol_i(subms_row_index));
                         }
 
@@ -3413,11 +3414,11 @@ bool MSTransformDataHandler::mergeSpwSubTables(Vector<String> filenames)
 // -----------------------------------------------------------------------
 // Method to merge DDI sub-tables from SubMSs to create the MMS-level DDI sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeDDISubTables(Vector<String> filenames)
+bool MSTransformDataHandler::mergeDDISubTables(Vector<std::string> filenames)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
     if (Table::isReadable(ms_0.dataDescriptionTableName()) and !ms_0.dataDescription().isNull())
@@ -3434,7 +3435,7 @@ bool MSTransformDataHandler::mergeDDISubTables(Vector<String> filenames)
         	unsigned int rowIndex = ddiTable_0.nrow();
         	for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
         	{
-        		String filename_i = filenames(subms_index);
+                        std::string filename_i = filenames(subms_index);
         		MeasurementSet ms_i(filename_i);
         		MSDataDescription dditable_i = ms_i.dataDescription();
 
@@ -3486,7 +3487,7 @@ bool MSTransformDataHandler::mergeDDISubTables(Vector<String> filenames)
 // -----------------------------------------------------------------------
 // Method to merge FEED sub-tables from SubMSs to create the MMS-level FEED sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeFeedSubTables(Vector<std::string> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3496,7 +3497,7 @@ bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector
 		return false;
 	}
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
     if (Table::isReadable(ms_0.feedTableName()) and !ms_0.feed().isNull())
@@ -3514,7 +3515,7 @@ bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector
         unsigned int rowIndex = feedTable_0.nrow();
         for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
         {
-            String filename_i = filenames(subms_index);
+            std::string filename_i = filenames(subms_index);
             MeasurementSet ms_i(filename_i);
             MSFeed feedtable_i = ms_i.feed();
 
@@ -3584,7 +3585,7 @@ bool MSTransformDataHandler::mergeFeedSubTables(Vector<String> filenames, Vector
 // -----------------------------------------------------------------------
 // Method to merge Source sub-tables from SubMSs to create the MMS-level FEED sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeSourceSubTables(Vector<std::string> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3594,7 +3595,7 @@ bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vect
 		return false;
 	}
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
 	if (Table::isReadable(ms_0.sourceTableName()) and !ms_0.source().isNull())
@@ -3611,7 +3612,7 @@ bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vect
 			unsigned int rowIndex = sourceTable_0.nrow();
 			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
-				String filename_i = filenames(subms_index);
+				std::string filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
 				MSSource sourcetable_i = ms_i.source();
 
@@ -3698,7 +3699,7 @@ bool MSTransformDataHandler::mergeSourceSubTables(Vector<String> filenames, Vect
 // -----------------------------------------------------------------------
 // Method to merge Syscal sub-tables from SubMSs to create the MMS-level Syscal sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeSyscalSubTables(Vector<std::string> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3708,7 +3709,7 @@ bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vect
 		return false;
 	}
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
 	if(Table::isReadable(ms_0.sysCalTableName()) and !ms_0.sysCal().isNull())
@@ -3726,7 +3727,7 @@ bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vect
         unsigned int rowIndex = syscalTable_0.nrow();
         for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
         {
-            String filename_i = filenames(subms_index);
+            std::string filename_i = filenames(subms_index);
             MeasurementSet ms_i(filename_i);
             MSSysCal syscaltable_i = ms_i.sysCal();
 
@@ -3880,7 +3881,7 @@ bool MSTransformDataHandler::mergeSyscalSubTables(Vector<String> filenames, Vect
 // -----------------------------------------------------------------------
 // Method to merge FreqOffset sub-tables from SubMSs to create the MMS-level FreqOffset sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<std::string> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3890,7 +3891,7 @@ bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vec
 		return false;
 	}
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
 	if (Table::isReadable(ms_0.freqOffsetTableName()) and !ms_0.freqOffset().isNull())
@@ -3907,7 +3908,7 @@ bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vec
 			unsigned int rowIndex = freqoffsetTable_0.nrow();
 			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
-				String filename_i = filenames(subms_index);
+				std::string filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
 				MSFreqOffset freqoffsettable_i = ms_i.freqOffset();
 
@@ -3962,7 +3963,7 @@ bool MSTransformDataHandler::mergeFreqOffsetTables(Vector<String> filenames, Vec
 // -----------------------------------------------------------------------
 // Method to merge CalDevice sub-tables from SubMSs to create the MMS-level CalDevice sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<std::string> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -3972,7 +3973,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 		return false;
 	}
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
 	if (Table::isReadable(ms_0.tableName() + "/CALDEVICE"))
@@ -3992,7 +3993,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 			ScalarColumn<double> intervalCol_0(subtable_0, "INTERVAL");
 
 			ScalarColumn<int> numCalLoadCol_0(subtable_0, "NUM_CAL_LOAD");
-			ArrayColumn<String> calLoadNamesCol_0(subtable_0, "CAL_LOAD_NAMES");
+			ArrayColumn<std::string> calLoadNamesCol_0(subtable_0, "CAL_LOAD_NAMES");
 			ScalarColumn<int> numReceptorCol_0(subtable_0, "NUM_RECEPTOR");
 			ArrayColumn<float> noiseCalCol_0(subtable_0, "NOISE_CAL");
 			ArrayColumn<float> calEffCol_0(subtable_0, "CAL_EFF");
@@ -4012,7 +4013,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 
 			Vector<int> numCalLoad_0;
 			if (columnOk(numCalLoadCol_0)) numCalLoad_0 = numCalLoadCol_0.getColumn();
-			Array<String> calLoadNames_0;
+			Array<std::string> calLoadNames_0;
 			if (columnOk(calLoadNamesCol_0)) calLoadNames_0 = calLoadNamesCol_0.getColumn();
 			Vector<int> numReceptor_0;
 			if (columnOk(numReceptorCol_0)) numReceptor_0 = numReceptorCol_0.getColumn();
@@ -4026,7 +4027,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 			unsigned int rowIndex = subtable_0.nrow();
 			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
-				String filename_i = filenames(subms_index);
+				std::string filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
 				Table subtable_i(ms_i.tableName() + "/CALDEVICE", Table::Update);
 
@@ -4040,7 +4041,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 					ScalarColumn<double> intervalCol_i(subtable_i, "INTERVAL");
 
 					ScalarColumn<int> numCalLoadCol_i(subtable_i, "NUM_CAL_LOAD");
-					ArrayColumn<String> calLoadNamesCol_i(subtable_i, "CAL_LOAD_NAMES");
+					ArrayColumn<std::string> calLoadNamesCol_i(subtable_i, "CAL_LOAD_NAMES");
 					ScalarColumn<int> numReceptorCol_i(subtable_i, "NUM_RECEPTOR");
 					ArrayColumn<float> noiseCalCol_i(subtable_i, "NOISE_CAL");
 					ArrayColumn<float> calEffCol_i(subtable_i, "CAL_EFF");
@@ -4060,7 +4061,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 
 					Vector<int> numCalLoad_i;
 					if (columnOk(numCalLoadCol_i)) numCalLoad_i = numCalLoadCol_i.getColumn();
-					Array<String> calLoadNames_i;
+					Array<std::string> calLoadNames_i;
 					if (columnOk(calLoadNamesCol_i)) calLoadNames_i = calLoadNamesCol_i.getColumn();
 					Vector<int> numReceptor_i;
 					if (columnOk(numReceptorCol_i)) numReceptor_i = numReceptorCol_i.getColumn();
@@ -4161,7 +4162,7 @@ bool MSTransformDataHandler::mergeCalDeviceSubtables(Vector<String> filenames, V
 // -----------------------------------------------------------------------
 // Method to merge SysPower sub-tables from SubMSs to create the MMS-level SysPower sub-table
 // -----------------------------------------------------------------------
-bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Vector<unsigned int> mapSubmsSpwid)
+bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<std::string> filenames, Vector<unsigned int> mapSubmsSpwid)
 {
 	LogIO os(LogOrigin("MSTransformDataHandler", __FUNCTION__));
 
@@ -4171,7 +4172,7 @@ bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Ve
 		return false;
 	}
 
-	String filename_0 = filenames(0);
+	std::string filename_0 = filenames(0);
 	MeasurementSet ms_0(filename_0,Table::Update);
 
 	if (Table::isReadable(ms_0.tableName() + "/SYSPOWER"))
@@ -4216,7 +4217,7 @@ bool MSTransformDataHandler::mergeSysPowerSubtables(Vector<String> filenames, Ve
 			unsigned int rowIndex = subtable_0.nrow();
 			for (unsigned int subms_index=1;subms_index < filenames.size();subms_index++)
 			{
-				String filename_i = filenames(subms_index);
+				std::string filename_i = filenames(subms_index);
 				MeasurementSet ms_i(filename_i);
 				Table subtable_i(ms_i.tableName() + "/SYSPOWER", Table::Update);
 
@@ -4369,9 +4370,9 @@ void MSTransformDataHandler::copyMainTableKeywords (TableRecord& outKeys,
 	for (unsigned int i=0; i<inKeys.nfields(); i++) {
 		if (inKeys.type(i) == TpString) {
 			// Add keywords for MAIN table columns such as FLOAT_DATA
-			String ikey = inKeys.name(i);
+			std::string ikey = inKeys.name(i);
 			if (!outKeys.isDefined (ikey)) {
-				String keyval;
+				std::string keyval;
 				inKeys.get(ikey, keyval);
 				outKeys.define(ikey,keyval);
 			}

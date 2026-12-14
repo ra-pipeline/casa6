@@ -10,7 +10,6 @@
 namespace casacore{
 
   class LogIO;
-  class String;
   class TableProxy;
   class TableRowProxy;
   class TableLock;

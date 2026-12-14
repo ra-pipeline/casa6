@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGE1DSMOOTHER_H
 #define IMAGEANALYSIS_IMAGE1DSMOOTHER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <imageanalysis/ImageAnalysis/ImageDecimatorData.h>
@@ -36,7 +38,7 @@ public:
 
 	SPIIT smooth() const;
 
-	virtual casacore::String getClass() const { const static casacore::String s = "Image1DSmoother"; return s; }
+	virtual std::string getClass() const { const static std::string s = "Image1DSmoother"; return s; }
 
 	// Keep only every nth plane
 	void setDecimate(bool b) {_decimate = b; }
@@ -54,8 +56,8 @@ protected:
 	Image1DSmoother(
 		const SPCIIT image,
 		const casacore::Record *const region,
-		const casacore::String& maskInp,
-		const casacore::String& outname, bool overwrite
+		const std::string& maskInp,
+		const std::string& outname, bool overwrite
 	);
 
 	virtual SPIIT _smooth(const casacore::ImageInterface<T>& image) const = 0;

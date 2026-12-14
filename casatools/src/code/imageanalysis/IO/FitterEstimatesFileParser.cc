@@ -24,6 +24,7 @@
 //#
 //# $Id:  $
 
+#include <string>
 #include <imageanalysis/IO/FitterEstimatesFileParser.h>
 #include <algorithm>
 
@@ -48,11 +49,11 @@ ComponentList FitterEstimatesFileParser::getEstimates() const {
 	return _componentList;
 }
 
-Vector<String> FitterEstimatesFileParser::getFixed() const {
+Vector<std::string> FitterEstimatesFileParser::getFixed() const {
 	return _fixedValues;
 }
 
-String FitterEstimatesFileParser::getContents() const {
+std::string FitterEstimatesFileParser::getContents() const {
 	return _contents;
 }
 
@@ -69,20 +70,20 @@ void FitterEstimatesFileParser::_parseFile(
 
 	while ((nRead = fileIO.read(bufSize, buffer, false)) == bufSize) {
 		*_log << LogIO::NORMAL << "read: " << nRead << LogIO::POST;
-		String chunk(buffer, bufSize);
+		std::string chunk(buffer, bufSize);
 
 		_contents += chunk;
 	}
 	// get the last chunk
-	String chunk(buffer, nRead);
+	std::string chunk(buffer, nRead);
 	_contents += chunk;
 
-	Vector<String> lines = stringToVector(_contents, '\n');
+	Vector<std::string> lines = stringToVector(_contents, '\n');
 	Regex blankLine("^[ \n\t\r\v\f]+$",1000);
 	unsigned int componentIndex = 0;
-	Vector<String>::iterator end = lines.end();
-	String filename = myFile.path().dirName() + "/" + myFile.path().baseName();
-	for(Vector<String>::iterator iter=lines.begin(); iter!=end; iter++) {
+	Vector<std::string>::iterator end = lines.end();
+	std::string filename = myFile.path().dirName() + "/" + myFile.path().baseName();
+	for(Vector<std::string>::iterator iter=lines.begin(); iter!=end; iter++) {
 		if (iter->empty() || (*iter).at(std::string::size_type(0)) == '#' ||  casacore::RegexMatches((*iter), blankLine)) {
 			// ignore comments and blank lines
 			continue;
@@ -92,18 +93,18 @@ void FitterEstimatesFileParser::_parseFile(
 			commaCount < 5 || commaCount > 6,
 			"bad format for line " + *iter
 		);
-		Vector<String> parts = stringToVector(*iter);
-		for (Vector<String>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
+		Vector<std::string> parts = stringToVector(*iter);
+		for (Vector<std::string>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
 			casacore::TrimInPlace((*viter));
 		}
-		String peak = parts[0];
-		String xpos = parts[1];
-		String ypos = parts[2];
-		String maj = parts[3];
-		String min = parts[4];
-		String pa = parts[5];
+		std::string peak = parts[0];
+		std::string xpos = parts[1];
+		std::string ypos = parts[2];
+		std::string maj = parts[3];
+		std::string min = parts[4];
+		std::string pa = parts[5];
 
-		String fixedMask;
+		std::string fixedMask;
 		_peakValues.resize(componentIndex + 1, true);
 		_xposValues.resize(componentIndex + 1, true);
 		_yposValues.resize(componentIndex + 1, true);
@@ -160,14 +161,14 @@ void FitterEstimatesFileParser::_parseFile(
 		if (parts.size() == 7) {
 			fixedMask = parts[6];
 			for (
-				String::iterator siter = fixedMask.begin();
+				std::string::iterator siter = fixedMask.begin();
 				siter != fixedMask.end(); siter++
 			) {
 				if (
 					*siter != 'a' && *siter != 'b' && *siter != 'f'
 					&& *siter != 'p' && *siter != 'x' && *siter != 'y'
 				) {
-					*_log << "fixed parameter ID " << String(1, *siter) << " is not recognized"
+					*_log << "fixed parameter ID " << std::string(1, *siter) << " is not recognized"
 						<< LogIO::EXCEPTION;
 				}
 			}

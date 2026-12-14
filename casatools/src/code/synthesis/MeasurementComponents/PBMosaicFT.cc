@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# PBMosaicFT.cc: Implementation of PBMosaicFT class
@@ -103,7 +104,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 #define FUNC(a)  (sqrt((a)))
   PBMosaicFT::PBMosaicFT(MeasurementSet& /*ms*/, 
 			 int nWPlanes, long icachesize, 
-			 String& cfCacheDirName,
+			 std::string& cfCacheDirName,
 			 bool applyPointingOffset,
 			 bool doPBCorr,
 			 int itilesize, 
@@ -163,7 +164,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     : nPBWProjectFT(stateRec)
   {
     // Construct from the input state record
-    String error;
+    std::string error;
     
     if (!fromRecord(error, stateRec)) {
       throw (AipsError("Failed to create PBMosaicFT: " + error));

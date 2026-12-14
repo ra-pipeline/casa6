@@ -18,6 +18,7 @@
 //#
 
 //#Includes
+#include <string>
 #include <miriad/Filling/Importmiriad.h>
 
 #include <casacore/casa/Inputs/Input.h>
@@ -51,7 +52,7 @@ using namespace casa;
 
 // helper functions
 
-String show_version_info()
+std::string show_version_info()
 {
   return "============================================================\n"
    "Importmiriad - last few updates:\n"
@@ -64,7 +65,7 @@ String show_version_info()
 
 // Convert fits date string of form dd/mm/yy to mjd seconds
 
-double date2mjd(const String& date)
+double date2mjd(const std::string& date)
 {
   int day,month,year;
   
@@ -101,7 +102,7 @@ void linecal(int ndata, float *data, float phi1, float phi2)
 }
 
 // ==============================================================================================
-Importmiriad::Importmiriad(String& infile, int debug, 
+Importmiriad::Importmiriad(std::string& infile, int debug,
                          bool Qtsys, bool Qarrays, bool Qlinecal)
 {
   infile_p = infile;
@@ -423,7 +424,7 @@ void Importmiriad::checkInput(Block<int>& spw, Block<int>& wide)
 }
 
 // ==============================================================================================
-void Importmiriad::setupMeasurementSet(const String& MSFileName, bool useTSM)
+void Importmiriad::setupMeasurementSet(const std::string& MSFileName, bool useTSM)
 {
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::setupMeasurementSet" << LogIO::POST;
 
@@ -580,7 +581,7 @@ void Importmiriad::setupMeasurementSet(const String& MSFileName, bool useTSM)
   { // Set the TableInfo
     TableInfo& info(ms.tableInfo());
     info.setType(TableInfo::type(TableInfo::MEASUREMENTSET));
-    info.setSubType(String("MIRIAD"));
+    info.setSubType(std::string("MIRIAD"));
     info.readmeAddLine("Made with Importmiriad");
   }                                       
 
@@ -603,7 +604,7 @@ void Importmiriad::fillObsTables()
   msObsCol.observer().put(0,observer_p);
   msObsCol.project().put(0,project_p);
   if (array_p == "HATCREEK") {
-    Vector<String> blog(1);
+    Vector<std::string> blog(1);
     blog(0) = "See HISTORY for CARMA observing log";
     msObsCol.log().put(0,blog);
   }
@@ -622,7 +623,7 @@ void Importmiriad::fillObsTables()
 
   MSHistoryColumns msHisCol(ms_p.history());
 
-  String history;
+  std::string history;
   int row=-1;
   hisopen_c(uv_handle_p,"read");
   for (;;) {
@@ -660,7 +661,7 @@ void Importmiriad::fillMSMainTable()
 
   Matrix<Complex> vis(nCorr,nChan);
   Vector<float>   sigma(nCorr);
-  Vector<String>  cat(nCat);
+  Vector<std::string>  cat(nCat);
   cat(0)="FLAG_CMD";
   cat(1)="ORIGINAL";
   cat(2)="USER";
@@ -945,7 +946,7 @@ void Importmiriad::fillAntennaTable()
   if(Debug(3)) os_p << LogIO::DEBUG2 << "number of antennas ="<<nAnt<<LogIO::POST;
   if(Debug(3)) os_p << LogIO::DEBUG2 << "array ref pos:"<<arrayXYZ_p<<LogIO::POST;
 
-  String timsys = "TAI";  // assume, for now .... 
+  std::string timsys = "TAI";  // assume, for now ....
 
   // store the time keywords ; again, miriad doesn't have this (yet)
   // check w/ uvfitsfiller again
@@ -1011,7 +1012,7 @@ void Importmiriad::fillAntennaTable()
     antXYZ *= 1e-9 * C::c;             //# and now in meters
     if (Debug(2)) os_p << LogIO::DEBUG2 << "Ant " << i+1 << ":" << antXYZ << " (m)." << LogIO::POST;
 
-    String mount;                           // really should consult
+    std::string mount;                           // really should consult
     switch (mount_p) {                      // the "mount" uv-variable
       case  0: mount="ALT-AZ";      break;
       case  1: mount="EQUATORIAL";  break;
@@ -1023,7 +1024,7 @@ void Importmiriad::fillAntennaTable()
     }
     ant.mount().put(row,mount);
     ant.flagRow().put(row,false);
-    String antName = "C";
+    std::string antName = "C";
     if (array_p=="ATCA") antName="CA0";
     antName += casacore::ValueToString(i+1);
     ant.name().put(row,antName);
@@ -1071,7 +1072,7 @@ void Importmiriad::fillAntennaTable()
 
   // store these items in non-standard keywords for now
   // 
-  String arrnam = array_p;
+  std::string arrnam = array_p;
   ant.name().rwKeywordSet().define("ARRAY_NAME",arrnam);
   ant.position().rwKeywordSet().define("ARRAY_POSITION",arrayXYZ_p);
 
@@ -1127,7 +1128,7 @@ void Importmiriad::fillSyscalTable()
 }
 
 // ==============================================================================================
-void Importmiriad::fillSpectralWindowTable(String vel)
+void Importmiriad::fillSpectralWindowTable(std::string vel)
 {
   if (Debug(1)) os_p << LogIO::DEBUG1 << "Importmiriad::fillSpectralWindowTable" << LogIO::POST;
 
@@ -1148,7 +1149,7 @@ void Importmiriad::fillSpectralWindowTable(String vel)
   MDirection dir(Quantity(ra_p, "rad"), Quantity(dec_p, "rad"), dirtype);
   MeasFrame frame(ep, obspos, dir);
   
-  String velsys = vel;
+  std::string velsys = vel;
   // Keep previous default, for ATCA leave at TOPO (multi-source data)
   if (array_p!="ATCA" && velsys=="") velsys="LSRK";
   
@@ -1414,7 +1415,7 @@ void Importmiriad::fillFeedTable()
   MSPolarizationColumns& msPolC(msc_p->polarization());
 
   int numCorr=msPolC.numCorr()(0);
-  Vector<String> rec_type(2); rec_type="";
+  Vector<std::string> rec_type(2); rec_type="";
   if (corrType_p(0)>=Stokes::RR && corrType_p(numCorr-1)<=Stokes::LL) {
       rec_type(0)="R"; rec_type(1)="L";
   }
@@ -1472,7 +1473,7 @@ void Importmiriad::fixEpochReferences() {
 
   if (timsys_p=="IAT") timsys_p="TAI";
   if (timsys_p=="UTC" || timsys_p=="TAI") {
-    String key("MEASURE_REFERENCE");
+    std::string key("MEASURE_REFERENCE");
     MSColumns msc(ms_p);
     msc.time().rwKeywordSet().define(key,timsys_p);
     msc.feed().time().rwKeywordSet().define(key,timsys_p);

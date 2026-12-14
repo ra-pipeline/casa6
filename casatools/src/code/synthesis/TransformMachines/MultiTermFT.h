@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_MULTITERMFT_H
 #define SYNTHESIS_MULTITERMFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -58,7 +60,7 @@ class MultiTermFT : public FTMachine {
 public:
 
   // Construct using an existing FT-Machine 
-  MultiTermFT(FTMachine *subftm, casacore::String subFTMname, int nterms=1, double reffreq=0.0);
+  MultiTermFT(FTMachine *subftm, std::string subFTMname, int nterms=1, double reffreq=0.0);
 
   // Construct from a casacore::Record containing the MultiTermFT state
   MultiTermFT(const casacore::RecordInterface& stateRec);
@@ -125,13 +127,13 @@ public:
   void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
   // Save and restore the MultiTermFT to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, bool withImage=false, const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec, bool withImage=false, const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
 
   // Various small inline functions
   virtual bool isFourier() {return true;}
   virtual void setNoPadding(bool nopad){subftm_p->setNoPadding(nopad);};
-  virtual casacore::String name() const {return machineName_p;};
+  virtual std::string name() const {return machineName_p;};
   virtual void setMiscInfo(const int qualifier){thisterm_p=qualifier;};
 
 protected:
@@ -146,14 +148,14 @@ protected:
   virtual void initMaps(const VisBuffer& vb);
   //// New MTFT specific internal parameters and functions
   std::shared_ptr<FTMachine> subftm_p;
-  casacore::String  subFTMname_p;
+  std::string  subFTMname_p;
   int nterms_p;
   int thisterm_p;
   double reffreq_p;
 
   casacore::Matrix<float> imweights_p;
   double sumwt_p;
-  casacore::String machineName_p;
+  std::string machineName_p;
 
   bool dbg_p,dotime_p;
   casacore::Timer tmr_p;

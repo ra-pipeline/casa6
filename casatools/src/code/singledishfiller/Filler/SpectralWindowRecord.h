@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_SPECTRALWINDOWRECORD_H_
 #define SINGLEDISH_FILLER_SPECTRALWINDOWRECORD_H_
 
+#include <string>
+
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -32,7 +34,7 @@ struct SpectralWindowRecord {
   double increment;
 
   // optional
-  casacore::String name;
+  std::string name;
 
   // for dummy entry
   int const d_num_chan = 1;

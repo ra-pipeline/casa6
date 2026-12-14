@@ -28,6 +28,8 @@
 //# $Id$
 #ifndef SYNTHESIS_PBMATH1DEVLA_H
 #define SYNTHESIS_PBMATH1DEVLA_H
+
+#include <string>
 #include <casacore/casa/aips.h>
 #include <synthesis/TransformMachines/PBMath1DPoly.h>
 #include <synthesis/TransformMachines/PBMath1D.h>
@@ -54,15 +56,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual void nearestVPArray(double freq, bool printINFO=true);
     virtual void fillPBArray();
   private:
-	  void limitFreqForBand(const casacore::String& band, double& freq);
+	  void limitFreqForBand(const std::string& band, double& freq);
     std::map<double, std::vector<double> > coeffmap_p;
-    std::map<casacore::String, double> feedConf_p;
+    std::map<std::string, double> feedConf_p;
     void init();
     std::shared_ptr<PBMath1DPoly> pbMathPoly_p;
     BeamSquint squint_p;
     casacore::Quantity maxRad_p;
     bool useSymmetric_p;
-    casacore::String feed(const double freq, const double freqCenter=0.0);
+    std::string feed(const double freq, const double freqCenter=0.0);
 
   };
 } //End namespace casa

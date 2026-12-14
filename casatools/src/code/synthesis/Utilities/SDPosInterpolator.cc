@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/Utilities/SDPosInterpolator.h>
 
 using namespace casacore;
@@ -32,28 +33,28 @@ namespace casa {
 
 SDPosInterpolator::SDPosInterpolator(
   const VisBuffer& vb,
-  const String& pointingDirCol_p) {
+  const std::string& pointingDirCol_p) {
   const auto & pointingColumns = vb.msColumns().pointing();
   const auto nant = static_cast<size_t>(vb.msColumns().antenna().nrow());
   setup(pointingColumns, pointingDirCol_p, nant);
 }
 SDPosInterpolator::SDPosInterpolator(
   const vi::VisBuffer2& vb,
-  const String& pointingDirCol_p) {
+  const std::string& pointingDirCol_p) {
   const auto & pointingColumns = vb.subtableColumns().pointing();
   const auto nant = static_cast<size_t>(vb.subtableColumns().antenna().nrow());
   setup(pointingColumns, pointingDirCol_p, nant);
 }
 SDPosInterpolator::SDPosInterpolator(
   const MSPointing& pointingTable,
-  const String& columnName,
+  const std::string& columnName,
   const size_t nant){
   MSPointingColumns pointingColumns{pointingTable};
   setup(pointingColumns, columnName, nant);
 }
 SDPosInterpolator::SDPosInterpolator(
   const MSPointingColumns& pointingColumns,
-  const String& columnName,
+  const std::string& columnName,
   const size_t nant){
   setup(pointingColumns, columnName, nant);
 }
@@ -119,7 +120,7 @@ void SDPosInterpolator::setup(
 
 void SDPosInterpolator::setup(
   const MSPointingColumns& act_mspc,
-  const String& pointingDirCol_p,
+  const std::string& pointingDirCol_p,
   size_t nant) {
   auto check_col = [&](bool isnull){
     if (isnull) {

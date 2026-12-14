@@ -30,6 +30,8 @@ Modification history:
 #ifndef CAL_STATS_FITTER_H
 #define CAL_STATS_FITTER_H
 
+#include <string>
+
 // -----------------------------------------------------------------------------
 // Includes
 // -----------------------------------------------------------------------------
@@ -173,9 +175,9 @@ class CalStatsFitter {
         const ORDER& eOrder, const TYPE& eType, const WEIGHT& eWeight );
 
     // The enum names
-    static casacore::String orderName( const ORDER& eOrder );
-    static casacore::String typeName( const TYPE& eOrder );
-    static casacore::String weightName( const WEIGHT& eOrder );
+    static std::string orderName( const ORDER& eOrder );
+    static std::string typeName( const TYPE& eOrder );
+    static std::string weightName( const WEIGHT& eOrder );
 
   private:
 

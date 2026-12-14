@@ -28,6 +28,8 @@
 #ifndef CALIBRATION_CALTABITER_H
 #define CALIBRATION_CALTABITER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/tables/Tables/TableIter.h>
 #include <casacore/measures/Measures/MBaseline.h>
@@ -80,7 +82,7 @@ class ROCTIter
 {
 public:
   // Constructor/Destructor 
-  ROCTIter(NewCalTable tab,const casacore::Block<casacore::String>& sortcol);
+  ROCTIter(NewCalTable tab,const casacore::Block<std::string>& sortcol);
   virtual ~ROCTIter();
   
   // Iteration operators
@@ -143,8 +145,8 @@ public:
   casacore::Cube<float> fparam() const;
   void fparam(casacore::Cube<float>& c) const;
 
-  casacore::Cube<float> casfparam(casacore::String what="") const;
-  void casfparam(casacore::Cube<float>& casf, casacore::String what="") const;
+  casacore::Cube<float> casfparam(std::string what="") const;
+  void casfparam(casacore::Cube<float>& casf, std::string what="") const;
 
   casacore::Cube<float> paramErr() const;
   void paramErr(casacore::Cube<float>& c) const;
@@ -193,7 +195,7 @@ public:
   void updateAntennaUVW();
 
   // Remember the sort columns...
-  casacore::Vector<casacore::String> sortCols_;
+  casacore::Vector<std::string> sortCols_;
 
   // If true, spw is unique per iteration, and it is
   //   safe to access channel axis info
@@ -231,7 +233,7 @@ class CTIter : public ROCTIter
 {
 public:
   // Constructor/Destructor 
-  CTIter(NewCalTable tab,const casacore::Block<casacore::String>& sortcol);
+  CTIter(NewCalTable tab,const casacore::Block<std::string>& sortcol);
   virtual ~CTIter();
 
   // Set fieldid

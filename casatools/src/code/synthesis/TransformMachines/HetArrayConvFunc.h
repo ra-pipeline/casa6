@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_HETARRAYCONVFUNC_H
 #define SYNTHESIS_HETARRAYCONVFUNC_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/SimplePBConvFunc.h>
 #include <casacore/casa/Arrays/ArrayFwd.h>
 
@@ -67,7 +69,7 @@ namespace casa{
   public:
     HetArrayConvFunc();
     HetArrayConvFunc(const PBMathInterface::PBClass 
-		     typeToUse, const casacore::String vpTable="");
+		     typeToUse, const std::string vpTable="");
     //Constructor from record
     //if for prediction only no need to recover fluxscale
     HetArrayConvFunc(const casacore::RecordInterface& rec, bool calcFluxscale);
@@ -92,9 +94,9 @@ namespace casa{
     virtual void sliceFluxScale(const int npol);
     //Serialization
    virtual bool toRecord(casacore::RecordInterface& rec);
-   virtual bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, bool calcFluxscale=false);
+   virtual bool fromRecord(std::string& err, const casacore::RecordInterface& rec, bool calcFluxscale=false);
    virtual void reset();
-   virtual casacore::String name() {return casacore::String("HetArrayConvFunc");}
+   virtual std::string name() {return std::string("HetArrayConvFunc");}
     //----------------------------------------------
 
     private:
@@ -120,7 +122,7 @@ namespace casa{
       //std::map <casacore::String, casacore::Int> convFunctionMap_p;
       casacore::Vector<std::int64_t> convFunctionMap_p;
       std::int64_t nDefined_p;
-      std::map <casacore::String, int> antDiam2IndexMap_p;
+      std::map <std::string, int> antDiam2IndexMap_p;
       casacore::Vector<int> antIndexToDiamIndex_p;
       casacore::Block<std::shared_ptr<PBMathInterface> > antMath_p;
       int msId_p;
@@ -130,7 +132,7 @@ namespace casa{
       casacore::Array<casacore::Complex> convSave_p;
       casacore::Array<casacore::Complex> weightSave_p;
       int convSize_p; 
-      casacore::String vpTable_p;
+      std::string vpTable_p;
       casacore::Vector<int> convSupport_p;
       casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convFunctions_p;
       casacore::Block <std::shared_ptr<casacore::Array<casacore::Complex> > > convWeights_p;

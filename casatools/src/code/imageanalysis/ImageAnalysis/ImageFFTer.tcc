@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageFFTer.h>
 
 #include <imageanalysis/ImageAnalysis/ImageFFT.h>
@@ -7,7 +8,7 @@ namespace casa {
 template<class T> ImageFFTer<T>::ImageFFTer(
 	const SPCIIT image,
 	const casacore::Record *const region,
-	const casacore::String& maskInp, const casacore::Vector<unsigned int>& axes
+	const std::string& maskInp, const casacore::Vector<unsigned int>& axes
 ) : ImageTask<T>(
 		image, "", region, "", "", "",
 		maskInp, "", false
@@ -94,7 +95,7 @@ void ImageFFTer<T>::_createOutputImages(
 }
 
 template<class T> template <class U> void ImageFFTer<T>::_createImage(
-    SPIIU& out, const casacore::String& name,
+    SPIIU& out, const std::string& name,
     const casacore::SubImage<T>& subImage
 ) const {
 	*this->_getLog() << casacore::LogIO::NORMAL << "Creating image '"
@@ -105,7 +106,7 @@ template<class T> template <class U> void ImageFFTer<T>::_createImage(
 	    )
 	);
 	if (subImage.isMasked()) {
-		casacore::String x;
+		std::string x;
 		ImageMaskAttacher::makeMask(
 			*out, x, false, true, *this->_getLog(), true
 		);
@@ -113,7 +114,7 @@ template<class T> template <class U> void ImageFFTer<T>::_createImage(
 }
 
 template<class T> void ImageFFTer<T>::_checkExists(
-	const casacore::String& name
+	const std::string& name
 ) {
 	if (! name.empty()) {
 		casacore::File f(name);

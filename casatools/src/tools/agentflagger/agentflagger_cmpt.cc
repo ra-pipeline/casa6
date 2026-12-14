@@ -9,6 +9,7 @@
  * @version
  ***/
 
+#include <string>
 #include <iostream>
 #include "agentflagger_cmpt.h"
 
@@ -130,10 +131,10 @@ agentflagger::selectdata(
 
 				// Select based on the parameters
 				return agentflagger_p->selectData(
-						String(field),String(spw),String(array),
-						String(feed),String(scan),String(antenna),
-						String(uvrange),String(timerange),String(correlation),
-						String(intent), String(observation));
+						std::string(field),std::string(spw),std::string(array),
+						std::string(feed),std::string(scan),std::string(antenna),
+						std::string(uvrange),std::string(timerange),std::string(correlation),
+						std::string(intent), std::string(observation));
 			}
 		}
 
@@ -213,7 +214,7 @@ agentflagger::getflagversionlist(const bool printflags)
 
 		if(agentflagger_p)
 		{
-			Vector<String> versionlist(0);
+			Vector<std::string> versionlist(0);
 			agentflagger_p->getFlagVersionList(versionlist);
 			for(unsigned int i = 0; i < versionlist.nelements(); i++) {
 				if (printflags) *logger_p << versionlist[i] << LogIO::POST;
@@ -252,7 +253,7 @@ agentflagger::saveflagversion(const std::string& versionname, const std::string&
 	{
 		if(agentflagger_p)
 		{
-			return agentflagger_p->saveFlagVersion(String(versionname), String(comment),String(merge));
+			return agentflagger_p->saveFlagVersion(std::string(versionname), std::string(comment),std::string(merge));
 		}
 		return false;
 	} catch (AipsError x) {
@@ -269,10 +270,10 @@ agentflagger::restoreflagversion(const std::vector<std::string>& versionname,
     {
         if(agentflagger_p)
         {
-        	Vector<String> verlist;
+                Vector<std::string> verlist;
         	verlist.resize(0);
         	verlist = toVectorString(versionname);
-            return agentflagger_p->restoreFlagVersion(verlist, String(merge));
+            return agentflagger_p->restoreFlagVersion(verlist, std::string(merge));
         }
         return false;
     } catch (AipsError x) {
@@ -288,7 +289,7 @@ agentflagger::deleteflagversion(const std::vector<std::string>& versionname)
     {
         if(agentflagger_p)
         {
-        	Vector<String> verlist;
+                Vector<std::string> verlist;
         	verlist.resize(0);
         	verlist = toVectorString(versionname);
             return agentflagger_p->deleteFlagVersion(verlist);
@@ -324,10 +325,10 @@ agentflagger::parsemanualparameters(
 
 			// Parse the manual parameters
 			return agentflagger_p->parseManualParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), bool(autocorr), bool(apply));
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation), bool(autocorr), bool(apply));
 
 		}
 
@@ -368,12 +369,12 @@ agentflagger::parseclipparameters(
 
 			// Parse the clip parameters
 			return agentflagger_p->parseClipParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation),
-					String(datacolumn), Vector<double>(clipminmax), bool(clipoutside),
-					bool(channelavg), casac::variant(chanbin),bool(timeavg), String(timebin),
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation),
+					std::string(datacolumn), Vector<double>(clipminmax), bool(clipoutside),
+					bool(channelavg), casac::variant(chanbin),bool(timeavg), std::string(timebin),
 					bool(clipzeros), bool(apply));
 
 		}
@@ -410,10 +411,10 @@ agentflagger::parsequackparameters(
 
 			// Parse the quack parameters
 			return agentflagger_p->parseQuackParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), String(quackmode),
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation), std::string(quackmode),
 					quackinterval, bool(quackincrement), bool(apply));
 
 		}
@@ -451,10 +452,10 @@ agentflagger::parseelevationparameters(
 
 			// Parse the elevation parameters
 			return agentflagger_p->parseElevationParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), lowerlimit,
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation), lowerlimit,
 					upperlimit, bool(apply));
 
 		}
@@ -504,15 +505,15 @@ agentflagger::parsetfcropparameters(
 
 			// Parse the tfcrop parameters
 			return agentflagger_p->parseTfcropParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), ntime, bool(combinescans),
-		       	    String(datacolumn), timecutoff,
-		       	    freqcutoff, String(timefit), String(freqfit), maxnpieces,
-		       	    String(flagdimension), String(usewindowstats), halfwin,
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation), ntime, bool(combinescans),
+                            std::string(datacolumn), timecutoff,
+                            freqcutoff, std::string(timefit), std::string(freqfit), maxnpieces,
+                            std::string(flagdimension), std::string(usewindowstats), halfwin,
 		       	    bool(extendflags), bool(apply),
-		       	    bool(channelavg), casac::variant(chanbin),bool(timeavg), String(timebin));
+                            bool(channelavg), casac::variant(chanbin),bool(timeavg), std::string(timebin));
 
 		}
 
@@ -553,10 +554,10 @@ agentflagger::parseextendparameters(
 
 			// Parse the extend parameters
 			return agentflagger_p->parseExtendParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), ntime, bool(combinescans),
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation), ntime, bool(combinescans),
 					bool(extendpols), growtime, growfreq, bool(growaround),
 					bool(flagneartime), bool(flagnearfreq), bool(apply));
 
@@ -594,12 +595,12 @@ agentflagger::parseantintparameters(
 
 			// Parse the 'antint' parameters
 			return agentflagger_p->parseAntIntParameters(
-					String(field), String(spw), String(array),
-					String(feed), String(scan), String(antenna),
-					String(uvrange), String(timerange),
-					String(correlation),
-					String(intent), String(observation),
-					String(antint_ref_antenna),
+					std::string(field), std::string(spw), std::string(array),
+					std::string(feed), std::string(scan), std::string(antenna),
+					std::string(uvrange), std::string(timerange),
+					std::string(correlation),
+					std::string(intent), std::string(observation),
+					std::string(antint_ref_antenna),
 					minchanfrac, bool(verbose), bool(apply));
 
 		}
@@ -638,11 +639,11 @@ agentflagger::parsesummaryparameters(
 
 			// Parse the summary parameters
 			return agentflagger_p->parseSummaryParameters(
-					String(field),String(spw),String(array),
-					String(feed),String(scan),String(antenna),
-					String(uvrange),String(timerange),String(correlation),
-					String(intent), String(observation), bool(spwchan),
-					bool(spwcorr), bool(basecnt), bool(fieldcnt), String(name));
+					std::string(field),std::string(spw),std::string(array),
+					std::string(feed),std::string(scan),std::string(antenna),
+					std::string(uvrange),std::string(timerange),std::string(correlation),
+					std::string(intent), std::string(observation), bool(spwchan),
+					bool(spwcorr), bool(basecnt), bool(fieldcnt), std::string(name));
 
 		}
 

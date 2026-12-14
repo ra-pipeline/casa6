@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <synthesis/MeasurementComponents/GridBoth.h>
 #include <synthesis/TransformMachines/SimpCompGridMachine.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -56,8 +57,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 GridBoth::GridBoth(SkyJones& sj, long icachesize,
 		   int itilesize, 
-		   String sdConvType,
-		   String synConvType,
+		   std::string sdConvType,
+		   std::string synConvType,
 		   float padding,
 		   float sdScale,
 		   float sdWeight)
@@ -73,8 +74,8 @@ GridBoth::GridBoth(SkyJones& sj, long icachesize,
 GridBoth::GridBoth(SkyJones& sj, long icachesize,
 		   int itilesize, 
 		   MPosition mLocation,
-		   String sdConvType,
-		   String synConvType,
+		   std::string sdConvType,
+		   std::string synConvType,
 		   float padding,
 		   float sdScale,
 		   float sdWeight)
@@ -91,8 +92,8 @@ GridBoth::GridBoth(SkyJones& sj, long icachesize,
 		   int itilesize, 
 		   MPosition mLocation,
 		   MDirection mDirection,
-		   String sdConvType,
-		   String synConvType,
+		   std::string sdConvType,
+		   std::string synConvType,
 		   float padding,
 		   float sdScale,
 		   float sdWeight)
@@ -111,7 +112,7 @@ GridBoth::GridBoth(const RecordInterface& stateRec)
   : FTMachine()
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -310,11 +311,11 @@ void GridBoth::getWeightImage(ImageInterface<float>& weightImage, Matrix<float>&
 }
 
 // Both these need filling out!
-bool GridBoth::toRecord(String& error, RecordInterface& outRec, 
-			bool withImage, const String diskimage ) {
+bool GridBoth::toRecord(std::string& error, RecordInterface& outRec,
+			bool withImage, const std::string diskimage ) {
   ok();
-  String im1=""; 
-  String im2="";
+  std::string im1="";
+  std::string im2="";
   if(diskimage != ""){
     im1=diskimage+"_synImage";
     im2=diskimage+"_sdImage";
@@ -323,7 +324,7 @@ bool GridBoth::toRecord(String& error, RecordInterface& outRec,
     sdMachine_p->toRecord(error, outRec, withImage, im2);
 }
 
-bool GridBoth::fromRecord(String& error, const RecordInterface& inRec)
+bool GridBoth::fromRecord(std::string& error, const RecordInterface& inRec)
 {
   ok();
   return synMachine_p->fromRecord(error, inRec) && 

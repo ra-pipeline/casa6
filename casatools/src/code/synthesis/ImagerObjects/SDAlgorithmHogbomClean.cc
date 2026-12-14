@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmHogbomClean.h>
@@ -167,7 +168,7 @@ void REFHogbomCleanImageSkyModelmsgput(int *npol, int* /*pol*/, int* iter, int* 
     //    itsModelFlux(0.0),
     //    itsMatMask()
  {
-   itsAlgorithmName=String("Hogbom");
+   itsAlgorithmName=std::string("Hogbom");
  }
 
   SDAlgorithmHogbomClean::~SDAlgorithmHogbomClean()

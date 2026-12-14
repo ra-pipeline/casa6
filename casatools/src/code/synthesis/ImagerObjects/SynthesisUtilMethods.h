@@ -27,6 +27,8 @@
 #ifndef SYNTHESIS_SYNTHESISUTILS_H
 #define SYNTHESIS_SYNTHESISUTILS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -133,20 +135,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     static int getOptimumSize(const int npix);
 
-    static bool fitPsfBeam(const casacore::String& imagename="", const int nterms=1, const float psfcutoff=0.35);
+    static bool fitPsfBeam(const std::string& imagename="", const int nterms=1, const float psfcutoff=0.35);
 
     ///The following 4 functions are for mtmfs via cube.
     //convert from/to cube to/from Taylor term images
-    static bool taylorCoeffsToCube(const casacore::String& cubename="",const casacore::String& mtname="",  const int nterms=1, const casacore::String& reffreq="");
-    static bool cubeToTaylorSum(const casacore::String& cubename="",const casacore::String& mtname="",  const int nterms=1, const casacore::String& reffreq="", const int imtype=0, const float pblimit=0.2);
+    static bool taylorCoeffsToCube(const std::string& cubename="",const std::string& mtname="",  const int nterms=1, const std::string& reffreq="");
+    static bool cubeToTaylorSum(const std::string& cubename="",const std::string& mtname="",  const int nterms=1, const std::string& reffreq="", const int imtype=0, const float pblimit=0.2);
     ///convert from/to cube pb to reference freq pb on the images
-    static bool removeFreqDepPB(const casacore::String& cubename="", const casacore::String& mtname="", const float pblimit=0.2);
-    static bool applyFreqDepPB(const casacore::String& cubename="", const casacore::String& mtname="", const float pblimit=0.2);
+    static bool removeFreqDepPB(const std::string& cubename="", const std::string& mtname="", const float pblimit=0.2);
+    static bool applyFreqDepPB(const std::string& cubename="", const std::string& mtname="", const float pblimit=0.2);
 
-    static void getResource(casacore::String label="", casacore::String fname="");
+    static void getResource(std::string label="", std::string fname="");
     
     // return comprehensible direction string from given MDirection object
-    static casacore::String asComprehensibleDirectionString(casacore::MDirection const &direction);
+    static std::string asComprehensibleDirectionString(casacore::MDirection const &direction);
 
     // Advise the chanselection needed for the frequency range or
     // give the frequency range for a give spwselection
@@ -161,47 +163,47 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 				 casacore::Vector<int>& spw,
 				 casacore::Vector<int>& start,
 				 casacore::Vector<int>& nchan,
-				 const casacore::String& msname="",
-				 const casacore::String& ephemtab="",
+				 const std::string& msname="",
+				 const std::string& ephemtab="",
 				 const int fieldid=0,
 				 const bool getFreqRange=false, 
-				 const casacore::String spwselection="");
+				 const std::string spwselection="");
 
 
 
-    static casacore::Record fillWeightRecord(const casacore::String& type="natural", 
-	      const casacore::String& rmode="norm",
+    static casacore::Record fillWeightRecord(const std::string& type="natural",
+	      const std::string& rmode="norm",
 	      const casacore::Quantity& noise=casacore::Quantity(0.0, "Jy"), 
 	      const double robust=0.0,
 	      const casacore::Quantity& fieldofview=casacore::Quantity(0.0, "arcsec"),
 	      const int npixels=0, 
 	      const bool multiField=false,
 	      const bool useCubeBriggs=false,
-	      const casacore::String& filtertype=casacore::String("Gaussian"),
+	      const std::string& filtertype=std::string("Gaussian"),
 	      const casacore::Quantity& filterbmaj=casacore::Quantity(0.0,"deg"),
 	      const casacore::Quantity& filterbmin=casacore::Quantity(0.0,"deg"),
 	      const casacore::Quantity& filterbpa=casacore::Quantity(0.0,"deg"), const double& fracBW=0.0);
-    static void getFromWeightRecord( casacore::String& type,casacore::String& rmode,
+    static void getFromWeightRecord( std::string& type,std::string& rmode,
                                 casacore::Quantity& noise,double& robust,
                                 casacore::Quantity& fieldofview, int& npixels,
                                 bool& multiField,bool& useCubeBriggs,
-                                 casacore::String& filtertype,
+                                 std::string& filtertype,
                                  casacore::Quantity& filterbmaj,
                                  casacore::Quantity& filterbmin,
                                  casacore::Quantity& filterbpa, double& fracBW, const casacore::Record& inrec);
     
 
   protected:
-    static casacore::String mergeSpwSel(const casacore::Vector<int>& fspw, const casacore::Vector<int>& fstart, const casacore::Vector<int>& fnchan, const casacore::Matrix<int>& spwsel);
+    static std::string mergeSpwSel(const casacore::Vector<int>& fspw, const casacore::Vector<int>& fstart, const casacore::Vector<int>& fnchan, const casacore::Matrix<int>& spwsel);
 
     static casacore::Vector<unsigned int> primeFactors(unsigned int n, bool douniq=true);
     
   private:
-    static casacore::String makeResourceFilename(int pid);
+    static std::string makeResourceFilename(int pid);
 
-    static casacore::String g_hostname;
-    static casacore::String g_startTimestamp;
-    static const casacore::String g_enableOptMemProfile;
+    static std::string g_hostname;
+    static std::string g_startTimestamp;
+    static const std::string g_enableOptMemProfile;
 
     static int parseProcStatusLine(const std::string &str);    
     
@@ -216,25 +218,25 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual SynthesisParams& operator= (const SynthesisParams& /*other*/){ return *this;};
     virtual void fromRecord(const casacore::Record &inrec)=0;
     virtual void setDefaults()=0;
-    virtual casacore::String verify()const =0 ;
+    virtual std::string verify()const =0 ;
     virtual casacore::Record toRecord() const =0;
   protected:
     // All return strings are error messages. Null if valid.
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::String& val) const ;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, int& val) const ;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, float& val) const;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, bool& val) const ;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<int>& val) const;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<float>& val) const ;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Vector<casacore::String>& val) const ;
-    casacore::String stringToQuantity(casacore::String instr, casacore::Quantity& qa) const;
-    casacore::String stringToMDirection(casacore::String instr, casacore::MDirection& md) const ;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::Quantity& val) const;
-    casacore::String readVal(const casacore::Record &rec, casacore::String id, casacore::MDirection& val) const ;
+    std::string readVal(const casacore::Record &rec, std::string id, std::string& val) const ;
+    std::string readVal(const casacore::Record &rec, std::string id, int& val) const ;
+    std::string readVal(const casacore::Record &rec, std::string id, float& val) const;
+    std::string readVal(const casacore::Record &rec, std::string id, bool& val) const ;
+    std::string readVal(const casacore::Record &rec, std::string id, casacore::Vector<int>& val) const;
+    std::string readVal(const casacore::Record &rec, std::string id, casacore::Vector<float>& val) const ;
+    std::string readVal(const casacore::Record &rec, std::string id, casacore::Vector<std::string>& val) const ;
+    std::string stringToQuantity(std::string instr, casacore::Quantity& qa) const;
+    std::string stringToMDirection(std::string instr, casacore::MDirection& md) const ;
+    std::string readVal(const casacore::Record &rec, std::string id, casacore::Quantity& val) const;
+    std::string readVal(const casacore::Record &rec, std::string id, casacore::MDirection& val) const ;
     // Others..
-    casacore::String MDirectionToString(casacore::MDirection val) const;
-    casacore::String QuantityToString(casacore::Quantity val) const;
-    casacore::String recordQMToString(const casacore::Record &rec) const ;
+    std::string MDirectionToString(casacore::MDirection val) const;
+    std::string QuantityToString(casacore::Quantity val) const;
+    std::string recordQMToString(const casacore::Record &rec) const ;
   };
 
   class SynthesisParamsSelect : public SynthesisParams
@@ -249,15 +251,15 @@ public:
   virtual SynthesisParamsSelect& operator=(const SynthesisParamsSelect& other);
   void fromRecord(const casacore::Record &inrec);
   void setDefaults();
-  casacore::String verify() const;
+  std::string verify() const;
   casacore::Record toRecord() const;
 
-  casacore::String msname, spw, freqbeg, freqend;
+  std::string msname, spw, freqbeg, freqend;
   casacore::MFrequency::Types freqframe;
-  casacore::String field, antenna, timestr, scan, obs, state, uvdist,taql,intent;
+  std::string field, antenna, timestr, scan, obs, state, uvdist,taql,intent;
   bool usescratch,readonly,incrmodel;
 
-  casacore::String datacolumn;
+  std::string datacolumn;
 
 };
 
@@ -276,8 +278,8 @@ public:
     //need to explicitly declare an = operator if private variables contains arrays
     SynthesisParamsImage& operator=(const SynthesisParamsImage& other);
   
-    casacore::String verify() const override;
-    casacore::String verify(const bool isSingledish) const;
+    std::string verify() const override;
+    std::string verify(const bool isSingledish) const;
     casacore::Record toRecord()const ;
 
   
@@ -295,10 +297,10 @@ public:
                double freqmin, double freqmax, 
                double datafstart, double datafend);
 
-    casacore::Vector<int> decideNPolPlanes(const casacore::String& stokes) const;
+    casacore::Vector<int> decideNPolPlanes(const std::string& stokes) const;
     casacore::IPosition shp() const;
     bool getImFreq(casacore::Vector<double>& ChanFreq, casacore::Vector<double>& ChanWidth, 
-               double& refPix, casacore::String& specmode,
+               double& refPix, std::string& specmode,
                const casacore::MEpoch& obsEpoch, const casacore::MPosition& obsPosition,
                const casacore::Vector<double>& dataChanFreqs,
                const casacore::Vector<double>& dataFreqRes,
@@ -307,8 +309,8 @@ public:
                const double& freqmin, const double& freqmax,
                const casacore::MDirection& phaseCenter);
     double getCubeImageStartFreq();
-    casacore::String findSpecMode(const casacore::String& mode) const;
-    casacore::String MDopToVelString(casacore::Record &rec);
+    std::string findSpecMode(const std::string& mode) const;
+    std::string MDopToVelString(casacore::Record &rec);
     casacore::Record getcsys() const;
     // check consistency of image parameters when csys record exists and update 
     // accordingly based on csys record 
@@ -319,8 +321,8 @@ public:
                const casacore::MDirection::Types outframe);
   
     // Sky coordinates
-    casacore::String imageName, stokes;
-    casacore::Vector<casacore::String> startModel;
+    std::string imageName, stokes;
+    casacore::Vector<std::string> startModel;
     casacore::Vector<int> imsize;
     casacore::Vector<casacore::Quantity> cellsize;
     casacore::Projection projection;
@@ -339,13 +341,13 @@ public:
     casacore::MFrequency mFreqStart, mFreqStep;
     casacore::MRadialVelocity mVelStart, mVelStep;
     casacore::Vector<casacore::Quantity> restFreq;
-    casacore::String start, step, frame, veltype, mode, reffreq, sysvel, sysvelframe;
+    std::string start, step, frame, veltype, mode, reffreq, sysvel, sysvelframe;
     casacore::Quantity sysvelvalue;
   
     // private variable to store ref frame defined in casacore::Quantity or casacore::Measure 
     // in start or step parameters and veltype from measure (e.g. casacore::MDoppler)
-    casacore::String qmframe, mveltype;
-    casacore::String tststr;
+    std::string qmframe, mveltype;
+    std::string tststr;
     // for holding quantity or measure records
     casacore::Record startRecord, stepRecord, reffreqRecord, sysvelRecord, restfreqRecord;
     // optional coordsys record
@@ -357,13 +359,13 @@ public:
 
     bool overwrite;
 
-    casacore::String deconvolver;
+    std::string deconvolver;
     //moving source
     // Moving phase center ? 
     casacore::Quantity distance;
     casacore::MDirection trackDir;
     bool trackSource;
-    casacore::String movingSource;
+    std::string movingSource;
   };
 
 
@@ -376,13 +378,13 @@ public:
 
   void fromRecord(const casacore::Record &inrec);
   void setDefaults();
-  casacore::String verify() const;
+  std::string verify() const;
   casacore::Record toRecord() const;
 
-  casacore::String imageName;
+  std::string imageName;
 
   // FTMachine setup
-  casacore::String gridder, ftmachine, convFunc, vpTable;
+  std::string gridder, ftmachine, convFunc, vpTable;
   int wprojplanes;
   bool useDoublePrec, useAutoCorr; 
   float padding;
@@ -394,27 +396,27 @@ public:
   int chanchunks;
 
   // Spectral axis interpolation
-  casacore::String interpolation;
+  std::string interpolation;
 
   // Moving phase center ? 
   casacore::Quantity distance;
   casacore::MDirection trackDir;
   bool trackSource;
-  casacore::String movingSource;
+  std::string movingSource;
   
   // For wb-aprojection ftm.
   bool aTermOn, psTermOn,mTermOn,wbAWP,usePointing, doPBCorr, conjBeams;
-  casacore::String cfCache;
+  std::string cfCache;
   float computePAStep, rotatePAStep;
 
   // CAS-12220: PSF mode for PB-aware gridders (mosaic/awproject) —
   // "pbweighted" (default, current PB-baked PSF) or "flat" (PB-free PSF via
   // the flat-kernel gridding path; keeps the PB/weights PB-aware).
-  casacore::String psfMode;
+  std::string psfMode;
 
   // For single-dish imaging
-  casacore::String pointingDirCol;
-  casacore::String convertFirst;
+  std::string pointingDirCol;
+  std::string convertFirst;
   float skyPosThreshold;
   casacore::Vector<float> pointingOffsetSigDev;
   /* std::vector<float> pointingOffsetSigDev; */
@@ -426,7 +428,7 @@ public:
   bool clipMinMax;
 
   // Mapper Type.
-  casacore::String mType;
+  std::string mType;
 
 };
 
@@ -440,22 +442,22 @@ public:
 
   void fromRecord(const casacore::Record &inrec);
   void setDefaults();
-  casacore::String verify() const;
+  std::string verify() const;
   casacore::Record toRecord() const;
 
-  casacore::String imageName, algorithm;
-  casacore::Vector<casacore::String> startModel;
+  std::string imageName, algorithm;
+  casacore::Vector<std::string> startModel;
   int deconvolverId; // maybe remove ? It's only to tag summary info.
   int nTaylorTerms; 
   casacore::Vector<float> scales;
   float scalebias;
-  casacore::String maskString;
-  casacore::String maskType;
-  casacore::Vector<casacore::String> maskList;
-  casacore::String autoMaskAlgorithm;
+  std::string maskString;
+  std::string maskType;
+  casacore::Vector<std::string> maskList;
+  std::string autoMaskAlgorithm;
   float pbMask;
-  casacore::String maskThreshold;
-  casacore::String maskResolution;
+  std::string maskThreshold;
+  std::string maskResolution;
   float fracOfPeak;
   float maskResByBeam;
   float sidelobeThreshold;
@@ -474,7 +476,7 @@ public:
   int nMask;
   bool autoAdjust;
   float fusedThreshold;
-  casacore::String specmode;
+  std::string specmode;
   int largestscale;
   // task deconvolve needs to tell siimagestore that we don't need to check for the sumwt image
   bool noRequireSumwt = false;
@@ -485,7 +487,7 @@ public:
   bool interactive;
 
   casacore::GaussianBeam restoringbeam;
-  casacore::String usebeam;
+  std::string usebeam;
 
   };
 

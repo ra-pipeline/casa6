@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# FTMachine.cc: Implementation of FTMachine class
 //# Copyright (C) 1997-2014
@@ -212,7 +213,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   FTMachine* FTMachine::cloneFTM(){
     Record rec;
-    String err;
+    std::string err;
     if(!(this->toRecord(err, rec)))
        throw(AipsError("Error in cloning FTMachine"));
     return VisModelData::NEW_FT(rec);
@@ -343,7 +344,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
 
 
-    String observatory=vb.msColumns().observation().telescopeName()(0);
+    std::string observatory=vb.msColumns().observation().telescopeName()(0);
     if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "DRAO")
        || casacore::StringContains(observatory, "WSRT")){
       uvwMachine_p=new UVWMachine(mImage_p, vb.phaseCenter(phaseCenterTime_p), mFrame_p, 
@@ -852,7 +853,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
       // will reproject to that plane iso the image plane
       if((vb.fieldId()!=lastFieldId_p) || (vb.msId()!=lastMSId_p) || fixMovingSource_p) {
 	
-	String observatory=vb.msColumns().observation().telescopeName()(0);
+	std::string observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
 	if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
 		//Tangent specified is being wrongly used...it should be for a
@@ -959,7 +960,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
       // will reproject to that plane iso the image plane
       if((vb.fieldId()!=lastFieldId_p) || (vb.msId()!=lastMSId_p) || fixMovingSource_p) {
 	
-	String observatory=vb.msColumns().observation().telescopeName()(0);
+	std::string observatory=vb.msColumns().observation().telescopeName()(0);
 	if(uvwMachine_p) delete uvwMachine_p; uvwMachine_p=0;
 	if(casacore::StringContains(observatory, "ATCA") || casacore::StringContains(observatory, "WSRT")){
 		//Tangent specified is being wrongly used...it should be for a
@@ -1127,8 +1128,8 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     AlwaysAssert(uvwMachine_p, AipsError);
   }
   
-  bool FTMachine::toRecord(String& error, RecordInterface& outRecord, 
-			   bool withImage, const String diskimage) {
+  bool FTMachine::toRecord(std::string& error, RecordInterface& outRecord,
+			   bool withImage, const std::string diskimage) {
     // Save the FTMachine to a Record
     //
     outRecord.define("name", this->name());
@@ -1149,7 +1150,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
 	  
 	}
 	catch(...){
-	  throw(AipsError(String("Failed to save model image "+diskimage+String(" to disk")))); 
+	  throw(AipsError(std::string("Failed to save model image "+diskimage+std::string(" to disk"))));
 	}
 	outRecord.define("diskimage", diskimage);
 	
@@ -1172,7 +1173,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     outRecord.define("lastfieldid", lastFieldId_p);
     outRecord.define("lastmsid", lastMSId_p);
     outRecord.define("tangentspecified", tangentSpecified_p);
-    saveMeasure(outRecord, String("mtangent_rec"), error, mTangent_p);
+    saveMeasure(outRecord, std::string("mtangent_rec"), error, mTangent_p);
     saveMeasure(outRecord, "mimage_rec", error, mImage_p);
     //mFrame_p not necessary to save as it is generated from mLocation_p
     outRecord.define("nx", nx);
@@ -1215,7 +1216,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     return true;
   };
   
-  bool FTMachine::saveMeasure(RecordInterface& rec, const String& name, String& err, const Measure& meas){
+  bool FTMachine::saveMeasure(RecordInterface& rec, const std::string& name, std::string& err, const Measure& meas){
     Record tmprec;
     MeasureHolder mh(meas);
     if(mh.toRecord(err, tmprec)){
@@ -1225,7 +1226,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     return false;
   }
 
-  bool FTMachine::fromRecord(String& error,
+  bool FTMachine::fromRecord(std::string& error,
 			     const RecordInterface& inRecord
 			     ) {
     // Restore an FTMachine from a Record
@@ -1250,16 +1251,16 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
       
     }
     else if(inRecord.isDefined("diskimage")){
-      String theDiskImage;
+      std::string theDiskImage;
       inRecord.get("diskimage", theDiskImage);
       try{
 	File eldir(theDiskImage);
 	if(! eldir.exists()){
-	  String subPathname[30];
-	  String sep = "/";
+	  std::string subPathname[30];
+	  std::string sep = "/";
 	  unsigned int nw = split(theDiskImage, subPathname, 20, sep);
 	  
-	  String theposs=(subPathname[nw-1]);
+	  std::string theposs=(subPathname[nw-1]);
 	  bool isExistant=File(theposs).exists();
 	  if(isExistant) 
 	    theDiskImage=theposs;
@@ -1278,7 +1279,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
 	image=&(*cmplxImage_p);
       }
       catch(...){
-	throw(AipsError(String("Failure to load ")+theDiskImage+String(" image from disk")));
+	throw(AipsError(std::string("Failure to load ")+theDiskImage+std::string(" image from disk")));
       }
     }
     if(toVis_p && cmplxImage_p != nullptr) {
@@ -1730,7 +1731,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
   }
   
   
-  void FTMachine::setMovingSource(const String& sourcename){
+  void FTMachine::setMovingSource(const std::string& sourcename){
     
     fixMovingSource_p=true;
     movingDir_p=MDirection(Quantity(0.0,"deg"), Quantity(90.0, "deg"));
@@ -1745,9 +1746,9 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     
   }
   
-  void FTMachine::setFreqInterpolation(const String& method){
+  void FTMachine::setFreqInterpolation(const std::string& method){
     
-    String meth=method;
+    std::string meth=method;
     casacore::ToLowerCaseInPlace(meth);
     if(casacore::StringContains(meth, "linear")){
       freqInterpMethod_p=InterpolateArray1D<double,Complex>::linear;
@@ -1837,7 +1838,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     in.freeStorage(pin,deleteIn);
   }
   
-  void FTMachine::setPointingDirColumn(const String& column){
+  void FTMachine::setPointingDirColumn(const std::string& column){
     pointingDirCol_p=column;
     casacore::ToUpperCaseInPlace(pointingDirCol_p);
     if( (pointingDirCol_p != "DIRECTION") &&(pointingDirCol_p != "TARGET") && (pointingDirCol_p != "ENCODER") && (pointingDirCol_p != "POINTING_OFFSET") && (pointingDirCol_p != "SOURCE_OFFSET")){
@@ -1849,7 +1850,7 @@ void  FTMachine::girarUVW(Matrix<double>& uvw, Vector<double>& dphase,
     }    
   }
   
-  String FTMachine::getPointingDirColumnInUse(){
+  std::string FTMachine::getPointingDirColumnInUse(){
     
     return pointingDirCol_p;
     

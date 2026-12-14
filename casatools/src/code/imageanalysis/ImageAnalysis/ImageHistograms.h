@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEHISTOGRAMS_H
 #define IMAGES_IMAGEHISTOGRAMS_H
 
+#include <string>
+
 
 //# Includes
 #include <casacore/casa/aips.h>
@@ -199,7 +201,7 @@ private:
    const casacore::ImageInterface<T>* pInImage_p;
 
    // Make a string with pixel and world coordinates of display axes
-   virtual casacore::String writeCoordinates(const casacore::IPosition& histPos) const;
+   virtual std::string writeCoordinates(const casacore::IPosition& histPos) const;
 
   //# Make members of parent class known.
 protected:

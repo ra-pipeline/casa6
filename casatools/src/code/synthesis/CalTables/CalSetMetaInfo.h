@@ -28,6 +28,8 @@
 #ifndef CALTABLES_CALSETMETAINFO_H
 #define CALTABLES_CALSETMETAINFO_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/ms/MeasurementSets/MSAntennaColumns.h>
 #include <casacore/ms/MeasurementSets/MSAntenna.h>
@@ -55,31 +57,31 @@ public:
     calAntTable(NULL), calFieldTable(NULL), calSpwTable(NULL)  
   {rootName="";};
 
-  CalSetMetaInfo(const casacore::String& root);
+  CalSetMetaInfo(const std::string& root);
   
   ~CalSetMetaInfo()   {cleanUp();};
 
-  void setRootName(const casacore::String& root) {rootName=root;};
-  casacore::String fullSubTableName(casacore::String& subTableName,const casacore::String& base){
+  void setRootName(const std::string& root) {rootName=root;};
+  std::string fullSubTableName(std::string& subTableName,const std::string& base){
     return casacore::Table(base).rwKeywordSet().asTable(subTableName).tableName();};
-  casacore::String fullSubTableName(casacore::String& subTableName){
+  std::string fullSubTableName(std::string& subTableName){
     return fullSubTableName(subTableName,rootName);};
 
-  void reset(const casacore::String& root);
-  casacore::String getAntName(int ant);
-  casacore::String getFieldName(int field);
-  casacore::String getSpwName(int spw);
+  void reset(const std::string& root);
+  std::string getAntName(int ant);
+  std::string getFieldName(int field);
+  std::string getSpwName(int spw);
   double  getSpwRefFreq(int spw);
   // casacore::Vector<casacore::Double>  getSpwChanWidth(casacore::Int spw);
   double  getSpwTotalBandwidth(int spw);
 
-  casacore::Vector<casacore::String> getFieldNames();
-  casacore::Vector<casacore::String> getAntNames();
-  casacore::Vector<casacore::String> getSpwNames();
+  casacore::Vector<std::string> getFieldNames();
+  casacore::Vector<std::string> getAntNames();
+  casacore::Vector<std::string> getSpwNames();
   casacore::Vector<double> getSpwRefFreqs();
   bool verify(CalSetMetaInfo& otherCSMI);
 
-  void copyMetaTables(const casacore::String& target);
+  void copyMetaTables(const std::string& target);
 
 protected:
 
@@ -94,7 +96,7 @@ protected:
     if (calSpwTable   != NULL) {delete calSpwTable;   calSpwTable   = NULL;}
   }
 private:
-  casacore::String rootName, antTableName, fieldTableName, spwTableName;
+  std::string rootName, antTableName, fieldTableName, spwTableName;
   casacore::MSAntennaColumns *calTableMSAC;
   casacore::MSFieldColumns *calTableMSFC;
   casacore::MSSpWindowColumns *calTableMSSpC;

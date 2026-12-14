@@ -25,6 +25,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <msvis/MSVis/VBGContinuumSubtractor.h>
 #include <msvis/MSVis/VBContinuumSubtractor.h>
 #include <msvis/MSVis/VBRemapper.h>
@@ -45,8 +46,8 @@ VBGContinuumSubtractor::VBGContinuumSubtractor(MeasurementSet& outms,
                                                const ROVisibilityIterator& invi,
                                                const unsigned int fitorder,
                                                const MS::PredefinedColumns datacol,
-                                               const String& fitspw,
-                                               const String& outspw) :
+                                               const std::string& fitspw,
+                                               const std::string& outspw) :
   GroupWriteToNewMS(outms, msc, remapper),
   fitorder_p(fitorder),
   datacol_p(datacol),

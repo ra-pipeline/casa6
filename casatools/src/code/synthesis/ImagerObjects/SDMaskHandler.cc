@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <stack>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
@@ -118,10 +119,10 @@ itsTooLongForFname = false;
   }
 ***/
 
-  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, Vector<String> maskStrings)
+  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, Vector<std::string> maskStrings)
   {
     LogIO os( LogOrigin("SDMaskHandler","fillMask",WHERE) );
-    String maskString;
+    std::string maskString;
     try {
       TempImage<float> tempAllMaskImage(imstore->mask()->shape(), imstore->mask()->coordinates(), memoryToUse());
       tempAllMaskImage.set(0.0);
@@ -154,7 +155,7 @@ itsTooLongForFname = false;
             }
             else {
               Table imtab = Table(maskString, Table::Old);
-              Vector<String> colnames = imtab.tableDesc().columnNames();
+              Vector<std::string> colnames = imtab.tableDesc().columnNames();
               if ( colnames[0]=="map" ) isCasaImage=true;
             }  
             if (isCasaImage) {
@@ -188,7 +189,7 @@ itsTooLongForFname = false;
               std::unique_ptr<Record> myrec(nullptr);
               try {
                 if (!itsTooLongForFname) {
-                  myrec.reset(RegionManager::readImageFile(maskString,String("temprgrec")));
+                  myrec.reset(RegionManager::readImageFile(maskString,std::string("temprgrec")));
                   if (myrec!=0) {
                     bool ret(false);
                     Matrix<Quantity> dummyqmat;
@@ -232,7 +233,7 @@ itsTooLongForFname = false;
 
 
   
-  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, String maskString)
+  void SDMaskHandler::fillMask(std::shared_ptr<SIImageStore> imstore, std::string maskString)
   {
 
     try {
@@ -254,7 +255,7 @@ itsTooLongForFname = false;
 	//if (!itsTooLongForFname && Table::isReadable(maskString) ) {
 	if ( isTable ) {
 	  Table imtab = Table(maskString, Table::Old);
-	  Vector<String> colnames = imtab.tableDesc().columnNames();
+	  Vector<std::string> colnames = imtab.tableDesc().columnNames();
 	  if ( colnames[0]=="map" ) {
 	    
 	    // looks like a CASA image ... probably should check coord exists in the keyword also...
@@ -311,7 +312,7 @@ itsTooLongForFname = false;
   }
   
   //void SDMaskHandler::makeMask()
-   std::shared_ptr<ImageInterface<float> > SDMaskHandler::makeMask(const String& maskName, const Quantity threshold,
+   std::shared_ptr<ImageInterface<float> > SDMaskHandler::makeMask(const std::string& maskName, const Quantity threshold,
    //void SDMaskHandler::makeMask(const String& maskName, const Quantity threshold,
                                ImageInterface<float>& tempim)
    //                             ImageInterface<Float>& tempim,
@@ -321,7 +322,7 @@ itsTooLongForFname = false;
     //
     // create mask from a threshold... Imager::mask()...
     //default handling?
-    String maskFileName(maskName);
+    std::string maskFileName(maskName);
     if ( maskFileName=="" ) { 
       maskFileName = tempim.name() + ".mask";
     }
@@ -483,7 +484,7 @@ itsTooLongForFname = false;
   }
 
 
-  void SDMaskHandler::regionTextToImageRegion(const String& text, const ImageInterface<float>& regionImage,
+  void SDMaskHandler::regionTextToImageRegion(const std::string& text, const ImageInterface<float>& regionImage,
                                             ImageRegion*& imageRegion)
   {
     LogIO os( LogOrigin("SDMaskHandler", "regionTextToImageRegion",WHERE) );
@@ -682,8 +683,8 @@ itsTooLongForFname = false;
         stokesInc = inShape(inStokesAxis);
       }
       else {
-        throw(AipsError("Cannot extend the input mask of "+casacore::String(casacore::ValueToString(inNpol))+
-              " Stokes planes to the output mask of "+casacore::String(casacore::ValueToString(outNpol))+
+        throw(AipsError("Cannot extend the input mask of "+std::string(casacore::ValueToString(inNpol))+
+              " Stokes planes to the output mask of "+std::string(casacore::ValueToString(outNpol))+
               " Stokes planes. Please modify the input mask to make it a Stokes I mask or a mask with the same number of Stokes planes as the output.") );
       }
 
@@ -700,7 +701,7 @@ itsTooLongForFname = false;
       TempImage<float> tempInImageMask(chanMask.shape(), chanMask.coordinates(),memoryToUse());
       std::unique_ptr<ImageInterface<float> > outmaskim_ptr;
       if ( chanMask.shape().nelements() >  inImageMask.shape().nelements() ) {
-        String stokesStr;
+        std::string stokesStr;
         if (inNpol==1) {
           stokesStr="I";
         }
@@ -785,8 +786,8 @@ itsTooLongForFname = false;
           stokesInc = inShape(inStokesAxis);
         }
         else {
-          throw(AipsError("Cannot extend the input mask of "+casacore::String(casacore::ValueToString(inNpol))+
-              " Stokes planes to the output mask of "+casacore::String(casacore::ValueToString(outNpol))+
+          throw(AipsError("Cannot extend the input mask of "+std::string(casacore::ValueToString(inNpol))+
+              " Stokes planes to the output mask of "+std::string(casacore::ValueToString(outNpol))+
               " Stokes planes. Please modify the input mask to make it a Stokes I mask or a mask with the same number of Stokes planes as the output.") );
         }
       }
@@ -897,7 +898,7 @@ itsTooLongForFname = false;
 
   // was Imager::clone()...
   //static Bool cloneImShape(const ImageInterface<Float>& inImage, ImageInterface<Float>& outImage)
-  bool SDMaskHandler::cloneImShape(const ImageInterface<float>& inImage, const String& outImageName)
+  bool SDMaskHandler::cloneImShape(const ImageInterface<float>& inImage, const std::string& outImageName)
   { 
     LogIO os( LogOrigin("SDMaskHandler", "cloneImShape",WHERE) );
     
@@ -918,13 +919,13 @@ itsTooLongForFname = false;
 
   int SDMaskHandler::makeInteractiveMask(std::shared_ptr<SIImageStore>& imstore,
 					 int& niter, int& cycleniter, 
-					 String& threshold, String& cyclethreshold)
+					 std::string& threshold, std::string& cyclethreshold)
   {
     int ret;
     // Int niter=1000, ncycles=100;
     // String thresh="0.001mJy";
-    String imageName = imstore->getName()+".residual"+(imstore->getNTaylorTerms()>1?".tt0":"");
-    String maskName = imstore->getName() + ".mask";
+    std::string imageName = imstore->getName()+".residual"+(imstore->getNTaylorTerms()>1?".tt0":"");
+    std::string maskName = imstore->getName() + ".mask";
     imstore->mask()->unlock();
     cout << "Before interaction : niter : " << niter << " cycleniter : " << cycleniter << " thresh : " << threshold << "  cyclethresh : " << cyclethreshold << endl;
     //    ret = interactiveMasker_p->interactivemask(imageName, maskName,
@@ -998,10 +999,10 @@ itsTooLongForFname = false;
                                const int iterdone,
                                Vector<bool>& chanflag,
                                Record& robuststatsrec,
-                               const String& alg, 
-                               const String& threshold, 
+                               const std::string& alg,
+                               const std::string& threshold,
                                const float& fracofpeak, 
-                               const String& resolution,
+                               const std::string& resolution,
                                const float& resbybeam,
                                const int nmask,
                                const bool autoadjust,
@@ -1063,7 +1064,7 @@ itsTooLongForFname = false;
     {
       Array<float> maskdata;
       imstore->mask()->get(maskdata);
-      String maskname = imstore->getName()+".mask";
+      std::string maskname = imstore->getName()+".mask";
       tempmask->put(maskdata);
       //For debug
       //PagedImage<Float> tempmaskInit(tempmask->shape(), tempmask->coordinates(), "tempMaskInit"+casacore::String(casacore::ValueToString(iterdone)));
@@ -1175,7 +1176,7 @@ itsTooLongForFname = false;
     ***/
 
     Record*  region_ptr=0;
-    String LELmask("");
+    std::string LELmask("");
     // note: tempres is res image with pblimit applied
     bool robust(false); // robust is false by default (turn it on for 'multithresh') 
     bool doAnnulus(false); // turn off stats on an annulus
@@ -1269,18 +1270,18 @@ itsTooLongForFname = false;
     os<<LogIO::NORMAL <<"SidelobeLevel = "<<imstore->getPSFSidelobeLevel()<<LogIO::POST;
     itsSidelobeLevel = imstore->getPSFSidelobeLevel();
     //os<< "mask algortihm ="<<alg<< LogIO::POST;
-    if (alg==String("") || alg==String("onebox")) {
+    if (alg==std::string("") || alg==std::string("onebox")) {
       //cerr<<" calling makeAutoMask(), simple 1 cleanbox around the max"<<endl;
       makeAutoMask(imstore);
     }
-    else if (alg==String("thresh")) {
+    else if (alg==std::string("thresh")) {
       autoMaskByThreshold(*tempmask, *tempres, *imstore->psf(), qreso, resbybeam, qthresh, fracofpeak, 
                           thestats, sigma, nmask, autoadjust);
     }
-    else if (alg==String("thresh2")) {
+    else if (alg==std::string("thresh2")) {
       autoMaskByThreshold2(*tempmask, *tempres, *imstore->psf(), qreso, resbybeam, qthresh, fracofpeak, thestats, sigma, nmask);
     }
-    else if (alg==String("multithresh")) {
+    else if (alg==std::string("multithresh")) {
       autoMaskByMultiThreshold(*tempmask, posmask, *tempres, *imstore->psf(), thestats, thenewstats, iterdone, chanflag, minpercentchange, itsSidelobeLevel, sidelobethreshold, noisethreshold, lownoisethreshold, negativethreshold, cutthreshold, smoothfactor, minbeamfrac, growiterations, dogrowprune, verbose, isthresholdreached, perImageBudgetMB);
     }
 
@@ -1304,7 +1305,7 @@ itsTooLongForFname = false;
     delete tempres; tempres=0;
   }
 
-  Record SDMaskHandler::calcImageStatistics(ImageInterface<float>& res, String& LELmask,  Record* regionPtr, const bool robust )
+  Record SDMaskHandler::calcImageStatistics(ImageInterface<float>& res, std::string& LELmask,  Record* regionPtr, const bool robust )
   { 
     LogIO os( LogOrigin("SDMaskHandler","calcImageStatistics",WHERE) );
     TempImage<float>* tempres = new TempImage<float>(res.shape(), res.coordinates(), memoryToUse()); 
@@ -1342,7 +1343,7 @@ itsTooLongForFname = false;
   }
 
   // robust image statistics for better noise estimation
-  Record SDMaskHandler::calcRobustImageStatisticsOld(ImageInterface<float>& res, ImageInterface<float>&  prevmask , LatticeExpr<bool>& pbmask, String& LELmask,  Record* regionPtr, const bool robust, Vector<bool>& chanflag )
+  Record SDMaskHandler::calcRobustImageStatisticsOld(ImageInterface<float>& res, ImageInterface<float>&  prevmask , LatticeExpr<bool>& pbmask, std::string& LELmask,  Record* regionPtr, const bool robust, Vector<bool>& chanflag )
   { 
     LogIO os( LogOrigin("SDMaskHandler","calcRobustImageStatisticsOld",WHERE) );
 
@@ -1624,7 +1625,7 @@ itsTooLongForFname = false;
 
   // robust image statistics for better noise estimation - revised for making it faster 
   // Modified version to do stats all at once
-  Record SDMaskHandler::calcRobustImageStatistics(ImageInterface<float>& res, ImageInterface<float>&  prevmask , LatticeExpr<bool>& pbmask, String& LELmask,  Record* regionPtr, const bool robust, Vector<bool>& chanflag )
+  Record SDMaskHandler::calcRobustImageStatistics(ImageInterface<float>& res, ImageInterface<float>&  prevmask , LatticeExpr<bool>& pbmask, std::string& LELmask,  Record* regionPtr, const bool robust, Vector<bool>& chanflag )
   { 
     LogIO os( LogOrigin("SDMaskHandler","calcRobustImageStatistics",WHERE) );
 
@@ -1966,7 +1967,7 @@ itsTooLongForFname = false;
     IPosition shp = mask.shape();
     CoordinateSystem incsys = res.coordinates();
     Vector<double> incVal = incsys.increment(); 
-    Vector<String> incUnit = incsys.worldAxisUnits();
+    Vector<std::string> incUnit = incsys.worldAxisUnits();
     Quantity qinc(incVal[0],incUnit[0]);
     if (resolution.get().getValue() ) {
       //npix = 2*Int(abs( resolution/(qinc.convert(resolution),qinc) ).getValue() );
@@ -2141,7 +2142,7 @@ itsTooLongForFname = false;
     IPosition shp = mask.shape();
     CoordinateSystem incsys = res.coordinates();
     Vector<double> incVal = incsys.increment(); 
-    Vector<String> incUnit = incsys.worldAxisUnits();
+    Vector<std::string> incUnit = incsys.worldAxisUnits();
     Quantity qinc(incVal[0],incUnit[0]);
     if (resolution.get().getValue() ) {
       npix = int(abs( resolution/(qinc.convert(resolution),qinc) ).getValue() );
@@ -2290,7 +2291,7 @@ itsTooLongForFname = false;
 
     //debug
     if (debug2) {
-      PagedImage<float> tempcurinmask(mask.shape(), mask.coordinates(), "currrent-in-mask-"+casacore::String(casacore::ValueToString(iterdone))+".im");
+      PagedImage<float> tempcurinmask(mask.shape(), mask.coordinates(), "currrent-in-mask-"+std::string(casacore::ValueToString(iterdone))+".im");
       tempcurinmask.copyData(mask);
     }
       
@@ -2303,7 +2304,7 @@ itsTooLongForFname = false;
     //IPosition shp = mask.shape();
     CoordinateSystem incsys = res.coordinates();
     Vector<double> incVal = incsys.increment(); 
-    Vector<String> incUnit = incsys.worldAxisUnits();
+    Vector<std::string> incUnit = incsys.worldAxisUnits();
     Quantity qinc(incVal[0],incUnit[0]);
     //use beam from residual or psf
     ImageInfo resInfo = res.imageInfo();
@@ -2410,7 +2411,7 @@ itsTooLongForFname = false;
     Matrix<float> maskThreshold(poldim, chandim);
     Matrix<float> lowMaskThreshold(poldim, chandim);
     Matrix<float> negativeMaskThreshold(poldim, chandim);
-    Matrix<String> ThresholdType(poldim, chandim);
+    Matrix<std::string> ThresholdType(poldim, chandim);
     Matrix<bool> pruned(poldim, chandim);
 
     //for (uInt ich=0; ich < mads.nelements(); ich++) {
@@ -2583,7 +2584,7 @@ itsTooLongForFname = false;
               //if (!iterdone) noMaskCheck(maskedRes, ThresholdType(ipol,ich));
               if (debug2) {
                 os<<LogIO::DEBUG2<<"Saving intermediate masks for this cycle: with name tmp****-"<<iterdone<<".im"<<LogIO::POST;
-                String tmpfname1="tmpInitThresh-ch"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+                std::string tmpfname1="tmpInitThresh-ch"+std::string(casacore::ValueToString(ich))+"pol"+std::string(casacore::ValueToString(ipol))+"iter"+std::string(casacore::ValueToString(iterdone))+".im";
                 PagedImage<float> savedPreMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname1);
                 savedPreMask.copyData(maskedRes);
               }
@@ -2628,7 +2629,7 @@ itsTooLongForFname = false;
               //makeMaskByPerChanThreshold(res, chanFlag, tempmask, maskThreshold, dummysizes); 
               makeMaskByPerChanThreshold(planeResImage, chanFlag1elem, planeTempMask, maskThreshold1elem, dummysizes);
               if (debug2) {
-                String tmpnopruneinitmask="tmpInitThreshNoprune-ch"+casacore::String(casacore::ValueToString(ich))+"pol"+casacore::String(casacore::ValueToString(ipol))+"iter"+casacore::String(casacore::ValueToString(iterdone))+".im";
+                std::string tmpnopruneinitmask="tmpInitThreshNoprune-ch"+std::string(casacore::ValueToString(ich))+"pol"+std::string(casacore::ValueToString(ipol))+"iter"+std::string(casacore::ValueToString(iterdone))+".im";
                  PagedImage<float> savedThreshmask(planeResImage.shape(), planeResImage.coordinates(), tmpnopruneinitmask);
                  savedThreshmask.copyData(planeTempMask);
               }
@@ -2649,14 +2650,14 @@ itsTooLongForFname = false;
             SPIIF outmask = convolveMask(planeTempMask, modbeam );
             
             if (debug2 ) {
-                String tmpfname3="tmp-postSmoothMask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
+                std::string tmpfname3="tmp-postSmoothMask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
                 PagedImage<float> savedSmoothedMask(planeResImage.shape(),planeResImage.coordinates(),tmpfname3);
                 savedSmoothedMask.copyData(*(outmask.get()));
             }
 
 
             //clean up (appy cutThreshold to convolved mask image)
-            String lelmask("");
+            std::string lelmask("");
             //use standard stats
             Record  smmaskstats = calcImageStatistics(*outmask, lelmask, 0, false);
             Array<double> smmaskmaxs;
@@ -2692,7 +2693,7 @@ itsTooLongForFname = false;
           }
           ***/
           if (debug2 ) {
-              String tmpnewmask="tmp-AfterSmooth-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
+              std::string tmpnewmask="tmp-AfterSmooth-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<float> savedthenewmask(planeResImage.shape(), planeResImage.coordinates(), tmpnewmask);
               savedthenewmask.copyData(thenewmask);
           }
@@ -2706,7 +2707,7 @@ itsTooLongForFname = false;
             //
             SubImage<float>  subMask(mask,sl, true, aspec, true);
             if(debug2) {
-              String tmpsubmaskName = "tmp-submask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
+              std::string tmpsubmaskName = "tmp-submask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<float> tmpsubmask(planeResImage.shape(), planeResImage.coordinates(), tmpsubmaskName);
               tmpsubmask.copyData(subMask);
             }
@@ -2787,7 +2788,7 @@ itsTooLongForFname = false;
               se(IPosition(2,2,1))=1.0;
               se(IPosition(2,1,2))=1.0;
               if(debug2 && ich==0 && ipol == 0) {
-                String tmpbeforeBD="tmp-BeforeBD-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
+                std::string tmpbeforeBD="tmp-BeforeBD-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
                 PagedImage<float> beforeBinaryDilationIm(planeResImage.shape(), planeResImage.coordinates(),tmpbeforeBD);
                 //`beforeBinaryDilationIm.copyData(constraintMaskImage);
                 beforeBinaryDilationIm.copyData(subMask);
@@ -2834,7 +2835,7 @@ itsTooLongForFname = false;
                     << timer.real() <<"s (user "<< timer.user() << "s, system "<< timer.system() << "s)" << LogIO::POST;
                 }
                 if(debug2) {
-                  String tmpafterprunegrowname="tmpAfterPruneGrowMask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
+                  std::string tmpafterprunegrowname="tmpAfterPruneGrowMask-"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"iter"+casacore::ValueToString(iterdone)+".im";
                   PagedImage<float> afterpruneconstIm(planeResImage.shape(), planeResImage.coordinates(),tmpafterprunegrowname);
                   afterpruneconstIm.copyData(subprevmask);
                }
@@ -2889,10 +2890,10 @@ itsTooLongForFname = false;
 
             //
             if (debug2 ) {
-              String beforesumSPmaskname= "beforesumSPmask-ch"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"-iter"+casacore::ValueToString(iterdone)+".im";
+              std::string beforesumSPmaskname= "beforesumSPmask-ch"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"-iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<float> tempsubposmask(TiledShape(subposmask.shape()), subposmask.coordinates(), beforesumSPmaskname);
               tempsubposmask.copyData(subposmask);
-              String beforesumSPrevmaskname = "beforesumSPrevmask-ch"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"-iter"+casacore::ValueToString(iterdone)+".im";
+              std::string beforesumSPrevmaskname = "beforesumSPrevmask-ch"+casacore::ValueToString(ich)+"pol"+casacore::ValueToString(ipol)+"-iter"+casacore::ValueToString(iterdone)+".im";
               PagedImage<float> tempsubprevmask(TiledShape(subposmask.shape()), subposmask.coordinates(), beforesumSPrevmaskname);
               tempsubprevmask.copyData(subprevmask);
             } 
@@ -3100,7 +3101,7 @@ itsTooLongForFname = false;
   }
  
   //void SDMaskHandler::noMaskCheck(ImageInterface<Float>& mask, Vector<String>& thresholdType)
-  void SDMaskHandler::noMaskCheck(ImageInterface<float>& mask, Matrix<String>& thresholdType)
+  void SDMaskHandler::noMaskCheck(ImageInterface<float>& mask, Matrix<std::string>& thresholdType)
   {
       // checkType and thresholdType will determine the exact messages to print out in the log
       LogIO os( LogOrigin("SDMaskHandler","autoMaskByMultiThreshold",WHERE) );
@@ -3159,7 +3160,7 @@ itsTooLongForFname = false;
                                   ImageInterface<float>& prevmask, 
                                   ImageInterface<float>& curmask, 
                                   //const Vector<String>& thresholdtype,
-                                  const Matrix<String>& thresholdtype,
+                                  const Matrix<std::string>& thresholdtype,
                                   const bool isthresholdreached,
                                   Vector<bool>& chanFlag,
                                   Vector<bool>& zeroChanMask)
@@ -3398,7 +3399,7 @@ itsTooLongForFname = false;
     os << LogIO::DEBUG1<<"convolve with a gaussian: bmaj="<<convbeam[0]<<"bmin="<<convbeam[1]<<" pa="<<convbeam[2]<<LogIO::POST;
     Record dammyRec=Record();
     //String convimname("temp_convim");
-    Image2DConvolver<float> convolver(tempIm2_ptr, &dammyRec, String(""), String(""), true);
+    Image2DConvolver<float> convolver(tempIm2_ptr, &dammyRec, std::string(""), std::string(""), true);
     convolver.setKernel("GAUSSIAN", convbeam[0], convbeam[1], convbeam[2]);
     convolver.setAxes(std::make_pair(0,1));
     convolver.setScale(double(-1.0));
@@ -3422,7 +3423,7 @@ itsTooLongForFname = false;
     convbeam[2] = Quantity(0.0, "deg");
     Record dammyRec=Record();
     //String convimname("temp_convim");
-    Image2DConvolver<float> convolver(tempIm2_ptr, &dammyRec, String(""), String(""), true);
+    Image2DConvolver<float> convolver(tempIm2_ptr, &dammyRec, std::string(""), std::string(""), true);
     convolver.setKernel("GAUSSIAN", convbeam[0], convbeam[1], convbeam[2]);
     convolver.setAxes(std::make_pair(0,1));
     convolver.setScale(double(-1.0));
@@ -3739,7 +3740,7 @@ itsTooLongForFname = false;
           Quantity qax1(ax1,"deg");
           Quantity qax2(ax2,"deg");
           Vector<double> incVal = cSys.increment();
-          Vector<String> incUnit = cSys.worldAxisUnits();
+          Vector<std::string> incUnit = cSys.worldAxisUnits();
           Quantity qinc1(incVal[0],incUnit[0]);
           Quantity qinc2(incVal[1],incUnit[1]);
           double pixAreaInRad = abs(qinc1.get(Unit("rad")).getValue() * qinc2.get(Unit("rad")).getValue());
@@ -4063,7 +4064,7 @@ std::shared_ptr<casacore::ImageInterface<float> > SDMaskHandler::YAPruneRegions(
             tempIm->put(tempImarr);
         }
 
-        String chanlabel("");
+        std::string chanlabel("");
         if (showchanlabel) {
             chanlabel = "[C" + casacore::ValueToString(ich) + "]";
         }
@@ -4243,7 +4244,7 @@ void SDMaskHandler::pruneSmallRegionsInArray(Array<float>& maskarr,const double 
       Quantity bmaj = beam.getMajor();
       Quantity bmin = beam.getMinor();
       Vector<double> incVal = csys.increment();
-      Vector<String> incUnit = csys.worldAxisUnits();
+      Vector<std::string> incUnit = csys.worldAxisUnits();
       Quantity qinc1(incVal[0],incUnit[0]);
       Quantity qinc2(incVal[1],incUnit[1]);
       // should in rad but make sure...
@@ -4696,10 +4697,10 @@ void SDMaskHandler::binaryDilation(
                                        const int iterdone,
                                        Vector<bool>& chanflag,
                                        Record& robuststatsrec,
-                                       const String& alg, 
-                                       const String& threshold, 
+                                       const std::string& alg,
+                                       const std::string& threshold,
                                        const float& fracofpeak, 
-                                       const String& resolution,
+                                       const std::string& resolution,
                                        const float& resbybeam, 
                                        const int nmask,
                                        const bool autoadjust,
@@ -4769,7 +4770,7 @@ void SDMaskHandler::binaryDilation(
                                             //const Vector<Float>& maskthreshold, 
                                             const Matrix<float>& maskthreshold, 
                                             //const Vector<String>& thresholdtype, 
-                                            const Matrix<String>& thresholdtype, 
+                                            const Matrix<std::string>& thresholdtype,
                                             //const Vector<Bool>& chanflag, 
                                             const Vector<bool>& chanflag, 
                                             //const Vector<Bool>& /* zeroChanMask */,
@@ -4833,13 +4834,13 @@ void SDMaskHandler::binaryDilation(
           //os << LogIO::DEBUG1 << "chanidx="<<chanidx<< " peaks("<<ipol<<")="<<peaks(ipol)<<LogIO::POST;
           
         }
-        String peakStr = npol==1? casacore::ValueToString(peaks(0)):casacore::ValueToString(peaks);
+        std::string peakStr = npol==1? casacore::ValueToString(peaks(0)):casacore::ValueToString(peaks);
         // only tested for single pol (normally stokes I)
-        String domasking = chanflag(ich)==0? "T":"F";
+        std::string domasking = chanflag(ich)==0? "T":"F";
         //String domasking = zeroChanMask[ich]==1? "F":"T";
-        String mdnsStr, rmssStr, maskthresholdStr;
-        String Nreg, Npruned, Ngrowreg, NgrowPruned, Nnegpix;
-        String NAstr("--");
+        std::string mdnsStr, rmssStr, maskthresholdStr;
+        std::string Nreg, Npruned, Ngrowreg, NgrowPruned, Nnegpix;
+        std::string NAstr("--");
       
         //if masking is skipped median, rms, thresholdvalue are
         //set to ---
@@ -4952,8 +4953,8 @@ void SDMaskHandler::binaryDilation(
           Nnegpix = casacore::ValueToString(negmaskpixsvec);
         }
       }
-      Vector<String> threshtypevec=thresholdtype.column(ich);
-      String threshtypeStr;
+      Vector<std::string> threshtypevec=thresholdtype.column(ich);
+      std::string threshtypeStr;
       if (threshtypevec.nelements()==1) {
         threshtypeStr=threshtypevec(0); 
       }

@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageDecomposerTask.h>
 
 #include <imageanalysis/ImageAnalysis/ImageDecomposer.h>
@@ -6,7 +7,7 @@ namespace casa {
 
 template<class T> ImageDecomposerTask<T>::ImageDecomposerTask(
 	const SPCIIT image, const casacore::Record *const region,
-	const casacore::String& maskInp
+	const std::string& maskInp
 ) : ImageTask<T>(image, region, maskInp, "", false) {
 	this->_construct();
 }

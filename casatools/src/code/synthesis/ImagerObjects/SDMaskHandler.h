@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SDMASKHANDLER_H
 #define SYNTHESIS_SDMASKHANDLER_H
 
+#include <string>
+
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -53,8 +55,8 @@ public:
 
   void resetMask(std::shared_ptr<SIImageStore> imstore);
 
-  void fillMask(std::shared_ptr<SIImageStore> imstore, casacore::Vector<casacore::String> maskStrings);
-  void fillMask(std::shared_ptr<SIImageStore> imstore, casacore::String maskString);
+  void fillMask(std::shared_ptr<SIImageStore> imstore, casacore::Vector<std::string> maskStrings);
+  void fillMask(std::shared_ptr<SIImageStore> imstore, std::string maskString);
 
   // Collection of methods translate mask description (text, record, threshold, etc) to
   // mask image where the region(s) of interest are represented by the value (default = 1.0)
@@ -62,7 +64,7 @@ public:
   //
   //void makeMask();
   // Create a mask image with maskName from tempim with a threshold applied to the pixel intensity
-  std::shared_ptr<casacore::ImageInterface<float> > makeMask(const casacore::String& maskName, const casacore::Quantity threshold, casacore::ImageInterface<float>& tempim);
+  std::shared_ptr<casacore::ImageInterface<float> > makeMask(const std::string& maskName, const casacore::Quantity threshold, casacore::ImageInterface<float>& tempim);
   
   // Make a mask image from casacore::Record, casacore::Matrix of (nboxes,4) where each row contains [blc_x,blc_y, trc_x,trc_y], 
   // and casacore::Matrix of (ncircles, 3) with the specified 'value'. Each row of circles are radius, x_center, y_center in pixels.
@@ -81,7 +83,7 @@ public:
   // Convert casacore::ImageRegion to a mask image with the value
   static bool regionToMask(casacore::ImageInterface<float>& maskImage, casacore::ImageRegion& imageregion, const float& value);
   // Read CRTF format text or the text file contains CRTF definitions and convert it to a ImageRegion
-  static void regionTextToImageRegion(const casacore::String& text, const casacore::ImageInterface<float>& regionImage, casacore::ImageRegion*& imageRegion);
+  static void regionTextToImageRegion(const std::string& text, const casacore::ImageInterface<float>& regionImage, casacore::ImageRegion*& imageRegion);
 
   // merge mask images to outimage
   void copyAllMasks(const casacore::Vector< std::shared_ptr<casacore::ImageInterface<float> > > inImageMasks, casacore::ImageInterface<float>& outImageMask);
@@ -94,7 +96,7 @@ public:
 
   int makeInteractiveMask(std::shared_ptr<SIImageStore>& imstore,
 			  int& niter, int& cycleniter,
-			  casacore::String& threshold, casacore::String& cyclethreshold);
+			  std::string& threshold, std::string& cyclethreshold);
 
   // Return a reference to an imageinterface for the mask.
   void makeAutoMask(std::shared_ptr<SIImageStore> imstore);
@@ -135,10 +137,10 @@ public:
                 const int iterdone,
                 casacore::Vector<bool>& chanflag,
                 casacore::Record& robuststatsrec,
-                const casacore::String& alg="",
-                const casacore::String& threshold="",
+                const std::string& alg="",
+                const std::string& threshold="",
                 const float& fracpeak=0.0,
-                const casacore::String& resolution="",
+                const std::string& resolution="",
                 const float& resbybeam=0.0,
                 const int nmask=0, 
                 const bool autoadjust=false,
@@ -284,10 +286,10 @@ public:
                         const int iterdone,
                         casacore::Vector<bool>& chanflag,
                         casacore::Record& robuststatsrec,
-                        const casacore::String& alg="",
-                        const casacore::String& threshold="",
+                        const std::string& alg="",
+                        const std::string& threshold="",
                         const float& fracpeak=0.0,
-                        const casacore::String& resolution="",
+                        const std::string& resolution="",
                         const float& resbybeam=0.0,
                         const int nmask=0,
                         const bool autoadjust=false,
@@ -312,13 +314,13 @@ public:
 
   // for warning messages for empy initial mask in automask
   //void noMaskCheck(casacore::ImageInterface<casacore::Float>& mask, casacore::Vector<casacore::String>& thresholdType);
-  void noMaskCheck(casacore::ImageInterface<float>& mask, casacore::Matrix<casacore::String>& thresholdType);
+  void noMaskCheck(casacore::ImageInterface<float>& mask, casacore::Matrix<std::string>& thresholdType);
 
   // determining skip channels for the mask changed less than the specfied percentage
   void skipChannels(const float& fracChnage, 
                     casacore::ImageInterface<float>& prevmask, 
                     casacore::ImageInterface<float>& curmask, 
-                    const casacore::Matrix<casacore::String>& threshtype,
+                    const casacore::Matrix<std::string>& threshtype,
                     const bool isthresholdreached,
                     casacore::Vector<bool>& chanFlag,
                     casacore::Vector<bool>& zeroChanMask);
@@ -334,7 +336,7 @@ public:
                             //const casacore::Vector<casacore::Float>& maskthreshold, 
                             const casacore::Matrix<float>& maskthreshold, 
                             //const casacore::Vector<casacore::String>& masktype,
-                            const casacore::Matrix<casacore::String>& masktype,
+                            const casacore::Matrix<std::string>& masktype,
                             const casacore::Vector<bool>& chanflag,
                             //const casacore::Vector<casacore::Bool>& zerochanmask,
                             const casacore::Matrix<bool>& zerochanmask,
@@ -354,7 +356,7 @@ public:
   // 
   bool compareSpectralCoordinate(const casacore::ImageInterface<float>& inImage, 
                                     const casacore::ImageInterface<float>& outImage);
-  static bool cloneImShape(const casacore::ImageInterface<float>& inImage, const casacore::String& outImageName);
+  static bool cloneImShape(const casacore::ImageInterface<float>& inImage, const std::string& outImageName);
   // max MB of memory to use in TempImage
   // Respects system.resources.memory (casarc), system.resources.memfrac, and
   // CASA_MAX_MEMORY env var via AppRC::getMemoryAvailable() (returns bytes).
@@ -365,7 +367,7 @@ public:
   // Calculate statistics on a residual image with additional region and LEL mask specifications
   // using classical method
   static casacore::Record calcImageStatistics(casacore::ImageInterface<float>& res, 
-                                       casacore::String& lelmask,
+                                       std::string& lelmask,
                                        casacore::Record* regionPtr,
                                        const bool robust);
 
@@ -377,7 +379,7 @@ public:
   static casacore::Record calcRobustImageStatisticsOld(casacore::ImageInterface<float>& res, 
                                        casacore::ImageInterface<float>& prevmask, 
                                        casacore::LatticeExpr<bool>& pbmask,
-                                       casacore::String& lelmask,
+                                       std::string& lelmask,
                                        casacore::Record* regionPtr,
                                        const bool robust,
                                        casacore::Vector<bool>& chanflag);
@@ -385,7 +387,7 @@ public:
   static casacore::Record calcRobustImageStatistics(casacore::ImageInterface<float>& res, 
                                        casacore::ImageInterface<float>& prevmask, 
                                        casacore::LatticeExpr<bool>& pbmask,
-                                       casacore::String& lelmask,
+                                       std::string& lelmask,
                                        casacore::Record* regionPtr,
                                        const bool robust,
                                        casacore::Vector<bool>& chanflag);

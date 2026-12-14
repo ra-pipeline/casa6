@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <flagging/Flagging/RFAUVBinner.h> 
 #include <casacore/casa/BasicMath/Math.h>
 #include <casacore/casa/BasicSL/Constants.h>
@@ -60,9 +61,9 @@ RFAUVBinner::RFAUVBinner  ( RFChunkStats &ch,const RecordInterface &parm ) :
   }
 // check threshold for validity
   if( threshold >= 1 )
-    os<<String("RFAUVBinner: ")+RF_THR+" must be below 1"<<endl<<LogIO::EXCEPTION;
+    os<<std::string("RFAUVBinner: ")+RF_THR+" must be below 1"<<endl<<LogIO::EXCEPTION;
   if( threshold==0 && !min_population )
-    os<<String("RFAUVBinner: ")+RF_THR+" and/or "+RF_MINPOP+" must be specified"<<endl<<LogIO::EXCEPTION;
+    os<<std::string("RFAUVBinner: ")+RF_THR+" and/or "+RF_MINPOP+" must be specified"<<endl<<LogIO::EXCEPTION;
 // check if a report is requested for a specific channel
 }
 
@@ -326,9 +327,9 @@ RFA::IterMode RFAUVBinner::endDry ()
 // RFAUVBinner::getDesc
 // Returns description of parameters
 // -----------------------------------------------------------------------
-String RFAUVBinner::getDesc ()
+std::string RFAUVBinner::getDesc ()
 {
-  String desc( RFDataMapper::description()+"; " );
+  std::string desc( RFDataMapper::description()+"; " );
   char s[256];
   if( threshold>0 ) 
   {

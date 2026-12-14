@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEFITTERRESULTS_H
 #define IMAGEANALYSIS_IMAGEFITTERRESULTS_H
 
+#include <string>
+
 #include <casacore/casa/Quanta/Quantum.h>
 #include <components/ComponentModels/ComponentList.h>
 
@@ -107,31 +109,31 @@ public:
 		_fluxDensityErrors = m;
 	}
 
-	void writeNewEstimatesFile(const casacore::String& filename) const;
+	void writeNewEstimatesFile(const std::string& filename) const;
 
 	void writeCompList(
-		ComponentList& list, const casacore::String& compListName,
+		ComponentList& list, const std::string& compListName,
 		CompListWriteControl writeControl
 	) const;
 
-	casacore::String resultsHeader(
-		const casacore::String& chans, const casacore::Vector<unsigned int>& chanVec,
-		const casacore::String& region, const casacore::String& mask,
+	std::string resultsHeader(
+		const std::string& chans, const casacore::Vector<unsigned int>& chanVec,
+		const std::string& region, const std::string& mask,
 		std::shared_ptr<std::pair<T, T>> includePixelRange,
 		std::shared_ptr<std::pair<T, T>> excludePixelRange,
-		const casacore::String& estimates
+		const std::string& estimates
 	) const;
 
-	static std::vector<casacore::String> unitPrefixes(bool includeC);
+	static std::vector<std::string> unitPrefixes(bool includeC);
 
-	void setStokes(const casacore::String& s) { _stokes = s; }
+	void setStokes(const std::string& s) { _stokes = s; }
 
-	casacore::String fluxToString(unsigned int compNumber, bool hasBeam) const;
+	std::string fluxToString(unsigned int compNumber, bool hasBeam) const;
 
-	void setFixed(const casacore::Vector<casacore::String>& s) { _fixed = s; }
+	void setFixed(const casacore::Vector<std::string>& s) { _fixed = s; }
 
 	void writeSummaryFile(
-	    const casacore::String& filename, const casacore::CoordinateSystem& csys
+	    const std::string& filename, const casacore::CoordinateSystem& csys
 	) const;
 
 private:
@@ -140,11 +142,11 @@ private:
 	ComponentList _convolvedList{}, _deconvolvedList{};
 	std::vector<casacore::Quantity> _peakIntensities, _peakIntensityErrors,
 		_majorAxes, _minorAxes, _positionAngles, _fluxDensities, _fluxDensityErrors;
-	casacore::String _bUnit, _stokes;
-	casacore::Vector<casacore::String> _fixed;
+	std::string _bUnit, _stokes;
+	casacore::Vector<std::string> _fixed;
 	std::vector<unsigned int> _channels{};
-	const static casacore::String _class;
-	static std::vector<casacore::String> _prefixes, _prefixesWithCenti;
+	const static std::string _class;
+	static std::vector<std::string> _prefixes, _prefixesWithCenti;
 };
 
 }

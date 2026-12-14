@@ -71,8 +71,8 @@ namespace casac {
 
       private:
         uint32_t                      numberOfDataDescriptions;
-        casacore::Block<casacore::String>	bdfNames;
-        casacore::String			fname;
+        casacore::Block<std::string>	bdfNames;
+        std::string			fname;
         std::map<std::string, int>	s2i_m;
         std::vector<std::vector<casa::AsdmIndex> >	autoIndexes_vv;
         std::vector<std::vector<casa::AsdmIndex> >	crossIndexes_vv;

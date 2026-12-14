@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SIMAPPERMOSAIC_H
 #define SYNTHESIS_SIMAPPERMOSAIC_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -65,7 +67,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			std::shared_ptr<refim::FTMachine>& ftm,
 			std::shared_ptr<refim::FTMachine>& iftm);
   SIMapperImageMosaic(const ComponentList& cl, 
-		      casacore::String& whichMachine);
+		      std::string& whichMachine);
   //	   std::shared_ptr<VPSkyJones>& vp);
   virtual ~SIMapperImageMosaic();
 
@@ -86,7 +88,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //  casacore::Bool getCLRecord(casacore::Record& rec);
   //  casacore::Bool getFTMRecord(casacore::Record& rec);
 
-  virtual casacore::String getImageName(){return itsImages->getName();};
+  virtual std::string getImageName(){return itsImages->getName();};
   virtual std::shared_ptr<SIImageStore> imageStore(){return itsImages;};
   virtual bool releaseImageLocks(){return itsImages->releaseLocks();};
 

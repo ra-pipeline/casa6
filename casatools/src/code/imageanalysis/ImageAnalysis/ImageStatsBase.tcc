@@ -27,13 +27,15 @@
 #ifndef IMAGEANALYSIS_IMAGESTATSBASE_TCC
 #define IMAGEANALYSIS_IMAGESTATSBASE_TCC
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageStatsBase.h>
 
 namespace casa {
 
 template <class T> ImageStatsBase<T>::ImageStatsBase(
-    const SPCIIT image, const Record *const &regionPtr, const String& maskInp,
-    const casacore::String& outname, bool overwrite
+    const SPCIIT image, const Record *const &regionPtr, const std::string& maskInp,
+    const std::string& outname, bool overwrite
 ) : ImageTask<T>(
         image, regionPtr, maskInp, outname, overwrite
     ), _statistics(), _algConf() {
@@ -115,8 +117,8 @@ void ImageStatsBase<T>::configureHingesFences(double f) {
     }
 }
 
-template <class T> String ImageStatsBase<T>::_configureAlgorithm() {
-    String myAlg;
+template <class T> std::string ImageStatsBase<T>::_configureAlgorithm() {
+    std::string myAlg;
     switch (_algConf.algorithm) {
     case StatisticsData::BIWEIGHT:
         _statistics->configureBiweight(_algConf.mi, 6.0);
@@ -153,7 +155,7 @@ template <class T> String ImageStatsBase<T>::_configureAlgorithm() {
     default:
         ThrowCc(
             "Logic Error: Unhandled statistics algorithm "
-            + casacore::String(casacore::ValueToString(_algConf.algorithm))
+            + std::string(casacore::ValueToString(_algConf.algorithm))
         );
     }
     return myAlg;

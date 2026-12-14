@@ -24,6 +24,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageConcatenator.h>
 
 #include <casacore/casa/BasicSL/STLIO.h>
@@ -34,11 +35,11 @@
 namespace casa {
 
 template <class T>
-const casacore::String ImageConcatenator<T>::_class = "ImageConcatenator";
+const std::string ImageConcatenator<T>::_class = "ImageConcatenator";
 
 template <class T>
 ImageConcatenator<T>::ImageConcatenator(
-    std::vector<casacore::String>& imageNames, const casacore::String& outname,
+    std::vector<std::string>& imageNames, const std::string& outname,
 	bool overwrite
 ) : _imageNames(imageNames), _outname(outname), _overwrite(overwrite) {
     ThrowIf(
@@ -229,7 +230,7 @@ SPIIT ImageConcatenator<T>::concatenate() {
     if (_mode == PAGED) {
         // return this->_prepareOutputImage(*pConcat);
         static const casacore::Record empty;
-        static const casacore::String emptyString;
+        static const std::string emptyString;
         return SubImageFactory<T>::createImage(
             *pConcat, _outname, empty, emptyString, false,
             _overwrite, true, false, false
@@ -239,7 +240,7 @@ SPIIT ImageConcatenator<T>::concatenate() {
     return ImageFactory::fromFile(_outname, T(0), false);
 }
 
-template <class T> void ImageConcatenator<T>::setMode(const casacore::String& mymode) {
+template <class T> void ImageConcatenator<T>::setMode(const std::string& mymode) {
     auto m = mymode;
     casacore::ToLowerCaseInPlace(m);
     if (m.starts_with("m")) {
@@ -260,7 +261,7 @@ template <class T> void ImageConcatenator<T>::setMode(const casacore::String& my
 }
 
 template <class T> void ImageConcatenator<T>::_addImage(
-	std::shared_ptr<casacore::ImageConcat<T>> pConcat, const casacore::String& name,
+	std::shared_ptr<casacore::ImageConcat<T>> pConcat, const std::string& name,
     bool first
 ) const {
     if (first) {
@@ -307,7 +308,7 @@ template <class T> bool ImageConcatenator<T>::_minAxisValues(
 }
 
 template <class T>
-String ImageConcatenator<T>::getClass() const {
+std::string ImageConcatenator<T>::getClass() const {
 	return _class;
 }
 

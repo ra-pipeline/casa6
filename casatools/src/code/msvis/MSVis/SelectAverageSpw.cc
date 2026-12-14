@@ -27,6 +27,7 @@
 //----------------------------------------------------------------------------
 
 
+#include <string>
 #include <msvis/MSVis/SelectAverageSpw.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -208,7 +209,7 @@ int SelectAverageSpw::selectAverageChan(MS* pMS, const Matrix<int>& cList,
       }
 
       for (int i = 0; i < cCnt; i++) {
-         String nm("");
+         std::string nm("");
          int j;
          int start = spw(s).chans(i * aveChan);
          int end = start;
@@ -329,8 +330,8 @@ void SelectAverageSpw::chanMap(Matrix<int>& cmap, const Vector<SAS>& spw) {
 void SelectAverageSpw::averageVelocity(bool &sorryVel,
             MS* pMS, Vector<SAS>& spw, 
             Vector<double>& velo, const int& spwidx, const int& field,
-            const String& restfreq, const String& frame,
-            const String& doppler) {
+            const std::string& restfreq, const std::string& frame,
+            const std::string& doppler) {
 
    MSDerivedValues msdv;
    msdv.setMeasurementSet(*pMS);
@@ -346,9 +347,9 @@ void SelectAverageSpw::averageVelocity(bool &sorryVel,
 
    double cspeed = (QC::c( )).getValue() / 1000.;
 
-   String itsRestFreq = restfreq;
-   String itsFrame = frame;
-   String itsDoppler = doppler;
+   std::string itsRestFreq = restfreq;
+   std::string itsFrame = frame;
+   std::string itsDoppler = doppler;
 
    //cout << "itsRestFreq=" << itsRestFreq
    //      << " itsFrame=" << itsFrame
@@ -381,8 +382,8 @@ void SelectAverageSpw::averageVelocity(bool &sorryVel,
       else {
     
           double fr = 1;
-          String unit = "";
-          String dc = downcase(itsRestFreq);
+          std::string unit = "";
+          std::string dc = downcase(itsRestFreq);
           if (casacore::StringContains(dc, "ghz")) {
              dc = std::string(casacore::GetStringUpToExcluding(dc, "ghz"));
              fr = atof(dc.c_str());

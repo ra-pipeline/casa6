@@ -27,6 +27,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //#
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -48,7 +49,7 @@ using namespace casa;
 using namespace casa::refim;
 using namespace std;
 
-AWConvFuncHolder::AWConvFuncHolder(const CoordinateSystem& csys, const int nx, const int ny, const bool dosquint, const double paInc,  const String& obs,  const int& oversamp): painc_p(paInc),  dosquint_p(dosquint), outcsys_p(csys),  nx_p(nx),  ny_p(ny),  oversamp_p(oversamp), isSingleField_p(false) {
+AWConvFuncHolder::AWConvFuncHolder(const CoordinateSystem& csys, const int nx, const int ny, const bool dosquint, const double paInc,  const std::string& obs,  const int& oversamp): painc_p(paInc),  dosquint_p(dosquint), outcsys_p(csys),  nx_p(nx),  ny_p(ny),  oversamp_p(oversamp), isSingleField_p(false) {
   
   convFunc_p.resize();
   wgtConvFunc_p.resize();
@@ -737,7 +738,7 @@ void AWConvFuncHolder::getConvIndicesHPG(Vector<int> &polMap, Vector<int> &chanM
     else
       ant1PointVal=vbutil_p->getPhaseCenter(vb);
     MSColumns mscol(vb.ms());
-    String tel;
+    std::string tel;
     if (vb.subtableColumns().observation().nrow() > 0) {
       tel =vb.subtableColumns().observation().telescopeName()(mscol.observationId()(0));
       }

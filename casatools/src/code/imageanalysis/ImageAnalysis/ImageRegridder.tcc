@@ -24,6 +24,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageRegridder.h>
 
 #include <imageanalysis/ImageAnalysis/ImageFactory.h>
@@ -38,11 +39,11 @@
 
 namespace casa {
 
-template<class T> const String  ImageRegridder<T>::_class = "ImageRegridder";
+template<class T> const std::string  ImageRegridder<T>::_class = "ImageRegridder";
 
 template<class T> ImageRegridder<T>::ImageRegridder(
     const SPCIIT image, const casacore::Record *const regionRec,
-    const casacore::String& maskInp, const casacore::String& outname,
+    const std::string& maskInp, const std::string& outname,
     bool overwrite, const casacore::CoordinateSystem& csysTo,
     const casacore::IPosition& axes, const casacore::IPosition& shape
 ) : ImageRegridderBase<T>(
@@ -51,9 +52,9 @@ template<class T> ImageRegridder<T>::ImageRegridder(
     ), _debug(0) {}
 
 template<class T> ImageRegridder<T>::ImageRegridder(
-    const SPCIIT image, const casacore::String& outname,
+    const SPCIIT image, const std::string& outname,
     const SPCIIT templateIm, const casacore::IPosition& axes,
-    const casacore::Record *const regionRec, const casacore::String& maskInp,
+    const casacore::Record *const regionRec, const std::string& maskInp,
     bool overwrite, const casacore::IPosition& shape
 )  : ImageRegridderBase<T>(
         image, regionRec, maskInp, outname, overwrite,
@@ -137,14 +138,14 @@ template<class T> SPIIT ImageRegridder<T>::_regrid() const {
         csys.nPixelAxes() != this->_getShape().size(),
         "The number of pixel axes in the output shape and Coordinate System "
         "must be the same. Shape has size "
-        + casacore::String(casacore::ValueToString(this->_getShape().size())) + ". Output "
+        + std::string(casacore::ValueToString(this->_getShape().size())) + ". Output "
         "coordinate system has "
-        + casacore::String(casacore::ValueToString(csys.nPixelAxes())) + " axes"
+        + std::string(casacore::ValueToString(csys.nPixelAxes())) + " axes"
     );
     this->_checkOutputShape(*_subimage, coordsToRegrid);
     SPIIT workIm(new TempImage<T>(this->_getKludgedShape(), csys));
     ImageUtilities::copyMiscellaneous(*workIm, *_subimage);
-    String maskName("");
+    std::string maskName("");
     ImageMaskAttacher::makeMask(
         *workIm, maskName, true, true, *this->_getLog(), true
     );
@@ -189,7 +190,7 @@ template<class T> SPIIT ImageRegridder<T>::_regrid() const {
     ThrowIf(
         workIm->hasPixelMask() && ImageMask::isAllMaskFalse(*workIm),
         "All output pixels are masked"
-        + casacore::String(
+        + std::string(
             this->_getDecimate() > 1 && this->_regriddingDirectionAxes()
             ? ". You might want to try decreasing the value of decimate if you "
                 "are regridding direction axes"
@@ -232,7 +233,7 @@ template<class T> SPIIT ImageRegridder<T>::_decimateStokes(SPIIT workIm) const {
         return workIm;
     }
     CasacRegionManager rm(workIm->coordinates());
-    casacore::String diagnostics;
+    std::string diagnostics;
     unsigned int nSelectedChannels = 0;
     if (this->_getOutputStokes().size() == 1) {
         auto stokes = this->_getOutputStokes()[0];
@@ -252,7 +253,7 @@ template<class T> SPIIT ImageRegridder<T>::_decimateStokes(SPIIT workIm) const {
                 workIm->coordinates().polarizationAxisNumber(false)
             )
         );
-        for(casacore::String stokes: this->_getOutputStokes()) {
+        for(std::string stokes: this->_getOutputStokes()) {
             auto region = rm.fromBCS(
                 diagnostics, nSelectedChannels, stokes,
                 "", CasacRegionManager::USE_FIRST_STOKES,
@@ -293,16 +294,16 @@ template<class T> void ImageRegridder<T>::_checkOutputShape(
                         newAxis == oldAxis
                         && inputShape[oldAxis]
                             != this->_getKludgedShape()[count],
-                        "Input axis " + casacore::String(casacore::ValueToString(oldAxis))
+                        "Input axis " + std::string(casacore::ValueToString(oldAxis))
                         + " (coordinate type "
                         + casacore::Coordinate::typeToString(coordType)
                         + "), which will not be regridded and corresponds to"
                         + "output axis casacore::String(casacore::ValueToString(newAxis)), "
                         + "has length "
-                        + casacore::String(casacore::ValueToString(inputShape[oldAxis]))
+                        + std::string(casacore::ValueToString(inputShape[oldAxis]))
                         + " where as the specified length of the corresponding "
                         + "output axis is "
-                        + casacore::String(casacore::ValueToString(
+                        + std::string(casacore::ValueToString(
                             this->_getKludgedShape()[count]
                         )) + ". If a coordinate is not regridded, its input and "
                         + "output axes must have the same length."
@@ -428,7 +429,7 @@ template<class T> SPIIT ImageRegridder<T>::_regridByVelocity() const {
         casacore::Matrix<double> pc(1, 1, 0);
         pc.diagonal() = 1.0;
         casacore::LinearCoordinate lin(
-            casacore::Vector<casacore::String>(1, "velocity"),
+            casacore::Vector<std::string>(1, "velocity"),
             specCoord.worldAxisUnits(),
             casacore::Vector<double>(1, velRefVal),
             casacore::Vector<double>(1, vel1 - vel0),

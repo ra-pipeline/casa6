@@ -24,8 +24,8 @@
 using namespace casacore;
 
 namespace {
-double queryAntennaDiameter(String const &name) {
-  String capitalized = name;
+double queryAntennaDiameter(std::string const &name) {
+  std::string capitalized = name;
   casacore::ToUpperCaseInPlace(capitalized);
   double diameter = 0.0;
   if (casacore::RegexMatches(capitalized, Regex(".*(DV|DA|PM)[0-9]+$"))) {
@@ -65,27 +65,27 @@ U getMapValue(std::map<T, U> const mymap, T const key, U const default_value) {
   }
 }
 
-String getIntent(int srctype) {
-  static std::map<int, String> intent_map;
+std::string getIntent(int srctype) {
+  static std::map<int, std::string> intent_map;
   if (intent_map.size() == 0) {
-    String sep1 = "#";
-    String sep2 = ",";
-    String target = "OBSERVE_TARGET";
-    String atmcal = "CALIBRATE_ATMOSPHERE";
-    String anycal = "CALIBRATE_SOMETHING";
-    String onstr = "ON_SOURCE";
-    String offstr = "OFF_SOURCE";
-    String pswitch = "POSITION_SWITCH";
-    String nod = "NOD";
-    String fswitch = "FREQUENCY_SWITCH";
-    String sigstr = "SIG";
-    String refstr = "REF";
-    String hot = "HOT";
-    String warm = "WARM";
-    String cold = "COLD";
-    String unspecified = "UNSPECIFIED";
-    String ftlow = "LOWER";
-    String fthigh = "HIGHER";
+    std::string sep1 = "#";
+    std::string sep2 = ",";
+    std::string target = "OBSERVE_TARGET";
+    std::string atmcal = "CALIBRATE_ATMOSPHERE";
+    std::string anycal = "CALIBRATE_SOMETHING";
+    std::string onstr = "ON_SOURCE";
+    std::string offstr = "OFF_SOURCE";
+    std::string pswitch = "POSITION_SWITCH";
+    std::string nod = "NOD";
+    std::string fswitch = "FREQUENCY_SWITCH";
+    std::string sigstr = "SIG";
+    std::string refstr = "REF";
+    std::string hot = "HOT";
+    std::string warm = "WARM";
+    std::string cold = "COLD";
+    std::string unspecified = "UNSPECIFIED";
+    std::string ftlow = "LOWER";
+    std::string fthigh = "HIGHER";
     intent_map[0] = target + sep1 + onstr + sep2 + pswitch;
     intent_map[1] = target + sep1 + offstr + sep2 + pswitch;
     intent_map[2] = target + sep1 + onstr + sep2 + nod;
@@ -116,7 +116,7 @@ String getIntent(int srctype) {
     intent_map[91] = target + sep1 + offstr + sep2 + unspecified;
     intent_map[92] = anycal + sep1 + offstr + sep2 + unspecified;
   }
-  String default_type = "UNKNOWN_INTENT";
+  std::string default_type = "UNKNOWN_INTENT";
   return getMapValue(intent_map, srctype, default_type);
 }
 
@@ -663,7 +663,7 @@ bool NRO2MSReader::getAntennaRowImpl(AntennaRecord &record) {
 //  std::cout << "NRO2MSReader::getAntennaRowImpl" << std::endl;
 
   record.station = "";
-  String header_antenna_name = obs_header_.SITE0;
+  std::string header_antenna_name = obs_header_.SITE0;
   std::ostringstream oss;
   oss << header_antenna_name << "-BEAM" << beam_id_counter_;
   record.name = oss.str();

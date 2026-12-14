@@ -210,9 +210,9 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
     ////Temporary fix till we get the checking for phasecenter in fromRecord 
     ////to deal with this
     //////////////
-    String movingSource="";
+    std::string movingSource="";
     if( irecpars->dataType("phasecenter") == TpString ){
-      String pcen=irecpars->asString("phasecenter");
+      std::string pcen=irecpars->asString("phasecenter");
       //seems to be a table so assuming ephemerides table 
       //Or A known planet
       //Or special case
@@ -221,7 +221,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
         ((casacore::MDirection::getType(refType, pcen)) &&
         (refType > casacore::MDirection::N_Types && 
          refType < casacore::MDirection:: N_Planets)) ||
-        (pcen==String("TRACKFIELD"));
+        (pcen==std::string("TRACKFIELD"));
       if(trackingNearSource){
         *itsLog << "Detected tracking of moving source " <<  casacore::LogIO::POST;
         if(refType > casacore::MDirection::N_Types && refType < casacore::MDirection::COMET){
@@ -232,7 +232,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       }
       else{
         //extract strings separated by a space
-        String tmpref, tmpra, tmpdec;
+        std::string tmpref, tmpra, tmpdec;
         std::istringstream iss(pcen);
         iss >> tmpref >> tmpra >> tmpdec;
         // if only a single string extracted assume it is ephemeris object related specification
@@ -254,7 +254,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       ipars.fromRecord(*irecpars);
 
     ipars.trackSource=false;
-    if(movingSource != casacore::String("")){
+    if(movingSource != std::string("")){
       itsImager->setMovingSource(movingSource);
       ipars.trackSource=true;
       ipars.movingSource=movingSource;
@@ -345,7 +345,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
       if(cellX.getValue()==0.0)
 	cellX=casacore::Quantity(1.0, "arcsec");
       casacore::Quantity cellY;
-      if(toCasaString(celly) == String("")){
+      if(toCasaString(celly) == std::string("")){
 	cellY=cellX;
       }
       else{
@@ -364,7 +364,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 	  //fieldid=phasecenter.toInt();
       }
       else{
-	if(toCasaString(phasecenter)==String("")){
+	if(toCasaString(phasecenter)==std::string("")){
 	    //fieldid=0;
 	}
 	else{
@@ -376,7 +376,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 
 
       // Convert projection.
-      casacore::String projectionStr = toCasaString( projection );
+      std::string projectionStr = toCasaString( projection );
       casacore::Projection imageprojection = Projection::type( projectionStr );
 
       // Convert distance
@@ -384,7 +384,7 @@ bool synthesisimager::defineimage(const casac::record& impars, const casac::reco
 
       // Convert trackDir
       casacore::MDirection  trackDir;
-      if( toCasaString(trackdir) != casacore::String("")){
+      if( toCasaString(trackdir) != std::string("")){
 	  if(!casaMDirection(trackdir, trackDir)){
 	    throw(AipsError("cmpt : Could not interprete trackdir parameter"));
 	  }
@@ -482,16 +482,16 @@ bool synthesisimager::setweighting(const std::string& type,
       casacore::Quantity cnoise = casaQuantity( noise );
       casacore::Quantity cfov = casaQuantity( fieldofview );
 
-      Vector<String> uvtaperpars( toVectorString(uvtaper) );
+      Vector<std::string> uvtaperpars( toVectorString(uvtaper) );
 
       casacore::Quantity bmaj(0.0,"deg"), bmin(0.0,"deg"), bpa(0.0,"deg");
-      String filtertype("");
+      std::string filtertype("");
       if(uvtaperpars.nelements()>0) bmaj = casaQuantity( uvtaperpars[0] );
       if(uvtaperpars.nelements()>1) bmin = casaQuantity( uvtaperpars[1] );
       if(uvtaperpars.nelements()>2) bpa = casaQuantity( uvtaperpars[2] );
       if(uvtaperpars.nelements()==1) bmin = bmaj;
 
-      if(uvtaperpars.nelements()>0 && uvtaperpars[0].length()>0) filtertype=String("gaussian");
+      if(uvtaperpars.nelements()>0 && uvtaperpars[0].length()>0) filtertype=std::string("gaussian");
 
       itsImager->weight( type, rmode, cnoise, robust, cfov, npixels, multifield, usecubebriggs, filtertype, bmaj, bmin, bpa, fracbw  );
 
@@ -546,7 +546,7 @@ bool synthesisimager::setweighting(const std::string& type,
       
       //if( ! itsImager ) itsImager = new SynthesisImager();
       itsImager = makeSI();
-      Vector<String> const cfListV(cfList);
+      Vector<std::string> const cfListV(cfList);
       itsImager->dryGridding(cfListV);
       
     } catch  (AipsError x) {
@@ -569,7 +569,7 @@ bool synthesisimager::setweighting(const std::string& type,
       //if( ! itsImager ) itsImager = new SynthesisImager();
       itsImager = makeSI();
       //Bool conjBeams=itsImager->getSynthesisParamsGrid().conjBeams;
-      Vector<String> const cfListV(cfList);
+      Vector<std::string> const cfListV(cfList);
       itsImager->fillCFCache(cfListV,ftmName, cfcPath, psTermOn, aTermOn, conjBeams);
       
     } catch  (AipsError x) {
@@ -666,7 +666,7 @@ bool synthesisimager::makeimage(const std::string& type, const std::string& imag
 
   try {
     itsImager = makeSI();
-    itsImager->makeImage(String(type), String(image), String(compleximage), 
+    itsImager->makeImage(std::string(type), std::string(image), std::string(compleximage),
 			 model );
 
   } catch  (AipsError x) {
@@ -929,10 +929,10 @@ synthesisimager::done()
 
   /* PRIVATE HELPER FUNCTIONS */
 
-casacore::String checkStr(std::string instr)
+std::string checkStr(std::string instr)
 {
-  casacore::String cstr = toCasaString( instr );
-  if( cstr == String("-1") )
+  std::string cstr = toCasaString( instr );
+  if( cstr == std::string("-1") )
     {
       cstr = "";
     }

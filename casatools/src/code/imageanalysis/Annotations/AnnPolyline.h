@@ -17,6 +17,8 @@
 #ifndef ANNOTATIONS_ANNPOLYLINE_H
 #define ANNOTATIONS_ANNPOLYLINE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnRegion.h>
 
@@ -49,13 +51,13 @@ public:
 	AnnPolyline(
 		const casacore::Vector<casacore::Quantity>& xPositions,
 		const casacore::Vector<casacore::Quantity>& yPositions,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,

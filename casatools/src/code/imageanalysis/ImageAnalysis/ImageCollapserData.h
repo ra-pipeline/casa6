@@ -1,6 +1,8 @@
 #ifndef IMAGES_IMAGECOLLAPSERDATA_H
 #define IMAGES_IMAGECOLLAPSERDATA_H
 
+#include <string>
+
 #include <casacore/casa/typeinfo.h>
 
 #include <map>
@@ -8,7 +10,6 @@
 #include <set>
 
 namespace casacore{
-    class String;
 }
 
 namespace casa {
@@ -82,17 +83,17 @@ public:
 	// destructor
 	~ImageCollapserData() {}
 
-	static AggregateType aggregateType(const casacore::String& aggString);
+	static AggregateType aggregateType(const std::string& aggString);
 
 	static std::shared_ptr<const std::set<AggregateType>> aggTypesSupportedDegenAxes();
 
-	static std::shared_ptr<const std::map<unsigned int, casacore::String>> funcNameMap();
+	static std::shared_ptr<const std::map<unsigned int, std::string>> funcNameMap();
 
-	static std::shared_ptr<const std::map<unsigned int, casacore::String>> minMatchMap();
+	static std::shared_ptr<const std::map<unsigned int, std::string>> minMatchMap();
 
 private:
 
-	static std::shared_ptr<std::map<unsigned int, casacore::String>> _funcNameMap, _minMatchMap;
+	static std::shared_ptr<std::map<unsigned int, std::string>> _funcNameMap, _minMatchMap;
 
 	static std::shared_ptr<std::set<AggregateType>> _degenAxesSupported;
 

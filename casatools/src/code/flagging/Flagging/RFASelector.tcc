@@ -25,6 +25,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/Arrays/ArrayLogical.h>
@@ -53,7 +54,7 @@ template<class T> bool RFASelector::reformRange( casacore::Matrix<T> &rng,const 
   return true;
 }
 
-template<class T> casacore::Array<T> fieldToArray( const casacore::RecordInterface &parm,const casacore::String &id );
+template<class T> casacore::Array<T> fieldToArray( const casacore::RecordInterface &parm,const std::string &id );
 
 /*
 template<> casacore::Array<casacore::Int> fieldToArray<casacore::Int>( const casacore::RecordInterface &parm,const casacore::String &id )
@@ -68,7 +69,7 @@ template<> casacore::Array<casacore::String> fieldToArray<casacore::String>( con
 // RFASelector::parseRange
 // Returns a record field of 2N elements as a [2,N] matrix
 // -----------------------------------------------------------------------
-template<class T> bool RFASelector::parseRange( casacore::Matrix<T> &rng,const casacore::RecordInterface &parm,const casacore::String &id )
+template<class T> bool RFASelector::parseRange( casacore::Matrix<T> &rng,const casacore::RecordInterface &parm,const std::string &id )
 {
   if( isFieldSet(parm,id) )
   {

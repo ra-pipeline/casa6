@@ -23,6 +23,7 @@
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
 //#
+#include <string>
 #include <synthesis/MeasurementComponents/SDDoubleCircleFilter.h>
 
 #include <cassert>
@@ -51,7 +52,7 @@
 using namespace casacore;
 
 namespace { //# ANONYMOUS NAMESPACE - BEGIN
-inline bool isEphemeris(String const &name) {
+inline bool isEphemeris(std::string const &name) {
   // Check if given name is included in MDirection types
   int nall, nextra;
   const unsigned int *typ;
@@ -86,8 +87,8 @@ SDDoubleCircleFilter::SDDoubleCircleFilter(Record const &configuration) :
   initFilter();
 }
 
-String SDDoubleCircleFilter::filterType() const {
-  return String("SDDoubleCircle");
+std::string SDDoubleCircleFilter::filterType() const {
+  return std::string("SDDoubleCircle");
 }
 
 // isFiltrate returns true if given vb does pass through the filter
@@ -103,9 +104,9 @@ void SDDoubleCircleFilter::initFilter() {
     smooth_ = configuration_.asBool("smooth");
   }
   if (configuration_.isDefined("radius")) {
-    String size_string = configuration_.asString("radius");
+    std::string size_string = configuration_.asString("radius");
     QuantumHolder qh;
-    String error;
+    std::string error;
     qh.fromString(error, size_string);
     Quantity q = qh.asQuantity();
     central_disk_radius_ = q.getValue("rad");
@@ -169,9 +170,9 @@ void SDDoubleCircleFilter::syncWith(ViImplementation2 const *vii) {
     auto const &sourceTable = ms.source();
     ScalarColumn<int> idCol(sourceTable,
         sourceTable.columnName(MSSource::MSSourceEnums::SOURCE_ID));
-    ScalarColumn<String> nameCol(sourceTable,
+    ScalarColumn<std::string> nameCol(sourceTable,
         sourceTable.columnName(MSSource::MSSourceEnums::NAME));
-    std::map<int, String> sourceMap;
+    std::map<int, std::string> sourceMap;
     for (unsigned int irow = 0; irow < sourceTable.nrow(); ++irow) {
       auto sourceId = idCol(irow);
       if (sourceMap.find(sourceId) == sourceMap.end()) {

@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMaxFitter.h>
 
 #include <imageanalysis/ImageAnalysis/ImageSourceFinder.h>
@@ -18,7 +19,7 @@ template<class T> casacore::Record ImageMaxFitter<T>::fit(
 ) const {
 	casacore::Vector<double> absPixel;
 	casacore::AxesSpecifier axesSpec(false);
-	casacore::String mask;
+	std::string mask;
 	auto subImage = SubImageFactory<T>::createSubImageRO(
 		*this->_getImage(), *this->_getRegion(), mask,
 		this->_getLog().get(), axesSpec
@@ -56,7 +57,7 @@ template<class T> casacore::Record ImageMaxFitter<T>::fit(
 	}
 	ComponentList mycomp;
 	mycomp.add(sky);
-	casacore::String error;
+	std::string error;
 	casacore::Record outrec;
 	ThrowIf(
 		! mycomp.toRecord(error, outrec),

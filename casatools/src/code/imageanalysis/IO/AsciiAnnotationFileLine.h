@@ -28,6 +28,8 @@
 #ifndef IMAGES_ASCIIANNOTATIONFILELINE_H
 #define IMAGES_ASCIIANNOTATIONFILELINE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnotationBase.h>
 #include <casacore/measures/Measures/Stokes.h>
@@ -68,17 +70,17 @@ public:
 
 	AsciiAnnotationFileLine();
 
-	AsciiAnnotationFileLine(const casacore::String& comment);
+	AsciiAnnotationFileLine(const std::string& comment);
 
 	AsciiAnnotationFileLine(std::shared_ptr<const AnnotationBase> annotationBase);
 
-	AsciiAnnotationFileLine(const std::map<AnnotationBase::Keyword, casacore::String>& globals);
+	AsciiAnnotationFileLine(const std::map<AnnotationBase::Keyword, std::string>& globals);
 
 	AsciiAnnotationFileLine& operator= (const AsciiAnnotationFileLine& other);
 
-	casacore::String getComment() const;
+	std::string getComment() const;
 
-	std::map<AnnotationBase::Keyword, casacore::String> getGloabalParams() const;
+	std::map<AnnotationBase::Keyword, std::string> getGloabalParams() const;
 
 	std::shared_ptr<const AnnotationBase> getAnnotationBase() const;
 
@@ -88,9 +90,9 @@ public:
 
 private:
 	Type _type;
-	casacore::String _comment;
+	std::string _comment;
 	std::shared_ptr<const AnnotationBase> _annotationBase;
-	std::map<AnnotationBase::Keyword, casacore::String> _globals;
+	std::map<AnnotationBase::Keyword, std::string> _globals;
 
 };
 

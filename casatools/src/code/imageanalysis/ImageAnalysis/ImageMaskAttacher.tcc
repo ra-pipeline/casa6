@@ -23,19 +23,20 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMaskAttacher.h>
 
 namespace casa {
 
 template<class T> bool ImageMaskAttacher::makeMask(
-	casacore::ImageInterface<T>& out, casacore::String& maskName,
+	casacore::ImageInterface<T>& out, std::string& maskName,
 	bool init, bool makeDefault, casacore::LogIO& os, bool list
 ) {
 	os << casacore::LogOrigin("ImageMaskAttacher", __func__);
 	if (out.canDefineRegion()) {
 		// Generate mask name if not given
 		if (maskName.empty()) {
-			maskName = out.makeUniqueRegionName(casacore::String("mask"), 0);
+			maskName = out.makeUniqueRegionName(std::string("mask"), 0);
 		}
 		// Make the mask if it does not exist
 		if (! out.hasRegion(maskName, casacore::RegionHandler::Masks)) {

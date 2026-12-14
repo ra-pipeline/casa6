@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_COMPONENTSHAPE_H
 #define COMPONENTS_COMPONENTSHAPE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complexfwd.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -41,7 +43,6 @@ namespace casacore{
 class DirectionCoordinate;
 class MVAngle;
 class RecordInterface;
-class String;
 template <class T> class MeasRef;
 }
 
@@ -149,7 +150,7 @@ public:
   // return the actual shape. The ident function returns it as a String.
   // <group>
   virtual ComponentType::Shape type() const = 0;
-  virtual const casacore::String& ident() const;
+  virtual const std::string& ident() const;
   // </group>
 
   // set/get the reference direction
@@ -256,9 +257,9 @@ public:
   // measure.  The interpretation of all other fields depends on the specific
   // component shape used.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage, 
+  virtual bool fromRecord(std::string& errorMessage,
 			  const casacore::RecordInterface& record) = 0;
-  virtual bool toRecord(casacore::String& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			casacore::RecordInterface& record) const = 0;
   // </group>
 
@@ -270,7 +271,7 @@ public:
   // the existing ones. If there is any problem parsing the record then an
   // error message is appended to the supplied string and the function returns
   // false.
-  virtual bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const casacore::RecordInterface& record) = 0;
   
   // Return the shape that the supplied record represents. The
@@ -279,7 +280,7 @@ public:
   // (which contains a string) could not be translated into a known
   // shape. It then appends an appropriate error message to the errorMessage
   // String.
-  static ComponentType::Shape getType(casacore::String& errorMessage,
+  static ComponentType::Shape getType(std::string& errorMessage,
 				      const casacore::RecordInterface& record);
 
   // Convert component shape to absolute pixels.  The returned
@@ -301,7 +302,7 @@ public:
 
   // Return a nicely formatted string describing the component's size.
   // All subclasses must implement.
-  virtual casacore::String sizeToString() const = 0;
+  virtual std::string sizeToString() const = 0;
 
 protected:
   // The constructors and assignment operator are protected as only derived
@@ -331,8 +332,8 @@ protected:
   // Turns the specified field in the specified record into an casacore::Quantum 
   // with angular units
   static bool fromAngQRecord(casacore::Quantum<double>& returnValue, 
-			     casacore::String& errorMessage,
-			     const casacore::String& fieldString, 
+			     std::string& errorMessage,
+			     const std::string& fieldString,
 			     const casacore::RecordInterface& record);
 
 private:

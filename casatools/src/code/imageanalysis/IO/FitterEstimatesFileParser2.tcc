@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_FITTERESTIMATESFILEPARSER2_TCC
 #define IMAGEANALYSIS_FITTERESTIMATESFILEPARSER2_TCC
 
+#include <string>
+
 #include <imageanalysis/IO/FitterEstimatesFileParser.h>
 
 #include <casacore/casa/aips.h>
@@ -44,7 +46,7 @@
 namespace casa {
 
 template <class T> FitterEstimatesFileParser::FitterEstimatesFileParser (
-		const casacore::String& filename,
+		const std::string& filename,
 		const casacore::ImageInterface<T>& image
 	) : _componentList(), _fixedValues(0), _log(new casacore::LogIO()),
 		_peakValues(0), _xposValues(0), _yposValues(0),
@@ -100,8 +102,8 @@ template <class T> void FitterEstimatesFileParser::_createComponentList(
     	resArea = dirCoord.getPixelArea();
 	}
     const auto units = csys.directionCoordinate().worldAxisUnits();
-    casacore::String raUnit = units[0];
-    casacore::String decUnit = units[1];
+    std::string raUnit = units[0];
+    std::string decUnit = units[1];
 	for(unsigned int i=0; i<_peakValues.size(); ++i) {
 		pos[dirAxesNums[0]] = _xposValues[i];
 		pos[dirAxesNums[1]] = _yposValues[i];

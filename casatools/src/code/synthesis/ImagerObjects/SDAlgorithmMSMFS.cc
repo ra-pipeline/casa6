@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <casacore/casa/OS/HostInfo.h>
 #include <synthesis/ImagerObjects/SDAlgorithmMSMFS.h>
@@ -73,7 +74,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
         itsMTCleaner(),
         itsMTCsetup(false)
     {
-        itsAlgorithmName=String("mtmfs");
+        itsAlgorithmName=std::string("mtmfs");
         if( itsScaleSizes.nelements()==0 ){ itsScaleSizes.resize(1); itsScaleSizes[0]=0.0; }
     }
 

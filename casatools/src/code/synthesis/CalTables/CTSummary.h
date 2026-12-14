@@ -28,6 +28,8 @@
 #ifndef CALIBRATION_CTSUMMARY_H
 #define CALIBRATION_CTSUMMARY_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/Arrays.h>
@@ -97,7 +99,7 @@ public:
   int nrow() const;
  
 // Retrieve caltable name
-  casacore::String name() const;
+  std::string name() const;
 
 // Set a new NCT. 
   bool setNCT (const NewCalTable& ct);
@@ -136,11 +138,11 @@ private:
    const NewCalTable* pNCT;
 
 // Formatting strings
-   const casacore::String dashlin1, dashlin2;
+   const std::string dashlin1, dashlin2;
 
 // Needed for antenna offsets
    bool getObservatoryPosition(casacore::MPosition& obspos,
-      casacore::String& name) const;
+      std::string& name) const;
 
 // Clear formatting flags
    void clearFormatFlags (casacore::LogIO& os) const;
@@ -149,7 +151,7 @@ private:
    mutable casacore::Vector<int> nVisPerField_;
 
    // Name of the CT used in the constructor
-   casacore::String ctname_p;
+   std::string ctname_p;
 
 };
 

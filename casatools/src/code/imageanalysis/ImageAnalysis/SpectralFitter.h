@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_SPECTRALFITTER_H
 #define IMAGEANALYSIS_SPECTRALFITTER_H
 
+#include <string>
+
 #include <components/SpectralComponents/SpectralList.h>
 #include <components/SpectralComponents/ProfileFit1D.h>
 
@@ -91,7 +93,7 @@ public:
 	// <src>nPoly</src>    - order of polynomial to be fitted
 	// <src>msg</src>      - message back to the calling routine
 	virtual bool fit(const casacore::Vector<float> &spcVals, const casacore::Vector<float> &yVals, const casacore::Vector<float> &eVals,
-			const float startVal, const float endVal, const bool fitGauss, const bool fitPoly, const unsigned int nPoly, casacore::String &msg);
+			const float startVal, const float endVal, const bool fitGauss, const bool fitPoly, const unsigned int nPoly, std::string &msg);
 
 	// get the status of the last fit
 	const SpectralFitter::FitStatus &getStatus(){return _fitStatus;};
@@ -114,7 +116,7 @@ public:
 	casacore::Vector<double> getResidual() const {return _fit.getResidual();};
 
 	// report on the last fit to a stream
-	casacore::String report(casacore::LogIO &os, const casacore::String &xUnit="", const casacore::String &yUnit="", const casacore::String &yPrefixUnit="") const;
+	std::string report(casacore::LogIO &os, const std::string &xUnit="", const std::string &yUnit="", const std::string &yPrefixUnit="") const;
 
 private:
    casacore::LogIO *_log;
@@ -128,7 +130,7 @@ private:
 	unsigned int   _startIndex;
 	unsigned int   _endIndex;
 
-	casacore::String _resultMsg;
+	std::string _resultMsg;
 
 	// do all necessary setup
    void _setUp();
@@ -144,7 +146,7 @@ private:
    		casacore::Vector<double> &yVals, SpectralList& list);
 
    // report on a list of spectral elements to a stream
-   casacore::String _report(casacore::LogIO &os, const SpectralList &list, const casacore::String &xUnit="", const casacore::String &yUnit="", const casacore::String &yPrefixUnit="") const;
+   std::string _report(casacore::LogIO &os, const SpectralList &list, const std::string &xUnit="", const std::string &yUnit="", const std::string &yPrefixUnit="") const;
 };
 }
 

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_BPOLY_H
 #define SYNTHESIS_BPOLY_H
 
+#include <string>
+
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
 
@@ -86,8 +88,8 @@ public:
   virtual Type type() { return VisCal::B; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "BPOLY"; };
-  virtual casacore::String longTypeName() { return "B Jones Poly (bandpass)"; };
+  virtual std::string typeName()     { return "BPOLY"; };
+  virtual std::string longTypeName() { return "B Jones Poly (bandpass)"; };
 
   // BPOLY gathers generically...
   virtual bool useGenericGatherForSolve() { return true; };
@@ -120,7 +122,7 @@ protected:
   // Calculate current parameters
   virtual void calcPar();
 
-  virtual void loadMemCalTable (casacore::String applyTable,casacore::String field);
+  virtual void loadMemCalTable (std::string applyTable,std::string field);
 
 private:
 
@@ -152,14 +154,14 @@ private:
 
   // Update the output calibration table to include the
   // current solution parameters
-  void updateCalTable (const casacore::String& freqGrpName, 
+  void updateCalTable (const std::string& freqGrpName,
 		       const casacore::Vector<int>& antennaId,
-		       const casacore::Vector<casacore::String>& polyType, 
+		       const casacore::Vector<std::string>& polyType,
 		       const casacore::Vector<casacore::Complex>& scaleFactor,
 		       const casacore::Matrix<double>& validDomain,
 		       const casacore::Matrix<double>& polyCoeffAmp,
 		       const casacore::Matrix<double>& polyCoeffPhase,
-		       const casacore::Vector<casacore::String>& phaseUnits,
+		       const casacore::Vector<std::string>& phaseUnits,
 		       const casacore::Vector<casacore::Complex>& sideBandRef,
 		       const casacore::Vector<casacore::MFrequency>& refFreq, 
 		       const casacore::Vector<int>& refAnt);
@@ -177,10 +179,10 @@ private:
   double meanFrequency (const casacore::Vector<int>& spwids);
 
   // Utility function to return the frequency group name for a given spw. id.
-  casacore::String freqGrpName (const int& spwId);
+  std::string freqGrpName (const int& spwId);
 
   // Utility function to return the spw id.'s in a given freq. group
-  casacore::Vector<int> spwIdsInGroup (const casacore::String& freqGrpName);
+  casacore::Vector<int> spwIdsInGroup (const std::string& freqGrpName);
 
   // Utility function to return the frequency axis for a given spw. id.
   casacore::Vector<double> freqAxis (const int& spwId);

@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_SIMPLEPBCONVFUNC_H
 #define SYNTHESIS_SIMPLEPBCONVFUNC_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Vector.h>
 #include <synthesis/TransformMachines/PBMathInterface.h>
 #include <casacore/casa/Containers/Block.h>
@@ -129,10 +131,10 @@ namespace casa{
      virtual  bool toRecord(casacore::RecordInterface& outRec);
       //From record 
       //set calcfluxneeded to true if flux scale need to be computed
-      virtual bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec, bool calcFluxneeded=false);
+      virtual bool fromRecord(std::string& err, const casacore::RecordInterface& rec, bool calcFluxneeded=false);
       //give possibility to erase history
       virtual void reset();
-      virtual casacore::String name() {return casacore::String("SimplePBConvFunc");}
+      virtual std::string name() {return std::string("SimplePBConvFunc");}
     protected:
       SkyJones* sj_p;
       casacore::TempImage<float> fluxScale_p;
@@ -153,9 +155,9 @@ namespace casa{
       bool filledFluxScale_p;
       casacore::Vector<bool> doneMainConv_p;
       bool calcFluxScale_p;
-      std::map<casacore::String, int> vbConvIndex_p;
+      std::map<std::string, int> vbConvIndex_p;
       virtual int convIndex(const VisBuffer& vb);
-      std::map<casacore::String, int> ant1PointVal_p;
+      std::map<std::string, int> ant1PointVal_p;
       casacore::Vector<casacore::MDirection> ant1PointingCache_p;
       const casacore::MDirection& pointingDirAnt1(const VisBuffer& vb);
       virtual void storeImageParams(const casacore::ImageInterface<casacore::Complex>& iimage, const VisBuffer& vb);
@@ -167,7 +169,7 @@ namespace casa{
     private:
       bool checkPBOfField(const VisBuffer& vb);
       void addPBToFlux(const VisBuffer& vb);
-      std::map <casacore::String, int> convFunctionMap_p;
+      std::map <std::string, int> convFunctionMap_p;
       int actualConvIndex_p;
       PBMathInterface::PBClass pbClass_p;
 

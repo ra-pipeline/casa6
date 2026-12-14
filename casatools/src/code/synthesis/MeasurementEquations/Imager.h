@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_IMAGER_H
 #define SYNTHESIS_IMAGER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/Timer.h>
 #include <casacore/casa/Containers/Record.h>
@@ -107,7 +109,7 @@ class Imager
   // Utility function to do channel selection
 
   bool selectDataChannel(casacore::Vector<int>& spectralwindowids, 
-				 casacore::String& dataMode, 
+				 std::string& dataMode,
 				 casacore::Vector<int>& dataNchan, 
 				 casacore::Vector<int>& dataStart, casacore::Vector<int>& dataStep,
 				 casacore::MRadialVelocity& mDataStart, 
@@ -115,7 +117,7 @@ class Imager
   //Utility function to check coordinate match with existing image
 
   virtual bool checkCoord(const casacore::CoordinateSystem& coordsys, 
-			  const casacore::String& imageName); 
+			  const std::string& imageName);
 
   virtual void setImageParam(int& nx, int& ny, int& npol, int& nchan); 
 
@@ -131,21 +133,21 @@ class Imager
   virtual void writeCommand(casacore::LogIO& os);
 
   //make an empty image
-  bool makeEmptyImage(casacore::CoordinateSystem& imageCoord, casacore::String& name, int fieldID=0);
+  bool makeEmptyImage(casacore::CoordinateSystem& imageCoord, std::string& name, int fieldID=0);
 
   //Functions to make Primary beams 
   bool makePBImage(casacore::ImageInterface<float>& pbImage, 
 		   bool useSymmetricBeam=true);
   bool makePBImage(const casacore::CoordinateSystem& imageCoord, 
-		   const casacore::String& telescopeName, const casacore::String& diskPBName, 
+		   const std::string& telescopeName, const std::string& diskPBName,
 		   bool useSymmetricBeam=true, double dishdiam=-1.0);
   
   bool makePBImage(const casacore::CoordinateSystem& imageCoord, 
-		   const casacore::Table& vpTable, const casacore::String& diskPBName);
+		   const casacore::Table& vpTable, const std::string& diskPBName);
   
   bool makePBImage(const casacore::Table& vpTable, casacore::ImageInterface<float>& pbImage);
   
-  bool makePBImage(const casacore::CoordinateSystem& imageCoord, PBMath& pbMath, const casacore::String& diskPBName);
+  bool makePBImage(const casacore::CoordinateSystem& imageCoord, PBMath& pbMath, const std::string& diskPBName);
   
   bool makePBImage(PBMath& pbMath, casacore::ImageInterface<float>& pbImage);
   
@@ -161,18 +163,18 @@ class Imager
   bool close();
   
   // Return the name of the MeasurementSet
-  casacore::String name() const;
+  std::string name() const;
   
   // The following setup methods define the state of the imager.
   // <group>
   // Set image construction parameters
   virtual bool setimage(const int nx, const int ny,
 		const casacore::Quantity& cellx, const casacore::Quantity& celly,
-		const casacore::String& stokes,
+		const std::string& stokes,
                 bool doShift,
 		const casacore::MDirection& phaseCenter, 
                 const casacore::Quantity& shiftx, const casacore::Quantity& shifty,
-		const casacore::String& mode, const int nchan,
+		const std::string& mode, const int nchan,
                 const int start, const int step,
 		const casacore::MRadialVelocity& mStart, const casacore::MRadialVelocity& mStep,
 		const casacore::Vector<int>& spectralwindowids, const int fieldid,
@@ -180,10 +182,10 @@ class Imager
 
   virtual bool defineImage(const int nx, const int ny,
 			   const casacore::Quantity& cellx, const casacore::Quantity& celly,
-			   const casacore::String& stokes,
+			   const std::string& stokes,
 			   const casacore::MDirection& phaseCenter, 
 			   const int fieldid,
-			   const casacore::String& mode, const int nchan,
+			   const std::string& mode, const int nchan,
 			   const int start, const int step,
 			   const casacore::MFrequency& mFreqStart,
 			   const casacore::MRadialVelocity& mStart, 
@@ -196,65 +198,65 @@ class Imager
 			   const bool trackSource=false, const casacore::MDirection& 
 			   trackDir=casacore::MDirection(casacore::Quantity(0.0, "deg"), 
 					       casacore::Quantity(90.0, "deg")),
-				 const casacore::String& projection=casacore::String("SIN"));
+				 const std::string& projection=std::string("SIN"));
   // Set the data selection parameters
  
   // The parameters useModelcol and readonly is dummy here
   //as they are useful for the ImagerMultiMS version only
-  virtual  bool setDataPerMS(const casacore::String& msname, const casacore::String& mode, 
+  virtual  bool setDataPerMS(const std::string& msname, const std::string& mode,
 			     const casacore::Vector<int>& nchan, 
 			     const casacore::Vector<int>& start,
 			     const casacore::Vector<int>& step,
 			     const casacore::Vector<int>& spectralwindowids,
 			     const casacore::Vector<int>& fieldid,
-			     const casacore::String& msSelect="",
-                             const casacore::String& timerng="",
-			     const casacore::String& fieldnames="",
+			     const std::string& msSelect="",
+                             const std::string& timerng="",
+			     const std::string& fieldnames="",
 			     const casacore::Vector<int>& antIndex=casacore::Vector<int>(),
-			     const casacore::String& antnames="",
-			     const casacore::String& spwstring="",
-			     const casacore::String& uvdist="",
-                             const casacore::String& scan="",
-                             const casacore::String& intent="",
-                             const casacore::String& obs="",
+			     const std::string& antnames="",
+			     const std::string& spwstring="",
+			     const std::string& uvdist="",
+                             const std::string& scan="",
+                             const std::string& intent="",
+                             const std::string& obs="",
                              const bool useModelCol=false,
 			     const bool readonly=false);
 
   // Select some data.
   // Sets nullSelect_p and returns !nullSelect_p.
   // be_calm: lowers the logging level of some messages if true.
-  bool setdata(const casacore::String& mode, const casacore::Vector<int>& nchan, 
+  bool setdata(const std::string& mode, const casacore::Vector<int>& nchan,
 	       const casacore::Vector<int>& start,
 	       const casacore::Vector<int>& step, const casacore::MRadialVelocity& mStart,
 	       const casacore::MRadialVelocity& mStep,
 	       const casacore::Vector<int>& spectralwindowids,
 	       const casacore::Vector<int>& fieldid,
-	       const casacore::String& msSelect="",
-	       const casacore::String& timerng="",
-	       const casacore::String& fieldnames="",
+	       const std::string& msSelect="",
+	       const std::string& timerng="",
+	       const std::string& fieldnames="",
 	       const casacore::Vector<int>& antIndex=casacore::Vector<int>(),
-	       const casacore::String& antnames="",
-	       const casacore::String& spwstring="",
-	       const casacore::String& uvdist="",
-               const casacore::String& scan="",
-               const casacore::String& intent="",
-               const casacore::String& obs="",
+	       const std::string& antnames="",
+	       const std::string& spwstring="",
+	       const std::string& uvdist="",
+               const std::string& scan="",
+               const std::string& intent="",
+               const std::string& obs="",
                const bool usemodelCol=false,
                const bool be_calm=false);
   
   // Set the processing options
-  bool setoptions(const casacore::String& ftmachine, const long cache, const int tile,
-		  const casacore::String& gridfunction, const casacore::MPosition& mLocation,
+  bool setoptions(const std::string& ftmachine, const long cache, const int tile,
+		  const std::string& gridfunction, const casacore::MPosition& mLocation,
                   const float padding,
 		  const int wprojplanes=-1,
-		  const casacore::String& epJTableName="",
+		  const std::string& epJTableName="",
 		  const bool applyPointingOffsets=true,
 		  const bool doPointingCorrection=true,
-		  const casacore::String& cfCacheDirName="", 
+		  const std::string& cfCacheDirName="",
 		  const float& rotpastep=5.0,
 		  const float& computepastep=360.0,
 		  const float& pbLimit=5.0e-2,
-		  const casacore::String& freqinterpmethod="linear",
+		  const std::string& freqinterpmethod="linear",
 		  const int imageTileSizeInPix=0,
 		  const bool singleprecisiononly=false,
 		  const int numthreads=-1,
@@ -266,27 +268,27 @@ class Imager
 
   // Set the single dish processing options
   bool setsdoptions(const float scale, const float weight, 
-                   const int convsupport=-1, casacore::String pointingColToUse="DIRECTION",
+                   const int convsupport=-1, std::string pointingColToUse="DIRECTION",
                    const casacore::Quantity truncate=casacore::Quantity(),
                    const casacore::Quantity gwidth=casacore::Quantity(),
                    const casacore::Quantity jwidth=casacore::Quantity(),
                    const float minweight=0.,
                    const bool clipminmax=false,
                    const bool enablecache=false,
-                   const casacore::String & convertfirst="NEVER");
+                   const std::string & convertfirst="NEVER");
 
   // Set the voltage pattern
   bool setvp(const bool dovp,
 	     const bool defaultVP,
-	     const casacore::String& vpTable,
+	     const std::string& vpTable,
 	     const bool doSquint,
 	     const casacore::Quantity &parAngleInc,
 	     const casacore::Quantity &skyPosThreshold,
-	     casacore::String defaultTel="",
+	     std::string defaultTel="",
              const bool verbose=true);
 
   // Set the scales to be searched in Multi Scale clean
-  bool setscales(const casacore::String& scaleMethod,          // "nscales"  or  "uservector"
+  bool setscales(const std::string& scaleMethod,          // "nscales"  or  "uservector"
 		 const int inscales,
 		 const casacore::Vector<float>& userScaleSizes);
   // set bias
@@ -309,7 +311,7 @@ class Imager
   bool summary();
   
   // Return the state of the object as a string
-  casacore::String state();
+  std::string state();
   
   // Return the # of visibilities accessible to *rvi, optionally excluding
   // flagged ones (if unflagged_only is true) and/or ones without imaging
@@ -329,12 +331,12 @@ class Imager
   //For some time of weighting briggs/uniform ...one can do it on a per field basis to calculate 
   //weight density distribution. If that is what is wanted multiField should be set to true
   //multifield is inoperative for natural, radial weighting
-  bool weight(const casacore::String& algorithm, const casacore::String& rmode,
+  bool weight(const std::string& algorithm, const std::string& rmode,
 	      const casacore::Quantity& noise, const double robust,
               const casacore::Quantity& fieldofview, const int npixels, const bool multiField=false);
   
   // Filter the MeasurementSet
-  bool filter(const casacore::String& type, const casacore::Quantity& bmaj, const casacore::Quantity& bmin,
+  bool filter(const std::string& type, const casacore::Quantity& bmaj, const casacore::Quantity& bmin,
 	      const casacore::Quantity& bpa);
   
   // Apply a uvrange
@@ -355,11 +357,11 @@ class Imager
 			   double& relToNat);
 
   // Make plain image + keep the complex image as well if complexImageName != "".
-  bool makeimage(const casacore::String& type, const casacore::String& imageName,
-                 const casacore::String& complexImageName="", const bool verbose=true);
+  bool makeimage(const std::string& type, const std::string& imageName,
+                 const std::string& complexImageName="", const bool verbose=true);
   
   // Fill in a region of a mask
-  bool boxmask(const casacore::String& mask, const casacore::Vector<int>& blc,
+  bool boxmask(const std::string& mask, const casacore::Vector<int>& blc,
 	       const casacore::Vector<int>& trc,const float value);
 
   //Make a region either from record or array of blc trc 
@@ -367,96 +369,96 @@ class Imager
   //value is the value of the mask pixels
   //circular masks has form casacore::Matrix(ncircles,3)
   //where the 3 values on a row are radius, x, y pixel values 
-  bool regionmask(const casacore::String& maskimage, casacore::Record* imageRegRec, 
+  bool regionmask(const std::string& maskimage, casacore::Record* imageRegRec,
 		  casacore::Matrix<casacore::Quantity>& blctrcs, casacore::Matrix<float>& circles, 
 		  const float& value=1.0);
 
-  static bool regionToImageMask(const casacore::String& maskimage, casacore::Record* imageRegRec, 
+  static bool regionToImageMask(const std::string& maskimage, casacore::Record* imageRegRec,
 				casacore::Matrix<casacore::Quantity>& blctrcs, 
 				casacore::Matrix<float>& circles, 
 				const float& value=1.0);
   // Clip on casacore::Stokes I
-  bool clipimage(const casacore::String& image, const casacore::Quantity& threshold);
+  bool clipimage(const std::string& image, const casacore::Quantity& threshold);
 
   // Make a mask image
-  static bool mask(const casacore::String& mask, const casacore::String& imageName,
+  static bool mask(const std::string& mask, const std::string& imageName,
                    const casacore::Quantity& threshold);
   
   // Restore
-  bool restore(const casacore::Vector<casacore::String>& model, const casacore::String& complist,
-	       const casacore::Vector<casacore::String>& image, const casacore::Vector<casacore::String>& residual);
+  bool restore(const casacore::Vector<std::string>& model, const std::string& complist,
+	       const casacore::Vector<std::string>& image, const casacore::Vector<std::string>& residual);
 
   // similar to restore except this is to be called if you fiddle with the model and complist
   // outside of this object (say you clip stuff etc) ...keep the sm_p and se_p state but just calculate new residuals and 
   // restored images. Will throw an exception is se_p or sm_p is not valid (i.e you should have used clean, mem etc before hand).
-  bool updateresidual(const casacore::Vector<casacore::String>& model, const casacore::String& complist,
-	       const casacore::Vector<casacore::String>& image, const casacore::Vector<casacore::String>& residual);
+  bool updateresidual(const casacore::Vector<std::string>& model, const std::string& complist,
+	       const casacore::Vector<std::string>& image, const casacore::Vector<std::string>& residual);
 
   // Setbeam
   bool setbeam(const casacore::ImageBeamSet& beam);
 
   // Residual
-  bool residual(const casacore::Vector<casacore::String>& model, const casacore::String& complist,
-	       const casacore::Vector<casacore::String>& image);
+  bool residual(const casacore::Vector<std::string>& model, const std::string& complist,
+	       const casacore::Vector<std::string>& image);
 
   // Approximate PSF
-  bool approximatepsf(const casacore::String& psf);
+  bool approximatepsf(const std::string& psf);
 
   // Smooth
-  bool smooth(const casacore::Vector<casacore::String>& model, 
-	      const casacore::Vector<casacore::String>& image, bool usefit,
+  bool smooth(const casacore::Vector<std::string>& model,
+	      const casacore::Vector<std::string>& image, bool usefit,
 	      casacore::ImageBeamSet& mbeam,
 	      bool normalizeVolume);
 
   // Clean algorithm
-  casacore::Record clean(const casacore::String& algorithm,
+  casacore::Record clean(const std::string& algorithm,
 	     const int niter, 
 	     const float gain, 
 	     const casacore::Quantity& threshold, 
 	     const bool displayProgress, 
-	     const casacore::Vector<casacore::String>& model, const casacore::Vector<bool>& fixed,
-	     const casacore::String& complist,
-	     const casacore::Vector<casacore::String>& mask,
-	     const casacore::Vector<casacore::String>& restored,
-	     const casacore::Vector<casacore::String>& residual,
-	     const casacore::Vector<casacore::String>& psf=casacore::Vector<casacore::String>(0),
+	     const casacore::Vector<std::string>& model, const casacore::Vector<bool>& fixed,
+	     const std::string& complist,
+	     const casacore::Vector<std::string>& mask,
+	     const casacore::Vector<std::string>& restored,
+	     const casacore::Vector<std::string>& residual,
+	     const casacore::Vector<std::string>& psf=casacore::Vector<std::string>(0),
              const bool firstrun=true);
 
-  casacore::Record iClean(const casacore::String& algorithm, 
+  casacore::Record iClean(const std::string& algorithm,
 	      const int niter, 
 	      const double gain,
 	      //const casacore::String& threshold, 
 	      const casacore::Quantity& threshold,
 	      const bool displayprogress,
-	      const casacore::Vector<casacore::String>& model,
-	      const casacore::Vector<bool>& keepfixed, const casacore::String& complist,
-	      const casacore::Vector<casacore::String>& mask,
-	      const casacore::Vector<casacore::String>& image,
-	      const casacore::Vector<casacore::String>& residual,
-	      const casacore::Vector<casacore::String>& psfnames,
+	      const casacore::Vector<std::string>& model,
+	      const casacore::Vector<bool>& keepfixed, const std::string& complist,
+	      const casacore::Vector<std::string>& mask,
+	      const casacore::Vector<std::string>& image,
+	      const casacore::Vector<std::string>& residual,
+	      const casacore::Vector<std::string>& psfnames,
 	      const bool interactive, const int npercycle,
-	      const casacore::String& masktemplate);
+	      const std::string& masktemplate);
   
   // MEM algorithm
-  bool mem(const casacore::String& algorithm,
+  bool mem(const std::string& algorithm,
 	   const int niter, const casacore::Quantity& sigma, 
 	   const casacore::Quantity& targetflux,
 	   const bool constrainflux,
 	   const bool displayProgress, 
-	   const casacore::Vector<casacore::String>& model, const casacore::Vector<bool>& fixed,
-	   const casacore::String& complist,
-	   const casacore::Vector<casacore::String>& prior,
-	   const casacore::Vector<casacore::String>& mask,
-	   const casacore::Vector<casacore::String>& restored,
-	   const casacore::Vector<casacore::String>& residual);
+	   const casacore::Vector<std::string>& model, const casacore::Vector<bool>& fixed,
+	   const std::string& complist,
+	   const casacore::Vector<std::string>& prior,
+	   const casacore::Vector<std::string>& mask,
+	   const casacore::Vector<std::string>& restored,
+	   const casacore::Vector<std::string>& residual);
   
   // NNLS algorithm
-  bool nnls(const casacore::String& algorithm, const int niter, const float tolerance,
-	    const casacore::Vector<casacore::String>& model, const casacore::Vector<bool>& fixed,
-	    const casacore::String& complist,
-	    const casacore::Vector<casacore::String>& fluxMask, const casacore::Vector<casacore::String>& dataMask,
-	    const casacore::Vector<casacore::String>& restored,
-	    const casacore::Vector<casacore::String>& residual);
+  bool nnls(const std::string& algorithm, const int niter, const float tolerance,
+	    const casacore::Vector<std::string>& model, const casacore::Vector<bool>& fixed,
+	    const std::string& complist,
+	    const casacore::Vector<std::string>& fluxMask, const casacore::Vector<std::string>& dataMask,
+	    const casacore::Vector<std::string>& restored,
+	    const casacore::Vector<std::string>& residual);
 
   // Multi-field control parameters
   //flat noise is the parameter that control the search of clean components
@@ -466,33 +468,33 @@ class Imager
 		    const float cyclemaxpsffraction,
 		    const int stoplargenegatives, 
 		    const int stoppointmode,
-		    const casacore::String& scaleType,
+		    const std::string& scaleType,
 		    const float  minPB,
 		    const float constPB,
-		    const casacore::Vector<casacore::String>& fluxscale,
+		    const casacore::Vector<std::string>& fluxscale,
 		    const bool flatnoise=true);
   
   // Feathering algorithm
-  bool feather(const casacore::String& image,
-	       const casacore::String& highres,
-	       const casacore::String& lowres,
-	       const casacore::String& lowpsf, const float dishDiam=-1.0, const bool lowPassFilterSD=false);
+  bool feather(const std::string& image,
+	       const std::string& highres,
+	       const std::string& lowres,
+	       const std::string& lowpsf, const float dishDiam=-1.0, const bool lowPassFilterSD=false);
   
   // Apply or correct for Primary Beam or Voltage Pattern
-  bool pb(const casacore::String& inimage,
-	  const casacore::String& outimage,
-	  const casacore::String& incomps,
-	  const casacore::String& outcomps,
-	  const casacore::String& operation,
+  bool pb(const std::string& inimage,
+	  const std::string& outimage,
+	  const std::string& incomps,
+	  const std::string& outcomps,
+	  const std::string& operation,
 	  const casacore::MDirection& pointngCenter,
 	  const casacore::Quantity& pa,
-	  const casacore::String& pborvp);
+	  const std::string& pborvp);
 
   // Make a linear mosaic of several images
-  bool linearmosaic(const casacore::String& mosaic,
-		    const casacore::String& fluxscale,
-		    const casacore::String& sensitivity,
-		    const casacore::Vector<casacore::String>& images,
+  bool linearmosaic(const std::string& mosaic,
+		    const std::string& fluxscale,
+		    const std::string& sensitivity,
+		    const casacore::Vector<std::string>& images,
 		    const casacore::Vector<int>& fieldids);
   
   // Fourier transform the model and componentlist.
@@ -500,15 +502,15 @@ class Imager
   ///For moving time variable phasecenters in field table
   //phasecentertime is usually the time in the data unless 
   //you want to use a specific time which you can set here 
-  bool ft(const casacore::Vector<casacore::String>& model, const casacore::String& complist,
+  bool ft(const casacore::Vector<std::string>& model, const std::string& complist,
 		    bool incremental=false, const double phasecenterTime=-1.0);
 
   // Compute the model visibility using specified source flux densities
   bool setjy(const int fieldid, const int spectralwindowid,
-	     const casacore::Vector<double>& fluxDensity, const casacore::String& standard);
+	     const casacore::Vector<double>& fluxDensity, const std::string& standard);
   bool setjy(const casacore::Vector<int>& fieldid, const casacore::Vector<int>& spectralwindowid, 
-	     const casacore::String& fieldnames, const casacore::String& spwstring, 
-	     const casacore::Vector<double>& fluxDensity, const casacore::String& standard);
+	     const std::string& fieldnames, const std::string& spwstring,
+	     const casacore::Vector<double>& fluxDensity, const std::string& standard);
   
   //Setjy with model image. If chanDep=true then the scaling is calculated on a 
   //per channel basis for the model image...otherwise the whole spw gets the
@@ -516,9 +518,9 @@ class Imager
   //casacore::Bool setjy(const casacore::Vector<casacore::Int>& fieldid, 
   casacore::Record setjy(const casacore::Vector<int>& fieldid, 
 	     const casacore::Vector<int>& spectralwindowid, 
-	     const casacore::String& fieldnames, const casacore::String& spwstring, 
-	     const casacore::String& model,
-	     const casacore::Vector<double>& fluxDensity, const casacore::String& standard, 
+	     const std::string& fieldnames, const std::string& spwstring,
+	     const std::string& model,
+	     const casacore::Vector<double>& fluxDensity, const std::string& standard,
 	     const bool chanDep=false, //const casacore::Double spix=0.0,
              const casacore::Vector<double>& spix=casacore::Vector<double>(),
              const casacore::MFrequency& reffreq=casacore::MFrequency(casacore::Quantity(1.0, "GHz"),
@@ -526,31 +528,31 @@ class Imager
              const casacore::Vector<double>& pipars=casacore::Vector<double>(),
              const casacore::Vector<double>& papars=casacore::Vector<double>(),
              const double& rotMeas=0.0, 
-             const casacore::String& timerange="", const casacore::String& scanstr="",
-             const casacore::String& intentstr="", const casacore::String& obsidstr="",
-             const casacore::String& interpolation="nearest");
+             const std::string& timerange="", const std::string& scanstr="",
+             const std::string& intentstr="", const std::string& obsidstr="",
+             const std::string& interpolation="nearest");
 
   // Make an empty image
-  bool make(const casacore::String& model);
+  bool make(const std::string& model);
 
   // make a model from a SD image. 
   // This model then can be used as initial clean model to include the 
   // shorter spacing.
-  bool makemodelfromsd(const casacore::String& sdImage, const casacore::String& modelimage,
-		       const casacore::String& lowPSF,
-		       casacore::String& maskImage);
+  bool makemodelfromsd(const std::string& sdImage, const std::string& modelimage,
+		       const std::string& lowPSF,
+		       std::string& maskImage);
 
   // Write a component list to disk, starting with prefix, using a setjy
   // standard, and return the name of the list.
-  casacore::String make_comp(const casacore::String& objName, const casacore::String& standard,
+  std::string make_comp(const std::string& objName, const std::string& standard,
 		   const casacore::MEpoch& mtime, const casacore::Vector<casacore::MFrequency>& freqv,
-		   const casacore::String& prefix);
+		   const std::string& prefix);
 
   // Clone an image
-  static bool clone(const casacore::String& imageName, const casacore::String& newImageName);
+  static bool clone(const std::string& imageName, const std::string& newImageName);
   
   // Fit the psf
-  bool fitpsf(const casacore::String& psf, casacore::ImageBeamSet& mbeam);
+  bool fitpsf(const std::string& psf, casacore::ImageBeamSet& mbeam);
 
   // Correct the visibility data (OBSERVED->CORRECTED)
   bool correct(const bool doparallactic, const casacore::Quantity& t);
@@ -559,7 +561,7 @@ class Imager
   bool plotuv(const bool rotate);
 
   // Plot the visibilities
-  bool plotvis(const casacore::String& type, const int increment);
+  bool plotvis(const std::string& type, const int increment);
 
   // Plot the weights
   bool plotweights(const bool gridded, const int increment);
@@ -577,13 +579,13 @@ class Imager
 
   //Interactive mask drawing
   //forceReload..forces the viewer to dump previous image that is being displayed
-  int interactivemask(const casacore::String& imagename, const casacore::String& maskname, 
-		      int& niter, int& ncycles, casacore::String& threshold, const bool forceReload=false);
+  int interactivemask(const std::string& imagename, const std::string& maskname,
+		      int& niter, int& ncycles, std::string& threshold, const bool forceReload=false);
 
 
   //helper function to copy a mask from one image to another
 
-  static bool copyMask(casacore::ImageInterface<float>& out, const casacore::ImageInterface<float>& in, casacore::String maskname="mask0", bool setdefault=true); 
+  static bool copyMask(casacore::ImageInterface<float>& out, const casacore::ImageInterface<float>& in, std::string maskname="mask0", bool setdefault=true);
 
 
   // Supports the "[] or -1 => everything" convention using the rule:
@@ -614,9 +616,9 @@ class Imager
   bool adviseChanSelex(double& freqStart, double& freqEnd, 
 		       const double& freqStep,  const casacore::MFrequency::Types& freqframe,
 		       casacore::Vector< casacore::Vector<int> >& spw, casacore::Vector< casacore::Vector<int> >& start,
-		       casacore::Vector< casacore::Vector<int> >& nchan, const casacore::String& msname="", 
+		       casacore::Vector< casacore::Vector<int> >& nchan, const std::string& msname="",
 		       const int fieldid=0, const bool getFreqRange=false, 
-		       const casacore::String spwselection="");
+		       const std::string spwselection="");
 
 
   //These are utility functions when weights from different imager instances 
@@ -629,9 +631,9 @@ class Imager
   // when type is "ftweight"..then a casacore::Vector of string is expected in weightimage 
   // which is of the same length as the number of models put in clean etc 
 
-  bool getWeightGrid(casacore::Block<casacore::Matrix<float> >&weightgrid, const casacore::String& type, const casacore::Vector<casacore::String>& weightImagenames=casacore::Vector<casacore::String>());
-  bool setWeightGrid(const casacore::Block<casacore::Matrix<float> >& weightgrid, const casacore::String& type);
-  casacore::String dQuantitytoString(const casacore::Quantity& dq);
+  bool getWeightGrid(casacore::Block<casacore::Matrix<float> >&weightgrid, const std::string& type, const casacore::Vector<std::string>& weightImagenames=casacore::Vector<std::string>());
+  bool setWeightGrid(const casacore::Block<casacore::Matrix<float> >& weightgrid, const std::string& type);
+  std::string dQuantitytoString(const casacore::Quantity& dq);
 
   // Automatic evaluation of map extent for given visibility.
   //
@@ -645,8 +647,8 @@ class Imager
   // @param[out] extent map extent
   //
   // @return
-  virtual bool mapExtent(const casacore::String &referenceFrame, const casacore::String &movingSource,
-          const casacore::String &pointingColumn, casacore::Vector<double> &center, casacore::Vector<double> &blc,
+  virtual bool mapExtent(const std::string &referenceFrame, const std::string &movingSource,
+          const std::string &pointingColumn, casacore::Vector<double> &center, casacore::Vector<double> &blc,
           casacore::Vector<double> &trc, casacore::Vector<double> &extent);
 
   // Caluculate sampling interval of Raster map
@@ -660,8 +662,8 @@ class Imager
   // @param[out] positionAngle position angle of scan
   //
   // @return
-  virtual bool pointingSampling(const casacore::String &referenceFrame, const casacore::String &movingSource,
-          const casacore::String &pointingColumn, const casacore::String &antenna,
+  virtual bool pointingSampling(const std::string &referenceFrame, const std::string &movingSource,
+          const std::string &pointingColumn, const std::string &antenna,
 	  casacore::Quantum<casacore::Vector<double>> &sampling, casacore::Quantity &positionAngle);
 
   //Helper function to transfer history table to a logger holder
@@ -697,7 +699,7 @@ protected:
 
 
 
-  casacore::String msname_p;
+  std::string msname_p;
   std::shared_ptr<casacore::MeasurementSet> mssel_p;
   VisSet *vs_p;
   ROVisibilityIterator* rvi_p;
@@ -716,9 +718,9 @@ protected:
   int facets_p;
   int wprojPlanes_p;
   casacore::Quantity mcellx_p, mcelly_p;
-  casacore::String stokes_p;
-  casacore::String dataMode_p;
-  casacore::String imageMode_p;           // channel, (optical)velocity, mfs, or frequency
+  std::string stokes_p;
+  std::string dataMode_p;
+  std::string imageMode_p;           // channel, (optical)velocity, mfs, or frequency
   casacore::Vector<int> dataNchan_p;
   int imageNchan_p;
   casacore::Vector<int> dataStart_p, dataStep_p;
@@ -733,7 +735,7 @@ protected:
   bool doShift_p;
   casacore::Quantity shiftx_p;
   casacore::Quantity shifty_p;
-  casacore::String ftmachine_p, gridfunction_p;
+  std::string ftmachine_p, gridfunction_p;
   bool wfGridding_p;
   long cache_p;
   int  tile_p;
@@ -756,7 +758,7 @@ protected:
 
   bool enablecache_p;
 
-  casacore::String convertfirst_p;
+  std::string convertfirst_p;
 
   // special mf control parms, etc
   float cyclefactor_p;
@@ -764,8 +766,8 @@ protected:
   float cyclemaxpsffraction_p;
   int stoplargenegatives_p;
   int stoppointmode_p;
-  casacore::Vector<casacore::String> fluxscale_p;
-  casacore::String scaleType_p;		// type of image-plane scaling: NONE, SAULT
+  casacore::Vector<std::string> fluxscale_p;
+  std::string scaleType_p;		// type of image-plane scaling: NONE, SAULT
   float minPB_p;		// minimum value of generalized-PB pattern
   float constPB_p;		// above this level, constant flux-scale
 
@@ -783,8 +785,8 @@ protected:
 
   int numMS_p;
 
-  casacore::String telescope_p;
-  casacore::String vpTableStr_p;         // description of voltage patterns for various telescopes
+  std::string telescope_p;
+  std::string vpTableStr_p;         // description of voltage patterns for various telescopes
                                //  in the MS
   casacore::Quantity parAngleInc_p;
   casacore::Quantity skyPosThreshold_p;
@@ -796,7 +798,7 @@ protected:
   bool  multiFields_p; 	      // multiple fields have been specified in setdata
 
   bool doWideBand_p;          // Do Multi Frequency Synthesis Imaging
-  casacore::String freqInterpMethod_p; //frequency interpolation mode
+  std::string freqInterpMethod_p; //frequency interpolation mode
 
   bool flatnoise_p;
 
@@ -812,49 +814,49 @@ protected:
 
   void openSubTable (const casacore::Table & otherTable, casacore::Table & table, const casacore::TableLock & tableLock);
 
-  bool removeTable(const casacore::String& tablename);
-  bool updateSkyModel(const casacore::Vector<casacore::String>& model,
-		      const casacore::String complist);
-  bool createSkyEquation(const casacore::String complist="");
-  bool createSkyEquation(const casacore::Vector<casacore::String>& image, 
+  bool removeTable(const std::string& tablename);
+  bool updateSkyModel(const casacore::Vector<std::string>& model,
+		      const std::string complist);
+  bool createSkyEquation(const std::string complist="");
+  bool createSkyEquation(const casacore::Vector<std::string>& image,
 			 const casacore::Vector<bool>& fixed,
-			 const casacore::String complist="");
-  bool createSkyEquation(const casacore::Vector<casacore::String>& image, 
-			 const casacore::String complist="");
-  bool createSkyEquation(const casacore::Vector<casacore::String>& image, 
+			 const std::string complist="");
+  bool createSkyEquation(const casacore::Vector<std::string>& image,
+			 const std::string complist="");
+  bool createSkyEquation(const casacore::Vector<std::string>& image,
 			 const casacore::Vector<bool>& fixed,
-			 const casacore::Vector<casacore::String>& mask,
-			 const casacore::String complist="");
-  bool createSkyEquation(const casacore::Vector<casacore::String>& image, 
+			 const casacore::Vector<std::string>& mask,
+			 const std::string complist="");
+  bool createSkyEquation(const casacore::Vector<std::string>& image,
 			 const casacore::Vector<bool>& fixed,
-			 const casacore::Vector<casacore::String>& mask,
-			 const casacore::Vector<casacore::String>& fluxMask,
-			 const casacore::String complist="");
+			 const casacore::Vector<std::string>& mask,
+			 const casacore::Vector<std::string>& fluxMask,
+			 const std::string complist="");
   ATerm* createTelescopeATerm(casacore::MeasurementSet& ms, const bool& isATermOn=true);
   void destroySkyEquation();
 
   //add residual to the private vars or create residual images
-  bool addResiduals(const casacore::Vector<casacore::String>& residual);
+  bool addResiduals(const casacore::Vector<std::string>& residual);
   // Add the residuals to the SkyEquation
-  bool addResidualsToSkyEquation(const casacore::Vector<casacore::String>& residual);
+  bool addResidualsToSkyEquation(const casacore::Vector<std::string>& residual);
 
   // Add or replace the masks
-  bool addMasksToSkyEquation(const casacore::Vector<casacore::String>& mask, const casacore::Vector<bool>& fixed=casacore::Vector<bool>(0));
+  bool addMasksToSkyEquation(const casacore::Vector<std::string>& mask, const casacore::Vector<bool>& fixed=casacore::Vector<bool>(0));
 
   // Get the rest frequency ..returns 1 element in restfreq 
   // if user specified or try to get the info from the SOURCE table 
   bool getRestFreq(casacore::Vector<double>& restFreq, const int& spw);
 
-  bool restoreImages(const casacore::Vector<casacore::String>& restored, bool modresiduals=true);
+  bool restoreImages(const casacore::Vector<std::string>& restored, bool modresiduals=true);
 
   // names of flux scale images
-  bool writeFluxScales(const casacore::Vector<casacore::String>& fluxScaleNames);
+  bool writeFluxScales(const casacore::Vector<std::string>& fluxScaleNames);
 
   // Helper functions to hide some setjy code.
   casacore::Unit sjy_setup_arrs(casacore::Vector<casacore::Vector<Flux<double> > >& returnFluxes,
                       casacore::Vector<casacore::Vector<Flux<double> > >& returnFluxErrs,
                       casacore::Vector<casacore::Vector<double> >& fluxUsed, // mainly for logging purpose
-                      casacore::Vector<casacore::String>& tempCLs,
+                      casacore::Vector<std::string>& tempCLs,
                       casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
                       const casacore::MSSpWindowColumns& spwcols, const unsigned int nspws,
                       const casacore::Vector<int>& selToRawSpwIds, const bool chanDep);
@@ -865,34 +867,34 @@ protected:
   // for new one                           
   //                           const casacore::Vector<casacore::Int>& rawspwids, const casacore::Int fldid,
                              const int rawspwid, const int fldid,
-                             const casacore::String& clname, const casacore::String& timerange="",
-                             const casacore::String& scanstr="", 
-			     const casacore::String& obsidstr="",
-                             const casacore::String& intentstr="", 
+                             const std::string& clname, const std::string& timerange="",
+                             const std::string& scanstr="",
+			     const std::string& obsidstr="",
+                             const std::string& intentstr="",
 			    const casacore::Vector<double>& freqofscale=casacore::Vector<double>(0),
 			     const casacore::Vector<double>& scale=casacore::Vector<double>(0) );
   // Concatenate multiple CLs 
-  bool sjy_concatComponentLists(casacore::LogIO& os, const casacore::Vector<casacore::String>& tempCLs, const casacore::String& outTempCL);
+  bool sjy_concatComponentLists(casacore::LogIO& os, const casacore::Vector<std::string>& tempCLs, const std::string& outTempCL);
   // Returns whether it found a source.
   bool sjy_computeFlux(casacore::LogIO& os, FluxStandard& fluxStd,
                        casacore::Vector<casacore::Vector<Flux<double> > >& returnFluxes,
                        casacore::Vector<casacore::Vector<Flux<double> > >& returnFluxErrs,
-                       casacore::Vector<casacore::String>& tempCLs, 
+                       casacore::Vector<std::string>& tempCLs,
                        //casacore::Vector<casacore::Double>& fluxUsed,
                        casacore::Vector<casacore::Vector<double> >& fluxUsed,
-                       casacore::String& fluxScaleName, casacore::MEpoch& aveEpoch,
+                       std::string& fluxScaleName, casacore::MEpoch& aveEpoch,
                        const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
-                       const casacore::String& model, const casacore::String& fieldName, 
+                       const std::string& model, const std::string& fieldName,
                        const casacore::MSColumns& msc, const int fldid,
                        const casacore::MDirection& fieldDir, const casacore::Vector<int>& selToRawSpwIds,
-                       const casacore::String& standard);
+                       const std::string& standard);
 
-  void sjy_makeComponentList(casacore::LogIO& os, casacore::Vector<casacore::String>& tempCLs,
+  void sjy_makeComponentList(casacore::LogIO& os, casacore::Vector<std::string>& tempCLs,
                              casacore::Vector<casacore::Vector<Flux<double> > >& returnFluxes,
                              const casacore::Vector<double>& fluxUsed,
                              const casacore::Vector<int>& selToRawSpwIds,
                              const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
-                             const casacore::String& fieldName,
+                             const std::string& fieldName,
                              const casacore::MDirection& fieldDir,
                              const casacore::Vector<double>& spix,
                              const casacore::Vector<double>& pipars,
@@ -907,13 +909,13 @@ protected:
   casacore::TempImage<float>* sjy_prepImage(casacore::LogIO& os, FluxStandard& fluxStd,
                                   casacore::Vector<double>& fluxUsed, 
 				  casacore::Vector<double>& freq, 
-				  casacore::Vector<double>& scale, const casacore::String& model,
+				  casacore::Vector<double>& scale, const std::string& model,
                                   const casacore::MSSpWindowColumns& spwcols,
                                   //const casacore::Int rawspwid, const casacore::Bool chanDep,
                                   const casacore::Vector<int> rawspwids, const bool chanDep,
                                   const casacore::Vector<casacore::Vector<casacore::MFrequency> >& mfreqs,
                                   //const casacore::uInt selspw, const casacore::String& fieldName,
-                                  const casacore::String& fieldName,
+                                  const std::string& fieldName,
                                   const casacore::MDirection& fieldDir, const casacore::Unit& freqUnit,
                                   const casacore::Vector<double>& fluxdens,
                                   const bool precompute, 
@@ -928,7 +930,7 @@ protected:
   // set a radius limit if the model image is one of the known source
   // otherwise simply copy modimage to tmodimage
   bool sjy_setRadiusLimit(casacore::TempImage<float>* tmodimage,
-                          casacore::PagedImage<float>& modimage, const casacore::String& model,
+                          casacore::PagedImage<float>& modimage, const std::string& model,
                           casacore::DirectionCoordinate& dircsys);
 
   bool sjy_calciflux(const casacore::Vector<casacore::MFrequency>& freqs, const casacore::MFrequency& reffreq, 
@@ -940,7 +942,7 @@ protected:
                       const casacore::MFrequency& reffreq, casacore::Vector<double>& qflux,
                       casacore::Vector<double>& uflux);
 
-  casacore::String imageName();
+  std::string imageName();
 
   bool pbguts(casacore::ImageInterface<float>& in,  
 	      casacore::ImageInterface<float>& out, 
@@ -953,7 +955,7 @@ protected:
 
   // Helper func for createFTMachine().  Returns phaseCenter_p as a casacore::String,
   // *assuming* it is set.  It does not check!
-  casacore::String tangentPoint();
+  std::string tangentPoint();
   
 
   bool assertDefinedImageParameters() const;
@@ -968,9 +970,9 @@ protected:
     {sm_p = new ClarkCleanImageSkyModel(); return;};
   virtual void setSkyEquation();
     
-  virtual void savePSF(const casacore::Vector<casacore::String>& psf);
+  virtual void savePSF(const casacore::Vector<std::string>& psf);
 
-  casacore::String frmtTime(const double time);
+  std::string frmtTime(const double time);
 
   //copy imageregion to pixels on image as value given
   static bool regionToMask(casacore::ImageInterface<float>& maskImage, casacore::ImageRegion& imagreg, const float& value=1.0);
@@ -980,7 +982,7 @@ protected:
 
   // Makes a component list on disk containing cmp (with fluxval and cspectrum)
   // named msname_p.fieldName.spw<spwid>.tempcl and returns the name.
-  casacore::String makeComponentList(const casacore::String& fieldName, const int spwid,
+  std::string makeComponentList(const std::string& fieldName, const int spwid,
                            const Flux<double>& fluxval,
                            const ComponentShape& cmp,
                            const ConstantSpectrum& cspectrum) const;
@@ -992,13 +994,13 @@ protected:
  
   // implementation of mapExtent
   bool getMapExtent(const casacore::MeasurementSet &ms,
-          const casacore::String &referenceFrame, const casacore::String &movingSource,
-          const casacore::String &pointingColumn, casacore::Vector<double> &center, casacore::Vector<double> &blc,
+          const std::string &referenceFrame, const std::string &movingSource,
+          const std::string &pointingColumn, casacore::Vector<double> &center, casacore::Vector<double> &blc,
           casacore::Vector<double> &trc, casacore::Vector<double> &extent);
 
   ComponentList* componentList_p;
 
-  casacore::String scaleMethod_p;   // "nscales"   or  "uservector"
+  std::string scaleMethod_p;   // "nscales"   or  "uservector"
   int nscales_p;
   int ntaylor_p;
   double reffreq_p;
@@ -1033,7 +1035,7 @@ protected:
   // Objects required for pointing correction (ftmachine=PBWProject)
   //
   EPJones *epJ;
-  casacore::String epJTableName_p, cfCacheDirName_p;
+  std::string epJTableName_p, cfCacheDirName_p;
   bool doPointing, doPBCorr, psTermOn_p, aTermOn_p, mTermOn_p, wbAWP_p, conjBeams_p;
   //SimplePlotterPtr plotter_p;
   casacore::Record interactiveState_p;
@@ -1041,7 +1043,7 @@ protected:
   //Track moving source stuff
   bool doTrackSource_p;
   casacore::MDirection trackDir_p;
-  casacore::String pointingDirCol_p;
+  std::string pointingDirCol_p;
   VisImagingWeight imwgt_p;
 
   // viewer connection
@@ -1053,7 +1055,7 @@ protected:
   //numthreads
   int numthreads_p;
   bool avoidTempLatt_p;
-  casacore::String projection_p;
+  std::string projection_p;
 };
 
 

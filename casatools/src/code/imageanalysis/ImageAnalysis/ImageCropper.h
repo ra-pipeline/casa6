@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_IMAGECROPPER_H
 #define IMAGEANALYSIS_IMAGECROPPER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <casacore/casa/namespace.h>
 
@@ -71,9 +73,9 @@ public:
 	// of the input image.
 	ImageCropper(
 		const std::shared_ptr<const casacore::ImageInterface<T> > image,
-		const casacore::Record *const &regionRec, const casacore::String& box, const casacore::String& chanInp,
-		const casacore::String& stokes, const casacore::String& maskInp,
-		const casacore::String& outname, const bool overwrite
+		const casacore::Record *const &regionRec, const std::string& box, const std::string& chanInp,
+		const std::string& stokes, const std::string& maskInp,
+		const std::string& outname, const bool overwrite
 	);
 
 	// destructor
@@ -87,7 +89,7 @@ public:
 	// crop all axes.
 	void setAxes(const std::set<unsigned int>& axes);
 
-	casacore::String getClass() const;
+	std::string getClass() const;
 
 protected:
 	inline  CasacRegionManager::StokesControl _getStokesControl() const {
@@ -100,7 +102,7 @@ protected:
 
 private:
 	std::set<unsigned int> _axes;
-	static const casacore::String _class;
+	static const std::string _class;
 
 
 	// disallow default constructor

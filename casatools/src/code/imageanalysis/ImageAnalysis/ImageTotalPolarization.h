@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGETOTALPOLARIZATION_H
 #define IMAGEANALYSIS_IMAGETOTALPOLARIZATION_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImagePolTask.h>
 
 namespace casa {
@@ -62,13 +64,13 @@ public:
     ImageTotalPolarization() = delete;
 
     ImageTotalPolarization(
-        const SPCIIF image, const casacore::String& outname,
+        const SPCIIF image, const std::string& outname,
         bool overwrite
     );
 
     virtual ~ImageTotalPolarization();
 
-    String getClass() const;
+    std::string getClass() const;
 
     void setClip(float clip);
 
@@ -83,7 +85,7 @@ private:
     float _clip = 10.0;
     float _sigma = -1;
 
-    const static String CLASS_NAME;
+    const static std::string CLASS_NAME;
 
     casacore::ImageExpr<float> _totPolInt();
 

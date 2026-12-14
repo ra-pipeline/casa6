@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 // -*- C++ -*-
 //# EVLAAperture.cc: Implementation of the EVLAAperture class
@@ -66,7 +67,7 @@ namespace casa{
       }
     return *this;
   }
-  int EVLAAperture::getVLABandID(double& vbRefFreq,String&telescopeName, const CoordinateSystem& skyCoord)
+  int EVLAAperture::getVLABandID(double& vbRefFreq,std::string&telescopeName, const CoordinateSystem& skyCoord)
   {
     LogIO log_l(LogOrigin("EVLAAperture", "getVLABandID[R&D]"));
 
@@ -99,7 +100,7 @@ namespace casa{
     return -1;
   }
   
-  void EVLAAperture::cacheVBInfo(const String& telescopeName, 
+  void EVLAAperture::cacheVBInfo(const std::string& telescopeName,
 				 const float& diameter)
   {
     telescopeName_p=telescopeName;
@@ -108,19 +109,19 @@ namespace casa{
 
   void EVLAAperture::cacheVBInfo(const VisBuffer& vb)
   {
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(unsigned int nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
-	    String mesg="We can handle only (E)VLA antennas for now.\n";
+	    std::string mesg="We can handle only (E)VLA antennas for now.\n";
 	    mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	    SynthesisError err(mesg);
 	    throw(err);
 	  }
 	if (telescopeNames(nt) != telescopeNames(0))
 	  {
-	    String mesg="We do not (yet) handle multiple telescopes for A-Projection!\n";
+	    std::string mesg="We do not (yet) handle multiple telescopes for A-Projection!\n";
 	    mesg += "Not yet a \"priority\"!!";
 	    SynthesisError err(mesg);
 	    throw(err);
@@ -150,7 +151,7 @@ namespace casa{
     cacheVBInfo(telescopeNames[0], Diameter_p);
   }
 
-  int EVLAAperture::getBandID(const double& freq, const String& telescopeName,const String& bandName)
+  int EVLAAperture::getBandID(const double& freq, const std::string& telescopeName,const std::string& bandName)
   {
     int bandID=0;
     if (!isNoOp())

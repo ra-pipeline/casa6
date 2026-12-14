@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# MSTransformRegridder.cc: This file contains the implementation of the MSTransformRegridder class.
 //#
@@ -51,7 +52,7 @@ MSTransformRegridder::~MSTransformRegridder()
 // Make one spectral window from all SPWs given by the SPW Ids vector
 // -----------------------------------------------------------------------
 bool MSTransformRegridder::combineSpws(	LogIO& os,
-										String msName,
+										std::string msName,
 										const Vector<int>& spwids,
 										Vector<double>& newCHAN_FREQ,
 										Vector<double>& newCHAN_WIDTH,
@@ -729,25 +730,25 @@ bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 			    							const MFrequency::Types theOldRefFrame,
 			    							const MEpoch theObsTime,
 			    							const MPosition mObsPos,
-			    							const String& mode,
+                                                                                const std::string& mode,
 			    							const int nchan,
-			    							const String& start,
-			    							const String& width,
-			    							const String& restfreq,
-			    							const String& outframe,
-			    							const String& veltype,
+                                                                                const std::string& start,
+                                                                                const std::string& width,
+                                                                                const std::string& restfreq,
+                                                                                const std::string& outframe,
+                                                                                const std::string& veltype,
 			    							const bool verbose,
 			    							const MRadialVelocity mRV)
 {
 	Vector<double> newChanLoBound;
 	Vector<double> newChanHiBound;
-	String t_phasec;
+	std::string t_phasec;
 
-	String t_mode;
-	String t_outframe;
-	String t_regridQuantity;
+	std::string t_mode;
+	std::string t_outframe;
+	std::string t_regridQuantity;
 	double t_restfreq;
-	String t_regridInterpMeth;
+	std::string t_regridInterpMeth;
 	double t_cstart;
 	double t_bandwidth;
 	double t_cwidth;
@@ -773,7 +774,7 @@ bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 	bool needTransform = true;
 	bool doRadVelCorr = false;
 	MFrequency::Types theFrame;
-	String oframe = outframe;
+	std::string oframe = outframe;
 	casacore::ToUpperCaseInPlace(oframe);
 
 	// No output reference frame given
@@ -843,7 +844,7 @@ bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 		transNewXin.resize(oldNUM_CHAN);
 
 		// Set up conversion
-		Unit unit(String("Hz"));
+		Unit unit(std::string("Hz"));
 		MFrequency::Ref fromFrame = MFrequency::Ref(theOldRefFrame,
 				MeasFrame(phaseCenter, mObsPos, theObsTime));
 		MFrequency::Ref toFrame = MFrequency::Ref(theFrame,
@@ -902,7 +903,7 @@ bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 
 	// Calculate new grid
 
-	String message;
+	std::string message;
 
 	if (!regridChanBounds(	newChanLoBound, newChanHiBound, t_cstart,
 							t_bandwidth, t_cwidth, t_restfreq, t_regridQuantity, transNewXin,
@@ -941,19 +942,19 @@ bool MSTransformRegridder::calcChanFreqs(	LogIO& os,
 // Helper function for handling the re-gridding parameter user input
 // -----------------------------------------------------------------------
 bool MSTransformRegridder::convertGridPars(	LogIO& os,
-											const String& mode,
+											const std::string& mode,
 											const int nchan,
-											const String& start,
-											const String& width,
-											const String& interp,
-											const String& restfreq,
-											const String& outframe,
-											const String& veltype,
-											String& t_mode,
-											String& t_outframe,
-											String& t_regridQuantity,
+											const std::string& start,
+											const std::string& width,
+											const std::string& interp,
+											const std::string& restfreq,
+											const std::string& outframe,
+											const std::string& veltype,
+											std::string& t_mode,
+											std::string& t_outframe,
+											std::string& t_regridQuantity,
 											double& t_restfreq,
-											String& t_regridInterpMeth,
+											std::string& t_regridInterpMeth,
 											double& t_cstart,
 											double& t_bandwidth,
 											double& t_cwidth,
@@ -968,7 +969,7 @@ bool MSTransformRegridder::convertGridPars(	LogIO& os,
 	try {
 
 		casacore::QuantumHolder qh;
-		String error;
+		std::string error;
 
 		t_mode = mode;
 		t_restfreq = 0.;
@@ -1194,10 +1195,10 @@ bool MSTransformRegridder::regridChanBounds(	Vector<double>& newChanLoBound,
 												const double regridBandwidth,
 												const double regridChanWidthC,
 												const double regridVeloRestfrq,
-												const String regridQuant,
+												const std::string regridQuant,
 												const Vector<double>& transNewXinC,
 												const Vector<double>& transCHAN_WIDTHC,
-												String& message,
+												std::string& message,
 												const bool centerIsStartC,
 												const bool startIsEndC,
 												const int nchanC,

@@ -31,6 +31,8 @@
 
 #ifndef SYNTHESIS_TRANSFORM2_AWCONVFUNCHOLDER_H
 #define SYNTHESIS_TRANSFORM2_AWCONVFUNCHOLDER_H
+
+#include <string>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
 #include <synthesis/TransformMachines2/AWConvFunc.h>
 #include <msvis/MSVis/VisBufferUtil.h>
@@ -39,11 +41,11 @@ namespace refim{ //#	 namespace for refactored imaging code with vi2/vb2
 class AWConvFuncHolder{
   public:
   AWConvFuncHolder(const casacore::CoordinateSystem& csys, const int nx, const int ny, 
-                   const bool dosquint=false, const double paInc=2*M_PI, const casacore::String& obs="EVLA", const int& oversamp=4);
+                   const bool dosquint=false, const double paInc=2*M_PI, const std::string& obs="EVLA", const int& oversamp=4);
   AWConvFuncHolder(const AWConvFuncHolder& other);
   AWConvFuncHolder& operator=(const AWConvFuncHolder& other);
   bool loadConvFromFile();
-  bool saveConvToFile(const casacore::String& filename);
+  bool saveConvToFile(const std::string& filename);
   //paMAxRange is the maximum -ve and +ve value that pa range 
   bool addConvFunc(const casacore::Vector<double>& freqs, const casacore::Vector<double>& wVals,  const double& paMaxRange);
   //Get the convFunctions and indexing from a given vb

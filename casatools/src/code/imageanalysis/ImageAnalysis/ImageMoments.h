@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGEMOMENTS_H
 #define IMAGES_IMAGEMOMENTS_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/MomentsBase.h>
 
 #include <imageanalysis/ImageTypedefs.h>
@@ -308,7 +310,7 @@ public:
    // variable, the default state of the class is to set the output name root to
    // the name of the input file.
    std::vector<std::shared_ptr<casacore::MaskedLattice<T> > >  createMoments(
-       bool doTemp, const casacore::String& outFileName,
+       bool doTemp, const std::string& outFileName,
        bool removeAxes=true
    );
 

@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_MULTITERMFTNEW_H
 #define SYNTHESIS_MULTITERMFTNEW_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -155,14 +157,14 @@ public:
   //  {throw(casacore::AipsError("MultiTermFTNew::getWeightImage() should not be called"));}
 
   // Save and restore the MultiTermFTNew to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, bool withImage=false,
-			const casacore::String diskimage="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRec, bool withImage=false,
+			const std::string diskimage="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
 
   // Various small inline functions
   virtual bool isFourier() {return true;}
   virtual void setNoPadding(bool nopad){subftms_p[0]->setNoPadding(nopad);};
-  virtual casacore::String name()const {return machineName_p;};
+  virtual std::string name()const {return machineName_p;};
   virtual void setMiscInfo(const int qualifier){(void)qualifier;};
 
   void printFTTypes()
@@ -197,7 +199,7 @@ protected:
   void restoreImagingWeights(VisBuffer &vb);
 
   // Helper function to write ImageInterfaces to disk
-  bool storeAsImg(casacore::String fileName, casacore::ImageInterface<float> & theImg);
+  bool storeAsImg(std::string fileName, casacore::ImageInterface<float> & theImg);
 
 
   casacore::Cube<casacore::Complex> modviscube_p;
@@ -206,7 +208,7 @@ protected:
   unsigned int nterms_p, psfnterms_p;
   double reffreq_p;
   casacore::Matrix<float> imweights_p;
-  casacore::String machineName_p;
+  std::string machineName_p;
 
   //  casacore::Bool donePSF_p;
 

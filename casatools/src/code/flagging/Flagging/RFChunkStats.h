@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFCHUNKSTATS_H
 #define FLAGGING_RFCHUNKSTATS_H
 
+#include <string>
+
 #include <casacore/measures/Measures/Stokes.h> 
 #include <casacore/casa/Arrays/Vector.h> 
 #include <casacore/casa/Arrays/Matrix.h> 
@@ -102,7 +104,7 @@ protected:
   casacore::Vector<int>  feed_nums;
   casacore::Vector<int>  corrtypes;
   casacore::Vector<double> freq;
-  casacore::String       corr_string;
+  std::string       corr_string;
   double       start_time,end_time,current_time;
   unsigned int chunk_no,pass_no;
   int itime;
@@ -128,9 +130,9 @@ public:
 // accessor to MS
   const casacore::MeasurementSet & measSet () const;
 // accessor to MS
-  const casacore::String msName () const;
+  const std::string msName () const;
 // returns antenna names
-  const casacore::Vector<casacore::String>  & antNames () const;
+  const casacore::Vector<std::string>  & antNames () const;
 
   // scan start/end times
   double get_scan_start(unsigned scan) const
@@ -186,7 +188,7 @@ public:
 // returns mask with all correlations
   RFlagWord fullCorrMask () { return (1<<num(CORR))-1; };
 // returns string of correlations
-  const casacore::String & getCorrString () { return corr_string; }
+  const std::string & getCorrString () { return corr_string; }
 
 // returns IFR index corresponding to current VisBuffer rows
   unsigned int ifrNum( unsigned int nr )  { return ifr_nums(nr); };
@@ -203,7 +205,7 @@ public:
 // converts IFR index back to antenna numbers
   void ifrToAnt ( unsigned int &ant1,unsigned int &ant2,unsigned int ifr );
 // converts IFR index to standard ID string 
-  casacore::String ifrString ( unsigned int ifr ); 
+  std::string ifrString ( unsigned int ifr );
   
 // data availability stats, per IFR
   unsigned int nrowPerIfr ( unsigned int ifr )            { return rows_per_ifr(ifr); }

@@ -23,6 +23,8 @@
 #ifndef FlagAgentBase_H_
 #define FlagAgentBase_H_
 
+#include <string>
+
 #include <cstdint>
 #include <map>
 // needed for antennaPairMap, polarizationMap, VisMapper, FlagMapper, etc. which should
@@ -242,7 +244,7 @@ protected:
 	// TODO: This class must be re-implemented in the derived classes
 	virtual void setAgentParameters(casacore::Record config);
 	// Method to sanitize correlation expression and keep going
-	casacore::String sanitizeCorrExpression(casacore::String corrExpression, std::vector<casacore::String> *corrProducts);
+	std::string sanitizeCorrExpression(std::string corrExpression, std::vector<std::string> *corrProducts);
 
 	void generateAllIndex();
 	void generateRowsIndex(unsigned int nRows);
@@ -322,9 +324,9 @@ protected:
 	// Common used members that must be accessible to derived classes
 	FlagDataHandler *flagDataHandler_p;
 	std::unique_ptr<casacore::LogIO> logger_p;
-	casacore::String agentName_p;
-	casacore::String summaryName_p;
-	casacore::String mode_p;
+	std::string agentName_p;
+	std::string summaryName_p;
+	std::string mode_p;
 
 	// Flag counters
 	std::uint64_t chunkFlags_p;
@@ -356,17 +358,17 @@ private:
 	casacore::Vector<bool> *privateFlagRow_p;
 
 	// Own data selection ranges
-	casacore::String arraySelection_p;
-	casacore::String fieldSelection_p;
-	casacore::String scanSelection_p;
-	casacore::String timeSelection_p;
-	casacore::String spwSelection_p;
-	casacore::String channelSelection_p;
-	casacore::String baselineSelection_p;
-	casacore::String uvwSelection_p;
-	casacore::String polarizationSelection_p;
-	casacore::String observationSelection_p;
-	casacore::String scanIntentSelection_p;
+	std::string arraySelection_p;
+	std::string fieldSelection_p;
+	std::string scanSelection_p;
+	std::string timeSelection_p;
+	std::string spwSelection_p;
+	std::string channelSelection_p;
+	std::string baselineSelection_p;
+	std::string uvwSelection_p;
+	std::string polarizationSelection_p;
+	std::string observationSelection_p;
+	std::string scanIntentSelection_p;
 	bool filterRows_p;
 	bool filterPols_p;
 	bool filterChannels_p;
@@ -396,7 +398,7 @@ private:
 
 	// casacore::Data source configuration
 	// selection expression to pass to the VisMapper
-	casacore::String expression_p;
+	std::string expression_p;
 	unsigned short dataReference_p;
 
 	// Debugging configuration
@@ -418,7 +420,7 @@ protected:
     std::vector<unsigned int> polarizationIndex_p;
 
 	// Needed to be protected for timeavg in clip
-    casacore::String dataColumn_p;
+    std::string dataColumn_p;
 
 	// Pre-averaging parameters
 	bool timeavg_p;

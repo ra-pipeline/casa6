@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_IMAGESKYMODEL_H
 #define SYNTHESIS_IMAGESKYMODEL_H
 
+#include <string>
+
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -132,7 +134,7 @@ public:
   virtual bool calculateCoeffResiduals(){return false;};
 
   // MFS : Calculate restored alpha and beta.
-  virtual bool calculateAlphaBeta(const casacore::Vector<casacore::String>& /*restoredNames*/, const casacore::Vector<casacore::String>& /*residualNames*/){return false;};
+  virtual bool calculateAlphaBeta(const casacore::Vector<std::string>& /*restoredNames*/, const casacore::Vector<std::string>& /*residualNames*/){return false;};
 
   // MFS : Reference Frequency
   virtual double getReferenceFrequency(){return 0.0;}
@@ -290,7 +292,7 @@ protected:
   ComponentList* componentList_p;
 
   // Images
-  casacore::Vector<casacore::String> imageNames_p;
+  casacore::Vector<std::string> imageNames_p;
   // Everything here can be just interface
   casacore::Block<casacore::ImageInterface<float> * > image_p;
   casacore::Block<casacore::ImageInterface<float> * > residual_p;

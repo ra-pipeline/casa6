@@ -27,6 +27,7 @@
 
 //# Includes
 
+#include <string>
 #include <casacore/casa/Containers/Record.h>
 #include <memory>
 #include <components/SpectralComponents/CompiledSpectralElement.h>
@@ -45,14 +46,14 @@ SpectralElement* SpectralElementFactory::fromRecord(
 	const RecordInterface &in
 ) {
 	std::unique_ptr<SpectralElement> specEl;
-	String origin = "SpectralElementFactory::fromRecord: ";
+	std::string origin = "SpectralElementFactory::fromRecord: ";
 	if (
 		! in.isDefined("type")
 		|| in.type(in.idToNumber(RecordFieldId("type"))) != TpString
 	) {
 		throw AipsError("Record does not represent a SpectralElement");
 	}
-	String stp;
+	std::string stp;
 	SpectralElement::Types tp;
 	in.get(RecordFieldId("type"), stp);
 	if (!SpectralElement::toType(tp, stp)) {
@@ -175,7 +176,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 				in.isDefined("compiled")
 				&& in.type(in.idToNumber(RecordFieldId("compiled"))) == TpString
 		) {
-			String function;
+			std::string function;
 			in.get(RecordFieldId("compiled"), function);
 			specEl = std::unique_ptr<SpectralElement>(new CompiledSpectralElement(function, param));
 			specEl->setError(errs);
@@ -199,7 +200,7 @@ SpectralElement* SpectralElementFactory::fromRecord(
 		unsigned int i = 0;
 		std::vector<GaussianSpectralElement> comps(0);
 		while(true) {
-			String id = "*" + casacore::ValueToString(i);
+			std::string id = "*" + casacore::ValueToString(i);
 			if (gaussians.isDefined(id)) {
 				std::unique_ptr<SpectralElement> gauss(fromRecord(gaussians.asRecord(id)));
 				comps.push_back(

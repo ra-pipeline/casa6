@@ -28,6 +28,8 @@
 #ifndef NRAO_VLAONLINEINPUT_H
 #define NRAO_VLAONLINEINPUT_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/IO/StreamIO.h>
 #include <casacore/casa/BasicSL/String.h>
@@ -76,7 +78,7 @@ public:
 
   // Create an object that reads its data from the vis-server disk
   // An exception is thrown if a connection cannot be made.
-  VLAOnlineInput(casacore::String &online, int afiles=0);
+  VLAOnlineInput(std::string &online, int afiles=0);
     
   // The destructor closes the file.
   virtual ~VLAOnlineInput();
@@ -94,11 +96,11 @@ private:
   VLAOnlineInput& operator=(const VLAOnlineInput& other);
 
   bool   onlineFill;
-  casacore::String visDir;
+  std::string visDir;
   int oldDay;
   int previousDay;
 
-  casacore::String getTodaysFile(int relDay=0);
+  std::string getTodaysFile(int relDay=0);
   int whatsToday();
 
 };

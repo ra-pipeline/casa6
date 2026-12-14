@@ -28,6 +28,8 @@
 #ifndef COMPONENTS_SPECTRALMODEL_H
 #define COMPONENTS_SPECTRALMODEL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Utilities/RecordTransformable.h>
@@ -39,7 +41,6 @@
 namespace casacore{
 
 class RecordInterface;
-class String;
 
 }
 
@@ -168,7 +169,7 @@ public:
   // String. 
   // <group>
   virtual ComponentType::SpectralShape type() const = 0;
-  virtual const casacore::String& ident() const;
+  virtual const std::string& ident() const;
   // </group>
 
   // set/get the reference frequency
@@ -251,9 +252,9 @@ public:
   // representation of a frequency measure.  The interpretation of all other
   // fields depends on the specific spectral model used.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage, 
+  virtual bool fromRecord(std::string& errorMessage,
 			  const casacore::RecordInterface& record) = 0;
-  virtual bool toRecord(casacore::String& errorMessage,
+  virtual bool toRecord(std::string& errorMessage,
 			casacore::RecordInterface& record) const = 0;
   // </group>
 
@@ -264,7 +265,7 @@ public:
   // parameters. The new units must have the same dimensions as the existing
   // ones. If there is any problem parsing the record then an error message is
   // appended to the supplied string and the function returns false. 
-  virtual bool convertUnit(casacore::String& errorMessage,
+  virtual bool convertUnit(std::string& errorMessage,
 			   const casacore::RecordInterface& record) = 0;
 
   // Return the spectral shape that the supplied record represents. The
@@ -273,7 +274,7 @@ public:
   // (which contains a string) could not be translated into a known spectral
   // shape. It then appends an appropriate error message to the errorMessage
   // String.
-  static ComponentType::SpectralShape getType(casacore::String& errorMessage,
+  static ComponentType::SpectralShape getType(std::string& errorMessage,
 					      const casacore::RecordInterface& record);
 
   // casacore::Function which checks the internal data of this class for correct

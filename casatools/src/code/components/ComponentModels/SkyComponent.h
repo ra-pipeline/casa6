@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_SKYCOMPONENT_H
 #define COMPONENTS_SKYCOMPONENT_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <memory>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -45,7 +47,6 @@ class MVAngle;
 class MVDirection;
 class MVFrequency;
 class RecordInterface;
-class String;
 class Unit;
 class GaussianBeam;
 template<class Ms> class MeasRef;
@@ -191,8 +192,8 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual casacore::String & label();
-  virtual const casacore::String & label() const;
+  virtual std::string & label();
+  virtual const std::string & label() const;
   // </group>
 
   // See the corresponding functions in the
@@ -245,9 +246,9 @@ public:
   // <linkto class="SkyCompBase">SkyCompBase</linkto>
   // class for a description of these functions.
   // <group>
-  virtual bool fromRecord(casacore::String & errorMessage, 
+  virtual bool fromRecord(std::string & errorMessage,
 			  const casacore::RecordInterface & record);
-  virtual bool toRecord(casacore::String & errorMessage, 
+  virtual bool toRecord(std::string & errorMessage,
 			casacore::RecordInterface & record) const;
   // </group>
 
@@ -282,7 +283,7 @@ public:
   // circle of constant longitude. In this case, the longitude error presented as a time has
   // been multiplied by 1/cos(latitude), but the associated angle reported as an angular measure
   // will not have this factor applied to it, nor will the error reported in pixels.
-  virtual casacore::String summarize(
+  virtual std::string summarize(
 		 const casacore::DirectionCoordinate *const &dc = 0, bool longErrOnGreatCircle=false
   ) const;
 
@@ -294,7 +295,7 @@ public:
   // presented as a time has been multiplied by 1/cos(latitude), but the associated angle reported
   // as an angular measure will not have this factor applied to it, nor will the error reported in
   // pixels.
-  casacore::String positionToString(
+  std::string positionToString(
           std::shared_ptr<casacore::Vector<double>>& pixelCoords,
 		  const casacore::DirectionCoordinate *const &dc=nullptr, bool longErrOnGreatCircle=false
   ) const;
@@ -302,7 +303,7 @@ public:
 private:
   std::shared_ptr<SkyCompRep> itsCompPtr;
 
-  static std::pair<casacore::String, casacore::String> _axisLabels(
+  static std::pair<std::string, std::string> _axisLabels(
 		const casacore::DirectionCoordinate *const &dc
   );
 

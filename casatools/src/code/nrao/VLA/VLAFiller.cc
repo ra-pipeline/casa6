@@ -25,6 +25,7 @@
 //#
 //# $Id: VLAFiller.cc,v 19.20.4.1 2005/12/26 21:09:43 wyoung Exp $
 
+#include <string>
 #include <nrao/VLA/VLAFiller.h>
 #include <nrao/VLA/VLAADA.h>
 #include <nrao/VLA/VLACDA.h>
@@ -109,13 +110,13 @@ const unsigned int maxCDA(VLAEnum::CDA3+1);
 const unsigned int maxIF(VLAEnum::IFD+1);
 const unsigned int nCat = 6; // Number of Flag categories
 const unsigned int maxSubarrays = 5; // The maximum number of subarrays;
-const String sigmaCol = "sigmaHyperColumn";
-const String dataCol = "dataHyperColumn";
-const String flagCol = "flagHyperColumn";
+const std::string sigmaCol = "sigmaHyperColumn";
+const std::string dataCol = "dataHyperColumn";
+const std::string flagCol = "flagHyperColumn";
 //New addition
-const String modDataCol = "modDataHyperColumn";
-const String corrDataCol = "corrDataHyperColumn";
-const String chanFlagCol = "flagChanHyperColumn";
+const std::string modDataCol = "modDataHyperColumn";
+const std::string corrDataCol = "corrDataHyperColumn";
+const std::string chanFlagCol = "flagChanHyperColumn";
 //====
 const RecordFieldId sigmaTileId("SIGMA_HYPERCUBE_ID");
 const RecordFieldId dataTileId("DATA_HYPERCUBE_ID");
@@ -142,11 +143,11 @@ struct IterationStatus {
   Block<Block<int> > lastPol;
   unsigned int nFld;
   Block<int> lastFld;
-  String lastProject;
-  String lastObsMode;
+  std::string lastProject;
+  std::string lastObsMode;
 };
  
-VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, double freqTolerance, bool autocorr, const String& antnamescheme, const bool& applyTsys):
+VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, double freqTolerance, bool autocorr, const std::string& antnamescheme, const bool& applyTsys):
   MSColumns(output),
   itsRecord(input),
   itsInputFilters(),
@@ -185,7 +186,7 @@ VLAFiller::VLAFiller(MeasurementSet& output, VLALogicalRecord& input, double fre
   itsNoPolInfoWarned(false),
   itsZeroEpochWarned(false)
 {
-  String antscheme=antnamescheme;
+  std::string antscheme=antnamescheme;
   casacore::ToLowerCaseInPlace(antscheme);
   itsNewAntName=false;
   if(casacore::StringContains(antscheme, "new"))
@@ -268,7 +269,7 @@ void VLAFiller::setFilter(const VLAFilterSet& filter){
   itsInputFilters = filter;
 }
 
-void VLAFiller::setStopParams(String &pCode, String &sTime){
+void VLAFiller::setStopParams(std::string &pCode, std::string &sTime){
     if(!pCode.empty() || !sTime.empty()){
         projectCode = upcase(pCode);
         if(!sTime.empty()){
@@ -337,7 +338,7 @@ void VLAFiller::fill(int verbose){
   AipsError error;
   try {
 
-    String notstr("NOT ");
+    std::string notstr("NOT ");
     if (itsApplyTsys) 
       notstr="";
 
@@ -376,9 +377,9 @@ void VLAFiller::fill(int verbose){
     msObs.addRow();
     MSObservationColumns& obsCols = observation();
     obsCols.telescopeName().put(newRow, "VLA");
-    const String unavailable = "unavailable";
-    const String unknown = "unknown";
-    const Vector<String> unavailableVec(1, unavailable);
+    const std::string unavailable = "unavailable";
+    const std::string unknown = "unknown";
+    const Vector<std::string> unavailableVec(1, unavailable);
     obsCols.observer().put(newRow, unavailable);
     obsCols.log().put(newRow, unavailableVec);
     obsCols.scheduleType().put(newRow, unknown);
@@ -469,9 +470,9 @@ bool VLAFiller::fillOne() {
   }
   const unsigned int subArray = sda.subArray() - 1;
   { // Keep track of which projects have been copied.
-    const String thisProject = sda.obsId();
+    const std::string thisProject = sda.obsId();
     if (!casacore::StringContains(itsProject, thisProject)) {
-      if (itsProject.length() != 0) itsProject += String(" ");
+      if (itsProject.length() != 0) itsProject += std::string(" ");
       itsProject += thisProject;
     }
   }
@@ -632,7 +633,7 @@ bool VLAFiller::fillOne() {
       thisAnt += vlaCentrePos;
       //      const MPosition thisPos(thisAnt, MPosition::ITRF);
       thisPos(a) = MPosition(thisAnt, MPosition::ITRF);
-      String leAntName;
+      std::string leAntName;
 
       antOrder(ada.antId()-1)=a;
 
@@ -640,7 +641,7 @@ bool VLAFiller::fillOne() {
 	// ignore the frontend temperature naming
 	leAntName=ada.antName(false);
 	if(itsNewAntName){
-	  leAntName=String("VA")+leAntName;
+	  leAntName=std::string("VA")+leAntName;
 	}	
       }
       else{
@@ -1453,59 +1454,59 @@ emptyMS(const Path& tableName, const bool overwrite) {
   */
   // setup hypercolumns for the data/flag/flag_catagory/sigma & weight columns.
   {
-    Vector<String> dataCols(1);
+    Vector<std::string> dataCols(1);
     dataCols(0) = MeasurementSet::columnName(MeasurementSet::DATA);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, dataTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, dataTileId.fieldName());
     //   msDesc.defineHypercolumn(dataCol, 3, dataCols, coordCols, idCols);
     msDesc.defineHypercolumn(dataCol, 3, dataCols);
   }
   {
-    Vector<String> dataCols(1);
+    Vector<std::string> dataCols(1);
     dataCols(0) = MeasurementSet::columnName(MeasurementSet::MODEL_DATA);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, modDataTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, modDataTileId.fieldName());
     // msDesc.defineHypercolumn(modDataCol, 3, dataCols, coordCols, idCols);
     msDesc.defineHypercolumn(modDataCol, 3, dataCols);
   }
   {
-    Vector<String> dataCols(1);
+    Vector<std::string> dataCols(1);
     dataCols(0) = MeasurementSet::columnName(MeasurementSet::CORRECTED_DATA);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, corrDataTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, corrDataTileId.fieldName());
     //msDesc.defineHypercolumn(corrDataCol, 3, dataCols, coordCols, idCols);
     msDesc.defineHypercolumn(corrDataCol, 3, dataCols);
   }
   {
-    Vector<String> dataCols(1);
+    Vector<std::string> dataCols(1);
     dataCols(0) = MeasurementSet::columnName(MeasurementSet::FLAG);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, chanFlagTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, chanFlagTileId.fieldName());
     //msDesc.defineHypercolumn(chanFlagCol, 3, dataCols, coordCols, idCols);
     msDesc.defineHypercolumn(chanFlagCol, 3, dataCols);
   }
   {
-    Vector<String> dataCols(1);
+    Vector<std::string> dataCols(1);
     dataCols(0) = MeasurementSet::columnName(MeasurementSet::SIGMA);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, sigmaTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, sigmaTileId.fieldName());
     //msDesc.defineHypercolumn(sigmaCol, 2, dataCols, coordCols, idCols);
     msDesc.defineHypercolumn(sigmaCol, 2, dataCols);
   }
   //sigma and weight unbound as of moving to tiledshapestman
   {
-    Vector<String> dataCols(1);
+    Vector<std::string> dataCols(1);
     dataCols(0) = MeasurementSet::columnName(MeasurementSet::WEIGHT);
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, sigmaTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, sigmaTileId.fieldName());
     msDesc.defineHypercolumn("TiledWgtCol", 2, dataCols);
   }
 
   {
-    const Vector<String> dataCols
+    const Vector<std::string> dataCols
       (1, MeasurementSet::columnName(MeasurementSet::FLAG_CATEGORY));
-    const Vector<String> coordCols(0);
-    const Vector<String> idCols(1, flagTileId.fieldName());
+    const Vector<std::string> coordCols(0);
+    const Vector<std::string> idCols(1, flagTileId.fieldName());
     //   msDesc.defineHypercolumn(flagCol, 4, dataCols, coordCols, idCols);
     msDesc.defineHypercolumn(flagCol, 4, dataCols);
   }
@@ -1637,7 +1638,7 @@ emptyMS(const Path& tableName, const bool overwrite) {
   { // Set the TableInfo
     TableInfo& info(ms.tableInfo());
     info.setType(TableInfo::type(TableInfo::MEASUREMENTSET));
-    info.setSubType(String("VLA"));
+    info.setSubType(std::string("VLA"));
     info.readmeAddLine
       ("This is a MeasurementSet Table holding measurements from the VLA");
     info.readmeAddLine("radio synthesis array (operated by NRAO)");
@@ -1680,7 +1681,7 @@ emptyMS(const Path& tableName, const bool overwrite) {
     msc.antenna().setPositionRef(MPosition::ITRF);
     msc.antenna().setOffsetRef(MPosition::ITRF);
     { // Put the right values into the CATEGORY keyword
-      Vector<String> categories(nCat);
+      Vector<std::string> categories(nCat);
       categories(0) = "ONLINE_1";
       categories(1) = "ONLINE_2";
       categories(2) = "ONLINE_4";
@@ -1695,36 +1696,36 @@ emptyMS(const Path& tableName, const bool overwrite) {
 
 MeasurementSet VLAFiller::
 openMS(const Path& tableName, const bool readonly) {
-  const String& msName = tableName.absoluteName();
+  const std::string& msName = tableName.absoluteName();
   if (!Table::isReadable(msName)) {
-    throw(AipsError(String("VLAFiller::openMS(...) - cannot read ") + msName +
- 		    String(" because it does not exist or is not a table.")));
+    throw(AipsError(std::string("VLAFiller::openMS(...) - cannot read ") + msName +
+                    std::string(" because it does not exist or is not a table.")));
   }
   if (!readonly && !Table::isWritable(msName)) {
-    throw(AipsError(String("VLAFiller::openMS(...) - cannot write to ") + 
+    throw(AipsError(std::string("VLAFiller::openMS(...) - cannot write to ") +
  		    msName + "."));
   }
   {
     const TableInfo info = TableUtil::tableInfo(msName);
     if (info.type() != TableInfo::type(TableInfo::MEASUREMENTSET)) {
-      throw(AipsError(String("VLAFiller::openMS(...) - the table ") + 
- 		      msName + String(" is not a measurement set.")));
+      throw(AipsError(std::string("VLAFiller::openMS(...) - the table ") +
+                      msName + std::string(" is not a measurement set.")));
     }
     if (info.subType() != "VLA") {
-      throw(AipsError(String("VLAFiller::openMS(...) - the table ") + 
- 		      msName + String(" is not a VLA measurement set.")));
+      throw(AipsError(std::string("VLAFiller::openMS(...) - the table ") +
+                      msName + std::string(" is not a VLA measurement set.")));
     }
     {
       const Table t(msName);
       const TableRecord& keys = t.keywordSet();
-      const String versionString("MS_VERSION");
+      const std::string versionString("MS_VERSION");
       const RecordFieldId versionKey(versionString);
       if (!keys.isDefined(versionString) || 
 	  keys.dataType(versionKey) != TpFloat || 
 	  !near(keys.asFloat(versionKey), 2.0f)) {
-	throw(AipsError(String("VLAFiller::openMS(...) - the table ") + 
+	throw(AipsError(std::string("VLAFiller::openMS(...) - the table ") +
 			msName + 
-			String(" is not a version 2 measurement set.")));
+			std::string(" is not a version 2 measurement set.")));
       }
     }
   }
@@ -1746,7 +1747,7 @@ void VLAFiller::logCurrentRecord(IterationStatus& counts) {
 
 void VLAFiller::logChanges(IterationStatus& counts) {
   {
-    const String& curProject = itsRecord.SDA().obsId();
+    const std::string& curProject = itsRecord.SDA().obsId();
     if (counts.lastProject != curProject) {
       counts.lastProject = curProject;
       // log output clean-up (CAS-208)
@@ -1762,7 +1763,7 @@ void VLAFiller::logChanges(IterationStatus& counts) {
     }
   }
   {
-    const String& curObsMode = itsRecord.SDA().obsMode();
+    const std::string& curObsMode = itsRecord.SDA().obsMode();
     if (counts.lastObsMode != curObsMode) {
       counts.lastObsMode = curObsMode;
       //itsLog << "ObsMode changed to " << itsRecord.SDA().obsModeFull()
@@ -1887,7 +1888,7 @@ void VLAFiller::logChanges(IterationStatus& counts) {
       counts.lastFld[subArray] = thisFld;
       //itsLog << "Field changed to ";
       { 
-	const String& fldName = fld.name()(thisFld);
+	const std::string& fldName = fld.name()(thisFld);
  	if (fldName.length() > 0) {
 	  itsLog << fldName;
 	} else {
@@ -1944,12 +1945,12 @@ unsigned int VLAFiller::addAntenna(const MPosition& antPos, unsigned int whichAn
   const unsigned int newRow = ant.nrow();
   itsMS.antenna().addRow(1);
 
-  String leAntName;
+  std::string leAntName;
   if(!itsEVLAisOn){
     // ignore the frontend temperature naming
     leAntName=itsRecord.ADA(whichAnt).antName(false);
     if(itsNewAntName){
-      leAntName=String("VA")+leAntName;
+      leAntName=std::string("VA")+leAntName;
     }	
   }
   else{
@@ -2008,7 +2009,7 @@ void VLAFiller::addFeed(unsigned int whichAnt) {
   
   fd.beamOffset().put(newRow, Matrix<double>(2,2, 0.0) );
   {
-    Vector<String> pt(2);
+    Vector<std::string> pt(2);
     pt(0) = "R"; pt(1) = "L";
     fd.polarizationType().put(newRow, pt);
   }
@@ -2274,7 +2275,7 @@ unsigned int VLAFiller::addSource(const MDirection& dir ){
     }
   }
 
-  Vector<String> transition(restFreq.size(), "Unknown");
+  Vector<std::string> transition(restFreq.size(), "Unknown");
   src.numLines().put(newRow, validRest);
   src.restFrequency().put(newRow, restFreq);
   src.sysvel().put(newRow, sysvel);
@@ -2410,11 +2411,11 @@ void VLAFiller::fixFieldDuplicates(MSField& msFld) {
 
   MSFieldIndex MSFldIdx(msFld);
   MSFieldColumns fldcol(msFld);
-  Vector<String> name(fldcol.name().getColumn());
+  Vector<std::string> name(fldcol.name().getColumn());
   int nFld=fldcol.nrow();
 
   for (int ifld=0;ifld<nFld;++ifld) {
-    String thisname=name(ifld);
+    std::string thisname=name(ifld);
     Vector<int> nameMatches = MSFldIdx.matchFieldName(name(ifld));
     int nMatch=nameMatches.nelements();
     if (nMatch>1) {

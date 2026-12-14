@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# FlagAgentShadow.cc: This file contains the implementation of the FlagAgentShadow class.
 //#
@@ -88,7 +89,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, bool writeP
 
 		// TODO : Verify input Record. If invalid, print warning and proceed with no extra antennas.
 		bool validants=true;
-		String errorReason;
+		std::string errorReason;
 		for(int anew=0; anew<(int) additionalAntennas_p.nfields(); anew++)
 		{
 			// Extract the record.
@@ -114,7 +115,7 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, bool writeP
 			else
 			{
 				Array<double> tpos;
-				arec.get( RecordFieldId(String("position")) , tpos );
+				arec.get( RecordFieldId(std::string("position")) , tpos );
 				if(tpos.shape() != IPosition(1,3))
 				{
 					validants=false;
@@ -157,14 +158,14 @@ FlagAgentShadow::FlagAgentShadow(FlagDataHandler *dh, Record config, bool writeP
 
 		// Extract and add new positions
 		Array<double> aposarr;
-		arec.get( RecordFieldId(String("position")) , aposarr );
+		arec.get( RecordFieldId(std::string("position")) , aposarr );
 		Vector<double> aposvec(aposarr);
 		MVPosition apos(aposvec(0),aposvec(1),aposvec(2));
 		shadowAntennaPositions_p[nAntsInMS+antid] = MPosition(apos,MPosition::Types(MPosition::ITRF));
 
 		// Extract and add new diameters
 		double adia;
-		arec.get( RecordFieldId(String("diameter")) , adia );
+		arec.get( RecordFieldId(std::string("diameter")) , adia );
 		shadowAntennaDiameters_p[nAntsInMS+antid] = adia;
 
 		// Extract and add new names

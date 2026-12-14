@@ -23,6 +23,8 @@
 #ifndef CASA_LOGFILTERPARALLEL_H
 #define CASA_LOGFILTERPARALLEL_H
 
+#include <string>
+
 //# Includes
 #include <vector>
 #include <casacore/casa/Logging/LogFilter.h>
@@ -45,7 +47,7 @@ public:
 
 private:
 
-	std::vector<casacore::String> filterOutVector_p;
+	std::vector<std::string> filterOutVector_p;
 
 };
 

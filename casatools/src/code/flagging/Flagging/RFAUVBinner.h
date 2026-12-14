@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFAUVBINNER_H
 #define FLAGGING_RFAUVBINNER_H
 
+#include <string>
+
 #include <flagging/Flagging/RFAFlagCubeBase.h> 
 #include <flagging/Flagging/RFDataMapper.h> 
 #include <flagging/Flagging/RFFloatLattice.h>
@@ -80,7 +82,7 @@ public:
   virtual IterMode endData  ();
   virtual IterMode endDry  ();
 
-  virtual casacore::String getDesc ();
+  virtual std::string getDesc ();
   static const casacore::RecordInterface & getDefaults ();
   
 protected:

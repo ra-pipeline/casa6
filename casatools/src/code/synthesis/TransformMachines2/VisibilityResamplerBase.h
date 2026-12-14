@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_VISIBILITYRESAMPLERBASE_H
 #define SYNTHESIS_TRANSFORM2_VISIBILITYRESAMPLERBASE_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/CFStore.h>
 #include <synthesis/TransformMachines2/CFStore2.h>
 #include <synthesis/TransformMachines2/ConvolutionFunction.h>
@@ -77,7 +79,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       cfMap_p(), conjCFMap_p(), paTolerance_p(360.0),vb2CFBMap_p()
     {copy(other);}
 
-    virtual String name() {return String("CPUResampler");}
+    virtual std::string name() {return std::string("CPUResampler");}
     virtual bool needCFPhaseScreen()=0;
     virtual ~VisibilityResamplerBase() {};
 

@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id: $
+#include <string>
 #include <graphics/GenericPlotter/PlotOptions.h>
 #include <casacore/casa/Exceptions/Error.h>
 
@@ -49,15 +50,15 @@ template <class T> T& checkedPlotOption(const std::shared_ptr<T>& option) {
 // PLOTCOLOR DEFINITIONS //
 ///////////////////////////
 
-const String PlotColor::REC_HEXADECIMAL = "hexadecimal";
-const String PlotColor::REC_ALPHA = "alpha";
+const std::string PlotColor::REC_HEXADECIMAL = "hexadecimal";
+const std::string PlotColor::REC_ALPHA = "alpha";
 
 PlotColor::PlotColor() { }
 PlotColor::~PlotColor() { }
 
-void PlotColor::setAsHexadecimal(const String& hex) {
+void PlotColor::setAsHexadecimal(const std::string& hex) {
     setAsHexadecimalOrName(hex); }
-void PlotColor::setAsName(const String& name) { setAsHexadecimalOrName(name); }
+void PlotColor::setAsName(const std::string& name) { setAsHexadecimalOrName(name); }
 
 Record PlotColor::toRecord() const {
     Record rec;
@@ -90,19 +91,19 @@ bool PlotColor::operator!=(const PlotColor& rh) const{ return !(*this == rh); }
 // PLOTFONT DEFINITIONS //
 //////////////////////////
 
-const String PlotFont::REC_POINTSIZE = "pointSize";
-const String PlotFont::REC_PIXELSIZE = "pixelSize";
-const String PlotFont::REC_FAMILY = "family";
-const String PlotFont::REC_COLOR = "color";
-const String PlotFont::REC_ITALICS = "italics";
-const String PlotFont::REC_BOLD = "bold";
-const String PlotFont::REC_UNDERLINE = "underline";
+const std::string PlotFont::REC_POINTSIZE = "pointSize";
+const std::string PlotFont::REC_PIXELSIZE = "pixelSize";
+const std::string PlotFont::REC_FAMILY = "family";
+const std::string PlotFont::REC_COLOR = "color";
+const std::string PlotFont::REC_ITALICS = "italics";
+const std::string PlotFont::REC_BOLD = "bold";
+const std::string PlotFont::REC_UNDERLINE = "underline";
 
 PlotFont::PlotFont() { }
 PlotFont::~PlotFont() { }
 
 void PlotFont::setColor(const PlotColorPtr c) { if(c != nullptr) setColor(*c); }
-void PlotFont::setColor(const String& col) {
+void PlotFont::setColor(const std::string& col) {
     PlotColorPtr c = color();
     c->setAsHexadecimalOrName(col);
     setColor(*c);
@@ -177,20 +178,20 @@ bool PlotFont::operator!=(const PlotFont& rh) const { return !(*this == rh); }
 // PLOTAREAFILL DEFINITIONS //
 //////////////////////////////
 
-const String PlotAreaFill::REC_COLOR   = "color";
-const String PlotAreaFill::REC_PATTERN = "pattern";
+const std::string PlotAreaFill::REC_COLOR   = "color";
+const std::string PlotAreaFill::REC_PATTERN = "pattern";
 
 PlotAreaFill::PlotAreaFill() { }
 PlotAreaFill::~PlotAreaFill() { }
 
 void PlotAreaFill::setColor(const PlotColorPtr c){ if(c != nullptr) setColor(*c);}
-void PlotAreaFill::setColor(const String& co) {
+void PlotAreaFill::setColor(const std::string& co) {
     PlotColorPtr c = color();
     c->setAsHexadecimalOrName(co);
     setColor(*c);
 }
 
-void PlotAreaFill::setPattern( const String& descriptor ){
+void PlotAreaFill::setPattern( const std::string& descriptor ){
 	 if(descriptor == "fill") {
 		 setPattern(PlotAreaFill::FILL);
 	 }
@@ -250,15 +251,15 @@ bool PlotAreaFill::operator!=(const PlotAreaFill& rh) const {
 // PLOTLINE DEFINITIONS //
 //////////////////////////
 
-const String PlotLine::REC_WIDTH = "width";
-const String PlotLine::REC_STYLE = "style";
-const String PlotLine::REC_COLOR = "color";
+const std::string PlotLine::REC_WIDTH = "width";
+const std::string PlotLine::REC_STYLE = "style";
+const std::string PlotLine::REC_COLOR = "color";
 
 PlotLine::PlotLine() { }
 PlotLine::~PlotLine() { }
 
 void PlotLine::setColor(const PlotColorPtr c) { if(c != nullptr) setColor(*c); }
-void PlotLine::setColor(const String& col) {
+void PlotLine::setColor(const std::string& col) {
     PlotColorPtr c = color();
     c->setAsHexadecimalOrName(col);
     setColor(*c);
@@ -310,14 +311,14 @@ bool PlotLine::operator!=(const PlotLine& rh) const { return !(*this == rh); }
 // PLOTSYMBOL DEFINITIONS //
 ////////////////////////////
 
-const String PlotSymbol::REC_WIDTH         = "width";
-const String PlotSymbol::REC_HEIGHT        = "height";
-const String PlotSymbol::REC_HEIGHTISPIXEL = "heightIsPixel";
-const String PlotSymbol::REC_SYMBOL        = "symbol";
-const String PlotSymbol::REC_UCHAR         = "symbolUChar";
-const String PlotSymbol::REC_LINE          = "line";
-const String PlotSymbol::REC_AREAFILL      = "areaFill";
-const String PlotSymbol::REC_COLOR         = "symbolColor";
+const std::string PlotSymbol::REC_WIDTH         = "width";
+const std::string PlotSymbol::REC_HEIGHT        = "height";
+const std::string PlotSymbol::REC_HEIGHTISPIXEL = "heightIsPixel";
+const std::string PlotSymbol::REC_SYMBOL        = "symbol";
+const std::string PlotSymbol::REC_UCHAR         = "symbolUChar";
+const std::string PlotSymbol::REC_LINE          = "line";
+const std::string PlotSymbol::REC_AREAFILL      = "areaFill";
+const std::string PlotSymbol::REC_COLOR         = "symbolColor";
 
 PlotSymbol::PlotSymbol():DEFAULT_COLOR("black") {
 	currentColor = DEFAULT_COLOR;
@@ -334,7 +335,7 @@ void PlotSymbol::setLine(const PlotLinePtr l) {
     else          setLine(DEFAULT_COLOR, PlotLine::NOLINE);
 }
 
-void PlotSymbol::setLine(const String& color, PlotLine::Style style,
+void PlotSymbol::setLine(const std::string& color, PlotLine::Style style,
         double width) {
     PlotLinePtr l = line();
     l->setColor(color);
@@ -350,7 +351,7 @@ void PlotSymbol::setAreaFill(const PlotAreaFillPtr a) {
 
 
 
-void PlotSymbol::setAreaFill(const String& color,
+void PlotSymbol::setAreaFill(const std::string& color,
         PlotAreaFill::Pattern pattern) {
     PlotAreaFillPtr a = areaFill();
     a->setColor(color);
@@ -373,11 +374,11 @@ void PlotSymbol::setColor(const PlotColorPtr color) {
     if(color != nullptr) setColor(*color);
 }
 
-String PlotSymbol::getColor() const {
+std::string PlotSymbol::getColor() const {
 	return currentColor;
 }
 
-void PlotSymbol::setColor(const String& color) {
+void PlotSymbol::setColor(const std::string& color) {
     PlotLinePtr l = line();
     l->setColor(color);
     setLine(*l);
@@ -410,7 +411,7 @@ Record PlotSymbol::toRecord() const {
     return rec;
 }
 
-void PlotSymbol::setSymbol( const String& descriptor ){
+void PlotSymbol::setSymbol( const std::string& descriptor ){
 	if(descriptor == "pixel") {
 		setSymbol(PlotSymbol::PIXEL);
 	}
@@ -742,13 +743,13 @@ void PlotAxesStack::shrinkStacks(unsigned int n) {
 // PLOTEXPORTFORMAT DEFINITIONS //
 //////////////////////////////////
 
-PlotExportFormat::PlotExportFormat(Type t, const String& file) : type(t),
+PlotExportFormat::PlotExportFormat(Type t, const std::string& file) : type(t),
         verbose(true), location(file), resolution(SCREEN), dpi(-1),
 		width(-1), height(-1) { }
 
 PlotExportFormat::~PlotExportFormat() { }
 
-String PlotExportFormat::exportFormat(Type t) {
+std::string PlotExportFormat::exportFormat(Type t) {
     switch(t) {
     case PNG: return "PNG";
     case JPG: return "JPG";
@@ -759,7 +760,7 @@ String PlotExportFormat::exportFormat(Type t) {
     }
 }
 
-PlotExportFormat::Type PlotExportFormat::exportFormat(String t, bool* ok) {
+PlotExportFormat::Type PlotExportFormat::exportFormat(std::string t, bool* ok) {
     casacore::ToLowerCaseInPlace(t);
     
     if(ok != NULL) *ok = true;
@@ -775,7 +776,7 @@ PlotExportFormat::Type PlotExportFormat::exportFormat(String t, bool* ok) {
     return PNG;
 }
 
-String PlotExportFormat::extensionFor(Type t) {
+std::string PlotExportFormat::extensionFor(Type t) {
     switch(t) {
     case PNG: return "png";
     case JPG: return "jpg";
@@ -786,7 +787,7 @@ String PlotExportFormat::extensionFor(Type t) {
     }
 }
 
-PlotExportFormat::Type PlotExportFormat::typeForExtension(String f, bool* ok) {
+PlotExportFormat::Type PlotExportFormat::typeForExtension(std::string f, bool* ok) {
     casacore::ToLowerCaseInPlace(f);
     if(ok != NULL) *ok = true;
     if(f.ends_with("png"))      return PNG;
@@ -812,9 +813,9 @@ vector<PlotExportFormat::Type> PlotExportFormat::supportedFormats() {
     v[4] = TEXT;
     return v;
 }    
-vector<String> PlotExportFormat::supportedFormatStrings() {
+vector<std::string> PlotExportFormat::supportedFormatStrings() {
     vector<Type> v = supportedFormats();
-    vector<String> s(v.size());
+    vector<std::string> s(v.size());
     for(unsigned int i = 0; i < s.size(); i++) s[i] = exportFormat(v[i]);
     return s;
 }
@@ -826,9 +827,9 @@ vector<PlotExportFormat::Type> PlotExportFormat::supportedImageFormats() {
     return v;
 }
 
-vector<String> PlotExportFormat::supportedImageFormatStrings() {
+vector<std::string> PlotExportFormat::supportedImageFormatStrings() {
     vector<Type> v = supportedImageFormats();
-    vector<String> s(v.size());
+    vector<std::string> s(v.size());
     for(unsigned int i = 0; i < s.size(); i++) s[i] = exportFormat(v[i]);
     return s;
 }

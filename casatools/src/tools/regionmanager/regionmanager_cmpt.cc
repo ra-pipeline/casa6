@@ -113,7 +113,7 @@ regionmanager::box(const std::vector<double>& blc, const std::vector<double>& tr
 
 	    lebox = std::unique_ptr<Record>(
 	    	_regMan->box(dblc, dtrc, dinc,
-	    	String(absrel), frac, String(comment))
+                std::string(absrel), frac, std::string(comment))
 	    );
 	} else {
 	    // ARG ARG ARG!!!
@@ -129,8 +129,8 @@ regionmanager::box(const std::vector<double>& blc, const std::vector<double>& tr
 	    }
 
 	    lebox = std::unique_ptr<Record>(
-	    	_regMan->box(dblc, dtrc, dinc, String(absrel),
-	    	frac, String(comment))
+                _regMan->box(dblc, dtrc, dinc, std::string(absrel),
+                frac, std::string(comment))
 	    );
 	}
 	
@@ -276,7 +276,7 @@ regionmanager::deletefromtable(const std::string& tablename, const std::string& 
     *_log << LogOrigin("regionmanager", __func__);
 
     try{ 
-	return _regMan->removeRegionInTable(String(tablename), String(regionname));
+	return _regMan->removeRegionInTable(std::string(tablename), std::string(regionname));
     }
     catch (const AipsError& x) {
 	*_log << LogIO::SEVERE << "Exception Reported: " << x.getMesg()
@@ -448,7 +448,7 @@ regionmanager::tofile(const std::string& filename, const ::casac::record& region
       std::unique_ptr<casacore::Record> leRegion(toRecord(region));
       //the string lolo below does not matter its being ignored it seems.
       //may be it was meant for future use
-      return RegionManager::writeImageFile(String(filename), "lolo", *leRegion);
+      return RegionManager::writeImageFile(std::string(filename), "lolo", *leRegion);
     }
     catch (const AipsError& x) {
       *_log << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -469,9 +469,9 @@ regionmanager::fromrecordtotable(const std::string& tablename,
 	*_log << LogOrigin("regionmanager", "fromrecordtotable");
 	std::unique_ptr<casacore::Record> leRec(toRecord(regionrec));
     
-	String elname=toCasaString(regionname);
+	std::string elname=toCasaString(regionname);
 	return (
-		_regMan->recordToTable(String(tablename), *leRec, elname, asmask)
+		_regMan->recordToTable(std::string(tablename), *leRec, elname, asmask)
 	).c_str();
 
     } catch (const AipsError& x) {
@@ -487,9 +487,9 @@ regionmanager::fromtabletorecord(
 	setup();
     *_log << LogOrigin("regionmanager", __func__);
   try {
-    String elname=toCasaString(regionname);
+    std::string elname=toCasaString(regionname);
     
-    std::unique_ptr<casacore::Record> leRec(_regMan->tableToRecord(String(tablename), elname));
+    std::unique_ptr<casacore::Record> leRec(_regMan->tableToRecord(std::string(tablename), elname));
     if(! leRec.get()) {
         leRec = std::unique_ptr<casacore::Record>(new Record());
     }
@@ -608,7 +608,7 @@ regionmanager::namesintable(const std::string& tablename)
 
     std::vector<std::string> retval(1,"");
     try {
-	Vector<String>names=_regMan->namesInTable(String(tablename));
+	Vector<std::string>names=_regMan->namesInTable(std::string(tablename));
 	return fromVectorString(names);
 
     } catch (AipsError x) {
@@ -748,8 +748,8 @@ regionmanager::wbox(const ::casac::variant& blc, const ::casac::variant& trc, co
 	setup();
     *_log << LogOrigin("regionmanager", __func__);
     try {
-      casacore::Vector<casacore::String> losBlc;
-	casacore::Vector<casacore::String> losTrc;
+      casacore::Vector<std::string> losBlc;
+	casacore::Vector<std::string> losTrc;
 	std::unique_ptr<casacore::Record> leRegion;
 
 	if(blc.type() == ::casac::variant::STRING ){
@@ -781,12 +781,12 @@ regionmanager::wbox(const ::casac::variant& blc, const ::casac::variant& trc, co
 	    	"Given coordsys parameter does not appear to be a valid coordsystem record"
 	    );
 	    std::unique_ptr<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
-	    leRegion = std::unique_ptr<casacore::Record>(_regMan->wbox(losBlc, losTrc,  pixaxes, *coordsys, String(absrel), String(comment)));
+	    leRegion = std::unique_ptr<casacore::Record>(_regMan->wbox(losBlc, losTrc,  pixaxes, *coordsys, std::string(absrel), std::string(comment)));
 	} else {
 	    //user has set csys already
 	    leRegion = std::unique_ptr<casacore::Record>(
 	    	_regMan->wbox(
-	    		losBlc, losTrc, pixaxes, String(absrel), String(comment)
+                        losBlc, losTrc, pixaxes, std::string(absrel), std::string(comment)
 	    	)
 	    );
 	}
@@ -839,17 +839,17 @@ regionmanager::wpolygon(const ::casac::variant& x, const ::casac::variant& y,
 	    );
 	    std::unique_ptr<casacore::CoordinateSystem> coordsys(casacore::CoordinateSystem::restore(*csysRec, ""));
 	    leRegion = std::unique_ptr<ImageRegion>(_regMan->wpolygon(losX, losY,  pixaxes, *coordsys,
-				   String(absrel)));
+				   std::string(absrel)));
 	}
 	else{
 	    //user has set csys already
-	    leRegion = std::unique_ptr<ImageRegion>(_regMan->wpolygon(losX, losY, pixaxes, String(absrel)));
+	    leRegion = std::unique_ptr<ImageRegion>(_regMan->wpolygon(losX, losY, pixaxes, std::string(absrel)));
 	}
 
 	if(leRegion.get()){
       
 	    std::unique_ptr<casacore::Record> leRec(new casacore::Record());
-	    leRec->assign(leRegion->toRecord(String("")));
+	    leRec->assign(leRegion->toRecord(std::string("")));
 	    leRec->define("comment", comment);
 	    return fromRecord(*leRec);
 	}
@@ -872,7 +872,7 @@ record* regionmanager::frombcs(
     *_log << LogOrigin("regionmanager", __func__);
 
     try {
-    	String regionString;
+        std::string regionString;
     	std::unique_ptr<Record> regionPtr;
     	if(region.type() == variant::STRING) {
     		regionString = region.toString();
@@ -890,7 +890,7 @@ record* regionmanager::frombcs(
     			+ " for region, must be either string or region dictionary"
     		);
     	}
-    	String myControl = stokescontrol;
+        std::string myControl = stokescontrol;
     	CasacRegionManager::StokesControl sControl;
         casacore::ToUpperCaseInPlace(myControl);
         if (myControl.starts_with("A")) {
@@ -919,12 +919,12 @@ record* regionmanager::frombcs(
     		);
     		_regMan->setcoordsys(*coordsys);
     	}
-    	String diagnostics;
+        std::string diagnostics;
     	unsigned int nSelectedChannels;
     	IPosition imShape(vector<int>(shape.begin(),shape.end()));
-    	String myStokes(stokes);
-    	String myChans(chans);
-    	String myBox(box);
+        std::string myStokes(stokes);
+        std::string myChans(chans);
+        std::string myBox(box);
     	return fromRecord(
     		_regMan->fromBCS(
     			diagnostics, nSelectedChannels, myStokes,

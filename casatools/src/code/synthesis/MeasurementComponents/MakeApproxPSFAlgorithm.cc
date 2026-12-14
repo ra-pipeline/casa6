@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -84,7 +85,7 @@ void MakeApproxPSFAlgorithm::get(){
   Record image_container;
   applicator.get(image_container);
   cImage_p = new TempImage<Complex> ();
-  String error;
+  std::string error;
   cImage_p->fromRecord(error, image_container);
   psf_p = new TempImage<float>(cImage_p->shape(), cImage_p->coordinates());
 };
@@ -100,7 +101,7 @@ void MakeApproxPSFAlgorithm::put(){
   weight_p.resize();
 };
 
-String& MakeApproxPSFAlgorithm::name(){
+std::string& MakeApproxPSFAlgorithm::name(){
   return myName_p;
 };
  

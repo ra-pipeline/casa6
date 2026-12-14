@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <stdarg.h>
 #include <sstream>
 #include <iostream>
@@ -157,7 +158,7 @@ MSTransform::configure(Record config)
 
 	std::ostringstream os;
 	config_p.print(os);
-	String str(os.str());
+	std::string str(os.str());
 	log_p << LogIO::DEBUG1 << " Configuration Record " << LogIO::POST;
 	log_p << LogIO::DEBUG1 << str << LogIO::POST;
 

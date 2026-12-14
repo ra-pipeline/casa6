@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <nrao/VLA/VLAProjectFilter.h>
 #include <nrao/VLA/VLALogicalRecord.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -38,7 +39,7 @@ VLAProjectFilter::VLAProjectFilter()
   DebugAssert(ok(), AipsError);
 }
 
-VLAProjectFilter::VLAProjectFilter(const String& projectName) 
+VLAProjectFilter::VLAProjectFilter(const std::string& projectName)
   :itsProject(projectName)
 {
   casacore::ToUpperCaseInPlace(itsProject);
@@ -68,7 +69,7 @@ bool VLAProjectFilter::passThru(const VLALogicalRecord& record) const {
 //   cerr << "This record ID: |" << record.SDA().obsId()
 //        << "| \trequired ID: |" << itsProject << "|";
   if (itsProject.empty()) return true;
-  const String thisProject = upcase(record.SDA().obsId());
+  const std::string thisProject = upcase(record.SDA().obsId());
   if (casacore::EqualStringsAndNotEmpty(thisProject, itsProject)) {
     //     cerr << " match" << endl;
     return true;

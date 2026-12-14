@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/System/Aipsrc.h>
 #include <stdcasa/TSLogSink.h>
 #include <casacore/casa/Logging/LogFilter.h>
@@ -37,12 +38,12 @@
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
-String TSLogSink::localId( ) {
-    return String("TSLogSink");
+std::string TSLogSink::localId( ) {
+    return std::string("TSLogSink");
 }
 
-String TSLogSink::id( ) const {
-    return String("TSLogSink");
+std::string TSLogSink::id( ) const {
+    return std::string("TSLogSink");
 }
 
 TSLogSink::TSLogSink(const std::string &path)
@@ -86,11 +87,11 @@ TSLogSink::TSLogSink (const LogFilterInterface& filter)
 // if you supply a logname it uses that, otherwise it looks for a logname in
 // the aiprc file, else it defaults to the old standby.
 //
-void TSLogSink::setLogSink(String logname){
+void TSLogSink::setLogSink(std::string logname){
    
    if(!logname.size()){
-      String logfileKey="user.logfile";
-      String logname2;
+      std::string logfileKey="user.logfile";
+      std::string logname2;
       if(!Aipsrc::find(logname2, logfileKey)){
          logname = "casa.log";
       } else {
@@ -153,7 +154,7 @@ bool TSLogSink::postLocally (const LogMessage& message)
 {
   bool posted = false;
   if (this->filter().pass(message)) {
-    String tmp;
+    std::string tmp;
     message.origin().objectID().toString(tmp);
     LogOrigin theOrigin(message.origin());
     if(!message.origin().taskName().length()){

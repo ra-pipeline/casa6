@@ -29,6 +29,8 @@
 #ifndef CT_CTINTERFACE_H
 #define CT_CTINTERFACE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MSSel/MSSelectableTable.h>
@@ -58,7 +60,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     virtual casacore::MSSelectableTable::MSSDataType dataType();
 
     virtual const casacore::MSDataDescription& dataDescription();
-    virtual casacore::String columnName(casacore::MSMainEnums::PredefinedColumns nameEnum);
+    virtual std::string columnName(casacore::MSMainEnums::PredefinedColumns nameEnum);
     //    virtual const casacore::MSObservation& observation();
 
     virtual const casacore::MeasurementSet* asMS() 

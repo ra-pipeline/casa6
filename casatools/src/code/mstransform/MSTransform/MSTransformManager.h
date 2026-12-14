@@ -23,6 +23,8 @@
 #ifndef MSTransformManager_H_
 #define MSTransformManager_H_
 
+#include <string>
+
 // To handle configuration records
 #include <casacore/casa/Containers/Record.h>
 
@@ -371,7 +373,7 @@ public:
 
 	// Needed by MSTransformIterator
 	casacore::MeasurementSet * getOutputMs () {return outputMs_p;};
-	casacore::String getOutputMsName () {return outMsName_p;};
+	std::string getOutputMsName () {return outMsName_p;};
 
 	// Needed by MSTransformBuffer
 	vi::VisBuffer2 * getVisBuffer() {return visibilityIterator_p->getVisBuffer();}
@@ -426,7 +428,7 @@ protected:
 	void reindexFeedSubTable();
 	void reindexSysCalSubTable();
 	void reindexFreqOffsetSubTable();
-	void reindexGenericTimeDependentSubTable(const casacore::String& subtabname);
+	void reindexGenericTimeDependentSubTable(const std::string& subtabname);
 
 	void separateSpwSubtable();
 	void separateFeedSubtable();
@@ -487,7 +489,7 @@ protected:
 	void checkFillWeightSpectrum();
 	void checkDataColumnsAvailable();
 	void checkDataColumnsToFill();
-	void colCheckInfo(const casacore::String& inputColName, const casacore::String& outputColName);
+	void colCheckInfo(const std::string& inputColName, const std::string& outputColName);
 	void checkSPWChannelsKnownLimitation();
 	void checkCorrelatorPreaveraging();
 
@@ -1297,26 +1299,26 @@ protected:
 	casacore::Convolver<float> *getConvolver(int const numChan);
 
 	// casacore::MS specification parameters
-	casacore::String inpMsName_p;
-	casacore::String outMsName_p;
-	casacore::String datacolumn_p;
+	std::string inpMsName_p;
+	std::string outMsName_p;
+	std::string datacolumn_p;
 	bool makeVirtualModelColReal_p;
 	bool makeVirtualCorrectedColReal_p;
 	casacore::Vector<int> tileShape_p;
 
 	// casacore::Data selection parameters
-	casacore::String arraySelection_p;
-	casacore::String fieldSelection_p;
-	casacore::String scanSelection_p;
-	casacore::String timeSelection_p;
-	casacore::String spwSelection_p;
-	casacore::String baselineSelection_p;
-	casacore::String uvwSelection_p;
-	casacore::String polarizationSelection_p;
-	casacore::String scanIntentSelection_p;
-	casacore::String observationSelection_p;
-	casacore::String taqlSelection_p;
-	casacore::String feedSelection_p;
+	std::string arraySelection_p;
+	std::string fieldSelection_p;
+	std::string scanSelection_p;
+	std::string timeSelection_p;
+	std::string spwSelection_p;
+	std::string baselineSelection_p;
+	std::string uvwSelection_p;
+	std::string polarizationSelection_p;
+	std::string scanIntentSelection_p;
+	std::string observationSelection_p;
+	std::string taqlSelection_p;
+	std::string feedSelection_p;
 
 	// casacore::Input-Output index maps
 	map<unsigned int,unsigned int> inputOutputObservationIndexMap_p;
@@ -1344,14 +1346,14 @@ protected:
 	bool regridTClean_p = false;
 	Vector<double> regridTCleanCHAN_FREQ_p;
 	Vector<int> regridTCleanChanMap_p;
-	casacore::String useweights_p = "flags";
+	std::string useweights_p = "flags";
 	unsigned int weightmode_p = MSTransformations::flags;
 	// Options are: nearest, linear, cubic, spline, fftshift
-	casacore::String interpolationMethodPar_p = casacore::String("linear");
+	std::string interpolationMethodPar_p = std::string("linear");
 	casac::variant *phaseCenterPar_p = new casac::variant("");
-	casacore::String restFrequency_p = casacore::String("");
+	std::string restFrequency_p = std::string("");
 	// Options are: LSRK, LSRD, BARY, GALACTO, LGROUP, CMB, GEO, or TOPO
-	casacore::String outputReferenceFramePar_p = String("");
+	std::string outputReferenceFramePar_p = std::string("");
 	bool radialVelocityCorrection_p = false;
 	bool regridding_p = false ;
 	unsigned int smoothBin_p = 3;
@@ -1361,11 +1363,11 @@ protected:
 	std::vector<int> smooth_spw_p;
 
 	// Frequency specification parameters
-	casacore::String mode_p;
-	casacore::String start_p;
-	casacore::String width_p;
+	std::string mode_p;
+	std::string start_p;
+	std::string width_p;
 	int nChan_p;
-	casacore::String velocityType_p;
+	std::string velocityType_p;
 
 	// Phase shifting parameters
 	// CAS-12706 To run phase shift via a TVI which has
@@ -1380,14 +1382,14 @@ protected:
 	// casacore::Time transformation parameters
 	bool timeAverage_p;
 	double timeBin_p;
-	casacore::String timespan_p;
+	std::string timespan_p;
 	vi::AveragingOptions timeAvgOptions_p;
 	double maxuvwdistance_p;
 	// casacore::uInt minbaselines_p;
 
 	// Calibration parameters
 	bool calibrate_p;
-	casacore::String callib_p;
+	std::string callib_p;
 	casacore::Record callibRec_p;
 
 	// UVContSub parameters

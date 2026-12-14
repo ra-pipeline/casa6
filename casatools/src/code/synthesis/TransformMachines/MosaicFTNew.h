@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_MOSAICFTNEW_H
 #define SYNTHESIS_MOSAICFTNEW_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/MosaicFT.h>
 
 namespace casacore{
@@ -53,7 +55,7 @@ public:
   // size of the tile used in gridding (cannot be less than
   // 12, 16 works in most cases). 
   // <group>
-  MosaicFTNew(SkyJones* sj, casacore::MPosition mloc, casacore::String stokes,
+  MosaicFTNew(SkyJones* sj, casacore::MPosition mloc, std::string stokes,
 	    long cachesize, int tilesize=16, 
 	      bool usezero=true, bool useDoublePrec=false):
     MosaicFT(sj,mloc,stokes,cachesize,tilesize,usezero,useDoublePrec){};
@@ -71,7 +73,7 @@ public:
   // Get the final weights image
   void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
 
-  virtual casacore::String name() const {return "MosaicFTNew";};
+  virtual std::string name() const {return "MosaicFTNew";};
 
 protected:        
 

@@ -29,6 +29,8 @@
 #ifndef MSVIS_VISBUFFERUTIL_H
 #define MSVIS_VISBUFFERUTIL_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBuffer2.h>
@@ -180,7 +182,7 @@ public:
   //void pointingIndex(const casacore::MSPointing& pcols, const casacore::Int antenna, const casacore::Int ntimes,  casacore::Double*& ptime, casacore::Vector<casacore::Int>& indices,casacore::Vector<casacore::MDirection>& direction );
   void pointingIndex( double*& timecol, int*& antcol, double*& intervalcol, const casacore::rownr_t nrow, const int antenna, const int ntimes,  double*& ptime, casacore::Vector<ssize_t>& indices );
   //get ephemeris based direction corrected for parallax for the position in the frame
-  casacore::MDirection getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const casacore::String& ephemPath, const casacore::MDirection&refDir,  const double t);
+  casacore::MDirection getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const std::string& ephemPath, const casacore::MDirection&refDir,  const double t);
   // A casacore::MeasFrame for conversions
   casacore::MeasFrame mframe_;
   int oldMSId_p;

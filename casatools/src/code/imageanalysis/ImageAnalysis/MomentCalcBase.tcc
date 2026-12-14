@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# MomentCalcBase.tcc:
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003,2004
@@ -400,7 +401,7 @@ int& MomentCalcBase<T>::momentAxis(MomentsBase<T>& iMom) const
 }
 
 template <class T>
-String MomentCalcBase<T>::momentAxisName(const casacore::CoordinateSystem& cSys,
+std::string MomentCalcBase<T>::momentAxisName(const casacore::CoordinateSystem& cSys,
                                          const MomentsBase<T>& iMom) const 
 {
 // Return the name of the moment/profile axis
@@ -477,13 +478,13 @@ Vector<int> MomentCalcBase<T>::selectMoments(MomentsBase<T>& iMom) const
 
 
 template <class T> 
-void MomentCalcBase<T>::setPosLabel (casacore::String& title,
+void MomentCalcBase<T>::setPosLabel (std::string& title,
                                      const casacore::IPosition& pos) const
 {  
    std::ostringstream oss;
 
    oss << "Position = " << pos+1;
-   casacore::String temp(oss.str());
+   std::string temp(oss.str());
    title = temp;
 }
 
@@ -577,7 +578,7 @@ void MomentCalcBase<T>::setUpCoords (const MomentsBase<T>& iMom,
 
 // Convert
 
-         sc0.setVelocity (casacore::String("km/s"), iMom.velocityType_p);
+         sc0.setVelocity (std::string("km/s"), iMom.velocityType_p);
          if (doCoordProfile) {
             sc0.frequencyToVelocity (sepWorldCoord, frequency);
          }

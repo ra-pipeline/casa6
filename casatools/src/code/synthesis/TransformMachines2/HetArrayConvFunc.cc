@@ -1,3 +1,4 @@
+#include <string>
 #include <cstdint>
 #include <memory>
 //# HetArrayConvFunc.cc: Implementation for HetArrayConvFunc
@@ -95,7 +96,7 @@ using namespace casa::refim;
     init(PBMathInterface::AIRY);
 }
 
-HetArrayConvFunc::HetArrayConvFunc(const PBMathInterface::PBClass typeToUse, const String vpTable):
+HetArrayConvFunc::HetArrayConvFunc(const PBMathInterface::PBClass typeToUse, const std::string vpTable):
     convFunctionMap_p(0), nDefined_p(0), msId_p(-1), actualConvIndex_p(-1), vpTable_p(vpTable)
 {
     calcFluxScale_p=true;
@@ -104,7 +105,7 @@ HetArrayConvFunc::HetArrayConvFunc(const PBMathInterface::PBClass typeToUse, con
 }
 
 HetArrayConvFunc::HetArrayConvFunc(const RecordInterface& rec, bool calcFluxneeded):convFunctionMap_p(0), nDefined_p(0), msId_p(-1), actualConvIndex_p(-1) {
-    String err;
+    std::string err;
     fromRecord(err, rec, calcFluxneeded);
 }
 
@@ -130,12 +131,12 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
         antIndexToDiamIndex_p.set(-1);
         int diamIndex=antDiam2IndexMap_p.size( );
         Vector<double> dishDiam=ac.dishDiameter().getColumn();
-        Vector<String>dishName=ac.name().getColumn();
-        String telescop=vb.subtableColumns().observation().telescopeName()(0);
+        Vector<std::string>dishName=ac.name().getColumn();
+        std::string telescop=vb.subtableColumns().observation().telescopeName()(0);
         PBMath::CommonPB whichPB;
         if(pbClass_p==PBMathInterface::COMMONPB) {
-            String band;
-            String commonPBName;
+            std::string band;
+            std::string commonPBName;
             // This frequency is ONLY required to determine which PB model to use:
             // The VLA, the ATNF, and WSRT have frequency - dependent PB models
             Quantity freq( vb.subtableColumns().spectralWindow().refFrequency()(0), "Hz");
@@ -157,7 +158,7 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
                 }
                 else {
                     if(dishDiam[k] > 0.0) { //there may be stations with no dish on
-                        antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(casacore::ValueToString(dishDiam(k)), diamIndex));
+                        antDiam2IndexMap_p.insert(std::pair<std::string, int>(casacore::ValueToString(dishDiam(k)), diamIndex));
                         antIndexToDiamIndex_p(k)=diamIndex;
                         antMath_p.resize(diamIndex+1);
                         if(pbClass_p== PBMathInterface::AIRY) {
@@ -246,18 +247,18 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
         else if(pbClass_p== PBMathInterface::IMAGE) {
 
             VPManager *vpman=VPManager::Instance();
-            if(vpTable_p != String(""))
+            if(vpTable_p != std::string(""))
                 vpman->loadfromtable(vpTable_p);
             ///else it is already loaded in the static object
             Vector<Record> recs;
-            Vector<Vector<String> > antnames;
+            Vector<Vector<std::string> > antnames;
 
             if(vpman->imagepbinfo(antnames, recs)) {
                 Vector<bool> dishDefined(dishName.nelements(), false);
                 int nbeams=antnames.nelements();
                 ///will be keying on file image file name here
                 for (unsigned int k=0; k < dishDiam.nelements(); ++k) {
-                    String key;
+                    std::string key;
                     bool beamDone=false;
                     int recordToUse=0;
                     for (int j =0; j < nbeams; ++j) {
@@ -274,7 +275,7 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
                     }
                     if(!beamDone && dishDefined[k]) {
                         key=recs[recordToUse].isDefined("realimage") ? recs[recordToUse].asString("realimage") : recs[recordToUse].asString("compleximage");
-                        antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(key, diamIndex));
+                        antDiam2IndexMap_p.insert(std::pair<std::string, int>(key, diamIndex));
                         antIndexToDiamIndex_p(k)=diamIndex;
                         antMath_p.resize(diamIndex+1);
                         if(recs[recordToUse].isDefined("realimage") && recs[recordToUse].isDefined("imagimage")) {
@@ -321,14 +322,14 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
             //Get rid of the static class
             vpman->reset();
         }
-	else if(vpTable_p != String("")){
+	else if(vpTable_p != std::string("")){
 	  ////When we get vpmanager to give beams on antenna name we
 	  //should change this key to antenna name and loop over all antenna names
-      if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( ) ) {
-	    antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+      if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+std::string(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( ) ) {
+	    antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+std::string(casacore::ValueToString(dishDiam(0)))]);
 	  }
 	  else{
-		 antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
+		 antDiam2IndexMap_p.insert(std::pair<std::string, int>(telescop+"_"+std::string(casacore::ValueToString(dishDiam(0))), diamIndex));
 		 antIndexToDiamIndex_p.set(diamIndex);
 	     VPManager *vpman=VPManager::Instance();
 	     vpman->loadfromtable(vpTable_p);
@@ -345,11 +346,11 @@ void HetArrayConvFunc::findAntennaSizes(const vi::VisBuffer2& vb) {
             ///Have to use telescop part as string as in multims case different
             //telescopes may have same dish size but different commonpb
             // VLA and EVLA for e.g.
-            if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )) {
-                antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0)))]);
+            if((diamIndex !=0) && antDiam2IndexMap_p.find(telescop+"_"+std::string(casacore::ValueToString(dishDiam(0)))) != antDiam2IndexMap_p.end( )) {
+                antIndexToDiamIndex_p.set(antDiam2IndexMap_p[telescop+"_"+std::string(casacore::ValueToString(dishDiam(0)))]);
             }
             else {
-                antDiam2IndexMap_p.insert(std::pair<casacore::String, int>(telescop+"_"+casacore::String(casacore::ValueToString(dishDiam(0))), diamIndex));
+                antDiam2IndexMap_p.insert(std::pair<std::string, int>(telescop+"_"+std::string(casacore::ValueToString(dishDiam(0))), diamIndex));
                 antIndexToDiamIndex_p.set(diamIndex);
                 antMath_p.resize(diamIndex+1);
                 antMath_p[diamIndex].reset(PBMath::pbMathInterfaceForCommonPB(whichPB, true));
@@ -441,7 +442,7 @@ void HetArrayConvFunc::findConvFunction(const ImageInterface<Complex>& iimage,
 
     }
     /////TESTOO elkey
-    String elkey=casacore::ValueToString(vb.msId())+"_"+casacore::ValueToString(vb.spectralWindows()[0])+"_"+casacore::ValueToString(visFreq.nelements());
+    std::string elkey=casacore::ValueToString(vb.msId())+"_"+casacore::ValueToString(vb.spectralWindows()[0])+"_"+casacore::ValueToString(visFreq.nelements());
 
     /////////////////
     actualConvIndex_p=convIndex(vb, visFreq.nelements());
@@ -1144,12 +1145,12 @@ bool HetArrayConvFunc::toRecord(RecordInterface& rec) {
         int numConv=convFunctions_p.nelements();
         rec.define("ndefined", numConv);
         //rec.define("convfunctionmap", convFunctionMap_p);
-        std::map<String, int>::iterator it=vbConvIndex_p.begin();
+        std::map<std::string, int>::iterator it=vbConvIndex_p.begin();
         for (std::int64_t k=0; k < numConv; ++k) {
-            rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-            rec.define("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
-            rec.define("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
-            rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+            rec.define("convfunctions"+std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+            rec.define("convweights"+std::string(casacore::ValueToString(k)), *(convWeights_p[k]));
+            rec.define("convsizes"+std::string(casacore::ValueToString(k)), *(convSizes_p[k]));
+            rec.define("convsupportblock"+std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
             rec.define("key"+casacore::ValueToString(k), it->first);
             rec.define("val"+casacore::ValueToString(k), it->second);
             it++;
@@ -1167,7 +1168,7 @@ bool HetArrayConvFunc::toRecord(RecordInterface& rec) {
 
 }
 
-bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, bool calcfluxscale) {
+bool HetArrayConvFunc::fromRecord(std::string& err, const RecordInterface& rec, bool calcfluxscale) {
     //Force pbmath stuff and saved image stuff
     nchan_p=0;
     msId_p=-1;
@@ -1187,11 +1188,11 @@ bool HetArrayConvFunc::fromRecord(String& err, const RecordInterface& rec, bool 
             convWeights_p[k].reset(new Array<Complex>());
             convSizes_p[k].reset(new Vector<int>());
             convSupportBlock_p[k].reset(new Vector<int>());
-            rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-            rec.get("convweights"+casacore::String(casacore::ValueToString(k)), *(convWeights_p[k]));
-            rec.get("convsizes"+casacore::String(casacore::ValueToString(k)), *(convSizes_p[k]));
-            rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-            String key;
+            rec.get("convfunctions"+std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+            rec.get("convweights"+std::string(casacore::ValueToString(k)), *(convWeights_p[k]));
+            rec.get("convsizes"+std::string(casacore::ValueToString(k)), *(convSizes_p[k]));
+            rec.get("convsupportblock"+std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+            std::string key;
             int val;
             rec.get("key"+casacore::ValueToString(k), key);
             rec.get("val"+casacore::ValueToString(k), val);
@@ -1466,8 +1467,8 @@ int HetArrayConvFunc::checkPBOfField(const vi::VisBuffer2& vb,
         //cout << "in pix de point off " << pixdepoint << endl;
         return 2;
     }
-    String pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
-    String msid=vb.msName(true);
+    std::string pointingid=casacore::ValueToString(pixdepoint(0))+"_"+casacore::ValueToString(pixdepoint(1));
+    std::string msid=vb.msName(true);
 
    
     if(convFunctionMap_p.nelements() == 0) {

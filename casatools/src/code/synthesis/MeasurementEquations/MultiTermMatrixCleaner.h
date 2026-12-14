@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_MULTITERMLATTICECLEANER_H
 #define SYNTHESIS_MULTITERMLATTICECLEANER_H
 
+#include <string>
+
 #include <casacore/scimath/Mathematics/FFTServer.h>
 #include <synthesis/MeasurementEquations/MatrixCleaner.h>
 
@@ -217,7 +219,7 @@ private:
   bool buildImagePatches();
 
   // Helper functions
-  int writeMatrixToDisk(casacore::String imagename, casacore::Matrix<float> &themat);
+  int writeMatrixToDisk(std::string imagename, casacore::Matrix<float> &themat);
   int IND2(int taylor,int scale);
   int IND4(int taylor1, int taylor2, int scale1, int scale2);
   

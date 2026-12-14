@@ -28,6 +28,8 @@
 #ifndef PLOTITEM_H_
 #define PLOTITEM_H_
 
+#include <string>
+
 #include <graphics/GenericPlotter/PlotOptions.h>
 
 namespace casa {
@@ -53,10 +55,10 @@ public:
     // Returns a human-readable title for identification.  Doesn't have to
     // be unique. Used for (for example) legends and other user-interactions.
     // Note: PlotItems that have no titles should not be shown on the legend.
-    virtual casacore::String title() const = 0;
+    virtual std::string title() const = 0;
     
     // Sets this items's title to the given.
-    virtual void setTitle(const casacore::String& newTitle) = 0;
+    virtual void setTitle(const std::string& newTitle) = 0;
     
     // Returns true if this item is valid, false otherwise.  Although validity
     // varies between items, canvases should NOT draw items which are invalid.

@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_FTMACHINE_H
 #define SYNTHESIS_TRANSFORM2_FTMACHINE_H
 
+#include <string>
+
 #include <casacore/measures/Measures/Measure.h>
 #include <casacore/measures/Measures/MDirection.h>
 #include <casacore/measures/Measures/MPosition.h>
@@ -318,9 +320,9 @@ public:
 
 
   // Save and restore the FTMachine to and from a record
-  virtual bool toRecord(casacore::String& error, casacore::RecordInterface& outRecord,
-			bool withImage=false, const casacore::String diskimagename="");
-  virtual bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRecord);
+  virtual bool toRecord(std::string& error, casacore::RecordInterface& outRecord,
+			bool withImage=false, const std::string diskimagename="");
+  virtual bool fromRecord(std::string& error, const casacore::RecordInterface& inRecord);
 
   // Has this operator changed since the last application?
   virtual bool changed(const vi::VisBuffer2& vb);
@@ -338,7 +340,7 @@ public:
 
   // Return the name of the machine
 
-  virtual casacore::String name() const =0;// { return "None";};
+  virtual std::string name() const =0;// { return "None";};
 
   // set and get the location used for frame
   virtual void setLocation(const casacore::MPosition& loc);
@@ -346,20 +348,20 @@ public:
 
   // set a moving source aka planets or comets =>  adjust phase center
   // on the fly for gridding
-  virtual void setMovingSource(const casacore::String& sourcename, const casacore::String& ephemtable="");
+  virtual void setMovingSource(const std::string& sourcename, const std::string& ephemtable="");
   virtual void setMovingSource(const casacore::MDirection& mdir);
 
   //reset stuff in an FTMachine
   virtual void reset();
 
   //set frequency interpolation type
-  virtual void setFreqInterpolation(const casacore::String& method);
+  virtual void setFreqInterpolation(const std::string& method);
   virtual void setFreqInterpolation(const casacore::InterpolateArray1D<double,casacore::Complex>::InterpolationMethod type);
   //tell ftmachine which Pointing table column to use for Direction
   //Mosaic or Single dish ft use this for example
-  virtual void setPointingDirColumn(const casacore::String& column="DIRECTION");
+  virtual void setPointingDirColumn(const std::string& column="DIRECTION");
 
-  virtual casacore::String getPointingDirColumnInUse();
+  virtual std::string getPointingDirColumnInUse();
 
   virtual void setSpwChanSelection(const casacore::Cube<int>& spwchansels);
   virtual void setSpwFreqSelection(const casacore::Matrix<double>& spwfreqs);
@@ -383,7 +385,7 @@ public:
 
   virtual void setCFCache(std::shared_ptr<CFCache>& cfc, const bool resetCFC=true);
   std::shared_ptr<CFCache> getCFCache() {return cfCache_p;};
-  casacore::String getCacheDir() { return cfCache_p->getCacheDir(); };
+  std::string getCacheDir() { return cfCache_p->getCacheDir(); };
 
   virtual void setDryRun(bool val) {isDryRun=val;};
   virtual bool dryRun() {return isDryRun;}
@@ -411,7 +413,7 @@ public:
   virtual long estimateRAM(const std::shared_ptr<SIImageStore>& imstore);
   ///call this to clear temporary file
   // for e.g imaging weight column associated with this ftmachine
-  virtual casacore::Vector<casacore::String> cleanupTempFiles(const casacore::String& message);
+  virtual casacore::Vector<std::string> cleanupTempFiles(const std::string& message);
 
   virtual void setFTMType(const FTMachine::Type& type) {ftmType_p=type;};
   virtual void setPBReady(const bool& isready) {avgPBReady_p=isready;};
@@ -441,7 +443,7 @@ protected:
   // moving source stuff
   casacore::MDirection movingDir_p;
   bool fixMovingSource_p;
-  casacore::String ephemTableName_p;
+  std::string ephemTableName_p;
   casacore::MDirection firstMovingDir_p;
   // This will hold the angular difference between movingDir and firstMovingDir with
   // the frame conversion done properly etc..
@@ -529,10 +531,10 @@ protected:
 
   void setSpectralFlag(const vi::VisBuffer2& vb, casacore::Cube<bool>& modflagcube);
   //Save/Recover some elements of state of ftmachine in/from record
-  bool storeMovingSourceState(casacore::String& error, casacore::RecordInterface& outRecord);
+  bool storeMovingSourceState(std::string& error, casacore::RecordInterface& outRecord);
   //helper to save Measures in a record
-  bool saveMeasure(casacore::RecordInterface& rec, const casacore::String& name, casacore::String& error, const casacore::Measure& ms);
-  bool recoverMovingSourceState(casacore::String& error, const casacore::RecordInterface& inRecord);
+  bool saveMeasure(casacore::RecordInterface& rec, const std::string& name, std::string& error, const casacore::Measure& ms);
+  bool recoverMovingSourceState(std::string& error, const casacore::RecordInterface& inRecord);
   casacore::Matrix<double> negateUV(const vi::VisBuffer2& vb);
 
   // Private variables needed for spectral frame conversion
@@ -545,7 +547,7 @@ protected:
   casacore::Vector<double> lsrFreq_p;
   casacore::Vector<double> interpVisFreq_p;
   casacore::InterpolateArray1D<double,casacore::Complex>::InterpolationMethod freqInterpMethod_p;
-  casacore::String pointingDirCol_p;
+  std::string pointingDirCol_p;
   casacore::Cube<int> spwChanSelFlag_p;
   casacore::Matrix<double> spwFreqSel_p, expandedSpwFreqSel_p,expandedSpwConjFreqSel_p;
   casacore::Vector<int> cfStokes_p;
@@ -588,7 +590,7 @@ protected:
   casacore::MRadialVelocity::Convert obsvelconv_p;
   casacore::MeasTable::Types mtype_p;
   FFT2D ft_p;
-  casacore::Vector<casacore::String> tempFileNames_p;
+  casacore::Vector<std::string> tempFileNames_p;
   FTMachine::Type ftmType_p;
   bool avgPBReady_p;
 

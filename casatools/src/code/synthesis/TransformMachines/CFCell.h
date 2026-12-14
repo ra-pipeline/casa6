@@ -27,6 +27,8 @@
 //# $Id$
 #ifndef SYNTHESIS_CFCELL_H
 #define SYNTHESIS_CFCELL_H
+
+#include <string>
 #include <synthesis/TransformMachines/CFDefs.h>
 #include <synthesis/TransformMachines/SynthesisError.h>
 #include <casacore/coordinates/Coordinates/CoordinateSystem.h>
@@ -82,7 +84,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     int xSupport, ySupport;
     double wValue, wIncr, freqValue,freqIncr, conjFreq;    
     int muellerElement, conjPoln;
-    casacore::String fileName, telescopeName, bandName;
+    std::string fileName, telescopeName, bandName;
     bool isRotationallySymmetric;
   };
 
@@ -170,7 +172,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     int muellerElement_p;
     casacore::Quantity pa_p;
     casacore::Vector<int> cfShape_p;
-    casacore::String fileName_p,telescopeName_p, bandName_p;
+    std::string fileName_p,telescopeName_p, bandName_p;
     bool isRotationallySymmetric_p;
   };
 } //# NAMESPACE CASA - END

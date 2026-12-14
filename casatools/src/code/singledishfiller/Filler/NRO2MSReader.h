@@ -46,7 +46,7 @@ public:
     return true;
   }
 
-  casacore::String getDataUnit() const override {
+  std::string getDataUnit() const override {
     return "K";
   }
 
@@ -303,14 +303,14 @@ public:
 
 private:
   static void Generate_NRO_ARRAY(casacore::Table &table, NRO2MSReader const &reader) {
-    casacore::String const nro_tablename = "NRO_ARRAY";
+    std::string const nro_tablename = "NRO_ARRAY";
 
     casacore::TableDesc td(nro_tablename, casacore::TableDesc::Scratch);
     td.addColumn(casacore::ScalarColumnDesc<int>("ARRAY"));
     td.addColumn(casacore::ScalarColumnDesc<int>("BEAM"));
     td.addColumn(casacore::ScalarColumnDesc<int>("POLARIZATION"));
     td.addColumn(casacore::ScalarColumnDesc<int>("SPECTRAL_WINDOW"));
-    casacore::String tabname = table.tableName() + "/" + nro_tablename;
+    std::string tabname = table.tableName() + "/" + nro_tablename;
     casacore::SetupNewTable newtab(tabname, td, casacore::Table::Scratch);
     table.rwKeywordSet().defineTable(nro_tablename,
         casacore::Table(newtab, reader.getNROArraySize()));

@@ -25,6 +25,7 @@
 //#
 //# $Id: ImagePolarimetry.cc 20652 2009-07-06 05:04:32Z Malte.Marquarding $
 
+#include <string>
 #include <casacore/casa/OS/Timer.h>
 
 #include <imageanalysis/ImageAnalysis/ImagePolarimetry.h>
@@ -75,7 +76,7 @@
 using namespace casacore;
 namespace casa {
 
-const std::map<ImagePolarimetry::StokesTypes, String> ImagePolarimetry::polMap = {
+const std::map<ImagePolarimetry::StokesTypes, std::string> ImagePolarimetry::polMap = {
     {I, "I"}, {Q, "Q"}, {U, "U"}, {V, "V"}
 };
 
@@ -138,7 +139,7 @@ ImageExpr<Complex> ImagePolarimetry::complexLinearPolarization() {
         )
     );
     LatticeExpr<Complex> le(node);
-    ImageExpr<Complex> ie(le, String("ComplexLinearPolarization"));
+    ImageExpr<Complex> ie(le, std::string("ComplexLinearPolarization"));
     // Need a Complex Linear Polarization type
     _fiddleStokesCoordinate(ie, Stokes::Plinear);
     ie.setUnits(_image->units());
@@ -182,7 +183,7 @@ ImageExpr<Complex> ImagePolarimetry::complexFractionalLinearPolarization() {
     );
     LatticeExprNode nodeI(*_stokes[ImagePolarimetry::I]);
     LatticeExpr<Complex> le(nodeQU/nodeI);
-    ImageExpr<Complex> ie(le, String("ComplexFractionalLinearPolarization"));
+    ImageExpr<Complex> ie(le, std::string("ComplexFractionalLinearPolarization"));
     // Need a Complex Linear Polarization type
     _fiddleStokesCoordinate(ie, Stokes::PFlinear);
     ie.setUnits(Unit(""));
@@ -206,7 +207,7 @@ ImageExpr<float> ImagePolarimetry::fracLinPol(
     auto nodePol = _makePolIntNode(os, debias, clip, sigma, true, false);
     LatticeExprNode nodeI(*_stokes[ImagePolarimetry::I]);
     LatticeExpr<float> le(nodePol/nodeI);
-    ImageExpr<float> ie(le, String("FractionalLinearPolarization"));
+    ImageExpr<float> ie(le, std::string("FractionalLinearPolarization"));
     ie.setUnits(Unit(""));
     auto ii = _image->imageInfo();
     ii.removeRestoringBeam();
@@ -241,7 +242,7 @@ ImageExpr<float> ImagePolarimetry::sigmaFracLinPol(float clip, float sigma) {
    LatticeExprNode n1(pow(sigma2/nodePol,2));
    LatticeExprNode n2(pow(sigma2/nodeI,2));
    LatticeExpr<float> le(n0 * sqrt(n1 + n2));
-   ImageExpr<float> ie(le, String("FractionalLinearPolarizationError"));
+   ImageExpr<float> ie(le, std::string("FractionalLinearPolarizationError"));
    ie.setUnits(Unit(""));
    auto ii = _image->imageInfo();
    ii.removeRestoringBeam();
@@ -259,7 +260,7 @@ ImageExpr<float> ImagePolarimetry::fracTotPol(
     auto nodePol = _makePolIntNode(os, debias, clip, sigma, doLin, doCirc);
     LatticeExprNode nodeI(*_stokes[ImagePolarimetry::I]);
     LatticeExpr<float> le(nodePol/nodeI);
-    ImageExpr<float> ie(le, String("FractionalTotalPolarization"));
+    ImageExpr<float> ie(le, std::string("FractionalTotalPolarization"));
     ie.setUnits(Unit(""));
     auto ii = _image->imageInfo();
     ii.removeRestoringBeam();
@@ -313,7 +314,7 @@ ImageExpr<float> ImagePolarimetry::sigmaFracTotPol(float clip, float sigma) {
     LatticeExprNode n1(pow(sigma2/nodePol,2));
     LatticeExprNode n2(pow(sigma2/nodeI,2));
     LatticeExpr<float> le(n0 * sqrt(n1 + n2));
-    ImageExpr<float> ie(le, String("FractionalLinearPolarizationError"));
+    ImageExpr<float> ie(le, std::string("FractionalLinearPolarizationError"));
     ie.setUnits(Unit(""));
     auto ii = _image->imageInfo();
     ii.removeRestoringBeam();
@@ -347,7 +348,7 @@ void ImagePolarimetry::fourierRotationMeasure(
            _stokes[ImagePolarimetry::Q]->coordinates()
        );
        if (_stokes[ImagePolarimetry::Q]->isMasked()) {
-           tQ.makeMask(String("mask0"), true, true, false, false);
+           tQ.makeMask(std::string("mask0"), true, true, false, false);
        }
        LatticeUtilities::copyDataAndMask(
            os, tQ, *_stokes[ImagePolarimetry::Q], false
@@ -358,7 +359,7 @@ void ImagePolarimetry::fourierRotationMeasure(
            _stokes[ImagePolarimetry::U]->coordinates()
        );
        if (_stokes[ImagePolarimetry::U]->isMasked()) {
-           tU.makeMask(String("mask0"), true, true, false, false);
+           tU.makeMask(std::string("mask0"), true, true, false, false);
        }
        LatticeUtilities::copyDataAndMask(
            os, tU, *_stokes[ImagePolarimetry::U], false
@@ -376,7 +377,7 @@ void ImagePolarimetry::fourierRotationMeasure(
         );
     }
     LatticeExpr<Complex> le(node);
-    ImageExpr<Complex> ie(le, String("ComplexLinearPolarization"));
+    ImageExpr<Complex> ie(le, std::string("ComplexLinearPolarization"));
     // Do FFT of spectral coordinate
     Vector<bool> axes(ie.ndim(),false);
     axes(fAxis) = true;
@@ -434,7 +435,7 @@ ImageExpr<float> ImagePolarimetry::linPolPosAng(bool radians) const {
         fac*pa(*_stokes[ImagePolarimetry::U], *_stokes[ImagePolarimetry::Q])
     );
     LatticeExpr<float> le(node);
-    ImageExpr<float> ie(le, String("LinearlyPolarizedPositionAngle"));
+    ImageExpr<float> ie(le, std::string("LinearlyPolarizedPositionAngle"));
     ie.setUnits(Unit(radians ? "rad" : "deg"));
     auto ii = _image->imageInfo();
     ii.removeRestoringBeam();
@@ -462,7 +463,7 @@ ImageExpr<float> ImagePolarimetry::sigmaLinPolPosAng(
         fac / amp(*_stokes[ImagePolarimetry::U], *_stokes[ImagePolarimetry::Q])
     );
     LatticeExpr<float> le(node);
-    ImageExpr<float> ie(le, String("LinearlyPolarizedPositionAngleError"));
+    ImageExpr<float> ie(le, std::string("LinearlyPolarizedPositionAngleError"));
     ie.setUnits(Unit(radians ? "rad" : "deg"));
     auto ii = _image->imageInfo();
     ii.removeRestoringBeam();
@@ -572,7 +573,7 @@ void ImagePolarimetry::rotationMeasure(
         "World axis has been removed for the frequency pixel axis"
     );
     auto axisUnits = cSys0.worldAxisUnits();
-    axisUnits(fAxisWorld) = String("Hz");
+    axisUnits(fAxisWorld) = std::string("Hz");
     ThrowIf(
         ! cSys0.setWorldAxisUnits(axisUnits),
         "Failed to set frequency axis units to Hz because "
@@ -665,7 +666,7 @@ void ImagePolarimetry::rotationMeasure(
     Lattice<bool>* outRMErrMaskPtr = nullptr;
     if (rmOutErrorPtr) {
         isMaskedRMErr = _dealWithMask(
-            outRMErrMaskPtr, rmOutErrorPtr, os, String("RM error")
+            outRMErrMaskPtr, rmOutErrorPtr, os, std::string("RM error")
         );
         whereRM.resize(rmOutErrorPtr->ndim());
         whereRM = 0;
@@ -675,7 +676,7 @@ void ImagePolarimetry::rotationMeasure(
     Lattice<bool>* outPa0MaskPtr = nullptr;
     if (pa0OutPtr) {
         isMaskedPa0 = _dealWithMask(
-            outPa0MaskPtr, pa0OutPtr, os, String("Position Angle")
+            outPa0MaskPtr, pa0OutPtr, os, std::string("Position Angle")
         );
         wherePA.resize(pa0OutPtr->ndim());
         wherePA = 0;
@@ -704,7 +705,7 @@ void ImagePolarimetry::rotationMeasure(
     Lattice<bool>* outChiSqMaskPtr = nullptr;
     if (chiSqOutPtr) {
         isMaskedChiSq = _dealWithMask(
-            outChiSqMaskPtr, chiSqOutPtr, os, String("chi sqared")
+            outChiSqMaskPtr, chiSqOutPtr, os, std::string("chi sqared")
         );
         whereChiSq.resize(chiSqOutPtr->ndim());
         whereChiSq = 0;
@@ -757,7 +758,7 @@ void ImagePolarimetry::rotationMeasure(
             (1 + (mainShape(sAxis)-1) / tileShape(sAxis));
     auto* mainImagePtr = const_cast<ImageInterface<float>*>(_image.get());
     mainImagePtr->setCacheSizeInTiles (nrtiles);
-    String posString;
+    std::string posString;
     auto ok = false;
     IPosition shp;
     for (it.reset(); ! it.atEnd(); it++) {
@@ -980,7 +981,7 @@ ImageExpr<float> ImagePolarimetry::totPolInt(
     _setDoLinDoCirc(doLin, doCirc);
     auto node = _makePolIntNode(os, debias, clip, sigma, doLin, doCirc);
     LatticeExpr<float> le(node);
-    ImageExpr<float> ie(le, String("totalPolarizedIntensity"));
+    ImageExpr<float> ie(le, std::string("totalPolarizedIntensity"));
     // Dodgy. The beam is now rectified
     ie.setUnits(_image->units());
     StokesTypes stokes = _stokes[Q] ? Q : _stokes[U] ? U : V;
@@ -1100,9 +1101,9 @@ void ImagePolarimetry::_findFrequencyAxis(
                     || cSys.type(i)==Coordinate::LINEAR
                 ) {
                     const auto axisNames = cSys.coordinate(i).worldAxisNames();
-                    String tmp = axisNames[0];
+                    std::string tmp = axisNames[0];
                     casacore::ToUpperCaseInPlace(tmp);
-                    if (casacore::StringContains(tmp, String("FREQ"))) {
+                    if (casacore::StringContains(tmp, std::string("FREQ"))) {
                         spectralCoord = i;
                         break;
                     }
@@ -1181,7 +1182,7 @@ void ImagePolarimetry::_fiddleTimeCoordinate(
     AlwaysAssert(pC->nPixelAxes()==1,AipsError);
     AlwaysAssert(pC->type()==Coordinate::LINEAR,AipsError);
     auto axisUnits = pC->worldAxisUnits();
-    axisUnits = String("s");
+    axisUnits = std::string("s");
     ThrowIf(
         ! pC->setWorldAxisUnits(axisUnits),
         "Failed to set TimeCoordinate units to seconds because "
@@ -1193,9 +1194,9 @@ void ImagePolarimetry::_fiddleTimeCoordinate(
     const auto lambda = QC::c( ).getValue(Unit("m/s")) / ff;
     const auto fac = -M_PI * ff / 2.0 / lambda / lambda;
     inc *= fac;
-    Vector<String> axisNames(1);
-    axisNames = String("RotationMeasure");
-    axisUnits = String("rad/m/m");
+    Vector<std::string> axisNames(1);
+    axisNames = std::string("RotationMeasure");
+    axisUnits = std::string("rad/m/m");
     Vector<double> refVal(1,0.0);
     LinearCoordinate lC(
         axisNames, axisUnits, refVal, inc,
@@ -1239,7 +1240,7 @@ bool ImagePolarimetry::_findRotationMeasure(
     float& rChiSqFitted, float& nTurns, const Vector<unsigned int>& sortidx,
     const Vector<float>& wsq2, const Vector<float>& pa2,
     const Array<bool>& paMask2, const Array<float>& paerr2, float rmFg,
-    float rmMax, float maxPaErr, const String& posString
+    float rmMax, float maxPaErr, const std::string& posString
 ) {
     // wsq is lambda squared in m**2 in increasing wavelength order
     // pa is position angle in radians
@@ -1310,7 +1311,7 @@ void ImagePolarimetry::_hasQU () const {
 }
 
 ImageExpr<float> ImagePolarimetry::_makeStokesExpr(
-    ImageInterface<float>* imPtr, Stokes::StokesTypes type, const String& name
+    ImageInterface<float>* imPtr, Stokes::StokesTypes type, const std::string& name
 ) const {
     ThrowIf(! imPtr, "This image does not have Stokes " + Stokes::name(type));
     LatticeExprNode node(*imPtr);
@@ -1374,7 +1375,7 @@ bool ImagePolarimetry::_rmPrimaryFit(
     float& nTurns, float& rmFitted, float& rmErrFitted, float& pa0Fitted,
     float& pa0ErrFitted, float& rChiSqFitted, const Vector<float>& wsq,
     const Vector<float>& pa, const Vector<float>& paerr, float rmMax,
-    const String&
+    const std::string&
 ) {
     static Vector<float> plotPA;
     static Vector<float> plotPAErr;
@@ -1482,7 +1483,7 @@ bool ImagePolarimetry::_rmLsqFit(
     return true;
 }
 
-String ImagePolarimetry::_stokesName(
+std::string ImagePolarimetry::_stokesName(
     ImagePolarimetry::StokesTypes index
 ) const {
     const auto iter = polMap.find(index);
@@ -1560,7 +1561,7 @@ void ImagePolarimetry::_subtractProfileMean(
 
 bool ImagePolarimetry::_dealWithMask(
     Lattice<bool>*& pMask, ImageInterface<float>*& pIm, LogIO& os,
-    const String& type
+    const std::string& type
 ) const {
     auto isMasked = pIm->isMasked();
     if (! isMasked) {

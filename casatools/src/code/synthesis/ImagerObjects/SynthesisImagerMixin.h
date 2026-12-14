@@ -59,7 +59,7 @@ private:
 
 	static casacore::Quantity asQuantity(const casacore::Record &rec, const char *field_name);
 
-	static casacore::Quantity asQuantity(const casacore::String &field_name);
+	static casacore::Quantity asQuantity(const std::string &field_name);
 
 	static bool haveCFCache(const std::string &dirname);
 
@@ -71,14 +71,14 @@ private:
 	void
 	set_weighting(const casacore::Record &weight_pars, 
 	              const std::vector<SynthesisParamsImage> &image_pars) {
-		casacore::String type =
+		std::string type =
 			((weight_pars.fieldNumber("type") != -1)
 			 ? weight_pars.asString("type")
-			 : casacore::String("natural"));
-		casacore::String rmode =
+			 : std::string("natural"));
+		std::string rmode =
 			((weight_pars.fieldNumber("rmode") != -1)
 			 ? weight_pars.asString("rmode")
-			 : casacore::String("norm"));
+			 : std::string("norm"));
 		double robust =
 			((weight_pars.fieldNumber("robust") != -1)
 			 ? weight_pars.asDouble("robust")
@@ -103,15 +103,15 @@ private:
 			((weight_pars.fieldNumber("fieldofview") != -1)
 			 ? asQuantity(weight_pars, "fieldofview")
 			 : casacore::Quantity(0.0, "arcsec"));
-		const casacore::Array<casacore::String> &uv_taper_pars =
+		const casacore::Array<std::string> &uv_taper_pars =
 			((weight_pars.fieldNumber("uvtaper") != -1)
 			 ? weight_pars.asArrayString("uvtaper")
-			 : casacore::Array<casacore::String>());
+			 : casacore::Array<std::string>());
 		casacore::Quantity bmaj(0.0, "deg"), bmin(0.0, "deg"), bpa(0.0, "deg");
-		casacore::String filter_type("");
+		std::string filter_type("");
 		if (uv_taper_pars.nelements() > 0) {
 			bmaj = asQuantity(uv_taper_pars(casacore::IPosition(1, 0)));
-			filter_type = casacore::String("gaussian");
+			filter_type = std::string("gaussian");
 			if (uv_taper_pars.nelements() > 1) {
 				bmin = asQuantity(uv_taper_pars(casacore::IPosition(1, 1)));
 				if (uv_taper_pars.nelements() > 2)
@@ -129,8 +129,8 @@ private:
 		si->weight(type, rmode, noise, robust, field_of_view, npixels,
 		           multifield, usecubebriggs, filter_type, bmaj, bmin, bpa);
 		if (image_pars.size() == 1
-		    && image_pars[0].stokes == casacore::String("I")
-		    && weight_pars.asString("type") != casacore::String("natural")) {
+		    && image_pars[0].stokes == std::string("I")
+		    && weight_pars.asString("type") != std::string("natural")) {
 			si->getWeightDensity();
 			T::reduce_weight_density();
 			si->setWeightDensity();
@@ -162,7 +162,7 @@ protected:
 			SynthesisParamsGrid &grid_pars0 = grid_pars.at(0);
 			if (!haveCFCache(grid_pars0.cfCache)) {
 				if (imaging_rank == 0) {
-					Vector<String> const empty;
+					Vector<std::string> const empty;
 					si->dryGridding(empty);
 				}
 				std::vector<std::string> cf_list =
@@ -171,7 +171,7 @@ protected:
 					if (si == nullptr)
 						si = std::unique_ptr<SynthesisImager>(
 							new SynthesisImager());
-                    casacore::Vector<casacore::String> const cf_list_casavec(cf_list);
+                    casacore::Vector<std::string> const cf_list_casavec(cf_list);
 					si->fillCFCache(
 						cf_list_casavec, grid_pars0.ftmachine, grid_pars0.cfCache,
 						grid_pars0.psTermOn, grid_pars0.aTermOn,grid_pars0.conjBeams);
@@ -221,7 +221,7 @@ SynthesisImagerMixin<T>::asQuantity(
 	const casacore::Record &rec, const char *field_name) {
 	bool success = false;
 	casacore::QuantumHolder qh;
-	casacore::String err_str;
+	std::string err_str;
 	switch (rec.dataType(field_name)) {
 	case casacore::DataType::TpRecord:
 		success = qh.fromRecord(err_str, rec.subRecord(field_name));
@@ -243,9 +243,9 @@ SynthesisImagerMixin<T>::asQuantity(
 // TODO: this method is a utility function...move it into another module?
 template <class T>
 casacore::Quantity
-SynthesisImagerMixin<T>::asQuantity(const casacore::String &field_name) {
+SynthesisImagerMixin<T>::asQuantity(const std::string &field_name) {
 	casacore::QuantumHolder qh;
-	casacore::String err_str;
+	std::string err_str;
 	bool success = qh.fromString(err_str, field_name);
 	if (!(success && qh.isQuantity())) {
 		std::ostringstream oss;
@@ -292,9 +292,9 @@ SynthesisImagerMixin<T>::getCFCacheList(
 	} else {
 		// errno == ENOMEM
 		std::error_condition ec(errno, std::generic_category());
-		throw casacore::AipsError(casacore::String("Failed to scan cf cache directory '")
-		                + grid_pars.cfCache + casacore::String("': ")
-		                + casacore::String(ec.message()));
+		throw casacore::AipsError(std::string("Failed to scan cf cache directory '")
+		                + grid_pars.cfCache + std::string("': ")
+		                + std::string(ec.message()));
 	}
 	return result;
 };

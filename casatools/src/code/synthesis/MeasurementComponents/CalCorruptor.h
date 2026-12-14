@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_CALCORRUPTOR_H
 #define SYNTHESIS_CALCORRUPTOR_H
 
+#include <string>
+
 // for simulation 
 #include <casacore/casa/BasicMath/Random.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -106,7 +108,7 @@ class CalCorruptor {
     simpar_=simpar;   
   };
   inline casacore::Record& simpar() {return simpar_;}
-  inline casacore::String& mode() { return mode_; };
+  inline std::string& mode() { return mode_; };
 
   void setEvenSlots(const double& dt);
   virtual casacore::Complex simPar(const VisIter& vi, VisCal::Type type,int ipar);
@@ -149,7 +151,7 @@ class CalCorruptor {
    float amp_;
    casacore::Vector<double> slot_times_;   
    casacore::Record simpar_;
-   casacore::String mode_; // general parameter for different kinds of corruptions
+   std::string mode_; // general parameter for different kinds of corruptions
 
    unsigned int prtlev_;   
    unsigned int nAnt_,curr_ant_,nSpw_,curr_spw_,curr_ant2_;

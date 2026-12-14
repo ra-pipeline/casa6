@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMETADATARW_H
 #define IMAGEANALYSIS_IMAGEMETADATARW_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageMetaDataBase.h>
 
 #include <casacore/casa/aips.h>
@@ -83,20 +85,20 @@ public:
 
     // remove, if possible, the specified parameter. Returns true if removal
     // was successful.
-    bool remove(const casacore::String& key);
+    bool remove(const std::string& key);
 
     // remove the specified mask. If the empty string is given, all masks will
     // be removed. Returns true if successful, false otherwise or if the specfied
     // mask does not exist.
-    bool removeMask(const casacore::String& maskName);
+    bool removeMask(const std::string& maskName);
 
     casacore::Record toRecord(bool verbose) const;
 
     // add a key-value pair
-    bool add(const casacore::String& key, const casacore::ValueHolder& value);
+    bool add(const std::string& key, const casacore::ValueHolder& value);
 
     // set (update) the value associated with the key.
-    bool set(const casacore::String& key, const casacore::ValueHolder& value);
+    bool set(const std::string& key, const casacore::ValueHolder& value);
 
     // set the coordinate system from a Record.
     void setCsys(const casacore::Record& coordinates);
@@ -106,31 +108,31 @@ protected:
 
     const casacore::CoordinateSystem& _getCoords() const;
 
-    casacore::Vector<casacore::String> _getAxisNames() const;
+    casacore::Vector<std::string> _getAxisNames() const;
 
-    casacore::Vector<casacore::String> _getAxisUnits() const;
+    casacore::Vector<std::string> _getAxisUnits() const;
 
     casacore::GaussianBeam _getBeam() const;
 
-    casacore::String _getBrightnessUnit() const;
+    std::string _getBrightnessUnit() const;
 
-    casacore::String _getImType() const;
+    std::string _getImType() const;
 
     std::vector<casacore::Quantity> _getIncrements() const;
 
-    casacore::Vector<casacore::String> _getMasks() const;
+    casacore::Vector<std::string> _getMasks() const;
 
-    casacore::String _getObject() const;
+    std::string _getObject() const;
 
-    casacore::String _getEquinox() const;
+    std::string _getEquinox() const;
 
     casacore::MEpoch _getObsDate() const;
 
-    casacore::String _getObserver() const;
+    std::string _getObserver() const;
 
-    casacore::String _getProjection() const;
+    std::string _getProjection() const;
 
-    casacore::String _getRefFreqType() const;
+    std::string _getRefFreqType() const;
 
     casacore::Vector<double> _getRefPixel() const;
 
@@ -138,11 +140,11 @@ protected:
 
     casacore::Quantity _getRestFrequency() const;
 
-    casacore::String _getTelescope() const;
+    std::string _getTelescope() const;
 
     casacore::Record _getStatistics() const;
 
-    casacore::Vector<casacore::String> _getStokes() const;
+    casacore::Vector<std::string> _getStokes() const;
 
 private:
     SPIIT _image;
@@ -150,13 +152,13 @@ private:
     // These are mutable because they are only to be set once and
     // then cached. If this contract is broken, and they are set elsewhere
     // defects will likely occur.
-    mutable casacore::String _bunit, _imtype, _object, _equinox, _observer, _projection,
+    mutable std::string _bunit, _imtype, _object, _equinox, _observer, _projection,
         _reffreqtype, _telescope;
     mutable casacore::MEpoch _obsdate;
     mutable casacore::Quantity _restFreq;
-    mutable casacore::Vector<casacore::String> _masks, _stokes;
+    mutable casacore::Vector<std::string> _masks, _stokes;
     mutable casacore::GaussianBeam _beam;
-    mutable casacore::Vector<casacore::String> _axisNames, _axisUnits;
+    mutable casacore::Vector<std::string> _axisNames, _axisUnits;
     mutable casacore::Vector<double> _refPixel;
     mutable std::vector<casacore::Quantity> _refVal, _increment;
     mutable casacore::Record _header, _stats;
@@ -165,13 +167,13 @@ private:
         const casacore::Record& coordinates, const casacore::IPosition& shape
     );
 
-    void _setCoordinateValue(const casacore::String& key, const casacore::ValueHolder& value);
+    void _setCoordinateValue(const std::string& key, const casacore::ValueHolder& value);
 
-    casacore::String  _getString(const casacore::String& key, const casacore::ValueHolder& value) const;
+    std::string  _getString(const std::string& key, const casacore::ValueHolder& value) const;
 
-    void _setUserDefined(const casacore::String& key, const casacore::ValueHolder& v);
+    void _setUserDefined(const std::string& key, const casacore::ValueHolder& v);
 
-    bool _setUnit(const casacore::String& unit);
+    bool _setUnit(const std::string& unit);
 
     bool _setCsys(const casacore::CoordinateSystem& csys);
 
@@ -181,24 +183,24 @@ private:
 
     void _setMiscInfo(const casacore::TableRecord& rec);
 
-    bool _hasRegion(const casacore::String& maskName) const;
+    bool _hasRegion(const std::string& maskName) const;
 
     static casacore::Quantity _getQuantity(const casacore::ValueHolder& v);
 
     bool _isWritable() const;
 
     template <class U, class V> void _modHistory(
-        const casacore::String& func, const casacore::String& keyword,
+        const std::string& func, const std::string& keyword,
         const U& oldVal, const V& newVal
     );
 
     template <class U> void _addHistory(
-        const casacore::String& func, const casacore::String& keyword, const U& newVal
+        const std::string& func, const std::string& keyword, const U& newVal
     );
 
-    void _toHistory(const casacore::String& origin, const casacore::String& record);
+    void _toHistory(const std::string& origin, const std::string& record);
 
-    template <class U> static casacore::String _quotify(const U& val);
+    template <class U> static std::string _quotify(const U& val);
 };
 
 }

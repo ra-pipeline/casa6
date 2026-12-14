@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -49,10 +50,10 @@ namespace casa {
 
 template <class T> ImageTask<T>::ImageTask(
     const SPCIIT image,
-    const casacore::String& region, const casacore::Record *const &regionPtr,
-    const casacore::String& box, const casacore::String& chanInp,
-    const casacore::String& stokes, const casacore::String& maskInp,
-    const casacore::String& outname, bool overwrite
+    const std::string& region, const casacore::Record *const &regionPtr,
+    const std::string& box, const std::string& chanInp,
+    const std::string& stokes, const std::string& maskInp,
+    const std::string& outname, bool overwrite
 ) : _image(image), _regionPtr(regionPtr),_region(region), _box(box),
     _chan(chanInp), _stokesString(stokes), _mask(maskInp),
     _outname(outname), _overwrite(overwrite), _stretch(false),
@@ -60,7 +61,7 @@ template <class T> ImageTask<T>::ImageTask(
 
 template <class T> ImageTask<T>::ImageTask(
     const SPCIIT image, const casacore::Record *const &regionPtr,
-    const casacore::String& mask, const casacore::String& outname,
+    const std::string& mask, const std::string& outname,
     bool overwrite
 ) : _image(image), _regionPtr(regionPtr),
     _region(), _box(), _chan(), _stokesString(), _mask(mask),
@@ -89,7 +90,7 @@ template <class T> void ImageTask<T>::_construct(bool verbose) {
         "beams. Please convolve your image with a single beam "
         "and run this application using that image"
     );
-    casacore::String diagnostics;
+    std::string diagnostics;
     std::vector<OutputDestinationChecker::OutputStruct> outputs = _getOutputStruct();
     std::vector<OutputDestinationChecker::OutputStruct> *outputPtr = outputs.size() > 0
         ? &outputs
@@ -129,7 +130,7 @@ template <class T> void ImageTask<T>::setRegion(const casacore::Record& region) 
 }
 
 template <class T> void ImageTask<T>::_removeExistingFileIfNecessary(
-    const casacore::String& filename, bool overwrite, bool warnOnly
+    const std::string& filename, bool overwrite, bool warnOnly
 ) const {
     casacore::File out(filename);
     if (out.exists()) {
@@ -156,7 +157,7 @@ template <class T> void ImageTask<T>::_removeExistingFileIfNecessary(
             }
         }
         else {
-            casacore::String msg = "File " + filename + " exists but overwrite is false "
+            std::string msg = "File " + filename + " exists but overwrite is false "
                 "so it cannot be overwritten";
             if (warnOnly) {
                 *_log << casacore::LogIO::WARN << msg << casacore::LogIO::POST;
@@ -172,8 +173,8 @@ template <class T> void ImageTask<T>::_removeExistingOutfileIfNecessary() const 
     _removeExistingFileIfNecessary(_outname, _overwrite);
 }
 
-template <class T> casacore::String ImageTask<T>::_summaryHeader() const {
-    casacore::String region = _box.empty() ? _region : "";
+template <class T> std::string ImageTask<T>::_summaryHeader() const {
+    std::string region = _box.empty() ? _region : "";
     std::ostringstream os;
     os << "Input parameters ---" << endl;
     os << "       --- imagename:           " << _image->name() << endl;
@@ -185,7 +186,7 @@ template <class T> casacore::String ImageTask<T>::_summaryHeader() const {
     return os.str();
 }
 
-template <class T> void ImageTask<T>::setLogfile(const casacore::String& lf) {
+template <class T> void ImageTask<T>::setLogfile(const std::string& lf) {
     if (lf.empty()) {
         return;
     }
@@ -226,7 +227,7 @@ template <class T> void ImageTask<T>::_closeLogfile() const {
 }
 
 template<class T> bool ImageTask<T>::_writeLogfile(
-    const casacore::String& output, const bool open, const bool close
+    const std::string& output, const bool open, const bool close
 ) {
     ThrowIf(
         ! _hasLogfileSupport(),
@@ -250,7 +251,7 @@ template <class T> void ImageTask<T>::setLogfileAppend(bool a) {
 }
 
 template <class T> void ImageTask<T>::addHistory(
-    const vector<std::pair<casacore::String, casacore::String> >& msgs
+    const vector<std::pair<std::string, std::string> >& msgs
 ) const {
     _newHistory.insert(
         _newHistory.end(), msgs.begin(), msgs.end()
@@ -258,28 +259,28 @@ template <class T> void ImageTask<T>::addHistory(
 }
 
 template <class T> void ImageTask<T>::addHistory(
-    const casacore::LogOrigin& origin, const casacore::String& msg
+    const casacore::LogOrigin& origin, const std::string& msg
 ) const {
-    std::pair<casacore::String, casacore::String> x;
+    std::pair<std::string, std::string> x;
     x.first = origin.fullName();
     x.second = msg;
     _newHistory.push_back(x);
 }
 
 template <class T> void ImageTask<T>::addHistory(
-    const casacore::LogOrigin& origin, const vector<casacore::String>& msgs
+    const casacore::LogOrigin& origin, const vector<std::string>& msgs
 ) const {
-    std::pair<casacore::String, casacore::String> x;
+    std::pair<std::string, std::string> x;
     x.first = origin.fullName();
-    for( casacore::String m: msgs ) {
+    for( std::string m: msgs ) {
         x.second = m;
         _newHistory.push_back(x);
     }
 }
 
 template <class T> void ImageTask<T>::addHistory(
-    const casacore::LogOrigin& origin, const casacore::String& taskname,
-    const vector<casacore::String>& paramNames, const vector<casac::variant>& paramValues
+    const casacore::LogOrigin& origin, const std::string& taskname,
+    const vector<std::string>& paramNames, const vector<casac::variant>& paramValues
 ) const {
     auto appHistory = ImageHistory<T>::getApplicationHistory(
         origin, taskname, paramNames, paramValues, _image->name()
@@ -339,7 +340,7 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
     const casacore::ImageInterface<T>& image, const casacore::Array<T> *const values,
     const casacore::ArrayLattice<bool> *const mask,
     const casacore::IPosition *const outShape, const casacore::CoordinateSystem *const coordsys,
-    const casacore::String *const outname, bool overwrite, bool dropDegen
+    const std::string *const outname, bool overwrite, bool dropDegen
 ) const {
     auto oShape = outShape == 0 ? image.shape() : *outShape;
     casacore::CoordinateSystem csys = coordsys ? *coordsys : image.coordinates();
@@ -384,7 +385,7 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
         if (! myOutname.empty()) {
             _removeExistingFileIfNecessary(myOutname, overwrite);
         }
-        casacore::String emptyMask = "";
+        std::string emptyMask = "";
         casacore::Record empty;
         outImage = SubImageFactory<T>::createImage(
             *tmpImage, myOutname, empty, emptyMask,
@@ -405,7 +406,7 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
         _removeExistingFileIfNecessary(_outname, _overwrite);
     }
     static const casacore::Record empty;
-    static const casacore::String emptyString;
+    static const std::string emptyString;
     auto outImage = SubImageFactory<T>::createImage(
         image, _outname, empty, emptyString, dropDeg,
         _overwrite, true, false, false
@@ -415,14 +416,14 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
 }
 
 template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
-    const casacore::ImageInterface<T>& image, const casacore::String& outname,
+    const casacore::ImageInterface<T>& image, const std::string& outname,
     bool overwrite, bool warnOnly
 ) const {
     if (! outname.empty()) {
         _removeExistingFileIfNecessary(outname, overwrite, warnOnly);
     }
     static const casacore::Record empty;
-    static const casacore::String emptyString;
+    static const std::string emptyString;
     auto outImage = SubImageFactory<T>::createImage(
         image, outname, empty, emptyString, false,
         overwrite, true, false, false
@@ -439,7 +440,7 @@ template <class T> SPIIT ImageTask<T>::_prepareOutputImage(
         _removeExistingFileIfNecessary(_outname, _overwrite);
     }
     static const casacore::Record empty;
-    static const casacore::String emptyString;
+    static const std::string emptyString;
     auto outImage = SubImageFactory<T>::createImage(
         image, _outname, empty, emptyString, false,
         _overwrite, true, false, false, &data

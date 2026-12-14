@@ -6,7 +6,6 @@
 namespace casacore{
 
   class LogIO;
-  class String;
   class Record;
   class LogSink;
 }

@@ -11,6 +11,7 @@
 
 */
 
+#include <string>
 #include "msantdata.h"
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSAntenna.h>
@@ -43,7 +44,7 @@ namespace LibAIR2 {
     const size_t nant=antTable.nrow();
 
     casacore::MSAntennaColumns acols(antTable);
-    const casacore::ScalarColumn<casacore::String> &names (acols.name());
+    const casacore::ScalarColumn<std::string> &names (acols.name());
     for(size_t i=0; i<nant; ++i)
     {
       res.insert(aname_t::value_type(i, std::string(names(i))));

@@ -28,6 +28,8 @@
 #ifndef IMAGES_IMAGE2DCONVOLVER_H
 #define IMAGES_IMAGE2DCONVOLVER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/aips.h>
@@ -39,7 +41,6 @@
 namespace casacore {
 
 template <class T> class ImageInterface;
-class String;
 class CoordinateSystem;
 class ImageInfo;
 class Unit;
@@ -92,13 +93,13 @@ namespace casa {
 template <class T> class Image2DConvolver : public ImageTask<T> {
 public:
 
-    const static casacore::String CLASS_NAME;
+    const static std::string CLASS_NAME;
 
     Image2DConvolver() = delete;
 
     Image2DConvolver(
         const SPCIIT image, const casacore::Record *const &regionPtr,
-        const casacore::String& mask, const casacore::String& outname,
+        const std::string& mask, const std::string& outname,
         const bool overwrite
     );
     
@@ -113,7 +114,7 @@ public:
     // type is a string that starts with "g" (gaussian), "b" (boxcar), or "h"
     // (hanning), and is case insensitive
     void setKernel(
-        const casacore::String& type, const casacore::Quantity& major,
+        const std::string& type, const casacore::Quantity& major,
         const casacore::Quantity& minor, const casacore::Quantity& pa
     );
 
@@ -123,7 +124,7 @@ public:
 
     void setTargetRes(bool b) { _targetres = b; }
 
-    casacore::String getClass() const { return CLASS_NAME; }
+    std::string getClass() const { return CLASS_NAME; }
 
     // if true, do not log certain info/warning messages which would normally
     // be logged during convolution
@@ -161,7 +162,7 @@ private:
 
     // returns the value by which pixel values will be scaled
     double _dealWithRestoringBeam (
-        casacore::String& brightnessUnitOut, casacore::GaussianBeam& beamOut,
+        std::string& brightnessUnitOut, casacore::GaussianBeam& beamOut,
         const casacore::Array<double>& kernelArray, double kernelVolume,
         const casacore::VectorKernel::KernelTypes kernelType,
         const casacore::Vector<casacore::Quantity>& parameters,
@@ -172,7 +173,7 @@ private:
 
     void _doMultipleBeams(
         ImageInfo& iiOut, double& kernelVolume, SPIIT imageOut,
-        String& brightnessUnitOut, GaussianBeam& beamOut, double factor1,
+        std::string& brightnessUnitOut, GaussianBeam& beamOut, double factor1,
         const ImageInterface<T>& imageIn, const std::vector<Quantity>& originalParms,
         std::vector<Quantity>& kernelParms, Array<double>& kernel,
         VectorKernel::KernelTypes kernelType, bool logFactors, double pixelArea
@@ -183,7 +184,7 @@ private:
     // complex valued
     void _doSingleBeam(
         ImageInfo& iiOut, double& kernelVolume, std::vector<Quantity>& kernelParms,
-        Array<double>& kernel, String& brightnessUnitOut, GaussianBeam& beamOut,
+        Array<double>& kernel, std::string& brightnessUnitOut, GaussianBeam& beamOut,
         SPIIT imageOut, const ImageInterface<T>& imageIn,
         const std::vector<Quantity>& originalParms,
         VectorKernel::KernelTypes kernelType, bool logFactors, double factor1,
@@ -226,10 +227,10 @@ private:
     ) const;
 
     void _logBeamInfo(
-        const ImageInfo& imageInfo, const String& desc
+        const ImageInfo& imageInfo, const std::string& desc
     ) const;
 
-    void _log(const String& msg, LogIO::Command priority) const;
+    void _log(const std::string& msg, LogIO::Command priority) const;
 };
 
 }

@@ -95,7 +95,7 @@ singledishms::get_time_averaging_record(const bool& timeaverage,
       Record average_param;
       average_param.define("timeaverage", timeaverage);
       if (timeaverage) {
-	String average_string;
+	std::string average_string;
 	average_string = toCasaString(timebin);
 	if (average_string != "") {
 	  average_param.define("timebin", average_string);
@@ -395,7 +395,7 @@ singledishms::set_selection(::casac::variant const& spw,
     // make selection string to record.
     // Doing this here to make future extention easier.
     Record selection;
-    String selection_string;
+    std::string selection_string;
     // spw
     selection_string = toCasaString(spw);
     if (selection_string != "") {

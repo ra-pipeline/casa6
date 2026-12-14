@@ -138,7 +138,7 @@ AgentFlagger::done()
 // attach it to the tool.
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::open(String msname, double ntime)
+AgentFlagger::open(std::string msname, double ntime)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -165,7 +165,7 @@ AgentFlagger::open(String msname, double ntime)
 	// create a FlagDataHandler object
 	Table table(msname_p,TableLock(TableLock::AutoNoReadLocking));
 	TableInfo& info = table.tableInfo();
-	String type = info.type();
+	std::string type = info.type();
 	table.flush();
 	table.relinquishAutoLocks(true);
 	table.unlock();
@@ -268,10 +268,10 @@ AgentFlagger::selectData(Record selrec)
 // Create a record with data selection parameters.
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::selectData(String field, String spw, String array,
-		String feed, String scan, String antenna,
-		String uvrange,  String timerange, String correlation,
-		String intent, String observation)
+AgentFlagger::selectData(std::string field, std::string spw, std::string array,
+		std::string feed, std::string scan, std::string antenna,
+		std::string uvrange,  std::string timerange, std::string correlation,
+		std::string intent, std::string observation)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
@@ -319,10 +319,10 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 	}
 
 	// Default values for some parameters
-	String mode = "";
-	String agent_name = "";
+	std::string mode = "";
+	std::string agent_name = "";
 	bool apply = true;
-	String datacolumn = "DATA";
+	std::string datacolumn = "DATA";
 
 	// create a temporary vector of agents
 	std::vector<Record> listOfAgents;
@@ -416,7 +416,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 	}
 
 	// Default for all modes
-	String correlation = "";
+	std::string correlation = "";
 
 	// Make correlation always uppercase
 	if (agentParams_p.isDefined("correlation")) {
@@ -444,21 +444,21 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 		if (isExpressionPolarizationAll(correlation)) {
 
 			// Get the complex unitary function (ABS, NORM, REAL, IMAG, ARG)
-			String function = getExpressionFunction(correlation);
+			std::string function = getExpressionFunction(correlation);
 
 			// Get all the polarizations in the MS
-			std::vector<String> *allpol = fdh_p->corrProducts_p;
+			std::vector<std::string> *allpol = fdh_p->corrProducts_p;
 
 			for (size_t i=0; i < allpol->size(); i++){
 				// compose the full expression
-				String func = function;
-				String pol = allpol->at(i);
-				String exp = func.append("_");
+				std::string func = function;
+				std::string pol = allpol->at(i);
+				std::string exp = func.append("_");
 				exp = func.append(pol);
 
 				// Save the record to a list of agents
 				agentParams_p.define("correlation", exp);
-				String name = agent_name;
+				std::string name = agent_name;
 				name = name.append("_");
 				name = name.append(pol);
 				agentParams_p.define("agentname", name);
@@ -487,7 +487,7 @@ AgentFlagger::parseAgentParameters(Record agent_params)
 		for (size_t i=0; i < agents_config_list_p.size(); i++) {
 			std::ostringstream os;
 			agents_config_list_p.at(i).print(os);
-			String str(os.str());
+			std::string str(os.str());
 			cout << str << endl;
 		}
 	}
@@ -545,7 +545,7 @@ std::string buildListAgentNames(const std::vector<Record> &agents) {
     std::string all;
     if (!agents.empty()) {
         auto elem = agents.cbegin();
-        String mode;
+        std::string mode;
         elem->get("mode", mode);
         all += mode;
         size_t count = 1;
@@ -630,7 +630,7 @@ std::string AgentFlagger::searchAnyAgentsNotAvg(const std::vector<Record> &confi
     const std::vector<std::string> whitelist = { "clip", "rflag", "tfcrop", "extend", "display", "antint" };
 
     for (const auto &agent : configs) {
-        String recname;
+        std::string recname;
         agent.get("mode", recname);
         std::string name = recname;
         const auto &found = std::find(whitelist.cbegin(), whitelist.cend(), name);
@@ -695,13 +695,13 @@ AgentFlagger::initAgents()
 			os<< LogIO::NORMAL<< "Record["<<i<<"].nfields()="<<agent_rec.nfields()<<LogIO::POST;
 			std::ostringstream os;
 			agent_rec.print(os);
-			String str(os.str());
+			std::string str(os.str());
 			cout << str << endl;
 
 		}
 
 		// Get the mode
-		String mode;
+		std::string mode;
 		agent_rec.get("mode", mode);
 
         /*
@@ -742,7 +742,7 @@ AgentFlagger::initAgents()
 		}
 
 		// Agent's name
-		String agent_name;
+		std::string agent_name;
 		agent_rec.get("agentname",agent_name);
 
 		FlagAgentBase *fa = 0;
@@ -756,7 +756,7 @@ AgentFlagger::initAgents()
 			      mode.compare("antint") == 0))
 					and (agent_rec.fieldNumber ("datacolumn") >= 0))
 			{
-				String datacolumn;
+				std::string datacolumn;
 				agent_rec.get("datacolumn", datacolumn);
 				casacore::ToUpperCaseInPlace(datacolumn);
 
@@ -786,7 +786,7 @@ AgentFlagger::initAgents()
 			// A subsequent call to initAgents() will add to the list.
 			std::ostringstream oss;
 			agent_rec.print(oss);
-			String recstr(oss.str());
+			std::string recstr(oss.str());
 			while((recstr.find('\n') != std::string::npos))
 			{
 				recstr = recstr.replace(recstr.find('\n'),1,", ");
@@ -926,7 +926,7 @@ AgentFlagger::run(bool writeflags, bool sequential)
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::isExpressionPolarizationAll(String correlation)
+AgentFlagger::isExpressionPolarizationAll(std::string correlation)
 {
 
 	if (correlation.find("ALL") == std::string::npos){
@@ -942,11 +942,11 @@ AgentFlagger::isExpressionPolarizationAll(String correlation)
 // returns a String with the function name
 //
 // ---------------------------------------------------------------------
-String
-AgentFlagger::getExpressionFunction(String expression)
+std::string
+AgentFlagger::getExpressionFunction(std::string expression)
 {
 
-	String func;
+	std::string func;
 
 	// Parse complex unitary function
 	if (expression.find("REAL") != std::string::npos)
@@ -1000,7 +1000,7 @@ AgentFlagger::getMax(double value)
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::getFlagVersionList(Vector<String> &verlist)
+AgentFlagger::getFlagVersionList(Vector<std::string> &verlist)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__, WHERE));
@@ -1017,11 +1017,11 @@ AgentFlagger::getFlagVersionList(Vector<String> &verlist)
 		int num;
 
 		FlagVersion fv(fdh_p->getTableName(),"FLAG","FLAG_ROW");
-		Vector<String> vlist = fv.getVersionList();
+		Vector<std::string> vlist = fv.getVersionList();
 
 		num = verlist.nelements();
 		verlist.resize( num + vlist.nelements() + 1, true );
-		verlist[num] = String("\nMS : ") + fdh_p->getTableName() + String("\n");
+		verlist[num] = std::string("\nMS : ") + fdh_p->getTableName() + std::string("\n");
 
 		for(int j=0; j<(int)vlist.nelements(); j++)
 			verlist[num+j+1] = vlist[j];
@@ -1078,7 +1078,7 @@ AgentFlagger::printFlagSelections()
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::saveFlagVersion(String versionname, String comment, String merge)
+AgentFlagger::saveFlagVersion(std::string versionname, std::string comment, std::string merge)
 {
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__, WHERE));
 
@@ -1100,7 +1100,7 @@ AgentFlagger::saveFlagVersion(String versionname, String comment, String merge)
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::restoreFlagVersion(Vector<String> versionname, String merge)
+AgentFlagger::restoreFlagVersion(Vector<std::string> versionname, std::string merge)
 {
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__, WHERE));
 
@@ -1130,7 +1130,7 @@ AgentFlagger::restoreFlagVersion(Vector<String> versionname, String merge)
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::deleteFlagVersion(Vector<String> versionname)
+AgentFlagger::deleteFlagVersion(Vector<std::string> versionname)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__, WHERE));
@@ -1160,7 +1160,7 @@ AgentFlagger::deleteFlagVersion(Vector<String> versionname)
 // Return false if not in the list
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::isModeValid(String mode)
+AgentFlagger::isModeValid(std::string mode)
 {
 	bool ret;
 
@@ -1200,10 +1200,10 @@ AgentFlagger::isModeValid(String mode)
 
 
 bool
-AgentFlagger::validateDataColumn(String datacol)
+AgentFlagger::validateDataColumn(std::string datacol)
 {
 
-    String datacolumn = "";
+    std::string datacolumn = "";
     bool ret = false;
     casacore::ToUpperCaseInPlace(datacol);
 
@@ -1271,18 +1271,18 @@ AgentFlagger::validateDataColumn(String datacol)
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseManualParameters(String field, String spw, String array,
-		String feed, String scan, String antenna,
-		String uvrange,  String timerange, String correlation,
-		String intent, String observation, bool autocorr,
+AgentFlagger::parseManualParameters(std::string field, std::string spw, std::string array,
+		std::string feed, std::string scan, std::string antenna,
+		std::string uvrange,  std::string timerange, std::string correlation,
+		std::string intent, std::string observation, bool autocorr,
 		bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "manual";
-	String agent_name = "Manual";
+	std::string mode = "manual";
+	std::string agent_name = "Manual";
 
 	// Create a record with the parameters
 	Record agent_record = Record();
@@ -1317,18 +1317,18 @@ AgentFlagger::parseManualParameters(String field, String spw, String array,
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseClipParameters(String field, String spw, String array, String feed, String scan,
-		String antenna, String uvrange, String timerange, String correlation,
-		String intent, String observation, String datacolumn,
+AgentFlagger::parseClipParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+		std::string antenna, std::string uvrange, std::string timerange, std::string correlation,
+		std::string intent, std::string observation, std::string datacolumn,
 		Vector<double> clipminmax, bool clipoutside, bool channelavg, casac::variant chanbin, bool timeavg,
-		String timebin, bool clipzeros, bool apply)
+		std::string timebin, bool clipzeros, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "clip";
-	String agent_name = "Clip";
+	std::string mode = "clip";
+	std::string agent_name = "Clip";
 
 	// Create a record with the parameters
 	Record agent_record = Record();
@@ -1385,17 +1385,17 @@ AgentFlagger::parseClipParameters(String field, String spw, String array, String
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseQuackParameters(String field, String spw, String array, String feed, String scan,
-		String antenna, String uvrange, String timerange, String correlation,
-		String intent, String observation, String quackmode, double quackinterval,
+AgentFlagger::parseQuackParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+		std::string antenna, std::string uvrange, std::string timerange, std::string correlation,
+		std::string intent, std::string observation, std::string quackmode, double quackinterval,
 		bool quackincrement, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "quack";
-	String agent_name = "Quack";
+	std::string mode = "quack";
+	std::string agent_name = "Quack";
 
 	// Create a record with the parameters
 	Record agent_record = Record();
@@ -1432,16 +1432,16 @@ AgentFlagger::parseQuackParameters(String field, String spw, String array, Strin
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseElevationParameters(String field, String spw, String array, String feed, String scan,
-		String antenna, String uvrange, String timerange,String correlation,
-		String intent, String observation, double lowerlimit, double upperlimit, bool apply)
+AgentFlagger::parseElevationParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+		std::string antenna, std::string uvrange, std::string timerange,std::string correlation,
+		std::string intent, std::string observation, double lowerlimit, double upperlimit, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "elevation";
-	String agent_name = "Elevation";
+	std::string mode = "elevation";
+	std::string agent_name = "Elevation";
 
 	// Create a record with the parameters
 	Record agent_record = Record();
@@ -1477,20 +1477,20 @@ AgentFlagger::parseElevationParameters(String field, String spw, String array, S
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseTfcropParameters(String field, String spw, String array, String feed, String scan,
-		String antenna, String uvrange, String timerange, String correlation,
-		String intent, String observation, double ntime, bool combinescans,
-		String datacolumn, double timecutoff, double freqcutoff, String timefit,
-		String freqfit, int maxnpieces, String flagdimension, String usewindowstats, int halfwin,
+AgentFlagger::parseTfcropParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+		std::string antenna, std::string uvrange, std::string timerange, std::string correlation,
+		std::string intent, std::string observation, double ntime, bool combinescans,
+		std::string datacolumn, double timecutoff, double freqcutoff, std::string timefit,
+		std::string freqfit, int maxnpieces, std::string flagdimension, std::string usewindowstats, int halfwin,
 		bool extendflags, bool apply, bool channelavg, casac::variant chanbin, bool timeavg,
-   	    String timebin)
+            std::string timebin)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "tfcrop";
-	String agent_name = "Tfcrop";
+	std::string mode = "tfcrop";
+	std::string agent_name = "Tfcrop";
 
 	// Create a record with the parameters
 	Record agent_record = Record();
@@ -1555,11 +1555,11 @@ AgentFlagger::parseTfcropParameters(String field, String spw, String array, Stri
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseAntIntParameters(String field, String spw, String /* array */, 
-				    String /* feed */, String scan, String antenna,
-				    String uvrange, String timerange, 
-				    String correlation, String intent,
-				    String observation, String antint_ref_antenna,
+AgentFlagger::parseAntIntParameters(std::string field, std::string spw, std::string /* array */,
+				    std::string /* feed */, std::string scan, std::string antenna,
+				    std::string uvrange, std::string timerange,
+				    std::string correlation, std::string intent,
+				    std::string observation, std::string antint_ref_antenna,
 				    double minchanfrac,
 				    bool verbose, bool apply)
 {
@@ -1567,8 +1567,8 @@ AgentFlagger::parseAntIntParameters(String field, String spw, String /* array */
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Mode specific values for some general parameters
-	String mode = "antint";
-	String agent_name = "AntennaIntegrations";
+	std::string mode = "antint";
+	std::string agent_name = "AntennaIntegrations";
 
 	// Create a record with the parameters for this mode
 	Record agent_record = Record();
@@ -1605,17 +1605,17 @@ AgentFlagger::parseAntIntParameters(String field, String spw, String /* array */
 // is added after the main (RFlag or TFcrop) agent.
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseExtendParameters(String field, String spw, String array, String feed, String scan,
-		String antenna, String uvrange, String timerange, String correlation, String intent,
-		String observation, double ntime, bool combinescans, bool extendpols, double growtime,
+AgentFlagger::parseExtendParameters(std::string field, std::string spw, std::string array, std::string feed, std::string scan,
+		std::string antenna, std::string uvrange, std::string timerange, std::string correlation, std::string intent,
+		std::string observation, double ntime, bool combinescans, bool extendpols, double growtime,
 		double growfreq, bool growaround, bool flagneartime, bool flagnearfreq, bool apply)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "extend";
-	String agent_name = "Extend";
+	std::string mode = "extend";
+	std::string agent_name = "Extend";
 
 	// Create a record with the parameters
 	Record agent_record = Record();
@@ -1660,18 +1660,18 @@ AgentFlagger::parseExtendParameters(String field, String spw, String array, Stri
 //
 // ---------------------------------------------------------------------
 bool
-AgentFlagger::parseSummaryParameters(String field, String spw, String array,
-		String feed, String scan, String antenna,
-		String uvrange,  String timerange, String correlation,
-		String intent, String observation,
-		bool spwchan, bool spwcorr, bool basecnt, bool fieldcnt, String name)
+AgentFlagger::parseSummaryParameters(std::string field, std::string spw, std::string array,
+		std::string feed, std::string scan, std::string antenna,
+		std::string uvrange,  std::string timerange, std::string correlation,
+		std::string intent, std::string observation,
+		bool spwchan, bool spwcorr, bool basecnt, bool fieldcnt, std::string name)
 {
 
 	LogIO os(LogOrigin("AgentFlagger", __FUNCTION__));
 
 	// Default values for some parameters
-	String mode = "summary";
-	String agent_name = "Summary";
+	std::string mode = "summary";
+	std::string agent_name = "Summary";
 
 	// Create a record with the parameters
 	Record agent_record = Record();

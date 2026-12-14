@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# AWProjectFT.cc: Implementation of AWProjectFT class
@@ -112,7 +113,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
   }
 
-  ATerm* AWProjectFT::createTelescopeATerm(const String& telescopeName, const bool& isATermOn)
+  ATerm* AWProjectFT::createTelescopeATerm(const std::string& telescopeName, const bool& isATermOn)
   {
     LogIO os(LogOrigin("AWProjectFT", "createTelescopeATerm",WHERE));
     
@@ -132,7 +133,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return NULL;
   }
 
-  std::shared_ptr<ConvolutionFunction> AWProjectFT::makeCFObject(const String& telescopeName,
+  std::shared_ptr<ConvolutionFunction> AWProjectFT::makeCFObject(const std::string& telescopeName,
 							    const bool aTermOn,
 							    const bool psTermOn,
 							    const bool wTermOn,
@@ -286,7 +287,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Construct from the input state record
     //
-    String error;
+    std::string error;
     
     if (!fromRecord(stateRec)) {
       log_l << "Failed to create " << name() << " object." << LogIO::EXCEPTION;
@@ -541,7 +542,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // ...now make an object to hold the observatory position info...
     //
     MPosition pos;
-    String ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
+    std::string ObsName=vb.msColumns().observation().telescopeName()(vb.arrayId());
     
     if (!MeasTable::Observatory(pos,ObsName))
       log_l << "Observatory position for "+ ObsName + " not found"
@@ -1258,7 +1259,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	cfs2_p->makePersistent(cfCache_p->getCacheDir().c_str(),"","",    Quantity(pa,"rad"),dPAQuant,0,0);
 	cfwts2_p->makePersistent(cfCache_p->getCacheDir().c_str(),"","WT",Quantity(pa,"rad"),dPAQuant,0,0);
 	double memUsed=cfs2_p->memUsage();
-	String unit(" KB");
+	std::string unit(" KB");
 	memUsed = (int)(memUsed/1024.0+0.5);
 	if (memUsed > 1024) {memUsed /=1024; unit=" MB";}
 	log_l << "Convolution function memory footprint:" 
@@ -2087,14 +2088,14 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     outRec.define("tile", tilesize);
     
     Vector<double> phaseValue(2);
-    String phaseUnit;
+    std::string phaseUnit;
     phaseValue=mTangent_p.getAngle().getValue();
     phaseUnit= mTangent_p.getAngle().getUnit();
     outRec.define("phasevalue", phaseValue);
     outRec.define("phaseunit", phaseUnit);
     
     Vector<double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     dirValue=mLocation_p.get("m").getValue();
     dirUnit=mLocation_p.get("m").getUnit();
     outRec.define("dirvalue", dirValue);
@@ -2117,7 +2118,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       { 
 	ImageInterface<Complex>& tempimage(*image);
 	Record imageContainer;
-	String error;
+	std::string error;
 	retval = (retval || tempimage.toRecord(error, imageContainer));
 	outRec.defineRecord("image", imageContainer);
       }
@@ -2139,7 +2140,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     Vector<double> phaseValue(2);
     inRec.get("phasevalue",phaseValue);
-    String phaseUnit;
+    std::string phaseUnit;
     inRec.get("phaseunit",phaseUnit);
     Quantity val1(phaseValue(0), phaseUnit);
     Quantity val2(phaseValue(1), phaseUnit); 
@@ -2150,7 +2151,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // expected to be specified in all meaningful cases.
     tangentSpecified_p=true;  
     Vector<double> dirValue(3);
-    String dirUnit;
+    std::string dirUnit;
     inRec.get("dirvalue", dirValue);
     inRec.get("dirunit", dirUnit);
     MVPosition dummyMVPos(dirValue(0), dirValue(1), dirValue(2));
@@ -2175,7 +2176,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	Record imageAsRec=inRec.asRecord("image");
 	if(!image) image= new TempImage<Complex>(); 
 	
-	String error;
+	std::string error;
 	retval = (retval || image->fromRecord(error, imageAsRec));    
 	
 	// Might be changing the shape of sumWeight

@@ -27,6 +27,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/ms/MeasurementSets/MSMainColumns.h>
@@ -80,7 +81,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class Partition
 {
 public:
-  Partition(casacore::String& theMS, casacore::Table::TableOption option = casacore::Table::Old);
+  Partition(std::string& theMS, casacore::Table::TableOption option = casacore::Table::Old);
   
   // construct from an MS
   Partition(casacore::MeasurementSet& ms);
@@ -92,34 +93,34 @@ public:
 
   // Select spw and channels for each spw.
   // It returns true on success and false on failure.
-  bool selectSpw(const casacore::String& spwstr);
+  bool selectSpw(const std::string& spwstr);
 
   //select casacore::Time and time averaging or regridding
   //void selectTime();
 
   //select stuff using msselection syntax ...time is left out
   // call it separately with timebin
-  bool setmsselect(const casacore::String& spw="", const casacore::String& field="", 
-		   const casacore::String& baseline="", const casacore::String& scan="",
-                   const casacore::String& uvrange="", const casacore::String& taql="", 
-		   const casacore::String& subarray="", const casacore::String& intent="",
-                   const casacore::String& obs="");
+  bool setmsselect(const std::string& spw="", const std::string& field="",
+		   const std::string& baseline="", const std::string& scan="",
+                   const std::string& uvrange="", const std::string& taql="",
+		   const std::string& subarray="", const std::string& intent="",
+                   const std::string& obs="");
 
   // Select source or field
   bool selectSource(const casacore::Vector<int>& fieldid);
   
   // Select Antennas to split out  
-  void selectAntenna(casacore::Vector<int>& antennaids, casacore::Vector<casacore::String>& antennaSel)
+  void selectAntenna(casacore::Vector<int>& antennaids, casacore::Vector<std::string>& antennaSel)
   {
     antennaSel_p = SubMS::pickAntennas(antennaId_p, antennaSelStr_p,
 				       antennaids, antennaSel);
   } 
 
   // Select array IDs to use.
-  void selectArray(const casacore::String& subarray);
+  void selectArray(const std::string& subarray);
 
   //select time parameters
-  void selectTime(double timeBin=-1.0, casacore::String timerng="");
+  void selectTime(double timeBin=-1.0, std::string timerng="");
 
   //void selectSource(casacore::Vector<casacore::String> sourceid);
 
@@ -135,9 +136,9 @@ public:
   //
   // combine sets combine_p.  (Columns to ignore while time averaging.)
   //
-  bool makePartition(casacore::String& outname, casacore::String& whichDataCol,
+  bool makePartition(std::string& outname, std::string& whichDataCol,
 		     const casacore::Vector<int>& tileShape=casacore::Vector<int>(1, 0),
-		     const casacore::String& combine="");
+		     const std::string& combine="");
 
   //Method to make a scratch partition and even in memory if posssible
   //Useful if temporary subselection/averaging is necessary
@@ -146,19 +147,19 @@ public:
   virtual casacore::MeasurementSet* makeScratchPartition(const casacore::Vector<casacore::MS::PredefinedColumns>& whichDataCols, 
   				   const bool forceInMemory=false);
   // In this form whichDataCol gets passed to parseColumnNames().
-  virtual casacore::MeasurementSet* makeScratchPartition(const casacore::String& whichDataCol, 
+  virtual casacore::MeasurementSet* makeScratchPartition(const std::string& whichDataCol,
   				   const bool forceInMemory=false);
 
   // This sets up a default new ms
   // Declared static as it can be called directly outside of Partition.
   // Therefore it is not dependent on any member variable.
-  static casacore::MeasurementSet* setupMS(const casacore::String& msname, const casacore::MeasurementSet& inms,
-				 const int nchan, const int npol, const casacore::String& telescop,
+  static casacore::MeasurementSet* setupMS(const std::string& msname, const casacore::MeasurementSet& inms,
+				 const int nchan, const int npol, const std::string& telescop,
                                  const casacore::Vector<casacore::MS::PredefinedColumns>& colNamesTok,
   				 const int obstype=0);
 
   // Same as above except allowing manual tileshapes
-  static casacore::MeasurementSet* setupMS(const casacore::String& msname, const casacore::MeasurementSet& inms,
+  static casacore::MeasurementSet* setupMS(const std::string& msname, const casacore::MeasurementSet& inms,
 				 const int nchan, const int npol,
                                  const casacore::Vector<casacore::MS::PredefinedColumns>& colNamesTok,
   				 const casacore::Vector<int>& tileShape=casacore::Vector<int>(1,0));
@@ -213,12 +214,12 @@ private:
   casacore::MSColumns * mscIn_p;
   bool   antennaSel_p;		// Selecting by antenna?
   double timeBin_p;
-  casacore::String scanString_p,          // Selects scans by #number#.  Historically named.
+  std::string scanString_p,          // Selects scans by #number#.  Historically named.
          intentString_p,        // Selects scans by string.  scanString_p was taken.
          obsString_p,           // casacore::String for observationID selection.
          uvrangeString_p, taqlString_p;
-  casacore::String timeRange_p, arrayExpr_p, corrString_p;
-  casacore::String combine_p;          // Should time averaging not split bins by
+  std::string timeRange_p, arrayExpr_p, corrString_p;
+  std::string combine_p;          // Should time averaging not split bins by
                              // scan #, observation, and/or state ID?
                              // Must be lowercase at all times.
   int maxnchan_p,    // The maximum # of channels and correlations for each
@@ -229,7 +230,7 @@ private:
   casacore::MeasurementSet msOut_p;
   casacore::Vector<int> spw_p;      // Selected spw numbers
   casacore::Vector<int> fieldid_p;
-  casacore::Vector<casacore::String> antennaSelStr_p;
+  casacore::Vector<std::string> antennaSelStr_p;
   casacore::Vector<int> antennaId_p;
   casacore::Vector<int> arrayId_p;
   casacore::Matrix<double> selTimeRanges_p;

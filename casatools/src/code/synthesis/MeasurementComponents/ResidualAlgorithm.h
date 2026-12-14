@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_RESIDUALALGORITHM_H
 #define SYNTHESIS_RESIDUALALGORITHM_H
 
+#include <string>
+
 #include <casacore/casa/BasicSL/String.h>
 #include <synthesis/Parallel/Algorithm.h>
 #include <synthesis/Parallel/Applicator.h>
@@ -89,14 +91,14 @@ class ResidualAlgorithm : public Algorithm {
   void put();
 
   // Return the name of the algorithm
-  casacore::String &name();
+  std::string &name();
 
  private:
   // Private data
   int model_p;
   casacore::TempImage<casacore::Complex> *cImage_p;
-  casacore::String myName_p;
-  casacore::String msName_p;
+  std::string myName_p;
+  std::string msName_p;
   bool incremental_p;
   casacore::Matrix<float> *weight_p;
   casacore::TempImage<float> psf_p;

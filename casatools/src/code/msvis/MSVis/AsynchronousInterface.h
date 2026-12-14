@@ -8,6 +8,8 @@
 #ifndef ASYNCHRONOUS_INTERFACE_H_
 #define ASYNCHRONOUS_INTERFACE_H_
 
+#include <string>
+
 #include <stdcasa/thread/AsynchronousTools.h>
 #include <stdcasa/UtilJ.h>
 
@@ -118,8 +120,8 @@ private:
     int width_p;
 
     void print (std::ostream & o) const;
-    casacore::String toCsv (const casacore::Block< casacore::Vector<int> > & bv) const;
-    casacore::String toCsv (const casacore::Vector<int> & v) const;
+    std::string toCsv (const casacore::Block< casacore::Vector<int> > & bv) const;
+    std::string toCsv (const casacore::Vector<int> & v) const;
 
 };
 
@@ -432,7 +434,7 @@ private:
 
 
     int clock (int arg, int base);
-    casacore::String makeReport ();
+    std::string makeReport ();
 
     bool statsEnabled () const;
     void terminateSweep ();

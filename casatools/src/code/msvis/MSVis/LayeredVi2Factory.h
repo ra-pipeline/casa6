@@ -23,6 +23,8 @@
 #ifndef LayeredVi2Factory_H_
 #define LayeredVi2Factory_H_
 
+#include <string>
+
 // Where ViFactory interface is defined
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/IteratingParameters.h>
@@ -148,7 +150,7 @@ public:
   // Calibrating version, vis CalLib casacore::String (filename or casacore::String)
   LayeredVi2Factory(casacore::MeasurementSet* ms,
 		    IteratingParameters* iterpar,
-		    const casacore::String& callib,
+		    const std::string& callib,
 		    AveragingParameters* avepar=0);
   ~LayeredVi2Factory();
 
@@ -162,7 +164,7 @@ private:
   vi::IteratingParameters* iterpar_p;
   vi::AveragingParameters* avepar_p;
   bool doCal_p;
-  casacore::String callib_p;
+  std::string callib_p;
   casacore::Record calrec_p;
   int nlayer_p;
   CalibratingVi2FactoryI* calvi2factory_p;

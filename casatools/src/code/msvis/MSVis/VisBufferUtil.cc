@@ -26,6 +26,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/aips.h>
 
 #include <casacore/casa/Utilities/Assert.h>
@@ -98,7 +99,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   MEpoch ep=vb.msColumns().timeMeas()(0);
 
   // The nominal position
-  String observatory;
+  std::string observatory;
   MPosition pos;
   if (vb.msColumns().observation().nrow() > 0) {
     observatory = vb.msColumns().observation().telescopeName()
@@ -127,7 +128,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   MEpoch ep=msc.timeMeas()(0);
 
   // The nominal position
-  String observatory;
+  std::string observatory;
   MPosition pos;
   if (msc.observation().nrow() > 0) {
     observatory = msc.observation().telescopeName()
@@ -153,7 +154,7 @@ VisBufferUtil::VisBufferUtil(const vi::VisibilityIterator2& iter): oldMSId_p(-1)
   MEpoch ep=msc.timeMeas()(0);
 
   // The nominal position
-  String observatory;
+  std::string observatory;
   MPosition pos;
   if (msc.observation().nrow() > 0) {
     observatory = msc.observation().telescopeName()
@@ -319,7 +320,7 @@ bool VisBufferUtil::interpolateFrequency(Cube<Complex>& data,
       MEpoch ep=msc.timeMeas()(0);
 
       // The nominal position
-      String observatory;
+      std::string observatory;
       MPosition pos;
       if (msc.observation().nrow() > 0) {
 	observatory = msc.observation().telescopeName()
@@ -749,7 +750,7 @@ void VisBufferUtil::convertFrequency(Vector<double>& outFreq,
 	     MEpoch::Types timeType=MEpoch::castType(msc.timeMeas()(0).getRef().getType());
 	     Unit timeUnit(msc.timeMeas().measDesc().getUnits()(0).getName());
 	     MPosition pos;
-	     String tel;
+	     std::string tel;
 	     if (vb.subtableColumns().observation().nrow() > 0) {
 	       tel =vb.subtableColumns().observation().telescopeName()(msc.observationId()(0));
 	     }
@@ -985,7 +986,7 @@ void VisBufferUtil::convertFrequency(Vector<double>& outFreq,
 		     //cerr << t[uniqIndx[k]] << "   " <<  fieldId[origindx[uniqIndx[k]]] << endl;
 		     //cerr << msfc.phaseDirMeas(fieldId[origindx[uniqIndx[k]]], t[uniqIndx[k]]) << endl;
 		     //cerr << "size " <<  cachedPhaseCenter_p[oldPCMSId_p].size() << endl;
-                     String ephemIfAny=msfc.ephemPath(fieldId[origindx[uniqIndx[k]]]);
+                     std::string ephemIfAny=msfc.ephemPath(fieldId[origindx[uniqIndx[k]]]);
                      if(ephemIfAny=="" || !Table::isReadable(ephemIfAny, false)){
 		       (cachedPhaseCenter_p[oldPCMSId_p])[t[uniqIndx[k]]]=msfc.phaseDirMeas(fieldId[origindx[uniqIndx[k]]], t[uniqIndx[k]]);
                      }
@@ -1035,7 +1036,7 @@ void VisBufferUtil::convertFrequency(Vector<double>& outFreq,
  }
 
 
-  MDirection VisBufferUtil::getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const String& ephemPath, const MDirection&refDir,  const double t){
+  MDirection VisBufferUtil::getEphemBasedPhaseDir(const vi::VisBuffer2& vb, const std::string& ephemPath, const MDirection&refDir,  const double t){
     
     
     if(!Table::isReadable(ephemPath, false))

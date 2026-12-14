@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEREGRIDDERBASE_H
 #define IMAGEANALYSIS_IMAGEREGRIDDERBASE_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 #include <casacore/scimath/Mathematics/Interpolate2D.h>
 #include <casacore/casa/namespace.h>
@@ -65,7 +67,7 @@ public:
 	void setSpecAsVelocity(bool v) { _specAsVelocity = v; }
 
 	// Set interpolation method.
-	void setMethod(const casacore::String& method) {
+	void setMethod(const std::string& method) {
 	    _method = casacore::Interpolate2D::stringToMethod(method);
 	}
 
@@ -90,7 +92,7 @@ protected:
 
 	ImageRegridderBase(
 		const SPCIIT image, const casacore::Record *const regionRec,
-		const casacore::String& maskInp, const casacore::String& outname,
+		const std::string& maskInp, const std::string& outname,
 		bool overwrite, const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& axes, const casacore::IPosition& shape
 	);
@@ -125,7 +127,7 @@ protected:
 
 	casacore::IPosition _getKludgedShape() const { return _kludgedShape; }
 
-	std::vector<casacore::String> _getOutputStokes() const { return _outputStokes; }
+	std::vector<std::string> _getOutputStokes() const { return _outputStokes; }
 
 	unsigned int _getNReplicatedChans() const { return _nReplicatedChans; }
 
@@ -137,7 +139,7 @@ private:
 	bool _specAsVelocity, _doRefChange, _replicate, _forceRegrid;
 	int _decimate;
 	casacore::Interpolate2D::Method _method;
-	std::vector<casacore::String> _outputStokes;
+	std::vector<std::string> _outputStokes;
 	unsigned int _nReplicatedChans;
 
 	void _finishConstruction();

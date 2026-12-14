@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <memory>
 // -*- C++ -*-
@@ -173,7 +174,7 @@ namespace casa{
 	  << " BaselineType = (" << ant1 << "," << ant2 << ")" 
 	  << LogIO::POST;
     std::ostringstream name;
-    name << String(qualifier) << "CFS_" << paNdx << "_" << antNdx;
+    name << std::string(qualifier) << "CFS_" << paNdx << "_" << antNdx;
     storage_p(paNdx,antNdx)->makePersistent(dir, name.str().c_str());
   }
   //
@@ -194,7 +195,7 @@ namespace casa{
 	  log_l << "Writing CFStore("<<i<<","<<j<<") of shape " << storage_p(i,j)->shape() << LogIO::POST;
 	  std::ostringstream name;
 	  //name << dir << "/" << qualifier << "CFS_" << i << "_" << j;
-	  name << String(qualifier) << "CFS_" << i << "_" << j;
+	  name << std::string(qualifier) << "CFS_" << i << "_" << j;
 	  // if (String(cfName) == "") formedName = name.str().c_str();
 	  // else              formedName = cfName;
 	  storage_p(i,j)->makePersistent(dir,name.str().c_str());
@@ -281,7 +282,7 @@ namespace casa{
   //
   //---------------------------------------------------------------
   //
-  void CFStore2::setCFCacheDir(const String& dir)
+  void CFStore2::setCFCacheDir(const std::string& dir)
   {
     IPosition cfsShape = getStorage().shape();
 

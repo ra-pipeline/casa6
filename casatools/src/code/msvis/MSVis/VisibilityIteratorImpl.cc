@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# VisibilityIterator.cc: Step through MeasurementEquation by visibility
 //# Copyright (C) 1996-2012
@@ -69,7 +70,7 @@ SubChunkPair::noMoreData ()
     return SubChunkPair (maxInt, maxInt);
 }
 
-String
+std::string
 SubChunkPair::toString () const
 {
     return casacore::FormatString ("(%d,%d)", first, second);
@@ -767,7 +768,7 @@ VisibilityIteratorReadImpl::setTileCache ()
         tileCacheIsSet_p.set (false);
     }
 
-    Vector<String> columns (8);
+    Vector<std::string> columns (8);
     columns (0) = MS::columnName (MS::DATA);            // complex
     columns (1) = MS::columnName (MS::CORRECTED_DATA);  // complex
     columns (2) = MS::columnName (MS::MODEL_DATA);      // complex
@@ -793,7 +794,7 @@ VisibilityIteratorReadImpl::setTileCache ()
                 msIterAtOrigin_p &&
                 ! tileCacheIsSet_p[k]) {
 
-                Block<String> refTables = theMs.getPartNames (true);
+                Block<std::string> refTables = theMs.getPartNames (true);
 
                 for (unsigned int kk = 0; kk < refTables.nelements (); ++kk) {
 
@@ -889,7 +890,7 @@ VisibilityIteratorReadImpl::setTileCache ()
 }
 
 bool
-VisibilityIteratorReadImpl::usesTiledDataManager (const String & columnName,
+VisibilityIteratorReadImpl::usesTiledDataManager (const std::string & columnName,
                                                   const MeasurementSet & theMs) const
 {
     bool noData = false;
@@ -933,7 +934,7 @@ VisibilityIteratorReadImpl::usesTiledDataManager (const String & columnName,
     bool usesTiles = false;
 
     if (! noData){
-        String dataManType = RODataManAccessor (theMs, columnName, true).dataManagerType ();
+        std::string dataManType = RODataManAccessor (theMs, columnName, true).dataManagerType ();
 
         usesTiles = casacore::StringContains(dataManType, "Tiled");
     }
@@ -2882,12 +2883,12 @@ VisibilityIteratorReadImpl::slurp () const
                     sub.type (sub.fieldNumber ("TYPE")) == TpString &&
                     sub.type (sub.fieldNumber ("COLUMNS")) == TpArrayString) {
 
-                Array<String> columns;
+                Array<std::string> columns;
                 dmInfo.subRecord (i).get ("COLUMNS", columns);
 
                 bool match = false;
                 for (unsigned j = 0; j < columns.nelements (); j++) {
-                    String column = columns (IPosition (1, j));
+                    std::string column = columns (IPosition (1, j));
                     match |= (column == MS::columnName (MS::ANTENNA1) ||
                               column == MS::columnName (MS::ANTENNA2) ||
                               column == MS::columnName (MS::FEED1) ||
@@ -2902,11 +2903,11 @@ VisibilityIteratorReadImpl::slurp () const
 
                 if (match) {
 
-                    String dm_name;
+                    std::string dm_name;
                     dmInfo.subRecord (i).get ("NAME", dm_name);
                     // cout << "dm_name = " << dm_name << endl;
 
-                    String dm_type;
+                    std::string dm_type;
                     dmInfo.subRecord (i).get ("TYPE", dm_type);
                     // cout << "dm_type = " << dm_type << endl;
 
@@ -2925,7 +2926,7 @@ VisibilityIteratorReadImpl::slurp () const
                      (and therefore are slow for random access and small cache sizes)
                      */
                 } else {
-                    String dm_name;
+                    std::string dm_name;
                     dmInfo.subRecord (i).get ("NAME", dm_name);
                     //cout << "IGNORING...." << dm_name << endl;
                 }
@@ -3374,7 +3375,7 @@ template <class T> void VisibilityIteratorWriteImpl::setTileShape(	RefRows &rowR
 bool VisibilityIteratorWriteImpl::useCustomTileShape()
 {
 	bool ret = false;
-	String rank = EnvironmentVariable::get("OMPI_COMM_WORLD_RANK");
+	std::string rank = EnvironmentVariable::get("OMPI_COMM_WORLD_RANK");
 	if (!rank.empty())
 	{
 		ret = true;

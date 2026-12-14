@@ -22,6 +22,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
 //#include <components/ComponentModels/Flux.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -349,7 +350,7 @@ const ComponentShape* LimbDarkenedDiskShape::getPtr() const {
     return this;
 }
 
-String LimbDarkenedDiskShape::sizeToString() const {
+std::string LimbDarkenedDiskShape::sizeToString() const {
         return TwoSidedShape::sizeToString(
                 Quantity(itsMajValue, "rad"),
                 Quantity(itsMinValue, "rad"),

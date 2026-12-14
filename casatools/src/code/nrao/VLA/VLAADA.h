@@ -29,6 +29,8 @@
 #ifndef NRAO_VLAADA_H
 #define NRAO_VLAADA_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/IO/ByteSource.h>
 #include <casacore/measures/Measures/Stokes.h>
@@ -130,7 +132,7 @@ public:
   
   // return the antenna name. This is a string version of the antenna id n is a
   // one or two digit number that contains the antenna identifier (see below).
-  casacore::String antName(bool newStyle=true) const;
+  std::string antName(bool newStyle=true) const;
 
   // returns the antenna Id. This is a number which stays with the "steel" and
   // gets moved to new locations. It is not the pad number. It is between 1
@@ -145,7 +147,7 @@ public:
   // meter of the value given in an table). Pad names are of the form "Nn" or
   // "En" or "Wn" where n is a one or two digit number that has an approximate
   // correspondence with the distance of the pad from the centre of the array.
-  casacore::String padName() const;
+  std::string padName() const;
 
   // return the u coordinate in meters of this antenna at the centre of the
   // integration. 
@@ -197,7 +199,7 @@ public:
   bool nomSensApplied(VLAEnum::IF which, const unsigned int rev) const;
 
   // Identifies which array an antennn belongs to: VLA, EVLA, or VLBA
-  casacore::String arrayName() const;
+  std::string arrayName() const;
 
   // casacore::Function which checks the internal data of this class for consistant
   // values. Returns true if everything is fine otherwise returns false.

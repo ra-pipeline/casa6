@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <cstdint>
 #include <nrao/VLA/VLASDA.h>
 #include <casacore/casa/Utilities/Assert.h>
@@ -278,7 +279,7 @@ VLAEnum::CorrMode VLASDA::correlatorMode() const {
   if (modeChars[3] == ' ')  strLen--;
   if (strLen == 3 && modeChars[2] == ' ')  strLen--;
   if (strLen == 2 && modeChars[1] == ' ')  strLen--;
-  return VLAEnum::corrMode(String(modeChars, strLen));
+  return VLAEnum::corrMode(std::string(modeChars, strLen));
 }
 
 unsigned int VLASDA::npol(VLAEnum::CDA cda) const {
@@ -501,14 +502,14 @@ unsigned int VLASDA::subArray() const {
   return id;
 }
 
-String VLASDA::arrayConfig() const {
+std::string VLASDA::arrayConfig() const {
   const std::int64_t where = itsOffset + 2*(10);
   itsRecord.seek(where);
   char c[2];
   itsRecord.read(2,c);
   unsigned int len = 2;
   if (c[1] == ' ') len = 1;
-  return String(c, len);
+  return std::string(c, len);
 }
 
 Vector<double> VLASDA::sourceDir() const {
@@ -522,14 +523,14 @@ Vector<double> VLASDA::sourceDir() const {
   return pos;
 }
 
-String VLASDA::sourceName() const {
+std::string VLASDA::sourceName() const {
   std::int64_t where = itsOffset + 2*(1) ;
   itsRecord.seek(where);
   int len = 16;
   char *c = new char[len];
   itsRecord.read(len, c);
   while (len > 0 && c[--len] == ' ');
-  String name(c, len+1);
+  std::string name(c, len+1);
   delete [] c;
   return name;
 }
@@ -558,119 +559,119 @@ double VLASDA::obsTime() const {
   return radians/(2.0*M_PI) * 60.0 * 60.0 * 24.0 - intTime()/2.0;
 }
 
-String VLASDA::obsId() const {
+std::string VLASDA::obsId() const {
   std::int64_t where = itsOffset + 2*(11) ;
   itsRecord.seek(where);
   int len = 6;
   char *c = new char[len];
   itsRecord.read(len, c);
   while (len > 0 && c[--len] == ' ');
-  String name(c, len+1);
+  std::string name(c, len+1);
   delete [] c;
   return name;
 }
 
-String VLASDA::obsMode() const {
+std::string VLASDA::obsMode() const {
   const std::int64_t where = itsOffset + 2*(15);
   itsRecord.seek(where);
   char c[2];
   itsRecord.read(2,c);
   unsigned int len = 2;
-  return String(c, len);
+  return std::string(c, len);
 }
 
-String VLASDA::obsModeFull() const {
-  String om=obsMode();
+std::string VLASDA::obsModeFull() const {
+  std::string om=obsMode();
   if(om=="  ") {
-    return String("Standard Observing");
+    return std::string("Standard Observing");
   }
   else if(om=="D ") {
-    return String("Delay center determination mode");
+    return std::string("Delay center determination mode");
   }
   else if(om=="H ") {
-    return String("Holography raster mode");
+    return std::string("Holography raster mode");
   }
   else if(om=="IR") {
-    return String("Interferometer reference pointing mode");
+    return std::string("Interferometer reference pointing mode");
   }
   else if(om=="IA") {
-    return String("Interferometer pointing mode (IF A)");
+    return std::string("Interferometer pointing mode (IF A)");
   }
   else if(om=="IB") {
-    return String("Interferometer pointing mode (IF B)");
+    return std::string("Interferometer pointing mode (IF B)");
   }
   else if(om=="IC") {
-    return String("Interferometer pointing mode (IF C)");
+    return std::string("Interferometer pointing mode (IF C)");
   }
   else if(om=="ID") {
-    return String("Interferometer pointing mode (IF D)");
+    return std::string("Interferometer pointing mode (IF D)");
   }
   else if(om=="JA") {
-    return String("JPL mode (IF A)");
+    return std::string("JPL mode (IF A)");
   }
   else if(om=="JB") {
-    return String("JPL mode (IF B)");
+    return std::string("JPL mode (IF B)");
   }
   else if(om=="JC") {
-    return String("JPL mode (IF C)");
+    return std::string("JPL mode (IF C)");
   }
   else if(om=="JD") {
-    return String("JPL mode (IF D)");
+    return std::string("JPL mode (IF D)");
   }
   else if(om=="PA") {
-    return String("Single dish pointing mode (IF A)");
+    return std::string("Single dish pointing mode (IF A)");
   }
   else if(om=="PB") {
-    return String("Single dish pointing mode (IF B)");
+    return std::string("Single dish pointing mode (IF B)");
   }
   else if(om=="PC") {
-    return String("Single dish pointing mode (IF C)");
+    return std::string("Single dish pointing mode (IF C)");
   }
   else if(om=="PD") {
-    return String("Single dish pointing mode (IF D)");
+    return std::string("Single dish pointing mode (IF D)");
   }
   else if(om=="S ") {
-    return String("Solar observing configuration");
+    return std::string("Solar observing configuration");
   }
   else if(om=="SP") {
-    return String("Solar observing configuration (low accuracy empheris)");
+    return std::string("Solar observing configuration (low accuracy empheris)");
   }
   else if(om=="TB") {
-    return String("Test back-end and front-end");
+    return std::string("Test back-end and front-end");
   }
   else if(om=="TE") {
-    return String("Tipping curve");
+    return std::string("Tipping curve");
   }
   else if(om=="TF") {
-    return String("Test front-end");
+    return std::string("Test front-end");
   }
   else if(om=="VA") {
-    return String("Self-phasing mode for VLBI phased-array (IFs A and D)");
+    return std::string("Self-phasing mode for VLBI phased-array (IFs A and D)");
   }
   else if(om=="VB") {
-    return String("Self-phasing mode for VLBI phased-array (IFs B and C)");
+    return std::string("Self-phasing mode for VLBI phased-array (IFs B and C)");
   }
   else if(om=="VL") {
-    return String("Self-phasing mode for VLBI phased-array (IFs C and D)");
+    return std::string("Self-phasing mode for VLBI phased-array (IFs C and D)");
   }
   else if(om=="VR") {
-    return String("Self-phasing mode for VLBI phased-array (IFs A and B)");
+    return std::string("Self-phasing mode for VLBI phased-array (IFs A and B)");
   }
   else if(om=="VS") {
-    return String("Single dish VLBI");
+    return std::string("Single dish VLBI");
   }
   else if(om=="VX") {
-    return String("Applies last phase update from source line using VA mode");
+    return std::string("Applies last phase update from source line using VA mode");
   }
-  return String("Unknown mode: ") + om;
+  return std::string("Unknown mode: ") + om;
 }
 
-String VLASDA::calCode() const {
+std::string VLASDA::calCode() const {
   std::int64_t where = itsOffset + 2*(16) ;
   itsRecord.seek(where);
   char c;
   itsRecord >> c;
-  return String(1, c);
+  return std::string(1, c);
 }
 
 MDirection::Types VLASDA::epoch() const {

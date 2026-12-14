@@ -28,6 +28,8 @@
 #ifndef MS_MSCONTINUUMSUBTRACTOR_H
 #define MS_MSCONTINUUMSUBTRACTOR_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
@@ -97,12 +99,12 @@ public:
   ~MSContinuumSubtractor();
 
 // Set the required field Ids
-   void setField(const casacore::String& field);
+   void setField(const std::string& field);
    void setFields(const casacore::Vector<int>& fieldIds);
 
 // Set the channels to use in the fit
-   void setFitSpw(const casacore::String& fitspw);
-   void setSubSpw(const casacore::String& subspw);
+   void setFitSpw(const std::string& fitspw);
+   void setSubSpw(const std::string& subspw);
 // Set the required spws (ddids)
    void setDataDescriptionIds(const casacore::Vector<int>& ddIds);
 
@@ -110,13 +112,13 @@ public:
    void setSolutionInterval(float solInt);
 
 // Set the solution interval in seconds, the value zero implies scan averaging
-   void setSolutionInterval(casacore::String solInt);
+   void setSolutionInterval(std::string solInt);
 
 // Set the order of the fit (1=linear)
    void setOrder(int order);
 
 // Set the processing mode: subtract, model or replace
-   void setMode(const casacore::String& mode);
+   void setMode(const std::string& mode);
 
 // Do the subtraction (or save the model)
    void subtract();
@@ -138,7 +140,7 @@ private:
 // Order of the fit
    int itsOrder;
 // Processing mode
-   casacore::String itsMode;
+   std::string itsMode;
 // Number of spws
    int nSpw_;
 

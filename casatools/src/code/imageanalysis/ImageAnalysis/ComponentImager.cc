@@ -25,6 +25,7 @@
 //#
 //# $Id: ComponentImager.cc 18855 2005-07-21 08:03:40Z nkilleen $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ComponentImager.h>
 
 #include <casacore/casa/Arrays/ArrayMath.h>
@@ -78,7 +79,7 @@ using namespace casacore;
 namespace casa {
 
 ComponentImager::ComponentImager(
-	const SPIIF image, const Record *const &region, const String& mask
+	const SPIIF image, const Record *const &region, const std::string& mask
 ) : ImageTask<float>(image, region, mask, "", false),
 	_image(image) {
 	_construct();
@@ -198,7 +199,7 @@ void ComponentImager::project(ImageInterface<float>& image, const ComponentList&
 		latAxis = dirAxes(1);
 	}
 	DirectionCoordinate dirCoord = coords.directionCoordinate();
-	dirCoord.setWorldAxisUnits(Vector<String>(2, "rad"));
+	dirCoord.setWorldAxisUnits(Vector<std::string>(2, "rad"));
 
 	// Make sure get conversion frame, not just the native one
 
@@ -245,7 +246,7 @@ void ComponentImager::project(ImageInterface<float>& image, const ComponentList&
 		nFreqs = (unsigned int)imageShape[freqAxis];
 		freqValues.resize(nFreqs);
 		SpectralCoordinate specCoord = coords.spectralCoordinate();
-		specCoord.setWorldAxisUnits(Vector<String>(1, "Hz"));
+		specCoord.setWorldAxisUnits(Vector<std::string>(1, "Hz"));
 
 		// Create Frequency MeasFrame; this will enable conversions between
 		// spectral frames (e.g. the CS frame might be TOPO and the CL
@@ -286,7 +287,7 @@ void ComponentImager::project(ImageInterface<float>& image, const ComponentList&
 	Unit fluxUnits;
 	{
 		Unit imageUnit = image.units();
-		const String& imageUnitName = imageUnit.getName();
+		const std::string& imageUnitName = imageUnit.getName();
 		UnitMap::putUser(
 			"pixel", UnitVal(pixelLatSize.radian() *
 			pixelLongSize.radian(), "rad.rad")
@@ -298,7 +299,7 @@ void ComponentImager::project(ImageInterface<float>& image, const ComponentList&
 			// definition of the pixels unit.
 			imageUnit = image.units();
 			fluxUnits.setValue(imageUnit.getValue() * pixel.getValue());
-			fluxUnits.setName(imageUnitName + String(".") + pixel.getName());
+			fluxUnits.setName(imageUnitName + std::string(".") + pixel.getName());
 		}
 		else if (casacore::StringContains(imageUnitName, "beam")) {
 			const ImageInfo imageInfo = image.imageInfo();
@@ -329,7 +330,7 @@ void ComponentImager::project(ImageInterface<float>& image, const ComponentList&
 			imageUnit = Unit(image.units().getName());
 			fluxUnits.setValue(imageUnit.getValue() *
 					beamUnit.getValue() * fudgeFactor);
-			fluxUnits.setName(imageUnitName + String(".") + beamUnit.getName());
+			fluxUnits.setName(imageUnitName + std::string(".") + beamUnit.getName());
 		}
 		// 20101013 the code above for Jy/pixel doesn't work, since Unit doesn't
 		// understand that Jy/pixel.pixel == Jy.

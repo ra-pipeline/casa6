@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/Image1DSmoother.h>
 
 #include <imageanalysis/ImageAnalysis/ImageDecimator.h>
@@ -8,8 +9,8 @@ namespace casa {
 template<class T> Image1DSmoother<T>::Image1DSmoother(
     const SPCIIT image,
     const casacore::Record *const region,
-    const casacore::String& maskInp,
-    const casacore::String& outname, bool overwrite
+    const std::string& maskInp,
+    const std::string& outname, bool overwrite
 ) : ImageTask<T>(
         image, "", region, "", "", "",
         maskInp, outname, overwrite
@@ -23,7 +24,7 @@ template<class T> void Image1DSmoother<T>::setAxis(unsigned int n) {
         n >= ndim,
         "The axis number along which the smoothing "
         "is to occur must be less than the number of "
-        "axes in the image which is " + casacore::String(casacore::ValueToString(ndim))
+        "axes in the image which is " + std::string(casacore::ValueToString(ndim))
     );
     _axis = n;
 }
@@ -39,7 +40,7 @@ template<class T> SPIIT Image1DSmoother<T>::smooth() const {
     ThrowIf(
         subImage->shape()[_axis] < _nMinPixels,
         "The selected region of the image must have at least "
-        + casacore::String(casacore::ValueToString(_nMinPixels))
+        + std::string(casacore::ValueToString(_nMinPixels))
     	+ " pixels along the axis to be smoothed."
     );
     if (subImage->isMasked() || subImage->hasPixelMask()) {

@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISIBILITYITERATOR_H
 #define MSVIS_VISIBILITYITERATOR_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Slicer.h>
@@ -130,7 +132,7 @@ public:
 
     PrefetchColumns operator+ (const PrefetchColumns & other);
 
-    static casacore::String columnName (int id);
+    static std::string columnName (int id);
     static PrefetchColumns prefetchColumnsAll ();
     static PrefetchColumns prefetchAllColumnsExcept (int firstColumn, ...);
     static PrefetchColumns prefetchColumns (int firstColumn, ...);
@@ -172,7 +174,7 @@ public:
        // first chunk (i.e., 0,0)
 
     int subchunk () const { return second;}
-    casacore::String toString () const;
+    std::string toString () const;
 
     static SubChunkPair noMoreData ();
 
@@ -469,7 +471,7 @@ public:
   // interface of feed_pa to return the information for all feeds.
   const casacore::Cube<double>& receptorAngles() const;
   // return a string mount identifier for each antenna
-  const casacore::Vector<casacore::String>& antennaMounts() const;
+  const casacore::Vector<std::string>& antennaMounts() const;
   // Return a cube containing pairs of coordinate offsets for each
   // receptor of each feed (values are in radians, coordinate system is fixed
   // with antenna and is the same one as used to define the BEAM_OFFSET 
@@ -506,9 +508,9 @@ public:
   // Return the current ArrayId
   int arrayId() const;
   // Return the current Field Name
-  casacore::String fieldName() const;
+  std::string fieldName() const;
   // Return the current Source Name
-  casacore::String sourceName() const;
+  std::string sourceName() const;
   // Return flag for each polarization, channel and row
   virtual casacore::Cube<bool>& flag(casacore::Cube<bool>& flags) const;
   // Return flag for each channel & row
@@ -642,7 +644,7 @@ public:
   // At present the choice is limited to : nearest and linear, linear
   // is the default. 
   // TODO: add cubic, spline and possibly FFT
-  ROVisibilityIterator& velInterpolation(const casacore::String& type);
+  ROVisibilityIterator& velInterpolation(const std::string& type);
   // Channel selection - only the selected channels will be returned by the
   // access functions. The default spectralWindow is the current one (or 0)
   // This allows selection of the input channels, producing
@@ -747,8 +749,8 @@ public:
                             const casacore::MPosition & obsPos,
                             const casacore::MDirection & dir);
 
-  static casacore::String getAipsRcBase () { return "VisibilityIterator";}
-  static casacore::String getAsyncRcBase () { return getAipsRcBase() + ".async";}
+  static std::string getAipsRcBase () { return "VisibilityIterator";}
+  static std::string getAsyncRcBase () { return getAipsRcBase() + ".async";}
 
 protected:
 

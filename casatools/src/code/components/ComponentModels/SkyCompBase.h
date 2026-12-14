@@ -29,6 +29,8 @@
 #ifndef COMPONENTS_SKYCOMPBASE_H
 #define COMPONENTS_SKYCOMPBASE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <casacore/casa/Utilities/RecordTransformable.h>
@@ -43,7 +45,6 @@ class MDirection;
 class MVDirection;
 class MVAngle;
 class RecordInterface;
-class String;
 class Unit;
 template <class Ms> class MeasRef;
 }
@@ -206,8 +207,8 @@ public:
   // return a reference to the label associated with this component. The label
   // is a text string for general use.
   // <group>
-  virtual casacore::String& label() = 0;
-  virtual const casacore::String& label() const = 0;
+  virtual std::string& label() = 0;
+  virtual const std::string& label() const = 0;
   // </group>
 
   // return a reference to the label associated with this component. The label
@@ -275,9 +276,9 @@ public:
   // false if the record is malformed and append an error message to the
   // supplied string giving the reason.
   // <group>
-  virtual bool fromRecord(casacore::String& errorMessage,
+  virtual bool fromRecord(std::string& errorMessage,
 			  const casacore::RecordInterface& record) = 0;
-  virtual bool toRecord(casacore::String& errorMessage, 
+  virtual bool toRecord(std::string& errorMessage,
 			casacore::RecordInterface& record) const = 0;
   // </group>
 

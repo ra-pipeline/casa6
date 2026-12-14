@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_BEAMSKYJONES_H
 #define SYNTHESIS_TRANSFORM2_BEAMSKYJONES_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Block.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -44,7 +46,6 @@
 namespace casacore{
 
 class ImageRegion;
-class String;
 
 }
 
@@ -211,7 +212,7 @@ public:
   //
   // Note. It would be nice to change the interface and make antennaID
   // and feedID the second and the third parameter, respectively.
-  void setPBMath(const casacore::String &telescope, PBMath &myPBmath,
+  void setPBMath(const std::string &telescope, PBMath &myPBmath,
                  const int &antennaID = -1, const int &feedID = -1);
   
   // get the PBMath object; returns false if that one doesn't exist,
@@ -227,7 +228,7 @@ public:
   // antennaID and feedID default to -1 to preserve the old interface
   // TODO: change the interface and make antennaID and feedID the
   // second and third parameter respectively to have a better looking code
-  bool getPBMath(const casacore::String &telescope, PBMath &myPBMath,
+  bool getPBMath(const std::string &telescope, PBMath &myPBMath,
                  const int &antennaID = -1, const int &feedID = -1) const;
 
   casacore::Quantity getPAIncrement() {return casacore::Quantity(parallacticAngleIncrement_p,"rad");}
@@ -269,7 +270,7 @@ public:
   virtual void summary(int n=0);
 
   //return the telescope it is on at this state
-  casacore::String telescope();
+  std::string telescope();
 
   //Get an idea of the support of the PB in number of pixels
   virtual int support(const vi::VisBuffer2& vb, const casacore::CoordinateSystem& cs);
@@ -277,7 +278,7 @@ public:
 private:  
 
 
-  casacore::String telescope_p;
+  std::string telescope_p;
 
   int lastFieldId_p;
 
@@ -309,7 +310,7 @@ private:
   // This requires some sorting out for heterogeneous arrays!
   casacore::Block<PBMath> myPBMaths_p;  
   // Names of telescopes (parralel with PBMaths
-  casacore::Block<casacore::String> myTelescopes_p;
+  casacore::Block<std::string> myTelescopes_p;
 
   // Antenna IDs (parallel with PBMaths)
   casacore::Block<int> myAntennaIDs_p;
@@ -350,7 +351,7 @@ protected:
   // It would be good to rename this function to indexBeams as this name
   // is more appropriate. 
   //
-  int indexTelescope(const casacore::String & compareTelescope,
+  int indexTelescope(const std::string & compareTelescope,
                      const int &compareAntenna=-1,
 		     const int &compareFeed=-1) const;
   casacore::MDirection convertDir(const vi::VisBuffer2& vb, const casacore::MDirection& inDir, const casacore::MDirection::Types outType);

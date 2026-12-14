@@ -28,6 +28,8 @@
 #ifndef CALTABLES_CTTIMEINTERP1_H
 #define CALTABLES_CTTIMEINTERP1_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 #include <synthesis/CalTables/NewCalTable.h>
@@ -49,7 +51,7 @@ public:
 
   // From NewCalTable
   CTTimeInterp1(NewCalTable& ct,
-		const casacore::String& timetype,
+		const std::string& timetype,
 		casacore::Array<float>& result,
 		casacore::Array<bool>& rflag);
 
@@ -58,7 +60,7 @@ public:
 
   // Some state info
   double timeRef() const { return timeRef_; };
-  casacore::String timeType() const { return timeType_; };
+  std::string timeType() const { return timeType_; };
   casacore::Vector<double> domain() const { return domain_; };
 
   // Interpolate, given timestamp; returns T if new result
@@ -71,13 +73,13 @@ public:
 
   // static factory method to make CTTimeInterp1
   static CTTimeInterp1* factory(NewCalTable& ct,
-				const casacore::String& timetype,
+				const std::string& timetype,
 				casacore::Array<float>& result,
 				casacore::Array<bool>& rflag) {
     return new casa::CTTimeInterp1(ct,timetype,result,rflag); }
 
   // Set interpolation type
-  void setInterpType(casacore::String strtype);
+  void setInterpType(std::string strtype);
 
 protected:
 
@@ -96,7 +98,7 @@ protected:
   ROCTMainColumns *mcols_p;
 
   // Interpolation modes
-  casacore::String timeType_;
+  std::string timeType_;
 
   // Current time, idx
   double currTime_;
@@ -127,7 +129,7 @@ protected:
 
 // Pointer to static factory methods for CTTimeInterp1
 typedef CTTimeInterp1* (*CTTIFactoryPtr)(NewCalTable&,
-					 const casacore::String&,
+					 const std::string&,
 					 casacore::Array<float>&,
 					 casacore::Array<bool>&);
 

@@ -25,6 +25,7 @@
 //#                                                                                           
 //#                                                                                           
 
+#include <string>
 #include <synthesis/CalTables/CTTimeInterp1.h>
 #include <synthesis/CalTables/CTMainColumns.h>
 #include <synthesis/CalTables/RIorAParray.h>
@@ -49,7 +50,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 // From NewCalTable
 CTTimeInterp1::CTTimeInterp1(NewCalTable& ct,
-			     const String& timetype,
+			     const std::string& timetype,
 			     Array<float>& result,
 			     Array<bool>& rflag) :
   ct_(ct),
@@ -237,7 +238,7 @@ void CTTimeInterp1::state(bool verbose) {
   cout << "---------------" << endl;
 }
 
-void CTTimeInterp1::setInterpType(String strtype) {
+void CTTimeInterp1::setInterpType(std::string strtype) {
   timeType_=strtype;
   currTime_=-999.0; // ensure force refreshed calculation
   if (casacore::StringContains(strtype, "nearest")) {

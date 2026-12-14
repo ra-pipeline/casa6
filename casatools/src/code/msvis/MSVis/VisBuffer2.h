@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISBUFFER2_H
 #define MSVIS_VISBUFFER2_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 //#include <casa/Arrays/Cube.h>
@@ -348,7 +350,7 @@ public:
     virtual bool isNewSpectralWindow () const = 0;
     virtual bool isWritable () const = 0;
     virtual int msId() const /*__attribute__((deprecated))*/ = 0;
-    virtual casacore::String msName (bool stripPath = false) const /*__attribute__((deprecated))*/ = 0;
+    virtual std::string msName (bool stripPath = false) const /*__attribute__((deprecated))*/ = 0;
     virtual Subchunk getSubchunk () const = 0;
 
     //////////////////////////////////////////////////////////////////////
@@ -596,7 +598,7 @@ public:
 protected:
 
     virtual void associateWithVi2 (const VisibilityIterator2 *);
-    virtual void configureNewSubchunk (int msId, const casacore::String & msName, bool isNewMs,
+    virtual void configureNewSubchunk (int msId, const std::string & msName, bool isNewMs,
                                        bool isNewArrayId, bool isNewFieldId,
                                        bool isNewSpectralWindow, const Subchunk & subchunk,
                                        const casacore::Vector<casacore::rownr_t>& nRowsPerShape,

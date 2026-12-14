@@ -26,6 +26,7 @@
 //# $Id$
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <synthesis/CalTables/SolvableVJTable.h>
 
 using namespace casacore;
@@ -53,7 +54,7 @@ SolvableVisJonesTable::~SolvableVisJonesTable()
 
 //----------------------------------------------------------------------------
 
-SolvableVisJonesTable::SolvableVisJonesTable (const String& tableName, 
+SolvableVisJonesTable::SolvableVisJonesTable (const std::string& tableName,
 					      Table::TableOption access) :
   itsSolvableVisJonesDesc()
 {
@@ -77,8 +78,8 @@ SolvableVisJonesTable::SolvableVisJonesTable (const String& tableName,
 
 //----------------------------------------------------------------------------
 
-SolvableVisJonesTable::SolvableVisJonesTable (const String& tableName, 
-					      const String& type,
+SolvableVisJonesTable::SolvableVisJonesTable (const std::string& tableName,
+					      const std::string& type,
 					      Table::TableOption access) :
   itsSolvableVisJonesDesc(type)
 {
@@ -121,7 +122,7 @@ GJonesTable::~GJonesTable()
 
 //----------------------------------------------------------------------------
 
-GJonesTable::GJonesTable (const String& tableName, 
+GJonesTable::GJonesTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsGJonesDesc()
 {
@@ -164,7 +165,7 @@ GJonesDelayRateSBTable::~GJonesDelayRateSBTable()
 
 //----------------------------------------------------------------------------
 
-GJonesDelayRateSBTable::GJonesDelayRateSBTable (const String& tableName, 
+GJonesDelayRateSBTable::GJonesDelayRateSBTable (const std::string& tableName,
 						Table::TableOption access) :
   itsGJonesDelayRateSBDesc()
 {
@@ -206,7 +207,7 @@ DJonesTable::~DJonesTable()
 
 //----------------------------------------------------------------------------
 
-DJonesTable::DJonesTable (const String& tableName, 
+DJonesTable::DJonesTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsDJonesDesc()
 {
@@ -247,7 +248,7 @@ TJonesTable::~TJonesTable()
 
 //----------------------------------------------------------------------------
 
-TJonesTable::TJonesTable (const String& tableName, 
+TJonesTable::TJonesTable (const std::string& tableName,
 			  Table::TableOption access) :
   itsTJonesDesc()
 {

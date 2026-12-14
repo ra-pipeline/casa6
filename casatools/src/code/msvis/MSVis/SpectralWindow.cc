@@ -6,6 +6,7 @@
  */
 
 
+#include <string>
 #include <casacore/ms/MeasurementSets.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/tables/Tables.h>
@@ -146,7 +147,7 @@ SpectralWindow::frequencyGroup () const
     return frequencyGroup_p;
 }
 
-String
+std::string
 SpectralWindow::frequencyGroupName () const
 {
     return frequencyGroupName_p;
@@ -171,7 +172,7 @@ SpectralWindow::ifConversionChain () const
     return ifConversionChain_p;
 }
 
-String
+std::string
 SpectralWindow::name () const
 {
     return name_p;

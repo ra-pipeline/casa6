@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_AMUELLER_H
 #define SYNTHESIS_AMUELLER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <synthesis/MeasurementComponents/StandardVisCal.h>
@@ -42,7 +44,7 @@ public:
 
   // Constructor
   AMueller(VisSet& vs);
-  AMueller(casacore::String msname,int MSnAnt,int MSnSpw);
+  AMueller(std::string msname,int MSnAnt,int MSnSpw);
   AMueller(const MSMetaInfoForCal& msmc);
   AMueller(const int& nAnt);
   
@@ -52,8 +54,8 @@ public:
   virtual Type type() { return VisCal::A; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "A Mueller"; };
-  virtual casacore::String longTypeName() { return "A Mueller (baseline-based)"; };
+  virtual std::string typeName()     { return "A Mueller"; };
+  virtual std::string longTypeName() { return "A Mueller (baseline-based)"; };
 
   // Algebraic type of Mueller matrix 
   //  (this is the key distinguishing characteristic)
@@ -137,7 +139,7 @@ private:
   void init();  // Common code for the c'tors.
 
   // Logs and throws msg as an exception from origin.
-  void hurl(const casacore::String& origin, const casacore::String& msg);
+  void hurl(const std::string& origin, const std::string& msg);
 
   // Initialized to 0 in the initialization lists of the c'tors.
   int fitorder_p;  // Stores the order of the fitted polynomials.
@@ -163,7 +165,7 @@ public:
 
   // Constructor
   ANoise(VisSet& vs);
-  ANoise(casacore::String msname,int MSnAnt,int MSnSpw);
+  ANoise(std::string msname,int MSnAnt,int MSnSpw);
   ANoise(const MSMetaInfoForCal& msmc);
   ANoise(const int& nAnt);
 
@@ -174,8 +176,8 @@ public:
   virtual Type type() { return VisCal::ANoise; };
 
   // Return type name as string
-  virtual casacore::String typeName()     { return "A Noise"; };
-  virtual casacore::String longTypeName() { return "A Noise (baseline-based)"; };
+  virtual std::string typeName()     { return "A Noise"; };
+  virtual std::string longTypeName() { return "A Noise (baseline-based)"; };
 
   // Algebraic type of Mueller matrix 
   //  (this is the key distinguishing characteristic)

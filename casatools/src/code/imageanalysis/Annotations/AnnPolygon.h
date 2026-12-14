@@ -17,6 +17,8 @@
 #ifndef ANNOTATIONS_ANNPOLYGON_H
 #define ANNOTATIONS_ANNPOLYGON_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <imageanalysis/Annotations/AnnRegion.h>
 
@@ -50,13 +52,13 @@ public:
 	AnnPolygon(
 		const casacore::Vector<casacore::Quantity>& xPositions,
 		const casacore::Vector<casacore::Quantity>& yPositions,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,
@@ -102,13 +104,13 @@ protected:
 		const casacore::Quantity& blcy,
 		const casacore::Quantity& trcx,
 		const casacore::Quantity& trcy,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,
@@ -141,13 +143,13 @@ protected:
 		const casacore::Quantity& widthx,
 		const casacore::Quantity& widthy,
 		const casacore::Quantity& positionAngle,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const casacore::IPosition& imShape,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrameString,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrameString,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes> stokes,
 		const bool annotationOnly,

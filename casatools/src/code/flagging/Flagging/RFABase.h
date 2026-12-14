@@ -27,6 +27,8 @@
 #ifndef FLAGGING_RFABASE_H
 #define FLAGGING_RFABASE_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Cube.h> 
 #include <flagging/Flagging/RFChunkStats.h>
 #include <casacore/casa/Logging/LogIO.h>
@@ -143,16 +145,16 @@ virtual void endRows(unsigned int /* itime */) {};
   virtual void iterFlag ( unsigned int /* itime */ ) {}
 
 // called to obtain a short description of this RFA
-  virtual casacore::String getDesc () { return ""; }
+  virtual std::string getDesc () { return ""; }
 // called (before endChunk()) to obtain a statistics report 
-  virtual casacore::String getStats () { return ""; }
+  virtual std::string getStats () { return ""; }
 
   virtual void printFlaggingReport ( ) {};
 
-  virtual casacore::String getID() {return casacore::String("");};
+  virtual std::string getID() {return std::string("");};
   
 // returns the name of this RFA (set in myname)
-  const casacore::String & name ();
+  const std::string & name ();
 // returns the active status
   bool isActive ()   { return active; }
 // accessor to a casacore::LogIO for this agent
@@ -176,7 +178,7 @@ protected:
   unsigned int nAgent;
   RFChunkStats &chunk;
   casacore::Record params;
-  casacore::String myname;
+  std::string myname;
   bool only_selector;  //Do only RFASelector agents exist?
 
   unsigned int num (StatEnums which) { return chunk.num(which); };
@@ -215,7 +217,7 @@ inline casacore::LogIO & RFABase::logSink ()
 {
   return os;
 }
-inline const casacore::String & RFABase::name ()
+inline const std::string & RFABase::name ()
 {
   return myname;
 }

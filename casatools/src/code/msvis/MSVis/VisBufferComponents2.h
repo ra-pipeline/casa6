@@ -1,6 +1,7 @@
 #if ! defined (MSVIS_VisBufferComponents2_H)
 #define MSVIS_VisBufferComponents2_H
 
+#include <string>
 #include <casacore/casa/BasicSL/String.h>
 #include <initializer_list>
 #include <set>
@@ -128,7 +129,7 @@ public:
     bool contains (VisBufferComponent2 component) const;
     bool empty () const;
     const_iterator end () const;
-    casacore::String toString () const;
+    std::string toString () const;
 
     static VisBufferComponents2 all ();
 
@@ -137,7 +138,7 @@ public:
 
     static VisBufferComponents2 exceptThese (std::initializer_list <VisBufferComponent2> components);
 
-    static casacore::String name (VisBufferComponent2 id);
+    static std::string name (VisBufferComponent2 id);
     static VisBufferComponents2 none ();
     static VisBufferComponents2 singleton (VisBufferComponent2 component);
 

@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <synthesis/MeasurementComponents/CalibratingVi2Factory.h>
 #include <msvis/MSVis/VisibilityIterator2.h>
 #include <msvis/MSVis/VisibilityIteratorImpl2.h>
@@ -78,7 +79,7 @@ CalibratingVi2Factory::CalibratingVi2Factory(MeasurementSet* ms,
 
 // -----------------------------------------------------------------------
 CalibratingVi2Factory::CalibratingVi2Factory(MeasurementSet* ms,
-					     const String& callib,
+					     const std::string& callib,
 					     const IteratingParameters& iterpar) :
   valid_p(true),
   ms_p(ms),
@@ -107,7 +108,7 @@ void CalibratingVi2Factory::initialize(MeasurementSet* ms,
 
 // -----------------------------------------------------------------------
 void CalibratingVi2Factory::initialize(MeasurementSet* ms,
-				       const String& callib,
+				       const std::string& callib,
 				       const IteratingParameters& iterpar) {
 
   if (valid_p)
@@ -164,8 +165,8 @@ vi::ViImplementation2 * CalibratingVi2Factory::createVi (vi::ViImplementation2 *
     
   // Create output VisibilityIterator
   //   (Get base MS name cleverly, because ms_p might be a reference table)
-  String msantname=ms_p->antenna().tableName();
-  String msname=std::string(casacore::GetStringUpToExcluding(msantname, "/ANTENNA"));
+  std::string msantname=ms_p->antenna().tableName();
+  std::string msname=std::string(casacore::GetStringUpToExcluding(msantname, "/ANTENNA"));
   CalibratingVi2 *calVI = new CalibratingVi2(vii2,calpar_p,msname);
   
   return calVI;

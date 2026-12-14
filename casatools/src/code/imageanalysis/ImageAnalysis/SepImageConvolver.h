@@ -40,7 +40,6 @@
 namespace casacore{
 
 template <class T> class Quantum;
-class String;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN

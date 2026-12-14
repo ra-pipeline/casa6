@@ -26,6 +26,7 @@
 //# $Id: SepImageConvolver.tcc 20615 2009-06-09 02:16:01Z Malte.Marquarding $
 //   
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/SepImageConvolver.h>
 
 #include <casacore/casa/aips.h>
@@ -136,8 +137,8 @@ void SepImageConvolver<T>::setKernel(
 	// Catch pixel units
 
    casacore::UnitMap::putUser("pix",casacore::UnitVal(1.0), "pixel units");
-   casacore::String sunit = width.getFullUnit().getName();
-   if (sunit==casacore::String("pix")) {
+   std::string sunit = width.getFullUnit().getName();
+   if (sunit==std::string("pix")) {
       setKernel (axis, kernelType, width.getValue(), autoScale, useImageShapeExactly, scale);
       itsOs.output() << "Axis " << axis+1<< " : setting width "  << width << endl;
       itsOs << casacore::LogIO::NORMAL;
@@ -234,7 +235,7 @@ void SepImageConvolver<T>::convolve(casacore::ImageInterface<T>& imageOut) {
 
    if (itsImagePtr->isMasked() && !imageOut.isMasked()) {
       if (imageOut.canDefineRegion()) {
-         casacore::String maskName = imageOut.makeUniqueRegionName (casacore::String("mask"), 0);
+         std::string maskName = imageOut.makeUniqueRegionName (std::string("mask"), 0);
          imageOut.makeMask(maskName, true, true);
          itsOs << casacore::LogIO::NORMAL << "Created mask " << maskName 
                << " and make it the default" << casacore::LogIO::POST;
@@ -314,8 +315,8 @@ void SepImageConvolver<T>::_smoothProfiles (
      std::ostringstream oss;
      oss << "Convolve Image Axis " << axis+1;
      pProgressMeter = new casacore::ProgressMeter(nMin, nMax, oss.str(),
-                                        casacore::String("Spectrum Convolutions"),
-                                        casacore::String(""), casacore::String(""),
+                                        std::string("Spectrum Convolutions"),
+                                        std::string(""), std::string(""),
                                         true, max(1,int(nMax/20)));   
   }
 

@@ -199,17 +199,17 @@ public:
   // this is to allow for proper non natural weighting scheme while imaging
   // <group>
   SDGrid(SkyJones& sj, int cachesize, int tilesize,
-     casacore::String convType="BOX", int userSupport=-1, bool useImagingWeight=false);
+     std::string convType="BOX", int userSupport=-1, bool useImagingWeight=false);
   SDGrid(casacore::MPosition& ml, SkyJones& sj, int cachesize,
-     int tilesize, casacore::String convType="BOX", int userSupport=-1,
+     int tilesize, std::string convType="BOX", int userSupport=-1,
      float minweight=0., bool clipminmax=false, bool useImagingWeight=false);
   SDGrid(int cachesize, int tilesize,
-     casacore::String convType="BOX", int userSupport=-1, bool useImagingWeight=false);
+     std::string convType="BOX", int userSupport=-1, bool useImagingWeight=false);
   SDGrid(casacore::MPosition& ml, int cachesize, int tilesize,
-     casacore::String convType="BOX", int userSupport=-1, float minweight=0., bool clipminmax=false,
+     std::string convType="BOX", int userSupport=-1, float minweight=0., bool clipminmax=false,
      bool useImagingWeight=false);
   SDGrid(casacore::MPosition& ml, int cachesize, int tilesize,
-     casacore::String convType="TGAUSS", float truncate=-1.0, 
+     std::string convType="TGAUSS", float truncate=-1.0,
      float gwidth=0.0, float jwidth=0.0, float minweight=0., bool clipminmax=false,
      bool useImagingWeight=false);
   // </group>
@@ -273,7 +273,7 @@ public:
   virtual void setMiscInfo(const int qualifier){(void)qualifier;};
   virtual void ComputeResiduals(VisBuffer& /*vb*/, bool /*useCorrected*/) {};
 
-  virtual casacore::String name() const;
+  virtual std::string name() const;
 
   // Enable/disable SDGrid::Cache
   void setEnableCache(bool doEnable);
@@ -284,9 +284,9 @@ public:
     ALWAYS = 1,
     AUTO = 2
   };
-  static const casacore::String & toString(const ConvertFirst convertFirst);
-  static ConvertFirst fromString(const casacore::String & name);
-  void setConvertFirst(const casacore::String &convertFirst);
+  static const std::string & toString(const ConvertFirst convertFirst);
+  static ConvertFirst fromString(const std::string & name);
+  void setConvertFirst(const std::string &convertFirst);
 
 private:
 
@@ -326,7 +326,7 @@ private:
   casacore::Lattice<casacore::Complex>* lattice;
   casacore::Lattice<float>* wLattice;
 
-  casacore::String convType;
+  std::string convType;
 
   // Useful IPositions
   casacore::IPosition centerLoc, offsetLoc;
@@ -436,7 +436,7 @@ private:
   public:
       Cache(SDGrid &parent);
 
-      static const casacore::String& className();
+      static const std::string& className();
 
       Cache& operator=(const Cache &other);
 
@@ -469,10 +469,10 @@ private:
       using Pixels = std::vector<MaskedPixel>;
 
       struct MsCache {
-          MsCache(const casacore::String& msPath, const casacore::String& msTableName, casacore::rownr_t nRows);
+          MsCache(const std::string& msPath, const std::string& msTableName, casacore::rownr_t nRows);
           bool isConsistent() const;
-          casacore::String msPath;
-          casacore::String msTableName;
+          std::string msPath;
+          std::string msTableName;
           casacore::rownr_t nRows;
           Pixels pixels;
       };
@@ -545,7 +545,7 @@ private:
   //for debugging
   //FILE *pfile;
 
-  void dumpConvolutionFunction(const casacore::String &outfile, const casacore::Vector<float> &f) const;
+  void dumpConvolutionFunction(const std::string &outfile, const casacore::Vector<float> &f) const;
 
   void initPerfs();
   void collectPerfs();

@@ -26,6 +26,7 @@
 //# $Id: SpectralElement.cc 21024 2011-03-01 11:46:18Z gervandiepen $
 
 //# Includes
+#include <string>
 #include <components/SpectralComponents/PCFSpectralElement.h>
 
 #include <casacore/casa/BasicSL/Constants.h>
@@ -154,8 +155,8 @@ void PCFSpectralElement::fixWidth(const bool isFixed) {
 	fix(myFixed);
 }
 
-void PCFSpectralElement::fixByString(const String& s) {
-	String fix(s);
+void PCFSpectralElement::fixByString(const std::string& s) {
+	std::string fix(s);
 	casacore::ToLowerCaseInPlace(fix);
 	if (casacore::StringContains(fix, "p")) {
 		fixAmpl(true);

@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# AWConvFuncEPJones.cc: Implementation of the AWConvFuncEPJones class
@@ -153,7 +154,7 @@ namespace casa{
       directionIndex_p=coordIndex;
       dc_p=csys_p.directionCoordinate(directionIndex_p);
       ObsInfo imInfo=csys_p.obsInfo();
-      String tel= imInfo.telescope();
+      std::string tel= imInfo.telescope();
       MPosition pos;
       if (vb.msColumns().observation().nrow() > 0) {
 	tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));

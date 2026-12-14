@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 #include <msvis/MSVis/TransformingVi2.h>
 
@@ -77,7 +78,7 @@ TransformingVi2::antenna2 (Vector<int> & ant2)  const
      getVii()->antenna2 (ant2);
 }
 
-const Vector<String> &
+const Vector<std::string> &
 TransformingVi2::antennaMounts ()  const
 {
     return getVii()->antennaMounts ();
@@ -121,7 +122,7 @@ TransformingVi2::configureNewSubchunk (){
 }
 
 void
-TransformingVi2::configureNewSubchunk (int msId, const String & msName, bool isNewMs,
+TransformingVi2::configureNewSubchunk (int msId, const std::string & msName, bool isNewMs,
                                        bool isNewArrayId, bool isNewFieldId,
                                        bool isNewSpectralWindow, const Subchunk & subchunk,
                                        const casacore::Vector<casacore::rownr_t>& nRowsPerShape,
@@ -204,7 +205,7 @@ TransformingVi2::fieldIds (Vector<int>& ids)  const
     return getVii()->fieldIds (ids);
 }
 
-String
+std::string
 TransformingVi2::fieldName ()  const
 {
     return getVii()->fieldName ();
@@ -464,7 +465,7 @@ TransformingVi2::msId ()  const
     return getVii()->msId ();
 }
 
-String TransformingVi2::msName () const
+std::string TransformingVi2::msName () const
 {
     return getVii()->msName ();
 }
@@ -667,7 +668,7 @@ TransformingVi2::slurp ()  const
      getVii()->slurp ();
 }
 
-String
+std::string
 TransformingVi2::sourceName ()  const
 {
     return getVii()->sourceName ();

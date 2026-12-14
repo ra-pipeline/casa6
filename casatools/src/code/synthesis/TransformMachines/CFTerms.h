@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_CFTERMS_H
 #define SYNTHESIS_CFTERMS_H
 
+#include <string>
+
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -62,7 +64,7 @@ namespace casa{
     virtual void setOpCode(OpCodes code) {opCode_p = code;}
     virtual bool isNoOp() {return opCode_p==NOOP;};
 
-    virtual casacore::String name() = 0;
+    virtual std::string name() = 0;
 
     virtual void applySky(casacore::ImageInterface<float>& outputImages,
 			  const VisBuffer& vb, 

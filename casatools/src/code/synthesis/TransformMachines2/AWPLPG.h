@@ -31,6 +31,8 @@
 #ifndef SYNTHESIS_TRANSFORM2_AWPLPG_H
 #define SYNTHESIS_TRANSFORM2_AWPLPG_H
 
+#include <string>
+
 #include <synthesis/TransformMachines2/MosaicFTNew.h>
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -49,7 +51,7 @@ public:
 
  
 
-  AWPLPG(SkyJones* sj, const int nw,  const bool dosquint, const double painc, casacore::MPosition mloc, casacore::String stokes,  const bool usezero=true, const bool useDoublePrec=true,  const bool usePointing=false);
+  AWPLPG(SkyJones* sj, const int nw,  const bool dosquint, const double painc, casacore::MPosition mloc, std::string stokes,  const bool usezero=true, const bool useDoublePrec=true,  const bool usePointing=false);
   AWPLPG(const AWPLPG &other);
   AWPLPG& operator=(const AWPLPG& other);
   virtual refim::FTMachine* cloneFTM();

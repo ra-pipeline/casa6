@@ -27,6 +27,8 @@
 #ifndef COMPONENTS_FLUXCALCLOGFREQPOLYNOMIAL_H
 #define COMPONENTS_FLUXCALCLOGFREQPOLYNOMIAL_H
 
+#include <string>
+
 #include <components/ComponentModels/FluxStandard.h>
 //#include <components/ComponentModels/FluxCalcQS.h>
 #include <components/ComponentModels/FluxCalcVQS.h>
@@ -100,8 +102,8 @@ public:
   virtual bool operator()(Flux<double>& value, Flux<double>& error,
                           const casacore::MFrequency& mfreq, const bool updatecoeffs=false);
 
-  virtual bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
-  void setFreqUnit(const casacore::String& freqUnit);
+  virtual bool setSource(const std::string& sourceName, const casacore::MDirection& sourceDir);
+  void setFreqUnit(const std::string& freqUnit);
 
   // Functions for setting up coeffs_p by taking a bunch of numbers
   // (packaged in RigidVectors) and formatting them into coeffs_p.
@@ -133,7 +135,7 @@ private:
   casacore::Vector<casacore::MFrequency> validfrange_p;
 
   // The frequency unit (e.g. "MHz" or "GHz") assumed by coeffs_p.
-  casacore::String freqUnit_p;
+  std::string freqUnit_p;
 
 };
 
@@ -235,9 +237,9 @@ public:
   virtual bool operator()(Flux<double>& value, Flux<double>& error,
                           const casacore::MFrequency& mfreq, const bool /* updatecoeffs */);
 
-  virtual bool setSource(const casacore::String& sourceName, const casacore::MDirection& sourceDir);
+  virtual bool setSource(const std::string& sourceName, const casacore::MDirection& sourceDir);
 
-  void setFreqUnit(const casacore::String& freqUnit);
+  void setFreqUnit(const std::string& freqUnit);
 
   template<int lford, int errord>
   void fill_coeffs(const casacore::RigidVector<float, lford>& lfrv,
@@ -246,7 +248,7 @@ public:
 private:
   virtual bool setSourceCoeffs() = 0;
   casacore::RigidVector<casacore::Vector<float>, 2> coeffs_p;
-  casacore::String freqUnit_p;
+  std::string freqUnit_p;
 };
 
 

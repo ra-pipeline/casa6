@@ -21,6 +21,7 @@
 //#                        National Radio Astronomy Observatory
 //#                        520 Edgemont Road
 //#                        Charlottesville, VA 22903-2475 USA
+#include <string>
 #include "SearcherFactory.h"
 #include <spectrallines/Splatalogue/Searcher.h>
 #include <spectrallines/Splatalogue/SQLiteSearch/SearcherSQLite.h>
@@ -32,8 +33,8 @@ using namespace std;
 using namespace casacore;
 namespace casa {
 
-String SearcherFactory::getLocation( bool local ) {
-	String defaultDatabasePath;
+std::string SearcherFactory::getLocation( bool local ) {
+	std::string defaultDatabasePath;
 	if ( local ){
 
 		//Note:: When the SQLite code (and database get put into its
@@ -54,7 +55,7 @@ String SearcherFactory::getLocation( bool local ) {
 			}
 
 			if ( foundDatabase ) {
-				const String tableName = "SplatDefault.tbl";
+				const std::string tableName = "SplatDefault.tbl";
 				int index = defaultDatabasePath.find(tableName, 0);
 				int tableNameSize = tableName.length();
 				defaultDatabasePath.replace(index, tableNameSize, "splatalogue.db");
@@ -83,7 +84,7 @@ String SearcherFactory::getLocation( bool local ) {
 Searcher* SearcherFactory::getSearcher( bool local ){
 	Searcher* searcher = NULL;
 	if ( local ){
-		String defaultDatabasePath = getLocation( local );
+		std::string defaultDatabasePath = getLocation( local );
 		if (! defaultDatabasePath.empty()){
 			searcher = new SearcherSQLite(defaultDatabasePath.c_str() );
 			if ( !searcher->isConnected()){

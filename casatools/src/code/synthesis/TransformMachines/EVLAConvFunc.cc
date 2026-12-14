@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 // -*- C++ -*-
 //# EVLAConvFunc.cc: Implementation of the EVLAConvFunc class
@@ -62,7 +63,7 @@ namespace casa{
       }
     return *this;
   }
-  int EVLAConvFunc::getVLABandID(double& freq,String&telescopeName)
+  int EVLAConvFunc::getVLABandID(double& freq,std::string&telescopeName)
   {
     if (telescopeName=="VLA")
       {
@@ -115,19 +116,19 @@ namespace casa{
   {
     double Freq;
 
-    Vector<String> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
+    Vector<std::string> telescopeNames=vb.msColumns().observation().telescopeName().getColumn();
     for(unsigned int nt=0;nt<telescopeNames.nelements();nt++)
       {
 	if ((telescopeNames(nt) != "VLA") && (telescopeNames(nt) != "EVLA"))
 	  {
-	    String mesg="We can handle only (E)VLA antennas for now.\n";
+	    std::string mesg="We can handle only (E)VLA antennas for now.\n";
 	    mesg += "Erroneous telescope name = " + telescopeNames(nt) + ".";
 	    SynthesisError err(mesg);
 	    throw(err);
 	  }
 	if (telescopeNames(nt) != telescopeNames(0))
 	  {
-	    String mesg="We do not (yet) handle inhomogeneous arrays for A-Projection!\n";
+	    std::string mesg="We do not (yet) handle inhomogeneous arrays for A-Projection!\n";
 	    mesg += "Not yet a \"priority\"!!";
 	    SynthesisError err(mesg);
 	    throw(err);

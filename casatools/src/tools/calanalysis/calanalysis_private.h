@@ -1,5 +1,5 @@
 
-casacore::String oCalTable;
+std::string oCalTable;
 CalAnalysis* poCA;
 
 std::string uint2string( const unsigned int &number );
@@ -21,7 +21,7 @@ bool parseTimeRange( const ::casac::variant& timerange, double& dStartTime,
 bool parseSPW( const ::casac::variant& spw, casacore::Vector<unsigned int>& oSPW,
     casacore::Vector<casacore::Vector<unsigned int> >& oChannel );
 
-bool parseFeed( const ::casac::variant& feed, casacore::Vector<casacore::String>& oFeed );
+bool parseFeed( const ::casac::variant& feed, casacore::Vector<std::string>& oFeed );
 
 bool parseAxis( const std::string& axis, CalStats::AXIS& eAxisIterUserID );
 

@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# StatWtTVI.cc: This file contains the implementation of the StatWtTVI class.
 //#
@@ -44,7 +45,7 @@ using namespace casac;
 namespace casa { 
 namespace vi { 
 
-const String StatWtTVI::CHANBIN = "stchanbin";
+const std::string StatWtTVI::CHANBIN = "stchanbin";
 
 StatWtTVI::StatWtTVI(ViImplementation2 * inputVii, const Record &configuration)
     : TransformingVi2 (inputVii) {
@@ -92,7 +93,7 @@ StatWtTVI::StatWtTVI(ViImplementation2 * inputVii, const Record &configuration)
 StatWtTVI::~StatWtTVI() {}
 
 bool StatWtTVI::_parseConfiguration(const Record& config) {
-     String field = CHANBIN;
+     std::string field = CHANBIN;
     if (config.isDefined(field)) {
         // channel binning
         auto fieldNum = config.fieldNumber(field);
@@ -313,7 +314,7 @@ bool StatWtTVI::_parseConfiguration(const Record& config) {
 }
 
 void StatWtTVI::_configureStatAlg(const Record& config) {
-    String field = "statalg";
+    std::string field = "statalg";
     if (config.isDefined(field)) {
         ThrowIf(
             config.type(config.fieldNumber(field)) != TpString,
@@ -910,9 +911,9 @@ void StatWtTVI::summarizeFlagging() const {
             << LogIO::POST;
         log << LogIO::NORMAL << std::endl << LogIO::POST;
     }
-    String col0 = "SPECTRAL_WINDOW";
-    String col1 = "SAMPLES_WITH_NON-ZERO_VARIANCE";
-    String col2 = "SAMPLES_WHERE_REAL_PART_VARIANCE_DIFFERS_BY_>50%_FROM_"
+    std::string col0 = "SPECTRAL_WINDOW";
+    std::string col1 = "SAMPLES_WITH_NON-ZERO_VARIANCE";
+    std::string col2 = "SAMPLES_WHERE_REAL_PART_VARIANCE_DIFFERS_BY_>50%_FROM_"
         "IMAGINARY_PART";
     log << LogIO::NORMAL << col0 << " " << col1 << " " << col2 << LogIO::POST;
     auto n0 = col0.size();

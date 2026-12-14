@@ -28,6 +28,8 @@
 #ifndef IMAGEANALYSIS_MOMENTCALCBASE_H
 #define IMAGEANALYSIS_MOMENTCALCBASE_H
 
+#include <string>
+
 namespace casa {
 
 //# Forward Declarations
@@ -186,7 +188,7 @@ protected:
     casacore::Vector<T> abcissa_p;
 
     // This string tells us the name of the moment axis (VELO or FREQ etc)
-    casacore::String momAxisType_p;
+    std::string momAxisType_p;
 
     // This is the number of Gaussian fits that failed.
     unsigned int nFailed_p;
@@ -348,7 +350,7 @@ protected:
     int& momentAxis(MomentsBase<T>& iMom) const;
 
     // Return the name of the moment/profile axis
-    casacore::String momentAxisName(
+    std::string momentAxisName(
         const casacore::CoordinateSystem&,
         const MomentsBase<T>& iMom
     ) const;
@@ -387,7 +389,7 @@ protected:
     ) const;
 
     // Fill a string with the position of the cursor
-    void setPosLabel(casacore::String& title, const casacore::IPosition& pos) const;
+    void setPosLabel(std::string& title, const casacore::IPosition& pos) const;
 
     // Install casacore::CoordinateSystem and SpectralCoordinate
     // in protected data members

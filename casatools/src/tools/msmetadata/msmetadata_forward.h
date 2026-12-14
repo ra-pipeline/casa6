@@ -10,7 +10,6 @@ namespace casacore {
 	class MeasurementSet;
 	class LogIO;
 	struct ScanKey;
-	class String;
 }
 
 namespace casa {

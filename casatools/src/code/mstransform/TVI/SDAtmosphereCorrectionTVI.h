@@ -28,6 +28,8 @@
 #ifndef _SD_ATMOSPHERE_CORRECTION_TVI_H_
 #define _SD_ATMOSPHERE_CORRECTION_TVI_H_
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 #include <atmosphere/ATM/ATMProfile.h>
@@ -106,8 +108,8 @@ public:
 
   // Report the the ViImplementation type
   //  (should be specialized in child classes)
-  virtual casacore::String ViiType() const override {
-    return casacore::String("SDAtmosphereCorrection( ") + getVii()->ViiType() + " )";
+  virtual std::string ViiType() const override {
+    return std::string("SDAtmosphereCorrection( ") + getVii()->ViiType() + " )";
   }
 
   // Methods to control and monitor subchunk iteration
@@ -146,9 +148,9 @@ private:
   void updateCorrectionFactorInAdvance();
 
   // read necessary data from MS
-  void readMain(casacore::String const &msName);
-  void readPointing(casacore::String const &msName, int const referenceAntenna);
-  void readAsdmAsIsTables(casacore::String const &msName);
+  void readMain(std::string const &msName);
+  void readPointing(std::string const &msName, int const referenceAntenna);
+  void readAsdmAsIsTables(std::string const &msName);
 
   // user inputs
   casacore::Vector<SpwId> processSpwList_;

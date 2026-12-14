@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# VPManager.cc: Implementation of VPManager.h
 //# Copyright (C) 1996-2016
@@ -91,21 +92,21 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os;
     os << LogOrigin("VPManager", "reset");
 
-    String telName;
+    std::string telName;
     for(int pbtype = static_cast<int>(PBMath::DEFAULT) + 1;
 	pbtype < static_cast<int>(PBMath::NONE); ++pbtype){
       PBMath::nameCommonPB(static_cast<PBMath::CommonPB>(pbtype), telName);
       if ( vplistdefaults_p.find(telName) != vplistdefaults_p.end( ) ) vplistdefaults_p[telName] = -1;
-      else vplistdefaults_p.insert(std::pair<casacore::String, int >(telName,-1));
+      else vplistdefaults_p.insert(std::pair<std::string, int >(telName,-1));
     }
 
     // check for available AntennaResponses tables in the Observatories table
-    Vector<String> obsName = MeasTable::Observatories();
+    Vector<std::string> obsName = MeasTable::Observatories();
     for(unsigned int i=0; i<obsName.size(); i++){
 
-      String telName = obsName(i);
+      std::string telName = obsName(i);
 
-      String antRespPath;
+      std::string antRespPath;
       if(!MeasTable::AntennaResponsesPath(antRespPath, telName)) {
 	// unknown observatory
 	continue;
@@ -143,7 +144,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    vplistdefaults_p.erase(vpiter);	    
 	  }
 	  if ( vplistdefaults_p.find(telName) != vplistdefaults_p.end( ) ) vplistdefaults_p[telName] = vplist_p.nfields();
-	  else vplistdefaults_p.insert(std::pair<casacore::String, int >(telName,vplist_p.nfields())); 
+	  else vplistdefaults_p.insert(std::pair<std::string, int >(telName,vplist_p.nfields()));
 	  rec.define("dopb", true);
 	  
 	  vplist_p.defineRecord(vplist_p.nfields(), rec);
@@ -157,23 +158,23 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool VPManager::saveastable(const String& tablename){
+  bool VPManager::saveastable(const std::string& tablename){
     
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
 
     TableDesc td("vptable", "1", TableDesc::Scratch);
-    td.addColumn(ScalarColumnDesc<String>("telescope"));
+    td.addColumn(ScalarColumnDesc<std::string>("telescope"));
     td.addColumn(ScalarColumnDesc<int>("antenna"));
     td.addColumn(ScalarRecordColumnDesc("pbdescription"));
     SetupNewTable aTab(tablename, td, Table::New);
 
     Table tb(aTab, Table::Plain, vplist_p.nfields());
-    ScalarColumn<String> telcol(tb, "telescope");
+    ScalarColumn<std::string> telcol(tb, "telescope");
     ScalarColumn<int> antcol(tb, "antenna");
     ScalarColumn<TableRecord> pbcol(tb, "pbdescription");
     for (unsigned int k=0; k < vplist_p.nfields(); ++k){
       TableRecord antRec(vplist_p.asRecord(k));
-      String tel=antRec.asString("telescope");
+      std::string tel=antRec.asString("telescope");
       telcol.put(k, tel);
       antcol.put(k,k);
       pbcol.put(k,antRec);       
@@ -181,12 +182,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // create subtable for the vplistdefaults
     TableDesc td2("vplistdefaultstable", "1", TableDesc::Scratch);
-    td2.addColumn(ScalarColumnDesc<String>("tel_and_anttype"));
+    td2.addColumn(ScalarColumnDesc<std::string>("tel_and_anttype"));
     td2.addColumn(ScalarColumnDesc<int>("vplistnum"));
     SetupNewTable defaultsSetup(tablename+"/VPLIST_DEFAULTS", td2, Table::New);
     
     Table tb2(defaultsSetup, Table::Plain, vplistdefaults_p.size( ));
-    ScalarColumn<String> telcol2(tb2, "tel_and_anttype");
+    ScalarColumn<std::string> telcol2(tb2, "tel_and_anttype");
     ScalarColumn<int> listnumcol(tb2, "vplistnum");
     unsigned int keycount = 0;
     for ( auto iter = vplistdefaults_p.begin( ); iter != vplistdefaults_p.end( ); ++iter, ++keycount ){
@@ -202,7 +203,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
 
-  bool VPManager::loadfromtable(const String& tablename){
+  bool VPManager::loadfromtable(const std::string& tablename){
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
 
@@ -222,11 +223,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return false;
     }
 
-    ScalarColumn<String> telcol2(tb2, "tel_and_anttype");
+    ScalarColumn<std::string> telcol2(tb2, "tel_and_anttype");
     ScalarColumn<int> listnumcol(tb2, "vplistnum");
 
     Record tempvplist;
-    std::map<String, int> tempvplistdefaults;
+    std::map<std::string, int> tempvplistdefaults;
 
     for (unsigned int k=0; k < tb.nrow(); k++){
       tempvplist.defineRecord(k, Record(pbcol(k)));
@@ -242,7 +243,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	return false;
       }
       if ( tempvplistdefaults.find(telcol2(k)) != tempvplistdefaults.end( ) ) tempvplistdefaults[telcol2(k)] = vplistnum;
-      else tempvplistdefaults.insert(std::pair<casacore::String, int >(telcol2(k), vplistnum));
+      else tempvplistdefaults.insert(std::pair<std::string, int >(telcol2(k), vplistnum));
     }
 
     // overwrite existing information
@@ -266,8 +267,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     os << LogIO::NORMAL << "Voltage patterns internally defined in CASA (* = global default for this telescope):\n"
        << "  Telescope: Class"
        << LogIO::POST;
-    String telName;
-    String pbClassName;
+    std::string telName;
+    std::string pbClassName;
     for(int pbtype = static_cast<int>(PBMath::DEFAULT) + 1;
         pbtype < static_cast<int>(PBMath::NONE); ++pbtype){
       PBMath::nameCommonPB(static_cast<PBMath::CommonPB>(pbtype), telName);
@@ -293,7 +294,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       os << "VP#     Tel        VP Type " << LogIO::POST;
       for (unsigned int i=0; i < vplist_p.nfields(); ++i){
 	TableRecord antRec(vplist_p.asRecord(i));
-	String telName = antRec.asString("telescope");
+	std::string telName = antRec.asString("telescope");
     auto vpiter = vplistdefaults_p.find(telName);
 	if ( vpiter != vplistdefaults_p.end( ) && ((int)i == vpiter->second) ) {
 	  os << i << "   * ";
@@ -314,7 +315,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  unsigned int counter=0;
 	  os << " (used for antenna types ";
 	  for ( auto iter = vplistdefaults_p.begin( ); iter != vplistdefaults_p.end( ); ++iter ) {
-	    String aDesc = iter->first;
+	    std::string aDesc = iter->first;
 	    if(telName == telFromAntDesc(aDesc)
 	       && ((int)i == iter->second)
 	       ){
@@ -347,10 +348,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
 
-  bool VPManager::setcannedpb(const String& tel, 
-			      const String& other, 
+  bool VPManager::setcannedpb(const std::string& tel,
+			      const std::string& other,
 			      const bool dopb,
-			      const String& commonpb,
+			      const std::string& commonpb,
 			      const bool dosquint, 
 			      const Quantity& paincrement, 
 			      const bool usesymmetricbeam,
@@ -369,7 +370,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     rec.define("dopb", dopb);
     rec.define("commonpb", commonpb);
     rec.define("dosquint", dosquint);
-    String error;
+    std::string error;
     Record tempholder;
     QuantumHolder(paincrement).toRecord(error, tempholder);
     rec.defineRecord("paincrement", tempholder);
@@ -378,7 +379,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec);
@@ -386,8 +387,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     return true;
   }
 
-  bool VPManager::setpbairy(const String& tel, 
-			    const String& other, 
+  bool VPManager::setpbairy(const std::string& tel,
+			    const std::string& other,
 			    const bool dopb, const Quantity& dishdiam, 
 			    const Quantity& blockagediam, 
 			    const Quantity& maxrad, 
@@ -410,7 +411,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rec.define("telescope", tel);
     }
     rec.define("dopb", dopb);
-    String error;
+    std::string error;
     {Record tempholder; 
       QuantumHolder(dishdiam).toRecord(error, tempholder);
       rec.defineRecord("dishdiam", tempholder);
@@ -446,7 +447,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -455,13 +456,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbcospoly(const String& telescope,
-			       const String& othertelescope,
+  bool VPManager::setpbcospoly(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const bool dopb, const Vector<double>& coeff,
 			       const Vector<double>& scale,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const bool dosquint,
@@ -483,7 +484,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
     rec.define("scale", scale);
-    String error;
+    std::string error;
     { Record tempholder; 
       QuantumHolder(maxrad).toRecord(error, tempholder);
       rec.defineRecord("maxrad", tempholder);
@@ -516,7 +517,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -525,11 +526,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbgauss(const String& tel, const String& other, 
+  bool VPManager::setpbgauss(const std::string& tel, const std::string& other,
 			     const bool dopb,
 			     const Quantity& halfwidth, const Quantity maxrad, 
 			     const Quantity& reffreq, 
-			     const String& isthispb, 
+			     const std::string& isthispb,
 			     MDirection& squintdir, 
 			     const Quantity& squintreffreq,
 			     const bool dosquint, 
@@ -553,7 +554,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(isthispb=="PB" || isthispb=="pb"){
       hpw.setValue(hpw.getValue()/2.0);
     }
-    String error;
+    std::string error;
     {Record tempholder; 
     QuantumHolder(hpw).toRecord(error, tempholder);
     rec.defineRecord("halfwidth", tempholder);
@@ -590,7 +591,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -599,12 +600,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbinvpoly(const String& telescope,
-			       const String& othertelescope,
+  bool VPManager::setpbinvpoly(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const bool dopb, const Vector<double>& coeff,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const bool dosquint,
@@ -625,7 +626,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
-    String error;
+    std::string error;
     {Record tempholder; 
       QuantumHolder(maxrad).toRecord(error, tempholder);
       rec.defineRecord("maxrad", tempholder);
@@ -658,7 +659,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -667,13 +668,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   }
-  bool VPManager::setpbinvpoly(const String& telescope,
-			       const String& othertelescope,
+  bool VPManager::setpbinvpoly(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const bool dopb, const Matrix<double>& coeff,
 			       const Vector<double>& freqs,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const bool dosquint,
@@ -695,7 +696,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
     rec.define("fitfreqs", freqs);
-    String error;
+    std::string error;
     {Record tempholder; 
       QuantumHolder(maxrad).toRecord(error, tempholder);
       rec.defineRecord("maxrad", tempholder);
@@ -728,7 +729,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -738,12 +739,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbnumeric(const String& telescope,
-			       const String& othertelescope,
+  bool VPManager::setpbnumeric(const std::string& telescope,
+			       const std::string& othertelescope,
 			       const bool dopb, const Vector<double>& vect,
 			       const Quantity& maxrad,
 			       const Quantity& reffreq,
-			       const String& isthispb,
+			       const std::string& isthispb,
 			       MDirection& squintdir,
 			       const Quantity& squintreffreq,
 			       const bool dosquint,
@@ -764,7 +765,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     rec.define("dopb", dopb);
     rec.define("vect", vect);
-    String error;
+    std::string error;
     {Record tempholder; 
       QuantumHolder(maxrad).toRecord(error, tempholder);
       rec.defineRecord("maxrad", tempholder);
@@ -797,7 +798,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -806,13 +807,13 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbimage(const String& tel, 
-			     const String& other, 
+  bool VPManager::setpbimage(const std::string& tel,
+			     const std::string& other,
 			     const bool dopb, 
-			     const String& realimage, 
-			     const String& imagimage,
-			     const String& compleximage,
-			     const Vector<String>& antennaNames,
+			     const std::string& realimage,
+			     const std::string& imagimage,
+			     const std::string& compleximage,
+			     const Vector<std::string>& antennaNames,
 			     Record& rec){
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
@@ -840,7 +841,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -849,20 +850,20 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
   }
 
-  bool VPManager::imagepbinfo(Vector<Vector<String> >& names, Vector<Record>& imagebeams){
+  bool VPManager::imagepbinfo(Vector<Vector<std::string> >& names, Vector<Record>& imagebeams){
     
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
     int nRec=vplist_p.nfields();
     bool retval=false;
-    names=Vector<Vector<String> >(0);
+    names=Vector<Vector<std::string> >(0);
     imagebeams=Vector<Record>(0);
     for(int k=0; k< nRec; ++k){
       Record elrec=vplist_p.asRecord(k);
       
-      if(elrec.isDefined("name") && elrec.asString("name")== String("IMAGE")){
+      if(elrec.isDefined("name") && elrec.asString("name")== std::string("IMAGE")){
 	names.resize(names.nelements()+1, true);
 	imagebeams.resize(names.nelements(), true);
-	Vector<String> localstr;
+	Vector<std::string> localstr;
 	elrec.get("antennanames", localstr);
 	names(names.nelements()-1)=localstr;
 	imagebeams[names.nelements()-1]=elrec;
@@ -875,12 +876,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbpoly(const String& telescope,
-			    const String& othertelescope,
+  bool VPManager::setpbpoly(const std::string& telescope,
+			    const std::string& othertelescope,
 			    const bool dopb, const Vector<double>& coeff,
 			    const Quantity& maxrad,
 			    const Quantity& reffreq,
-			    const String& isthispb,
+			    const std::string& isthispb,
 			    MDirection& squintdir,
 			    const Quantity& squintreffreq, const bool dosquint,
 			    const Quantity& paincrement,
@@ -900,7 +901,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     rec.define("dopb", dopb);
     rec.define("coeff", coeff);
-    String error;
+    std::string error;
     {
       Record tempholder; 
       QuantumHolder(maxrad).toRecord(error, tempholder);
@@ -934,7 +935,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -943,8 +944,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   }
 
-  bool VPManager::setpbantresptable(const String& telescope, const String& othertelescope,
-				    const bool dopb, const String& tablepath){
+  bool VPManager::setpbantresptable(const std::string& telescope, const std::string& othertelescope,
+				    const bool dopb, const std::string& tablepath){
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
 
@@ -963,7 +964,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(dopb){
         auto key = rec.asString(rec.fieldNumber("telescope"));
         if ( vplistdefaults_p.find(key) != vplistdefaults_p.end( ) ) vplistdefaults_p[key] = vplist_p.nfields( );
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(key, vplist_p.nfields( )));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(key, vplist_p.nfields( )));
     } 
 
     vplist_p.defineRecord(vplist_p.nfields(), rec); 
@@ -974,8 +975,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
 
   bool VPManager::setuserdefault(const int vplistfield, // (-1 = reset to standard default, -2 = unset)
-				 const String& telescope,
-				 const String& antennatype){     
+				 const std::string& telescope,
+				 const std::string& antennatype){
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
 
@@ -989,12 +990,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       return false;
     }
 
-    String antennaDesc = antennaDescription(telescope, antennatype);
+    std::string antennaDesc = antennaDescription(telescope, antennatype);
 
     if(vplistfield>=0){
       const Record rec = vplist_p.subRecord(vplistfield);
       // check if this is a valid VP for this telescope
-      String telName;
+      std::string telName;
       const int telFieldNumber=rec.fieldNumber("telescope");
       if (telFieldNumber!=-1){
 	telName = rec.asString(telFieldNumber);
@@ -1014,7 +1015,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     if(vplistfield>-2){ // (-2 means don't set a default)
         if ( vplistdefaults_p.find(antennaDesc) != vplistdefaults_p.end( ) ) vplistdefaults_p[antennaDesc] = vplistfield;
-        else vplistdefaults_p.insert(std::pair<casacore::String, int >(antennaDesc,vplistfield));
+        else vplistdefaults_p.insert(std::pair<std::string, int >(antennaDesc,vplistfield));
     }
 
     return true;
@@ -1022,12 +1023,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
 
   bool VPManager::getuserdefault(int& vplistfield,
-				 const String& telescope,
-				 const String& antennatype){
+				 const std::string& telescope,
+				 const std::string& antennatype){
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
 
-    String antDesc = antennaDescription(telescope, antennatype);
+    std::string antDesc = antennaDescription(telescope, antennatype);
 
     auto vpiter = vplistdefaults_p.find(antDesc);
     if( vpiter != vplistdefaults_p.end( ) ){
@@ -1049,8 +1050,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   // fill vector with the names of the antenna types with available voltage patterns satisfying the given constraints
-  bool VPManager::getanttypes(Vector<String>& anttypes,
-			      const String& telescope,
+  bool VPManager::getanttypes(Vector<std::string>& anttypes,
+			      const std::string& telescope,
 			      const MEpoch& obstime,
 			      const MFrequency& freq, 
 			      const MDirection& obsdirection // default: Zenith
@@ -1078,10 +1079,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else if(ifield>=0){ // externally defined PB 
       TableRecord antRec(vplist_p.asRecord(ifield));
-      String thename = antRec.asString("name");
+      std::string thename = antRec.asString("name");
       if(thename=="REFERENCE"){ // points to an AntennaResponses table
 	// query the antenna responses
-	String antRespPath = antRec.asString("antresppath");
+	std::string antRespPath = antRec.asString("antresppath");
 	if(!aR_p.init(antRespPath)){
 	  os << LogIO::SEVERE
 	     << "Invalid path defined in vpmanager for \"" << telescope << "\":" << endl
@@ -1124,9 +1125,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     if(ifield==-2 or !isReference){ // no global response or reference
       unsigned int count = 0;
       for( auto iter = vplistdefaults_p.begin( ); iter != vplistdefaults_p.end( ); ++iter ) {
-	String aDesc = iter->first;
+	std::string aDesc = iter->first;
 	if(telescope == telFromAntDesc(aDesc)){
-	  String aType = antTypeFromAntDesc(aDesc);
+	  std::string aType = antTypeFromAntDesc(aDesc);
 	  bool tFound = false;
 	  for(unsigned int j=0; j<anttypes.size(); j++){
 	    if(aType==anttypes(j)){ // already in list?
@@ -1150,7 +1151,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 
   // return number of voltage patterns satisfying the given constraints
-  int VPManager::numvps(const String& telescope,
+  int VPManager::numvps(const std::string& telescope,
 			const MEpoch& obstime,
 			const MFrequency& freq, 
 			const MDirection& obsdirection // default: Zenith
@@ -1161,7 +1162,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     LogIO os;
     os << LogOrigin("VPManager", "numvps");
 
-    Vector<String> antTypes;
+    Vector<std::string> antTypes;
 
     getanttypes(antTypes, telescope, obstime, freq, obsdirection);
 
@@ -1172,10 +1173,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     // get the voltage pattern satisfying the given constraints
   bool VPManager::getvp(Record &rec,
-			const String& telescope,
+			const std::string& telescope,
 			const MEpoch& obstime,
 			const MFrequency& freq, 
-			const String& antennatype, // default: "" 
+			const std::string& antennatype, // default: ""
 			const MDirection& obsdirection){ // default is the Zenith
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
@@ -1191,7 +1192,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     rec = Record();
     int rval=false;
 
-    String antDesc = antennaDescription(telescope, antennatype);
+    std::string antDesc = antennaDescription(telescope, antennatype);
 
     if(ifield==-1){ // internally defined PB does not distinguish antenna types
 	
@@ -1201,7 +1202,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       rec.define("dopb", true);
       rec.define("commonpb", telescope);
       rec.define("dosquint", false);
-      String error;
+      std::string error;
       Record tempholder;
       QuantumHolder(Quantity(10.,"deg")).toRecord(error, tempholder);
       rec.defineRecord("paincrement", tempholder);
@@ -1212,11 +1213,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else if(ifield>=0){ // externally defined PB
       TableRecord antRec(vplist_p.asRecord(ifield));
-      String thename = antRec.asString("name");
+      std::string thename = antRec.asString("name");
       if(thename=="REFERENCE"){ // points to an AntennaResponses table
 
 	// query the antenna responses
-	String antRespPath = antRec.asString("antresppath");
+	std::string antRespPath = antRec.asString("antresppath");
 	if(!aR_p.init(antRespPath)){
 	  os << LogIO::SEVERE
 	     << "Invalid path defined in vpmanager for \"" << telescope << "\":" << endl
@@ -1225,7 +1226,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  return false;
 	}
 	// init successful
-	String functionImageName;
+	std::string functionImageName;
 	unsigned int funcChannel;
 	MFrequency nomFreq;
 	MFrequency loFreq;
@@ -1317,7 +1318,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  rec.define("commonpb", telescope);
 	  rec.define("dosquint", false);
 	  {
-	    String error;
+	    std::string error;
 	    Record tempholder;
 	    QuantumHolder(Quantity(10.,"deg")).toRecord(error, tempholder);
 	    rec.defineRecord("paincrement", tempholder);
@@ -1327,7 +1328,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  break;
 	case AntennaResponses::INTERNAL: // the function is generated using the BeamCalc class
 	  {
-	    String antRayPath = functionImageName;
+	    std::string antRayPath = functionImageName;
 
 	    double refFreqHz = 0.; // the TOPO ref freq in Hz
 
@@ -1342,8 +1343,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	      refFreqHz = mFreq.get(uHz).getValue();
 	    }
 
-	    String beamCalcedImagePath = "./BeamCalcTmpImage_"+telescope+"_"+antennatype+"_"
-	      +casacore::String(casacore::ValueToString(refFreqHz/1E6))+"MHz";
+	    std::string beamCalcedImagePath = "./BeamCalcTmpImage_"+telescope+"_"+antennatype+"_"
+	      +std::string(casacore::ValueToString(refFreqHz/1E6))+"MHz";
 	  
 	    // calculate the beam
 	    
@@ -1374,7 +1375,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 						0.5*M_PI/180.0/3600.0 * 5E11/refFreqHz,        
 						xform,                              
 						128., 128.);  // 256/2.
-		  Vector<String> units(2); 
+		  Vector<std::string> units(2);
 		  //units = "deg";                       
 		  //dirCoords.setWorldAxisUnits(units);                               
 		  
@@ -1469,8 +1470,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   // get the voltage pattern without giving observation parameters
   bool VPManager::getvp(Record &rec,
-			const String& telescope,
-			const String& antennatype // default: "" 
+			const std::string& telescope,
+			const std::string& antennatype // default: ""
 			){ 
 
     std::lock_guard<std::recursive_mutex> locker(mutex_p);
@@ -1495,7 +1496,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     }
     else if(ifield>=0){ // externally defined PB
       TableRecord antRec(vplist_p.asRecord(ifield));
-      String thename = antRec.asString("name");
+      std::string thename = antRec.asString("name");
       if(thename=="REFERENCE"){ // points to an AntennaResponses table
 	os << LogIO::SEVERE
 	   << "Need to provide observation parameters time, frequency, and direction to access AntennaResponses table."
@@ -1514,10 +1515,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
   bool VPManager::getvps(Vector<Record> & unique_out_rec_list, // the list of unique beam records
 			 Vector<Vector<unsigned int> >& beam_index, // indices to the above vector in sync with AntennaNames
-			 const String& telescope,
+			 const std::string& telescope,
 			 const Vector<MEpoch>& inpTimeRange, // only elements 0 and 1 are used; if 1 is not present it is assumed to be inf
 			 const Vector<MFrequency>& inpFreqRange, // must contain at least one element; beams will be provided for each element 
-			 const Vector<String>& AntennaNames, // characters 0 and 1 are used for ALMA to determine the antenna type
+			 const Vector<std::string>& AntennaNames, // characters 0 and 1 are used for ALMA to determine the antenna type
 			 const MDirection& obsdirection){ // default is the Zenith
 
     LogIO os;
@@ -1566,7 +1567,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	MEpoch obstime = inpTimeRange[0];
 	MFrequency freq=inpFreqRange[i];
 
-	String antennatype=AntennaNames[k];
+	std::string antennatype=AntennaNames[k];
 	if(telescope=="ALMA" || telescope=="ACA" || telescope=="OSF"){
 	  antennatype=antennatype.substr(0, 2);
 	}
@@ -1648,7 +1649,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	rval=true;
       }
 
-      Vector<String> fnames(5);
+      Vector<std::string> fnames(5);
       fnames[0]="dosquint";
       fnames[1]="usesymmetricbeam";
       fnames[2]="isthisvp";

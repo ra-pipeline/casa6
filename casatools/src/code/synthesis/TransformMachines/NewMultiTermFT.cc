@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# NewMultiTermFT.cc: Implementation of NewMultiTermFT class
 //# Copyright (C) 1997,1998,1999,2000,2001,2002,2003
@@ -128,7 +129,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   NewMultiTermFT::NewMultiTermFT(const RecordInterface& stateRec)
   : FTMachine()
   {
-    String error;
+    std::string error;
     if (!fromRecord(error, stateRec)) {
       throw (AipsError("Failed to create gridder: " + error));
     };
@@ -355,8 +356,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    pbcoeffs_p[taylor] = &(*(fluxScaleVec[taylor])); 
 	  }
 	
-	applyWideBandPB( String("divide") , modelImageVec );
-	applyWideBandPB( String("divide") , modelImageVec );
+	applyWideBandPB( std::string("divide") , modelImageVec );
+	applyWideBandPB( std::string("divide") , modelImageVec );
       }
     
     //	for(uInt taylor=0;taylor<nterms_p;taylor++)
@@ -397,8 +398,8 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     else
       {
 
-	applyWideBandPB( String("multiply") , modelImageVec );
-	applyWideBandPB( String("multiply") , modelImageVec );
+	applyWideBandPB( std::string("multiply") , modelImageVec );
+	applyWideBandPB( std::string("multiply") , modelImageVec );
 
 	// Divide by the avg PB 0
 	for(unsigned int taylor=0;taylor<nterms_p;taylor++)
@@ -676,7 +677,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //---------------------------------------------------------------------------------------------------
   //------------------------ To / From Records ---------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
-  bool NewMultiTermFT::toRecord(String& error, RecordInterface& outRec, bool withImage, const String diskimage) 
+  bool NewMultiTermFT::toRecord(std::string& error, RecordInterface& outRec, bool withImage, const std::string diskimage)
   {
     if(dbg_p) cout << "MTFT :: toRecord for " << nterms_p << endl;
     bool retval = true;
@@ -684,12 +685,12 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     for(unsigned int tix=0;tix<nterms_p;tix++)
       {
 	Record subFTContainer;
-	String elimage="";
+	std::string elimage="";
 	if(diskimage != ""){
-	  elimage=diskimage+"_term_"+casacore::String(casacore::ValueToString(tix));
+	  elimage=diskimage+"_term_"+std::string(casacore::ValueToString(tix));
 	}
 	subftms_p[tix]->toRecord(error, subFTContainer,withImage, elimage);
-	outRec.defineRecord("subftm_"+casacore::String(casacore::ValueToString(tix)),subFTContainer);
+	outRec.defineRecord("subftm_"+std::string(casacore::ValueToString(tix)),subFTContainer);
       }
     
     //    Record subFTContainer;
@@ -703,7 +704,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   
   //---------------------------------------------------------------------------------------------------
-  bool NewMultiTermFT::fromRecord(String& error, const RecordInterface& inRec)
+  bool NewMultiTermFT::fromRecord(std::string& error, const RecordInterface& inRec)
   {
     if(dbg_p) cout << "MTFT :: fromRecord "<< endl;
     bool retval = true;
@@ -717,7 +718,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     subftms_p.resize(nterms_p);
     for(unsigned int tix=0;tix<nterms_p;tix++)
       {
-	Record subFTMRec=inRec.asRecord("subftm_"+casacore::String(casacore::ValueToString(tix)));
+	Record subFTMRec=inRec.asRecord("subftm_"+std::string(casacore::ValueToString(tix)));
 	retval = (retval || subftms_p[tix]->fromRecord(error, subFTMRec));    
       }
     
@@ -726,7 +727,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   }
   //---------------------------------------------------------------------------------------------------
   
-  bool NewMultiTermFT::storeAsImg(String fileName, ImageInterface<float>& theImg)
+  bool NewMultiTermFT::storeAsImg(std::string fileName, ImageInterface<float>& theImg)
   {
     PagedImage<float> tmp(theImg.shape(), theImg.coordinates(), fileName);
     LatticeExpr<float> le(theImg);
@@ -737,7 +738,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   
   //---------------------------------------------------------------------------------------------------
   // Make pixel-by-pixel matrices from pbcoeffs, (invert), and multiply with the given vector (in place)
-  void NewMultiTermFT::applyWideBandPB(String action, Block<SubImage<float> *> &imageVec)
+  void NewMultiTermFT::applyWideBandPB(std::string action, Block<SubImage<float> *> &imageVec)
   {
     //readAvgPBs(); // Should read only once.
     AlwaysAssert( pbcoeffs_p.nelements()==nterms_p , AipsError );
@@ -806,7 +807,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		    outvec[taylor1]=0.0;
 		    for(unsigned int taylor2=0;taylor2<nterms_p;taylor2++)
 		      {
-			if( action == String("divide") )
+			if( action == std::string("divide") )
 			  {
 			    outvec[taylor1] += invmat(taylor1,taylor2) * (invec[taylor2]) ;
 			  }
@@ -940,7 +941,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	for(unsigned int taylor=0;taylor<2*nterms_p-1;taylor++)
 	  {
-	    storeImg( cacheDir_p+"/sensitivityPB_"+casacore::String(casacore::ValueToString(taylor)) , *weightImageVec[taylor] );
+	    storeImg( cacheDir_p+"/sensitivityPB_"+std::string(casacore::ValueToString(taylor)) , *weightImageVec[taylor] );
 	  }
 	
 	/// Just read from weightimage, instead of sensitivity images...
@@ -980,7 +981,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	  }
 	cout << "Inverse Hessian : " << invhess_p << endl;
 
-	multiplyHMatrix( invhess_p, weightImageVec, pbcoeffs_p, String("/coeffPB_") );
+	multiplyHMatrix( invhess_p, weightImageVec, pbcoeffs_p, std::string("/coeffPB_") );
 
 /*	
 	// Multiply invhess_p by sumweights_p and fill in pbcoeffs_p (Fig 7.3)
@@ -1004,7 +1005,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   void NewMultiTermFT::multiplyHMatrix( Matrix<double> &hmat, 
 					Block<SubImage<float>* > &invec, 
 					Block<SubImage<float>* > &outvec,
-					String saveImagePrefix )
+					std::string saveImagePrefix )
   {
     AlwaysAssert( hmat.shape().nelements()==2 && 
 		  hmat.shape()[0] == nterms_p && 
@@ -1024,7 +1025,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
 	if( saveImagePrefix.length() > 0 )
 	  {
-	    storeImg(cacheDir_p+saveImagePrefix+casacore::String(casacore::ValueToString(taylor1)) , *(outvec[taylor1]) );
+	    storeImg(cacheDir_p+saveImagePrefix+std::string(casacore::ValueToString(taylor1)) , *(outvec[taylor1]) );
 	  }
       }// for taylor1
     

@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISBUFFGROUPACC_H
 #define MSVIS_VISBUFFGROUPACC_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <msvis/MSVis/VisBuffAccumulator.h>
 #include <map>
@@ -95,7 +97,7 @@ public:
   void finalizeAverage();
 
   // Make data amp- or phase-only
-  void enforceAPonData(const casacore::String& apmode);
+  void enforceAPonData(const std::string& apmode);
 
   // Optionally set cross-hands weights to zero, so they are 
   //   not used (e.g., for solving) subsequently, but remain
@@ -132,7 +134,7 @@ public:
   // Setup chanmask from a spw:chan selection string and an MS.
   // static so a chanmask can be made once and provided to multiple VBGAs.
   static bool fillChanMask(std::map<int, casacore::Vector<bool>*>& chanmask,
-                           const casacore::String& spwstr,
+                           const std::string& spwstr,
                            const casacore::MeasurementSet& ms);
 
   // Select channels in the accumulated buffers by flagging with the chanmask.

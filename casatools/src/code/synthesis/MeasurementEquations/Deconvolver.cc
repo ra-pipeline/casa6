@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# DOdeconvolver.cc: this implements the deconvolver DO 
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -147,7 +148,7 @@ void Deconvolver::defaults()
   fullPlane_p=false;
 }
 
-Deconvolver::Deconvolver(const String& dirty, const String& psf)
+Deconvolver::Deconvolver(const std::string& dirty, const std::string& psf)
   : dirty_p(0), psf_p(0), convolver_p(0), cleaner_p( ), naCleaner_p(nullptr),
      mt_nterms_p(-1), mt_cleaner_p(), mt_valid_p(false)
 {
@@ -206,7 +207,7 @@ Deconvolver::~Deconvolver()
   dirty_p = 0;
 }
 
-bool Deconvolver::open(const String& dirty, const String& psf, bool warn)
+bool Deconvolver::open(const std::string& dirty, const std::string& psf, bool warn)
 {
   LogIO os(LogOrigin("Deconvolver", "open()", WHERE));
   
@@ -360,7 +361,7 @@ bool Deconvolver::reopen()
 }
 
 // Fit the psf. If psf is blank then make the psf first.
-bool Deconvolver::fitpsf(const String& psf, GaussianBeam& beam)
+bool Deconvolver::fitpsf(const std::string& psf, GaussianBeam& beam)
 {
   if(!valid()) return false;
   
@@ -406,7 +407,7 @@ bool Deconvolver::close()
   return true;
 }
 
-String Deconvolver::dirtyname() const
+std::string Deconvolver::dirtyname() const
 {
   if (detached()) {
     return "none";
@@ -414,7 +415,7 @@ String Deconvolver::dirtyname() const
   return dirty_p->table().tableName();
 }
 
-String Deconvolver::psfname() const
+std::string Deconvolver::psfname() const
 {
   if (detached()) {
     return "none";
@@ -470,7 +471,7 @@ bool Deconvolver::summary() const
   return true;
 }
 
-String Deconvolver::state() const
+std::string Deconvolver::state() const
 {
   std::ostringstream os;
   
@@ -505,7 +506,7 @@ String Deconvolver::state() const
 }
 
 // Restore: at least one model must be supplied
-bool Deconvolver::restore(const String& model, const String& image,
+bool Deconvolver::restore(const std::string& model, const std::string& image,
 			  GaussianBeam& mbeam)
 {
   
@@ -523,7 +524,7 @@ bool Deconvolver::restore(const String& model, const String& image,
       return false;
     }
     
-    String imagename(image);
+    std::string imagename(image);
     if(imagename=="") imagename=model+".restored";
     removeTable(imagename);
     if(!clone(model, imagename)) return false;
@@ -615,7 +616,7 @@ bool Deconvolver::restore(const String& model, const String& image,
 }
 
 // Residual
-bool Deconvolver::residual(const String& model, const String& image)
+bool Deconvolver::residual(const std::string& model, const std::string& image)
 {
   
   if(!valid()) return false;
@@ -631,7 +632,7 @@ bool Deconvolver::residual(const String& model, const String& image)
 	 << LogIO::POST;
     }
     
-    String imagename(image);
+    std::string imagename(image);
     if(imagename=="") imagename=model+".residual";
     removeTable(imagename);
     if(!clone(dirty_p->table().tableName(), imagename)) return false;
@@ -680,7 +681,7 @@ bool Deconvolver::residual(const String& model, const String& image)
 }
 
 // Make an empty image
-bool Deconvolver::make(const String& model)
+bool Deconvolver::make(const std::string& model)
 {
   
   if(!valid()) return false;
@@ -690,7 +691,7 @@ bool Deconvolver::make(const String& model)
   try {
     
     // Make an image with the required shape and coordinates
-    String modelName(model);
+    std::string modelName(model);
     if(modelName=="") modelName=dirty_p->table().tableName()+".model";
     os << "Making empty image: " << model << LogIO::POST;
     
@@ -713,7 +714,7 @@ bool Deconvolver::make(const String& model)
 
 
 // Make an empty image, but with only ONE STOKES pixel
-bool Deconvolver::make1(const String& model)
+bool Deconvolver::make1(const std::string& model)
 {
   
   if(!valid()) return false;
@@ -723,7 +724,7 @@ bool Deconvolver::make1(const String& model)
   try {
     
     // Make an image with the required shape and coordinates
-    String modelName(model);
+    std::string modelName(model);
     if(modelName=="") modelName=dirty_p->table().tableName()+".model";
     os << "Making empty image: " << model << LogIO::POST;
     
@@ -748,7 +749,7 @@ bool Deconvolver::make1(const String& model)
 
 
 // Make an empty image, modeled in templateImage
-bool Deconvolver::make(const String& model, ImageInterface<float>& templateImage)
+bool Deconvolver::make(const std::string& model, ImageInterface<float>& templateImage)
 {
   
   if(!valid()) return false;
@@ -757,7 +758,7 @@ bool Deconvolver::make(const String& model, ImageInterface<float>& templateImage
   try {
     
     // Make an image with the required shape and coordinates
-    String modelName(model);
+    std::string modelName(model);
 
     os << "Making empty image: " << model << LogIO::POST;
         removeTable(modelName);
@@ -799,8 +800,8 @@ Deconvolver::allQuarters(PagedImage<float>& in)
   return si;
 };
 
-bool Deconvolver::smooth(const String& model, 
-			 const String& image,
+bool Deconvolver::smooth(const std::string& model,
+			 const std::string& image,
 			 GaussianBeam& mbeam,
 			 bool normalizeVolume)
 {
@@ -858,13 +859,13 @@ bool Deconvolver::smooth(const String& model,
 //will clean casa axes order images 
 bool Deconvolver::clarkclean(const int niter, 
 			     const float gain, const Quantity& threshold, 
-			     const String& model, const String& maskName,
+			     const std::string& model, const std::string& maskName,
 			     float& maxresidual, int& iterused,
 			     float cycleFactor){
 
   bool retval=false;
   double thresh=threshold.get("Jy").getValue();
-  String imagename(model);
+  std::string imagename(model);
   // Make first image with the required shape and coordinates only if
   // it doesn't exist yet. Otherwise we'll throw an exception later
   if(imagename=="") imagename=dirty_p->table().tableName()+".clarkclean";
@@ -890,7 +891,7 @@ bool Deconvolver::clarkclean(const int niter,
 bool Deconvolver::clarkclean(const int niter, 
 			     const float gain, const Quantity& threshold, 
 			     const bool displayProgress, 
-			     const String& model, const String& maskName,
+			     const std::string& model, const std::string& maskName,
 			     const int histBins, 
 			     const Vector<int>& vi_psfPatchSize, const float maxExtPsf,
 			     const float speedUp, int maxNumPix,
@@ -906,7 +907,7 @@ bool Deconvolver::clarkclean(const int niter,
   dirty_p->table().lock();
   psf_p->table().lock();
 
-  String imagename(model);
+  std::string imagename(model);
   // Make first image with the required shape and coordinates only if
   // it doesn't exist yet. Otherwise we'll throw an exception later
   if(imagename=="") imagename=dirty_p->table().tableName()+".clarkclean";
@@ -1137,7 +1138,7 @@ bool Deconvolver::clarkclean(const int niter,
 
 
 
-bool Deconvolver::setupLatCleaner(const String& /*algorithm*/, const int /*niter*/,
+bool Deconvolver::setupLatCleaner(const std::string& /*algorithm*/, const int /*niter*/,
 				  const float /*gain*/, const Quantity& /*threshold*/, 
 				  const bool /*displayProgress*/){
 
@@ -1177,10 +1178,10 @@ bool Deconvolver::setupLatCleaner(const String& /*algorithm*/, const int /*niter
 
 }
 // Clean algorithm
-bool Deconvolver::clean(const String& algorithm, const int niter,
+bool Deconvolver::clean(const std::string& algorithm, const int niter,
 			const float gain, const Quantity& threshold, 
 			const bool displayProgress,
-			const String& model, const String& mask, float& maxResidual, int& iterationsDone)
+			const std::string& model, const std::string& mask, float& maxResidual, int& iterationsDone)
 {
   
   if(!valid()) return false;
@@ -1197,7 +1198,7 @@ bool Deconvolver::clean(const String& algorithm, const int niter,
     //Int psfnchan=psf_p->shape()(chanAxis_p);
     //Int masknchan=0;
   
-    String imagename(model);
+    std::string imagename(model);
     // Make first image with the required shape and coordinates only if
     // it doesn't exist yet. Otherwise we'll throw an exception later
     if(imagename=="") imagename=dirty_p->table().tableName()+"."+algorithm;
@@ -1252,7 +1253,7 @@ bool Deconvolver::clean(const String& algorithm, const int niter,
 
 bool Deconvolver::naclean(const int niter,
 			const float gain, const Quantity& threshold, 
-			  const String& model, const String& maskname, const int masksupp, const int memType, const float numSigma, float& maxResidual, int& iterationsDone)
+			  const std::string& model, const std::string& maskname, const int masksupp, const int memType, const float numSigma, float& maxResidual, int& iterationsDone)
 {
   
   if(!valid()) return false;
@@ -1269,7 +1270,7 @@ bool Deconvolver::naclean(const int niter,
     //Int psfnchan=psf_p->shape()(chanAxis_p);
     //Int masknchan=0;
   
-    String imagename(model);
+    std::string imagename(model);
     // Make first image with the required shape and coordinates only if
     // it doesn't exist yet. Otherwise we'll throw an exception later
     if(imagename=="") imagename=dirty_p->table().tableName()+".naclean";
@@ -1289,7 +1290,7 @@ bool Deconvolver::naclean(const int niter,
     AlwaysAssert(naCleaner_p != nullptr, AipsError);
     PagedImage<float> *maskim = 0;
     // Deal with mask
-    String mask=maskname;
+    std::string mask=maskname;
     if (mask == "") {
       mask=dirty_p->table().tableName()+".mask";
     }
@@ -1329,11 +1330,11 @@ bool Deconvolver::naclean(const int niter,
 
 
 // MEM algorithm
-bool Deconvolver::mem(const String& entropy, const int niter,
+bool Deconvolver::mem(const std::string& entropy, const int niter,
 		      const Quantity& sigma, const Quantity& targetFlux, 
 		      bool constrainTargetFlux, bool displayProgress,
-		      const String& model, const String& priorImage,
-		      const String& maskImage,
+		      const std::string& model, const std::string& priorImage,
+		      const std::string& maskImage,
 		      const bool imagePlane)
 {
   
@@ -1371,7 +1372,7 @@ bool Deconvolver::mem(const String& entropy, const int niter,
       yend=3*ny_p/4-1;
     }
 
-    String imagename(model);
+    std::string imagename(model);
     // Make first image with the required shape and coordinates only if
     // it doesn't exist yet. Otherwise we'll throw an exception later
     if(imagename=="") {
@@ -1668,7 +1669,7 @@ bool Deconvolver::mem(const String& entropy, const int niter,
 }
 
 // makeprior, for MEM
-bool Deconvolver::makeprior(const String& prior, const String& templatename, 
+bool Deconvolver::makeprior(const std::string& prior, const std::string& templatename,
 			    const Quantity& lowClipFrom, const Quantity& lowClipTo, 
 			    const Quantity& highClipFrom, const Quantity& highClipTo, 
 			    const Vector<int>& blc, const Vector<int>& trc)
@@ -1690,7 +1691,7 @@ bool Deconvolver::makeprior(const String& prior, const String& templatename,
     }
 
     PagedImage<float> templateImage(templatename);
-    String priorname(prior);
+    std::string priorname(prior);
     if(priorname=="") priorname=templateImage.table().tableName()+".prior";
     if(!Table::isWritable(priorname)) {
       make(priorname);
@@ -1758,7 +1759,7 @@ bool Deconvolver::makeprior(const String& prior, const String& templatename,
 }
 
 // clipimage
-bool Deconvolver::clipimage(const String& clippedImageName, const String& inputImageName, 
+bool Deconvolver::clipimage(const std::string& clippedImageName, const std::string& inputImageName,
 			    const Quantity& threshold)
 {
   if(!valid()) return false;
@@ -1775,7 +1776,7 @@ bool Deconvolver::clipimage(const String& clippedImageName, const String& inputI
     }
 
     PagedImage<float> inputImage(inputImageName);
-    String clippedImageName2(clippedImageName);
+    std::string clippedImageName2(clippedImageName);
     if(clippedImageName2=="") clippedImageName2 = inputImage.table().tableName()+".clipped";
     if(!Table::isWritable(clippedImageName2)) {
       make (clippedImageName2);
@@ -1823,7 +1824,7 @@ bool Deconvolver::clipimage(const String& clippedImageName, const String& inputI
 }
 
 // boxmask
-bool Deconvolver::boxmask(const String& boxmask, 
+bool Deconvolver::boxmask(const std::string& boxmask,
 			  const Vector<int> blc, const Vector<int> trc,
 			  const Quantity& fillValue, const Quantity& externalValue)
 {
@@ -1835,7 +1836,7 @@ bool Deconvolver::boxmask(const String& boxmask,
       os << LogIO::SEVERE << "Need a name for output boxmask image " << LogIO::POST;
       return false;
     }
-    String boxname(boxmask);
+    std::string boxname(boxmask);
     if(boxname=="") boxname="boxmask";
     if(!Table::isWritable(boxname)) {
       make(boxname);
@@ -1875,7 +1876,7 @@ bool Deconvolver::boxmask(const String& boxmask,
 }
 
 //regionmask
-bool Deconvolver::regionmask(const String& maskimage, Record* imageRegRec, Matrix<Quantity>& blctrcs, const float& value){
+bool Deconvolver::regionmask(const std::string& maskimage, Record* imageRegRec, Matrix<Quantity>& blctrcs, const float& value){
  
   LogIO os(LogOrigin("deconvolver", "regionmask()", WHERE));
   if(!dirty_p) {
@@ -1895,7 +1896,7 @@ bool Deconvolver::regionmask(const String& maskimage, Record* imageRegRec, Matri
 }
 
 // Fourier transform the model
-bool Deconvolver::ft(const String& model, const String& transform)
+bool Deconvolver::ft(const std::string& model, const std::string& transform)
 {
   if(!valid()) return false;
   
@@ -1910,7 +1911,7 @@ bool Deconvolver::ft(const String& model, const String& transform)
     
     os << "Fourier transforming model" << LogIO::POST;
 
-    String transformname(transform);
+    std::string transformname(transform);
     if(transformname=="") transformname=model+".ft";
     removeTable(transformname);
     
@@ -1929,7 +1930,7 @@ bool Deconvolver::ft(const String& model, const String& transform)
   return true;
 }
 
-bool Deconvolver::setscales(const String& scaleMethod,
+bool Deconvolver::setscales(const std::string& scaleMethod,
 			    const int inscales,
 			    const Vector<float>& userScaleSizes)
 {
@@ -1991,7 +1992,7 @@ bool Deconvolver::setscales(const String& scaleMethod,
   return true;
 }
   
-bool Deconvolver::clone(const String& imageName, const String& newImageName)
+bool Deconvolver::clone(const std::string& imageName, const std::string& newImageName)
 {
   if(!valid()) return false;
   LogIO os(LogOrigin("Deconvolver", "clone()", WHERE));
@@ -2008,8 +2009,8 @@ bool Deconvolver::clone(const String& imageName, const String& newImageName)
 
 
 
-bool Deconvolver::convolve(const String& convolvedName, 
-			   const String& modelName)
+bool Deconvolver::convolve(const std::string& convolvedName,
+			   const std::string& modelName)
 {
    PagedImage<float> model(modelName);
    PagedImage<float> convolved(model.shape(),
@@ -2019,7 +2020,7 @@ bool Deconvolver::convolve(const String& convolvedName,
    return true;
 };
 
-bool Deconvolver::makegaussian(const String& gaussianName, GaussianBeam& mbeam, bool normalizeVolume)
+bool Deconvolver::makegaussian(const std::string& gaussianName, GaussianBeam& mbeam, bool normalizeVolume)
 {
   LogIO os(LogOrigin("Deconvolver", "makegaussian()", WHERE));
   if(!dirty_p) {
@@ -2113,7 +2114,7 @@ bool Deconvolver::detached() const
   return false;
 }
 
-bool Deconvolver::removeTable(const String& tablename) {
+bool Deconvolver::removeTable(const std::string& tablename) {
   
   LogIO os(LogOrigin("Deconvolver", "removeTable()", WHERE));
   
@@ -2270,7 +2271,7 @@ void Deconvolver::checkMask(ImageInterface<float>& maskImage, int& xbeg, int& xe
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool Deconvolver::mtopen(const int nTaylor,
 			 const Vector<float>& userScaleSizes,
-			 const Vector<String>& psfs)
+			 const Vector<std::string>& psfs)
 {
   
   //  if(!valid()) return false; //make MT version
@@ -2367,13 +2368,13 @@ bool Deconvolver::mtopen(const int nTaylor,
   return true;
 }
 
-bool Deconvolver::mtclean(const Vector<String>& residuals,
-			  const Vector<String>& models,
+bool Deconvolver::mtclean(const Vector<std::string>& residuals,
+			  const Vector<std::string>& models,
 			  const int niter,
 			  const float gain, 
 			  const Quantity& threshold, 
 			  const bool /*displayProgress*/,
-			  const String& mask, 
+			  const std::string& mask,
 			  float& maxResidual, int& iterationsDone)
 {
   
@@ -2388,7 +2389,7 @@ bool Deconvolver::mtclean(const Vector<String>& residuals,
   os << "Running MT-Clean with " << mt_nterms_p << " Taylor terms " << LogIO::POST;
 
   // Send in the mask.
-  if( mask != String("") )
+  if( mask != std::string("") )
     {
       PagedImage<float> mt_mask(mask);
       Matrix<float> tempMat;
@@ -2442,7 +2443,7 @@ bool Deconvolver::mtclean(const Vector<String>& residuals,
   float fractionOfPsf=0.05;
   
   // Call the cleaner
-  iterationsDone = mt_cleaner_p.mtclean(niter, fractionOfPsf, gain, threshold.getValue(String("Jy")));
+  iterationsDone = mt_cleaner_p.mtclean(niter, fractionOfPsf, gain, threshold.getValue(std::string("Jy")));
 
   // Get back the model (this is not held in MTMC by reference, because of 'incremental=T/F' logic....
   for (int order=0;order<mt_nterms_p;order++)
@@ -2459,13 +2460,13 @@ bool Deconvolver::mtclean(const Vector<String>& residuals,
 
     }           
 
-  return maxResidual <= threshold.getValue(String("Jy"));
+  return maxResidual <= threshold.getValue(std::string("Jy"));
 }
 
 
-bool Deconvolver::mtrestore(const Vector<String>& models,
-			  const Vector<String>& residuals,
-			  const Vector<String>& images,
+bool Deconvolver::mtrestore(const Vector<std::string>& models,
+			  const Vector<std::string>& residuals,
+			  const Vector<std::string>& images,
 			  GaussianBeam& mbeam)
 {
 
@@ -2545,10 +2546,10 @@ bool Deconvolver::mtrestore(const Vector<String>& models,
 // Eventually, This Deconvolver code will replace what's in WBCleanImageSkyModel.cc
 //  This function must be callable stand-alone, and must not use private vars.
 //      This is to allow easy recalculation of alpha with different thresholds
-bool Deconvolver::mtcalcpowerlaw(const Vector<String>& images,
-				 const Vector<String>& residuals,
-				 const String& alphaname,
-				 const String& betaname,
+bool Deconvolver::mtcalcpowerlaw(const Vector<std::string>& images,
+				 const Vector<std::string>& residuals,
+				 const std::string& alphaname,
+				 const std::string& betaname,
 				 const Quantity& threshold,
 				 const bool calcerror)
 {
@@ -2568,7 +2569,7 @@ bool Deconvolver::mtcalcpowerlaw(const Vector<String>& images,
 
       os << "Calculating spectral index";
       if(ntaylor>3) os << " and spectral curvature";
-      os << " from " << ntaylor << " restored images, using a mask defined by a threshold of " << threshold.getValue(String("Jy")) << " Jy " << LogIO::POST;
+      os << " from " << ntaylor << " restored images, using a mask defined by a threshold of " << threshold.getValue(std::string("Jy")) << " Jy " << LogIO::POST;
     }
   
   // Open restored images 
@@ -2586,7 +2587,7 @@ bool Deconvolver::mtcalcpowerlaw(const Vector<String>& images,
   PagedImage<float> imalpha(imtaylor0.shape(),imtaylor0.coordinates(),alphaname); 
   imalpha.set(0.0);
 
-  float specthreshold = threshold.getValue(String("Jy"));
+  float specthreshold = threshold.getValue(std::string("Jy"));
   
   // Create a mask - make this adapt to the signal-to-noise 
   LatticeExpr<float> mask1(iif((imtaylor0)>(specthreshold),1.0,0.0));
@@ -2619,7 +2620,7 @@ bool Deconvolver::mtcalcpowerlaw(const Vector<String>& images,
 	}
       else
 	{
-	  PagedImage<float> imalphaerror(imtaylor0.shape(),imtaylor0.coordinates(),alphaname+String(".error")); 
+	  PagedImage<float> imalphaerror(imtaylor0.shape(),imtaylor0.coordinates(),alphaname+std::string(".error"));
 	  imalphaerror.set(0.0);
 	  
 	  /* Open residual images */

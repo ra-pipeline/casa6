@@ -23,6 +23,8 @@
 //#                        Charlottesville, VA 22903-2475 USA
 #ifndef SEARCHERFACTORY_H_
 #define SEARCHERFACTORY_H_
+
+#include <string>
 #include <casacore/casa/System/Aipsrc.h>
 namespace casa {
 
@@ -40,7 +42,7 @@ public:
 	virtual ~SearcherFactory();
 
 private:
-	static casacore::String getLocation( bool local );
+	static std::string getLocation( bool local );
 	SearcherFactory();
 };
 

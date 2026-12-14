@@ -28,6 +28,8 @@
 #ifndef SPLAT_SEARCHENGINE_H
 #define SPLAT_SEARCHENGINE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 
 #include <casacore/casa/Arrays/Vector.h>
@@ -77,7 +79,7 @@ public:
 	// <src>append</src> Append results to logfile (true) or overwrite logfile (false) if it exists? Only used if list=true and logfile not empty.
 	SearchEngine(
 		const SplatalogueTable* const table, const bool list,
-		const casacore::String& logfile, const bool append
+		const std::string& logfile, const bool append
 	);
 
 	//destuctor
@@ -85,9 +87,9 @@ public:
 
 	// Search the table. It is the caller's responsibility to delete the returned pointer.
 	SplatalogueTable* search(
-		const casacore::String& resultsTableName, const double freqLow, const double freqHigh,
-		const casacore::Vector<casacore::String>& species, const bool recommendedOnly,
-		const casacore::Vector<casacore::String>& chemNames, const casacore::Vector<casacore::String>& qns,
+		const std::string& resultsTableName, const double freqLow, const double freqHigh,
+		const casacore::Vector<std::string>& species, const bool recommendedOnly,
+		const casacore::Vector<std::string>& chemNames, const casacore::Vector<std::string>& qns,
 		const double intensityLow, const double intensityHigh,
 		const double smu2Low, const double smu2High,
 		const double logaLow, const double logaHigh,
@@ -97,28 +99,28 @@ public:
 	) const;
 
 	// Get the unique species in the table.
-	casacore::Vector<casacore::String> uniqueSpecies() const;
+	casacore::Vector<std::string> uniqueSpecies() const;
 
 	// Get the unique chemical names in the table.
-	casacore::Vector<casacore::String> uniqueChemicalNames() const;
+	casacore::Vector<std::string> uniqueChemicalNames() const;
 
 private:
 	casacore::LogIO *_log;
 	const SplatalogueTable *_table;
-	casacore::String _logfile;
+	std::string _logfile;
 	const bool _list, _append;
 	SearchEngine();
 
-	casacore::String _getBetweenClause(
-		const casacore::String& col, const double low, const double high
+	std::string _getBetweenClause(
+		const std::string& col, const double low, const double high
 	) const;
 
 	// If the query table is currently not on disk, this method will temporarily
 	// write a copy of it to disk and query it, and then remove the copy from disk.
 	// The method returns the query results table.
-	casacore::Table _runQuery(const casacore::String& query) const;
+	casacore::Table _runQuery(const std::string& query) const;
 
-	void _logIt(const casacore::String& logString) const;
+	void _logIt(const std::string& logString) const;
 };
 
 

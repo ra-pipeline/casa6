@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisBufferAsyncWrapper.h>
@@ -303,8 +304,8 @@ VisBuffer::getOldMsId () const
     return oldMSId_p;
 }
 
-String VisBuffer::msName(bool stripPath) const{
-  String name="";
+std::string VisBuffer::msName(bool stripPath) const{
+  std::string name="";
   if(visIter_p != NULL){
     name=visIter_p->ms().antenna().tableName();
     name.erase(name.length()-8);
@@ -365,7 +366,7 @@ VisBuffer::imagingWeight (const VisImagingWeight & weightGenerator) const
     Vector<double> fvec;
     Matrix<double> uvwmat;
 
-    String type = weightGenerator.getType();
+    std::string type = weightGenerator.getType();
     if (weightGenerator.doFilter() || type == "uniform" || type == "radial"){
         fvec = frequency ();
         uvwmat = uvwMat ();
@@ -1087,8 +1088,8 @@ void VisBuffer::chanAveFlagCube(Cube<bool>& flagcube, int nChanOut,
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(1, nChan0) + " channels to " +
-                    String(1, nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + std::string(1, nChan0) + " channels to " +
+                    std::string(1, nChanOut) + " channels!"));
 
   Vector<int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
@@ -1141,8 +1142,8 @@ void VisBuffer::chanAveFlagCategory(Array<bool>& flagcat, const int nChanOut)
     // It's possible that data has already been averaged.  I could try
     // refilling data if I knew which column to use, but I don't.
     // Chuck it to the caller.
-    throw(AipsError("Can't average " + String(1, nChan0) + " channels to " +
-                    String(1, nChanOut) + " channels!"));
+    throw(AipsError("Can't average " + std::string(1, nChan0) + " channels to " +
+                    std::string(1, nChanOut) + " channels!"));
 
   Vector<int>& chans(channel());
   if(nChan0 == nChanOut && chans.nelements() > 0 && chans[0] == 0)
@@ -1904,7 +1905,7 @@ void
 VisBuffer::checkVisIterBase (const char * func, const char * file, int line, const char * extra) const
 {
   if (visIter_p == NULL) {
-    throw AipsError (String ("No VisibilityIterator is available to fill this field in (") +
+    throw AipsError (std::string ("No VisibilityIterator is available to fill this field in (") +
                      func + extra + ")", file, line);
   }
 }
@@ -2473,7 +2474,7 @@ Cube<Complex>& VisBuffer::fillVisCube(VisibilityIterator::DataColumn whichOne)
   {
 	  CheckVisIter1 (" (Model)");
       modelVisCubeOK_p = true;
-	  String modelkey; //=String("definedmodel_field_")+casacore::String(casacore::ValueToString(fieldId()));
+	  std::string modelkey; //=String("definedmodel_field_")+casacore::String(casacore::ValueToString(fieldId()));
 	  int snum;
 	  bool hasmodkey = false;
 	  if (not (visModelData_p == nullptr)) hasmodkey = visModelData_p->isModelDefinedI(fieldId(), visIter_p->ms(), modelkey, snum);

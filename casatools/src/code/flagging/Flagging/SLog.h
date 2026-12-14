@@ -30,6 +30,8 @@
 #ifndef SLOG_H
 #define SLOG_H
 
+#include <string>
+
 #include <casacore/casa/Logging/LogIO.h>
 #include <casacore/casa/BasicSL/String.h>
     
@@ -42,14 +44,14 @@ public:
    static SLog *slog();
    ~SLog(); 
     
-   void out(const casacore::String &msg, 
-            const casacore::String& fnname = "",
-            const casacore::String& clname = "", 
+   void out(const std::string &msg,
+            const std::string& fnname = "",
+            const std::string& clname = "",
             casacore::LogMessage::Priority msglevel=casacore::LogMessage::DEBUG1,
             bool onconsole = false);
-   void FnEnter(casacore::String fnname, casacore::String clname);
-   void FnExit(casacore::String fnname, casacore::String clname);
-   void FnPass(casacore::String fnname, casacore::String clname);
+   void FnEnter(std::string fnname, std::string clname);
+   void FnExit(std::string fnname, std::string clname);
+   void FnPass(std::string fnname, std::string clname);
 
 private:
    static SLog* instance;

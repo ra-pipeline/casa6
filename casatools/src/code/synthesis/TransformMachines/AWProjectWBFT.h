@@ -29,6 +29,8 @@
 
 #ifndef SYNTHESIS_AWPROJECTWBFT_H
 #define SYNTHESIS_AWPROJECTWBFT_H
+
+#include <string>
 #define DELTAPA 1.0
 #define MAGICPAVALUE -999.0
 
@@ -74,7 +76,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     
     ~AWProjectWBFT() {};
 
-    virtual casacore::String name() const {return "AWProjectWBFT";};
+    virtual std::string name() const {return "AWProjectWBFT";};
 
 
     int findPointingOffsets(const VisBuffer& vb, casacore::Array<float> &l_off, casacore::Array<float> &m_off,
@@ -183,7 +185,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     bool avgPBReady_p,resetPBs_p, wtImageFTDone_p;
 
   private:
-    casacore::String tt_pp;
+    std::string tt_pp;
     casacore::Vector<int> fieldIds_p;
     casacore::TempImage<casacore::Complex> griddedWeights, griddedConjWeights;
     CFStore rotatedCFWts_p;

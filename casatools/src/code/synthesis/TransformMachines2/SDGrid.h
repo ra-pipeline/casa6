@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_SDGRID_H
 #define SYNTHESIS_SDGRID_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Array.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -142,17 +144,17 @@ public:
   // this is to allow for proper non natural weighting scheme while imaging
   // <group>
   SDGrid(SkyJones& sj, int cachesize, int tilesize,
-	 casacore::String convType="BOX", int userSupport=-1, bool useImagingWeight=false);
+	 std::string convType="BOX", int userSupport=-1, bool useImagingWeight=false);
   SDGrid(casacore::MPosition& ml, SkyJones& sj, int cachesize,
-	 int tilesize, casacore::String convType="BOX", int userSupport=-1,
+	 int tilesize, std::string convType="BOX", int userSupport=-1,
 	 float minweight=0., bool clipminmax=false, bool useImagingWeight=false);
   SDGrid(int cachesize, int tilesize,
-	 casacore::String convType="BOX", int userSupport=-1, bool useImagingWeight=false);
+	 std::string convType="BOX", int userSupport=-1, bool useImagingWeight=false);
   SDGrid(casacore::MPosition& ml, int cachesize, int tilesize,
-	 casacore::String convType="BOX", int userSupport=-1, float minweight=0., bool clipminmax=false,
+	 std::string convType="BOX", int userSupport=-1, float minweight=0., bool clipminmax=false,
 	 bool useImagingWeight=false);
   SDGrid(casacore::MPosition& ml, int cachesize, int tilesize,
-	 casacore::String convType="TGAUSS", float truncate=-1.0,
+	 std::string convType="TGAUSS", float truncate=-1.0,
 	 float gwidth=0.0, float jwidth=0.0, float minweight=0., bool clipminmax=false,
 	 bool useImagingWeight=false);
   // </group>
@@ -225,11 +227,11 @@ public:
     ALWAYS = 1,
     AUTO = 2
   };
-  static const casacore::String & toString(const ConvertFirst convertFirst);
-  static ConvertFirst fromString(const casacore::String & name);
-  void setConvertFirst(const casacore::String &convertFirst);
+  static const std::string & toString(const ConvertFirst convertFirst);
+  static ConvertFirst fromString(const std::string & name);
+  void setConvertFirst(const std::string &convertFirst);
 
-  virtual casacore::String name() const;
+  virtual std::string name() const;
 
 private:
   bool isSD() const override {return true;}
@@ -272,7 +274,7 @@ private:
   casacore::Lattice<casacore::Complex>* lattice;
   casacore::Lattice<float>* wLattice;
 
-  casacore::String convType;
+  std::string convType;
 
   // Useful IPositions
   casacore::IPosition centerLoc, offsetLoc;

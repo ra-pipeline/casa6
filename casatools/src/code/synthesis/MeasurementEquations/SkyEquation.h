@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SKYEQUATION_H
 #define SYNTHESIS_SKYEQUATION_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/BasicSL/Complex.h>
@@ -224,7 +226,7 @@ public:
   // </group>
 
   // Set image plane weighting
-  void setImagePlaneWeighting(const casacore::String& type, const float minPB, 
+  void setImagePlaneWeighting(const std::string& type, const float minPB,
 			      const float constPB)
     {scaleType_p = type; minPB_p = minPB; constPB_p = constPB;}
 
@@ -233,7 +235,7 @@ public:
   virtual void unlock();
   
   // Return the name of the underlying MeasurementSet
-  virtual casacore::String associatedMSName();
+  virtual std::string associatedMSName();
 
 
   //assign  the flux scale that the ftmachines have if they have
@@ -412,7 +414,7 @@ public:
 
   float minPB_p;   // ignore model flux below this level in the generalized PB
   float constPB_p; // make the fluxscale constant for PB above this level
-  casacore::String scaleType_p;  // types:  NONE, or SAULT
+  std::string scaleType_p;  // types:  NONE, or SAULT
 
   bool isPSFWork_p; // working for PSF estimation
 

@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALTABLE_H
 #define CALIBRATION_CALTABLE_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/tables/Tables/Table.h>
 #include <casacore/tables/TaQL/ExprNode.h>
@@ -88,12 +90,12 @@ class CalTable
 
    // Construct from a specified table name, calibration table descriptor 
    // and table access option. Used for creating new tables.
-   CalTable (const casacore::String& tableName, CalTableDesc& ctableDesc,
+   CalTable (const std::string& tableName, CalTableDesc& ctableDesc,
 	     casacore::Table::TableOption access = casacore::Table::New);
 
    // Construct from a specified table name, and access option. Used
    // for accessing existing tables.
-   CalTable (const casacore::String& tableName, casacore::Table::TableOption access = casacore::Table::Old);
+   CalTable (const std::string& tableName, casacore::Table::TableOption access = casacore::Table::Old);
 
    // Construct from an existing table object
    CalTable (const casacore::Table& table);
@@ -105,20 +107,20 @@ class CalTable
    CalTable& operator= (const CalTable& other);
 
    // casacore::Sort (cal_main)
-   CalTable sort (const casacore::Block <casacore::String>& columnNames, 
+   CalTable sort (const casacore::Block <std::string>& columnNames,
 		  casacore::Sort::Order order = casacore::Sort::Ascending,
 		  casacore::Sort::Option option = casacore::Sort::HeapSort); 
 
    // casacore::Sort (cal_main) IN PLACE
-   void sort2 (const casacore::Block <casacore::String>& columnNames, 
+   void sort2 (const casacore::Block <std::string>& columnNames,
 	      casacore::Sort::Order order = casacore::Sort::Ascending,
 	      casacore::Sort::Option option = casacore::Sort::HeapSort); 
 
    // Apply selection to the calibration table 
-   CalTable select (const casacore::String& calSelect);
+   CalTable select (const std::string& calSelect);
 
    // Apply selection to the calibration table  IN PLACE
-   void select2 (const casacore::String& calSelect);
+   void select2 (const std::string& calSelect);
 
    // Return number of rows in cal_main, cal_desc or cal_history
    int nRowMain() const;
@@ -154,17 +156,17 @@ class CalTable
    // Return the number of rows per CalDescId
    void rowsPerCalDescId(casacore::Vector<int>& rowspercdi);
 
-   const casacore::String tableName() { return calMainAsTable().tableName(); }
+   const std::string tableName() { return calMainAsTable().tableName(); }
 
-   const casacore::String type() { return calMainAsTable().tableInfo().subType(); }
+   const std::string type() { return calMainAsTable().tableInfo().subType(); }
 
  protected:
    // Create a new table
-   void createCalTable (const casacore::String& tableName, CalTableDesc& ctableDesc,
+   void createCalTable (const std::string& tableName, CalTableDesc& ctableDesc,
 			casacore::Table::TableOption access = casacore::Table::New);
 
    // Open an existing table
-   void openCalTable (const casacore::String& tableName, 
+   void openCalTable (const std::string& tableName,
 		      casacore::Table::TableOption access = casacore::Table::Old);
 
    // Return cal_main and sub-tables as casacore::Table references

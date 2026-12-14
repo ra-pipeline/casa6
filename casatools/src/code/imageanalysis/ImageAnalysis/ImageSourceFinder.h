@@ -29,6 +29,8 @@
 #ifndef IMAGES_IMAGESOURCEFINDER_H
 #define IMAGES_IMAGESOURCEFINDER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/Stokes.h>      
 #include <components/ComponentModels/ComponentType.h>
@@ -93,7 +95,7 @@ public:
 
 	ImageSourceFinder() = delete;
 
-	ImageSourceFinder(SPCIIT image, const casacore::Record *const region, const casacore::String& mask);
+	ImageSourceFinder(SPCIIT image, const casacore::Record *const region, const std::string& mask);
 
 	ImageSourceFinder (const ImageSourceFinder<T> &other) = delete;
 
@@ -126,8 +128,8 @@ public:
 
 	void setWidth(int w) { _width = w; }
 
-	casacore::String getClass() const {
-		const static casacore::String x = "ImageSourceFinder";
+	std::string getClass() const {
+		const static std::string x = "ImageSourceFinder";
 		return x;
 	}
 

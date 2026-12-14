@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <cstdint>
 #include <nrao/VLA/VLABaselineRecord.h>
 #include <casacore/casa/Arrays/Vector.h>
@@ -65,7 +66,7 @@ Vector<Complex> VLABaselineRecord::data() const {
   return v;
 }
 
-String VLABaselineRecord::name(VLABaselineRecord::Type typeEnum) {
+std::string VLABaselineRecord::name(VLABaselineRecord::Type typeEnum) {
   switch (typeEnum) {
   case VLABaselineRecord::CONTINUUM: 
     return "continuum";
@@ -76,8 +77,8 @@ String VLABaselineRecord::name(VLABaselineRecord::Type typeEnum) {
   };
 }
 
-VLABaselineRecord::Type VLABaselineRecord::type(const String& typeName) {
-  String canonicalCase(typeName);
+VLABaselineRecord::Type VLABaselineRecord::type(const std::string& typeName) {
+  std::string canonicalCase(typeName);
   casacore::ToLowerCaseInPlace(canonicalCase);
   VLABaselineRecord::Type t;
   for (unsigned int i = 0; i < NUMBER_TYPES; i++) {

@@ -30,6 +30,8 @@
 #ifndef IMAGEANALYSIS_IMAGEFITTERRESULTS_TCC
 #define IMAGEANALYSIS_IMAGEFITTERRESULTS_TCC
 
+#include <string>
+
 #include <imageanalysis/IO/ImageFitterResults.h>
 
 #include <casacore/casa/BasicSL/STLIO.h>
@@ -50,11 +52,11 @@ using namespace casacore;
 
 namespace casa {
 
-template <class T> const String ImageFitterResults<T>::_class = "ImageFitterResults";
+template <class T> const std::string ImageFitterResults<T>::_class = "ImageFitterResults";
 
-template <class T> vector<String> ImageFitterResults<T>::_prefixesWithCenti = vector<String>();
+template <class T> vector<std::string> ImageFitterResults<T>::_prefixesWithCenti = vector<std::string>();
 
-template <class T> vector<String> ImageFitterResults<T>::_prefixes = vector<String>();
+template <class T> vector<std::string> ImageFitterResults<T>::_prefixes = vector<std::string>();
 
 template <class T> ImageFitterResults<T>::ImageFitterResults(
 	SPCIIT image, std::shared_ptr<LogIO> log
@@ -62,7 +64,7 @@ template <class T> ImageFitterResults<T>::ImageFitterResults(
 
 template <class T> ImageFitterResults<T>::~ImageFitterResults() {}
 
-template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const String& filename) const {
+template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const std::string& filename) const {
 	std::ostringstream out;
 	unsigned int ndim = _image->ndim();
 	const CoordinateSystem csys = _image->coordinates();
@@ -90,9 +92,9 @@ template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const Strin
 			return;
 		}
 	}
-	String output = out.str();
+	std::string output = out.str();
 	File estimates(filename);
-	String action = (estimates.getWriteStatus() == File::OVERWRITABLE) ? "Overwrote" : "Created";
+	std::string action = (estimates.getWriteStatus() == File::OVERWRITABLE) ? "Overwrote" : "Created";
 	LogFile newEstimates(filename);
 	newEstimates.write(output, true, true);
 	*_log << LogIO::NORMAL << action << " file "
@@ -101,7 +103,7 @@ template <class T> void ImageFitterResults<T>::writeNewEstimatesFile(const Strin
 }
 
 template <class T> void ImageFitterResults<T>::writeCompList(
-	ComponentList& list, const String& compListName,
+	ComponentList& list, const std::string& compListName,
 	CompListWriteControl writeControl
 ) const {
 	if (compListName.empty()) {
@@ -136,12 +138,12 @@ template <class T> void ImageFitterResults<T>::writeCompList(
 	}
 }
 
-template <class T> String ImageFitterResults<T>::resultsHeader(
-	const String& chans, const Vector<unsigned int>& chanVec,
-	const String& region, const String& mask,
+template <class T> std::string ImageFitterResults<T>::resultsHeader(
+	const std::string& chans, const Vector<unsigned int>& chanVec,
+	const std::string& region, const std::string& mask,
 	std::shared_ptr<std::pair<T, T>> includePixelRange,
 	std::shared_ptr<std::pair<T, T>> excludePixelRange,
-	const String& estimates
+	const std::string& estimates
 ) const {
 	std::ostringstream summary;
 	std::ostringstream chansoss;
@@ -186,26 +188,26 @@ template <class T> String ImageFitterResults<T>::resultsHeader(
 	return summary.str();
 }
 
-template <class T> String ImageFitterResults<T>::fluxToString(
+template <class T> std::string ImageFitterResults<T>::fluxToString(
 	unsigned int compNumber, bool hasBeam
 ) const {
 	auto unitPrefix = unitPrefixes(false);
 	std::ostringstream fluxes;
 	Quantity fluxDensity = _fluxDensities[compNumber];
 	Quantity fluxDensityError = _fluxDensityErrors[compNumber];
-	Vector<String> polarization = _convolvedList.getStokes(compNumber);
+	Vector<std::string> polarization = _convolvedList.getStokes(compNumber);
 	Quantity intensityToFluxConversion = casacore::StringContains(_bUnit, "/beam")
 	    ? Quantity(1.0, "beam")
 	    : Quantity(1.0, "pixel");
-	String baseUnit = "Jy";
+	std::string baseUnit = "Jy";
 	bool hasTemperatureUnits = fluxDensity.isConform("K*rad2");
 	if (hasTemperatureUnits) {
-		String areaUnit = "rad*rad";
+		std::string areaUnit = "rad*rad";
 		baseUnit = "K." + areaUnit;
 		intensityToFluxConversion.setUnit(areaUnit);
 	}
-	String usedPrefix;
-	String unit;
+	std::string usedPrefix;
+	std::string unit;
 	unsigned int n = unitPrefix.size();
 	for (unsigned int i=0; i<n; ++i) {
 		usedPrefix = unitPrefix[i];
@@ -244,7 +246,7 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	}
 	for (unsigned int i=0; i<n; ++i) {
 		usedPrefix = unitPrefix[i];
-		String unit = usedPrefix + tmpFlux.getUnit();
+		std::string unit = usedPrefix + tmpFlux.getUnit();
 		if (tmpFlux.getValue(unit) > 1) {
 			tmpFlux.convert(unit);
 			tmpFluxError.convert(unit);
@@ -276,11 +278,11 @@ template <class T> String ImageFitterResults<T>::fluxToString(
 	return fluxes.str();
 }
 
-template <class T> std::vector<String> ImageFitterResults<T>::unitPrefixes(bool includeCenti) {
+template <class T> std::vector<std::string> ImageFitterResults<T>::unitPrefixes(bool includeCenti) {
 	if (_prefixes.empty()) {
 #if __cplusplus >= 201103L
-		_prefixesWithCenti = std::vector<String> {"T","G","M","k","","c","m","u","n"};
-		_prefixes = std::vector<String> {"T","G","M","k","","m","u","n"};
+		_prefixesWithCenti = std::vector<std::string> {"T","G","M","k","","c","m","u","n"};
+		_prefixes = std::vector<std::string> {"T","G","M","k","","m","u","n"};
 #else
 		_prefixesWithCenti = list_of("T")("G")("M")("k")("")("c")("m")("u")("n");
 		_prefixes = list_of("T")("G")("M")("k")("")("m")("u")("n");
@@ -295,7 +297,7 @@ template <class T> std::vector<String> ImageFitterResults<T>::unitPrefixes(bool 
 }
 
 template <class T> void ImageFitterResults<T>::writeSummaryFile(
-    const String& filename, const CoordinateSystem& csys
+    const std::string& filename, const CoordinateSystem& csys
 ) const {
     std::ostringstream oss;
     auto fluxUnit = _fluxDensities[0].getUnit();
@@ -303,8 +305,8 @@ template <class T> void ImageFitterResults<T>::writeSummaryFile(
     unsigned int fluxWidth = std::max<std::size_t>(12, fluxUnit.size());
     auto peakUnit = _peakIntensities[0].getUnit();
     auto peakWidth = std::max<std::size_t>(12, peakUnit.size());
-    String ref = _convolvedList.getRefDirection(0).getRefString();
-    String longLabel, latLabel;
+    std::string ref = _convolvedList.getRefDirection(0).getRefString();
+    std::string longLabel, latLabel;
     if (ref == "J2000" || ref == "B1950") {
         longLabel = "RA" + ref;
         latLabel = "Dec" + ref;

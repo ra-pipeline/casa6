@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_MPIERROR_H
 #define SYNTHESIS_MPIERROR_H
 
+#include <string>
+
 //# Includes
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -55,7 +57,7 @@ public:
     // The default constructor generates the message "MPI error".
     MPIError (Category c=GENERAL);
     // Construct with given message.
-    MPIError (const casacore::String& message,Category c=GENERAL);
+    MPIError (const std::string& message,Category c=GENERAL);
     ~MPIError () throw();
 };
 

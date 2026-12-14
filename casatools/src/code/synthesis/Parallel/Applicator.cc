@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Utilities/Assert.h>
 
 #include <synthesis/Parallel/Applicator.h>
@@ -423,35 +424,35 @@ void Applicator::defineAlgorithms()
   // Clark CLEAN parallel deconvolution
   Algorithm *a1 = new ClarkCleanAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a1) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a1->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a1->name(), LastID) );
   LastID++;
   Algorithm *a2 = new ReadMSAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a2) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a2->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a2->name(), LastID) );
   LastID++;
   Algorithm *a3 = new MakeApproxPSFAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a3) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a3->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a3->name(), LastID) );
   LastID++;
   Algorithm *a4 = new PredictAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a4) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a4->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a4->name(), LastID) );
   LastID++;
   Algorithm *a5 = new ResidualAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a5) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a5->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a5->name(), LastID) );
   LastID++;
   Algorithm *a6 = new CubeMajorCycleAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a6) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a6->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a6->name(), LastID) );
   LastID++;
   Algorithm *a7 = new CubeMakeImageAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a7) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a7->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a7->name(), LastID) );
   LastID++;
   Algorithm *a8 = new CubeMinorCycleAlgorithm;
   knownAlgorithms.insert( std::pair<int, Algorithm*>(LastID, a8) );
-  algorithmIds.insert( std::pair<casacore::String, int>(a8->name(), LastID) );
+  algorithmIds.insert( std::pair<std::string, int>(a8->name(), LastID) );
   LastID++;
   return;
 }

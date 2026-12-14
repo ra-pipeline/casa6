@@ -25,6 +25,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <cstdint>
 #include <sstream>
 #include <iostream>
@@ -132,7 +133,7 @@ WPConvFunc::WPConvFunc(const WPConvFunc& other):
 
   WPConvFunc::WPConvFunc(const RecordInterface& rec):
    actualConvIndex_p(-1), convSize_p(0), convSupport_p(0){
-    String error;
+    std::string error;
     if (!fromRecord(error, rec)) {
       throw (AipsError("Failed to create WPConvFunc: " + error));
     }
@@ -479,17 +480,17 @@ bool WPConvFunc::checkCenterPix(const ImageInterface<Complex>& image){
 
   oos << nx_p << "_"<< fabs(incr(0)) << "_";
   oos << ny_p << "_"<< fabs(incr(1));
-  String imageKey(oos.str());
+  std::string imageKey(oos.str());
 
   if(convFunctionMap_p.size( ) == 0){
-    convFunctionMap_p.insert(std::pair<casacore::String, int>(imageKey, 0));
+    convFunctionMap_p.insert(std::pair<std::string, int>(imageKey, 0));
     actualConvIndex_p=0;
     return false;
   }
    
   if( convFunctionMap_p.find(imageKey) == convFunctionMap_p.end( ) ){
     actualConvIndex_p=convFunctionMap_p.size( );
-    convFunctionMap_p.insert(std::pair<casacore::String, int>(imageKey,actualConvIndex_p));
+    convFunctionMap_p.insert(std::pair<std::string, int>(imageKey,actualConvIndex_p));
     return false;
   }
   else{
@@ -512,10 +513,10 @@ bool WPConvFunc::toRecord(RecordInterface& rec){
     rec.define("numconv", numConv);
     auto convptr = convFunctionMap_p.begin( );
     for (int k=0; k < numConv; ++k, ++convptr){
-      rec.define("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-      rec.define("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-      rec.define("key"+casacore::String(casacore::ValueToString(k)), convptr->first);
-      rec.define("val"+casacore::String(casacore::ValueToString(k)), convptr->second);
+      rec.define("convfunctions"+std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+      rec.define("convsupportblock"+std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+      rec.define("key"+std::string(casacore::ValueToString(k)), convptr->first);
+      rec.define("val"+std::string(casacore::ValueToString(k)), convptr->second);
     }
     rec.define("convsizes", convSizes_p);
     rec.define("actualconvIndex",actualConvIndex_p);
@@ -536,7 +537,7 @@ bool WPConvFunc::toRecord(RecordInterface& rec){
 
 }
 
- bool WPConvFunc::fromRecord(String& err, const RecordInterface& rec){
+ bool WPConvFunc::fromRecord(std::string& err, const RecordInterface& rec){
   
   int numConv=0;
   try{
@@ -547,13 +548,13 @@ bool WPConvFunc::toRecord(RecordInterface& rec){
     for (int k=0; k < numConv; ++k){
       convFunctions_p[k].reset(new Cube<Complex>());
       convSupportBlock_p[k].reset(new Vector<int>());
-      rec.get("convfunctions"+casacore::String(casacore::ValueToString(k)), *(convFunctions_p[k]));
-      rec.get("convsupportblock"+casacore::String(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
-      String key;
+      rec.get("convfunctions"+std::string(casacore::ValueToString(k)), *(convFunctions_p[k]));
+      rec.get("convsupportblock"+std::string(casacore::ValueToString(k)), *(convSupportBlock_p[k]));
+      std::string key;
       int val;
-      rec.get("key"+casacore::String(casacore::ValueToString(k)), key);
-      rec.get("val"+casacore::String(casacore::ValueToString(k)), val);
-      convFunctionMap_p.insert(std::pair<casacore::String, int>(key,val));
+      rec.get("key"+std::string(casacore::ValueToString(k)), key);
+      rec.get("val"+std::string(casacore::ValueToString(k)), val);
+      convFunctionMap_p.insert(std::pair<std::string, int>(key,val));
     }
     rec.get("convsizes", convSizes_p);
     rec.get("actualconvIndex",actualConvIndex_p);

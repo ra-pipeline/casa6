@@ -23,6 +23,8 @@
 #ifndef FLAGREPORT_H_
 #define FLAGREPORT_H_
 
+#include <string>
+
 // .casarc interface
 #include <casacore/casa/System/AipsrcValue.h>
 
@@ -40,11 +42,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 class FlagReport : public casacore::Record
 {
 	public:
-                FlagReport(casacore::String type=casacore::String("none"),casacore::String name=casacore::String(""), 
-                                 casacore::String title=casacore::String(""), 
-			         casacore::String xlabel=casacore::String(""), casacore::String ylabel=casacore::String("") );
+                FlagReport(std::string type=std::string("none"),std::string name=std::string(""),
+                                 std::string title=std::string(""),
+			         std::string xlabel=std::string(""), std::string ylabel=std::string("") );
                  // TODO : By value. Change to by-reference
-                FlagReport(casacore::String type, casacore::String name, const casacore::Record &other); 
+                FlagReport(std::string type, std::string name, const casacore::Record &other);
                 FlagReport(const casacore::Record &other);
 		~FlagReport();
 
@@ -56,10 +58,10 @@ class FlagReport : public casacore::Record
                 // Add and query data to plot, for FlagReports of type "plotraster","plotline","plotscatter"
                 bool addData(casacore::Array<float> data);
                 //casacore::Bool addData(casacore::Vector<casacore::Float> xdata,casacore::Vector<casacore::Float> ydata, casacore::String label);
-                bool addData(casacore::String plottype, casacore::Vector<float> xdata,casacore::Vector<float> ydata, casacore::String errortype, casacore::Vector<float> error, casacore::String label);
+                bool addData(std::string plottype, casacore::Vector<float> xdata,casacore::Vector<float> ydata, std::string errortype, casacore::Vector<float> error, std::string label);
                 int nData();
 
-                casacore::String reportType();
+                std::string reportType();
                 // Check validity of FlagReport.
                 bool verifyFields();
 

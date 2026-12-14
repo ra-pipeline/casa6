@@ -14,6 +14,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/Annotations/AnnRotBox.h>
 
 using namespace casacore;
@@ -24,11 +25,11 @@ AnnRotBox::AnnRotBox(
 	const Quantity& ycenter,
 	const Quantity& xwidth,
 	const Quantity& ywidth, const Quantity& positionAngle,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys, const IPosition& imShape,
 	const Quantity& beginFreq,
-	const Quantity& endFreq, const String& freqRefFrameString,
-	const String& dopplerString, const Quantity& restfreq,
+	const Quantity& endFreq, const std::string& freqRefFrameString,
+	const std::string& dopplerString, const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,
 	const bool requireImageRegion

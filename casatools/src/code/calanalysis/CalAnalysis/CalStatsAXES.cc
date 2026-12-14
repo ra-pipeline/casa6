@@ -24,6 +24,7 @@ Modification history:
 // Includes
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <calanalysis/CalAnalysis/CalStats.h>
 
 // -----------------------------------------------------------------------------
@@ -96,7 +97,7 @@ CalStats::AXES::AXES( void ) {
   eAxisIterFeedID = INIT;
   eAxisIterUserID = INIT;
   eAxisNonIterID = INIT;
-  sFeed = String();
+  sFeed = std::string();
   dAxisIterUser = 0.0;
 
   return;
@@ -139,7 +140,7 @@ CalStats::AXES::AXES( const CalStats::AXES& oAxes ) {
   eAxisIterFeedID = oAxes.eAxisIterFeedID;
   eAxisIterUserID = oAxes.eAxisIterUserID;
   eAxisNonIterID = oAxes.eAxisNonIterID;
-  sFeed = String( oAxes.sFeed );
+  sFeed = std::string( oAxes.sFeed );
   dAxisIterUser = oAxes.dAxisIterUser;
 
   return;
@@ -212,7 +213,7 @@ CalStats::AXES& CalStats::AXES::operator=( const CalStats::AXES& oAxes ) {
     eAxisIterFeedID = oAxes.eAxisIterFeedID;
     eAxisIterUserID = oAxes.eAxisIterUserID;
     eAxisNonIterID = oAxes.eAxisNonIterID;
-    sFeed = String( oAxes.sFeed );
+    sFeed = std::string( oAxes.sFeed );
     dAxisIterUser = oAxes.dAxisIterUser;
   }
   

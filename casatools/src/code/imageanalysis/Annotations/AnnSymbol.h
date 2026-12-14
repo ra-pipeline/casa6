@@ -26,6 +26,8 @@
 #ifndef ANNOTATIONS_ANNSYMBOL_H
 #define ANNOTATIONS_ANNSYMBOL_H
 
+#include <string>
+
 #include <imageanalysis/Annotations/AnnotationBase.h>
 
 #include <casacore/measures/Measures/MDirection.h>
@@ -76,13 +78,13 @@ public:
 
 	AnnSymbol(
 		const casacore::Quantity& x, const casacore::Quantity& y,
-		const casacore::String& dirRefFrameString,
+		const std::string& dirRefFrameString,
 		const casacore::CoordinateSystem& csys,
 		const char symbolChar,
 		const casacore::Quantity& beginFreq,
 		const casacore::Quantity& endFreq,
-		const casacore::String& freqRefFrame,
-		const casacore::String& dopplerString,
+		const std::string& freqRefFrame,
+		const std::string& dopplerString,
 		const casacore::Quantity& restfreq,
 		const casacore::Vector<casacore::Stokes::StokesTypes>& stokes
 	);
@@ -112,7 +114,7 @@ private:
 	AnnotationBase::Direction _inputDirection;
 	Symbol _symbol;
 	char _symbolChar;
-	const static casacore::String _class;
+	const static std::string _class;
 	static std::map<char, Symbol> _symbolMap;
 
 	static void _initMap();

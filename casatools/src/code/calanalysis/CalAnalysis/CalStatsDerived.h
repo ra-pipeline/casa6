@@ -37,6 +37,8 @@ Modification history:
 #ifndef CAL_STATS_DERIVED_H
 #define CAL_STATS_DERIVED_H
 
+#include <string>
+
 // -----------------------------------------------------------------------------
 // Includes
 // -----------------------------------------------------------------------------
@@ -89,7 +91,7 @@ class CalStatsReal : public CalStats {
 
     // Generic constructor
     CalStatsReal( const casacore::Cube<double>& oValue, const casacore::Cube<double>& oValueErr,
-        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<std::string>& oFeed,
         const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
         const CalStats::AXIS& eAxisIterUserID );
 
@@ -143,7 +145,7 @@ class CalStatsAmp : public CalStats {
 
     // Generic constructor
     CalStatsAmp( const casacore::Cube<casacore::DComplex>& oValue, const casacore::Cube<double>& oValueErr,
-        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<std::string>& oFeed,
         const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
         const CalStats::AXIS& eAxisIterUserID, const bool& bNorm );
 
@@ -223,7 +225,7 @@ class CalStatsPhase : public CalStats {
 
     // Generic constructor
     CalStatsPhase( const casacore::Cube<casacore::DComplex>& oValue, const casacore::Cube<double>& oValueErr,
-        const casacore::Cube<bool>& oFlag, const casacore::Vector<casacore::String>& oFeed,
+        const casacore::Cube<bool>& oFlag, const casacore::Vector<std::string>& oFeed,
         const casacore::Vector<double>& oFrequency, const casacore::Vector<double>& oTime,
         const CalStats::AXIS& eAxisIterUserID, const bool& bUnwrap,
         const double& dJumpMax );

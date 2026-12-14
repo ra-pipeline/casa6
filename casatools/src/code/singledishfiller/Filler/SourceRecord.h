@@ -8,6 +8,8 @@
 #ifndef SINGLEDISH_FILLER_SOURCERECORD_H_
 #define SINGLEDISH_FILLER_SOURCERECORD_H_
 
+#include <string>
+
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/measures/Measures/MDirection.h>
@@ -24,16 +26,16 @@ struct SourceRecord {
   // mandatory
   int source_id;
   int spw_id;
-  casacore::String name;
+  std::string name;
   double time;
   double interval;
   casacore::MDirection direction;
   int num_lines;
 
   // optional
-  casacore::String code;
+  std::string code;
   int calibration_group;
-  casacore::Vector<casacore::String> transition;
+  casacore::Vector<std::string> transition;
   casacore::Vector<double> rest_frequency;
   casacore::Vector<double> sysvel;
   casacore::Vector<double> proper_motion;

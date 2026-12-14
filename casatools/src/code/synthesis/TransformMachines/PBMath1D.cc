@@ -26,6 +26,7 @@
 //#
 //# $Id$
  
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Complex.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -154,7 +155,7 @@ int directionIndex=cs.findCoordinate(Coordinate::DIRECTION);
  DirectionCoordinate
    directionCoord=cs.directionCoordinate(directionIndex);
  
- Vector<String> dirunit=directionCoord.worldAxisUnits();
+ Vector<std::string> dirunit=directionCoord.worldAxisUnits();
 
  double freq;
  {
@@ -164,7 +165,7 @@ int directionIndex=cs.findCoordinate(Coordinate::DIRECTION);
      spectralCoord=cs.spectralCoordinate(spectralIndex);
 
    
-   Vector<String> units(1);
+   Vector<std::string> units(1);
    units = "Hz";
    spectralCoord.setWorldAxisUnits(units);
 
@@ -267,7 +268,7 @@ PBMath1D::extentguts (const CoordinateSystem& coords, const MDirection& pointDir
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate
     directionCoord=coords.directionCoordinate(directionIndex);
-  Vector<String> units(2); units = "deg";                       
+  Vector<std::string> units(2); units = "deg";
   directionCoord.setWorldAxisUnits(units);
 
   // convert to the EPOCH of these coords
@@ -393,7 +394,7 @@ PBMath1D::apply(const ImageInterface<Complex>& in,
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate
     directionCoord=coords.directionCoordinate(directionIndex);
-  Vector<String> units(2); units = "deg";                       
+  Vector<std::string> units(2); units = "deg";
     directionCoord.setWorldAxisUnits(units);
 
   // convert to the EPOCH of these coords
@@ -719,7 +720,7 @@ PBMath1D::apply(const ImageInterface<float>& in,
   AlwaysAssert(directionIndex>=0, AipsError);
   DirectionCoordinate
     directionCoord=coords.directionCoordinate(directionIndex);
-  Vector<String> units(2); units = "deg";                       
+  Vector<std::string> units(2); units = "deg";
     directionCoord.setWorldAxisUnits(units);
 
   // convert to the EPOCH of these coords
@@ -1071,7 +1072,7 @@ PBMath1D::apply(SkyComponent& in,
 
 void PBMath1D::summary(int nValues)
 {
-  String  name;
+  std::string  name;
   namePBClass(name);
   LogIO os(LogOrigin("PBMath1D", "summary"));
   os << "Using " << name << " PB Class " <<  LogIO::POST;

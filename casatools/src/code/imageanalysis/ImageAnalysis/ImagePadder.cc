@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImagePadder.h>
 
 #include <imageanalysis/ImageAnalysis/SubImageFactory.h>
@@ -34,14 +35,14 @@
 using namespace casacore;
 namespace casa {
 
-const String ImagePadder::_class = "ImagePadder";
+const std::string ImagePadder::_class = "ImagePadder";
 
 ImagePadder::ImagePadder(
         const SPCIIF image,
     const Record *const regionRec,
-    const String& box,
-    const String& chanInp, const String& stokes,
-    const String& maskInp, const String& outname,
+    const std::string& box,
+    const std::string& chanInp, const std::string& stokes,
+    const std::string& maskInp, const std::string& outname,
     const bool overwrite
 ) : ImageTask<float>(
         image, "", regionRec, box, chanInp, stokes,
@@ -101,7 +102,7 @@ SPIIF ImagePadder::pad(const bool wantReturn) const {
     return outImage;
 }
 
-String ImagePadder::getClass() const {
+std::string ImagePadder::getClass() const {
     return _class;
 }
 

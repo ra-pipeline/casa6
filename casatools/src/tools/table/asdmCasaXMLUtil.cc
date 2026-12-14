@@ -1,3 +1,4 @@
+#include <string>
 #include "asdmCasaSaxHandler.h"
 #include "asdmCasaXMLUtil.h"
 #include <xercesc/sax2/SAX2XMLReader.hpp>
@@ -36,19 +37,19 @@ asdmCasaXMLUtil::~asdmCasaXMLUtil()
    XMLPlatformUtils::Terminate();
 }
 
-bool asdmCasaXMLUtil::toCasaRecord(Record &/*outRec*/, String &/*inString*/)
+bool asdmCasaXMLUtil::toCasaRecord(Record &/*outRec*/, std::string &/*inString*/)
 {
    bool rstat(false);
    return rstat;
 }
 
-bool asdmCasaXMLUtil::fromCasaRecord(String &/*outString*/, const Record &/*inRec*/)
+bool asdmCasaXMLUtil::fromCasaRecord(std::string &/*outString*/, const Record &/*inRec*/)
 {
    bool rstat(false);
    return rstat;
 }
 
-bool asdmCasaXMLUtil::readXMLFile(Table &outTab, const String &fileName, const String &tableName)
+bool asdmCasaXMLUtil::readXMLFile(Table &outTab, const std::string &fileName, const std::string &tableName)
 {
    bool rstat(false);
    const char* xmlFile = fileName.c_str();
@@ -85,7 +86,7 @@ bool asdmCasaXMLUtil::readXMLFile(Table &outTab, const String &fileName, const S
    return rstat;
 }
 
-bool asdmCasaXMLUtil::writeXMLFile(const String &/*fileName*/, const Record & /*inRec*/)
+bool asdmCasaXMLUtil::writeXMLFile(const std::string &/*fileName*/, const Record & /*inRec*/)
 {
    bool rstat(false);
    return rstat;

@@ -22,9 +22,9 @@ class ValueHolder;
 namespace casa {
 
 
-casacore::Vector<casacore::String>    toVectorString(const std::vector<std::string> &);
-std::vector<std::string> fromVectorString(const casacore::Vector<casacore::String> &);
- casacore::String toCasaString(const casac::variant &);
+casacore::Vector<std::string>    toVectorString(const std::vector<std::string> &);
+std::vector<std::string> fromVectorString(const casacore::Vector<std::string> &);
+ std::string toCasaString(const casac::variant &);
 
 casacore::Quantity          casaQuantity(const casac::Quantity &);
 
@@ -64,28 +64,28 @@ bool             casaMEpoch(const ::casac::variant& theVar,
                             casacore::MEpoch& theMeas);
  //utility to split a single string to multiple if they are , or empty space 
  //seperated. if commaOnly = true, only seperate on commas, not empty space
- int sepCommaEmptyToVectorStrings(casacore::Vector<casacore::String>& retStr, 
+ int sepCommaEmptyToVectorStrings(casacore::Vector<std::string>& retStr,
 				  const std::string& str);
 
- int sepCommaToVectorStrings(casacore::Vector<casacore::String>& retStr,
+ int sepCommaToVectorStrings(casacore::Vector<std::string>& retStr,
  				  const std::string& str);
 
  // allow variant types DOUBLE, DOUBLEVEC, INT, INVEC. An empty string or a BOOLVEC
  // will return a 0 element vector. Any other type will cause an exception to be thrown.
- std::vector<double> toVectorDouble(const ::casac::variant& v, const casacore::String& varName);
+ std::vector<double> toVectorDouble(const ::casac::variant& v, const std::string& varName);
 
 // Allow variant types STRING or STRINGVEC. BOOLVEC will return a 0 element vector.
  // all other types will cause an excpetion to be thrown.
- std::vector<std::string> toVectorString(const ::casac::variant& v, const casacore::String& varName);
+ std::vector<std::string> toVectorString(const ::casac::variant& v, const std::string& varName);
 
  // Allow variant types INT or INTVEC. An empty string or a BOOLVEC
  // will return a 0 element vector. Any other type will cause an exception to be thrown.
- std::vector<int> toVectorInt(const ::casac::variant& v, const casacore::String& varName);
+ std::vector<int> toVectorInt(const ::casac::variant& v, const std::string& varName);
 
  	 // Allow variant types BOOL or BOOLVEC. An empty string
  	 // will return a 0 element vector. Any other type will cause an exception to be thrown.
- std::vector<bool> toVectorBool(const ::casac::variant& v, const casacore::String& varName);
+ std::vector<bool> toVectorBool(const ::casac::variant& v, const std::string& varName);
 
-         casacore::Vector<casacore::String> toCasaVectorString(const std::vector<std::string>& vs);
+         casacore::Vector<std::string> toCasaVectorString(const std::vector<std::string>& vs);
 
 }

@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <casacore/casa/Arrays/ArrayMath.h>
 #include <synthesis/MeasurementComponents/PWFCleanImageSkyModel.h>
 #include <casacore/images/Images/PagedImage.h>
@@ -122,7 +123,7 @@ void PWFCleanImageSkyModel::makeApproxPSFs(SkyEquation& se){
       // make a PSF and fit the beam
 
       Record container_ft;
-      String errorString;
+      std::string errorString;
       se.fTMachine().toRecord(errorString, container_ft);
       applicator.put(container_ft);
       applicator.put(se.associatedMSName());

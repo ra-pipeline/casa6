@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEREBINNER_H
 #define IMAGEANALYSIS_IMAGEREBINNER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <casacore/casa/namespace.h>
@@ -31,8 +33,8 @@ public:
 
 	ImageRebinner(
 		const SPCIIT image, const casacore::Record *const region,
-		const casacore::String& maskInp,
-		const casacore::String& outname, bool overwrite
+		const std::string& maskInp,
+		const std::string& outname, bool overwrite
 	);
 
 	// destructor
@@ -40,7 +42,7 @@ public:
 
 	SPIIT rebin() const;
 
-	virtual casacore::String getClass() const { const static casacore::String s = "ImageRebinner"; return s; }
+	virtual std::string getClass() const { const static std::string s = "ImageRebinner"; return s; }
 
 	// Set the factors (1 for each axis) to rebin by.
 	void setFactors(const casacore::Vector<int>& f);

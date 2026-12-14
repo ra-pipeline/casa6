@@ -94,7 +94,7 @@ public:
 
   // Creates a filter that filters all records except those with 
   // user-specified observing modes
-  VLAObsModeFilter(const casacore::Vector<casacore::String>& obsModes);
+  VLAObsModeFilter(const casacore::Vector<std::string>& obsModes);
 
   // The copy constructor uses copy semantics.
   VLAObsModeFilter(const VLAObsModeFilter& other);
@@ -121,9 +121,9 @@ public:
   virtual bool ok() const;
 
 private:
-  casacore::Vector<casacore::String> itsObsModes;
+  casacore::Vector<std::string> itsObsModes;
   mutable std::unordered_map<std::string, modeDescWarn> itsUnsupportedModes;
-  casacore::Vector<casacore::String> itsSupportedModes;
+  casacore::Vector<std::string> itsSupportedModes;
 
   void setModeInternals();
 };

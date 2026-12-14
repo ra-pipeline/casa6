@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# SolveDataBuffer.cc: Implementation of SolveDataBuffer.h
 //# Copyright (C) 2008
@@ -184,7 +185,7 @@ void SolveDataBuffer::divideCorrByModel() {
 }
 */
 
-void SolveDataBuffer::enforceAPonData(const String& apmode)
+void SolveDataBuffer::enforceAPonData(const std::string& apmode)
 {
 
   // TBD:  apply to model, too?  (never matters, since we prob /modelVis already?
@@ -593,11 +594,11 @@ void SolveDataBuffer::cleanUp()
 
 }
 
-String SolveDataBuffer::polBasis() const
+std::string SolveDataBuffer::polBasis() const
 {
 
   // UNKNOWN, nominally
-  String polBas("UNKNOWN");
+  std::string polBas("UNKNOWN");
 
   int nC(corrs_.nelements());
   if (nC<1)
@@ -605,9 +606,9 @@ String SolveDataBuffer::polBasis() const
     return polBas;
 
   if (corrs_(0)==5)
-    polBas=String("CIRC");
+    polBas=std::string("CIRC");
   if (corrs_(0)==9)
-    polBas=String("LIN");
+    polBas=std::string("LIN");
 
   return polBas;
 
@@ -842,9 +843,9 @@ double SDBList::aggregateCentroidFreq() const {
 
 }
 
-String SDBList::polBasis() const
+std::string SDBList::polBasis() const
 {
-  String polBas(SDB_[0]->polBasis());
+  std::string polBas(SDB_[0]->polBasis());
 
   // Trap non-uniformity, for now
   for (int isdb=1;isdb<nSDB_;++isdb)
@@ -906,7 +907,7 @@ void SDBList::divideCorrByModel()
 }
 */
 
-void SDBList::enforceAPonData(const String& apmode)
+void SDBList::enforceAPonData(const std::string& apmode)
 {
   for (int i=0;i<nSDB_;++i)
     SDB_[i]->enforceAPonData(apmode);
@@ -958,7 +959,7 @@ void SDBList::reportData()
 }
 
 
-int SDBList::extendCrossHandBaselineFlags(String& message) 
+int SDBList::extendCrossHandBaselineFlags(std::string& message)
 {
 
 

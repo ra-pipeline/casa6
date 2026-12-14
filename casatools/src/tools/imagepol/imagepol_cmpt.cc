@@ -10,6 +10,7 @@
  * @version 
  ***/
 
+#include <string>
 #include <iostream>
 #include <imagepol_cmpt.h>
 #include <casacore/casa/Containers/Record.h>
@@ -55,7 +56,7 @@ imagepol::open(const variant& image){
 				toRecord(localvar.asRecord())
 			);
 			TempImage<float> tmpim;
-			String err;
+			std::string err;
 			if (! tmpim.fromRecord(err, *tmp)) {
 				*itsLog << LogIO::SEVERE << "Could not convert image record"
 						<< LogIO::EXCEPTION;
@@ -159,7 +160,7 @@ imagepol::complexfraclinpol(const std::string& outfile)
 	      << LogIO::POST;
       return rstat;
     }
-    itsImPol->complexFractionalLinearPolarization(String(outfile));
+    itsImPol->complexFractionalLinearPolarization(std::string(outfile));
     rstat = true;
   } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -229,9 +230,9 @@ imagepol::fourierrotationmeasure(
 	      << LogIO::POST;
       return rstat;
     }
-    itsImPol->fourierRotationMeasure(String(complex), String(amp),
-				     String(pa), String(real),
-				     String(imag), zerolag0);
+    itsImPol->fourierRotationMeasure(std::string(complex), std::string(amp),
+				     std::string(pa), std::string(real),
+				     std::string(imag), zerolag0);
     rstat = true;
   } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -253,7 +254,7 @@ imagepol::fraclinpol(const bool debias, const double clip, const double sigma, c
     ImageInterface<float> *out;
     bool rstat(false);
     rstat = itsImPol->fracLinPol(out,debias,float(clip),
-				 float(sigma),String(outfile));
+				 float(sigma),std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -279,7 +280,7 @@ imagepol::fractotpol(const bool debias, const double clip, const double sigma, c
     ImageInterface<float> *out;
     bool rstat(false);
     rstat = itsImPol->fracTotPol(out,debias,float(clip),
-				 float(sigma),String(outfile));
+				 float(sigma),std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -356,9 +357,9 @@ imagepol::makecomplex(const std::string& complex, const std::string& real, const
 	      << LogIO::POST;
       return rstat;
     }
-    itsImPol->makeComplex(String(complex), String(real),
-			  String(imag), String(amp),
-			  String(phase));
+    itsImPol->makeComplex(std::string(complex), std::string(real),
+			  std::string(imag), std::string(amp),
+			  std::string(phase));
     rstat = true;
   } catch (AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -378,7 +379,7 @@ imagepol::pol(const std::string& which, const bool debias, const double clip, co
       return 0;
     }
     ImageInterface<float> *out;
-    String type(which);
+    std::string type(which);
     casacore::ToUpperCaseInPlace(type);
     bool rstat(false);
     if (type=="LPI") {
@@ -394,12 +395,12 @@ imagepol::pol(const std::string& which, const bool debias, const double clip, co
       //rstat = itsImPol->linPolPosAng(out,String(outfile));
     } else if (type=="FLP") {
       rstat = itsImPol->fracLinPol(out,debias,float(clip),
-				   float(sigma),String(outfile));
+				   float(sigma),std::string(outfile));
     } else if (type=="FTP") {
       rstat = itsImPol->fracTotPol(out,debias,float(clip),
-				   float(sigma),String(outfile));
+				   float(sigma),std::string(outfile));
     } else {
-      throw(AipsError("Code "+String(which)+" is unrecognized"));
+      throw(AipsError("Code "+std::string(which)+" is unrecognized"));
     }
       if (rstat) {
           return new image(out);
@@ -471,9 +472,9 @@ imagepol::sigmadepolratio(const std::string& infile, const bool debias, const do
     }
     ImageInterface<float> *out;
     bool rstat(false);
-    rstat = itsImPol->sigmaDepolarizationRatio(out,String(infile), debias,
+    rstat = itsImPol->sigmaDepolarizationRatio(out,std::string(infile), debias,
 					       float(clip), float(sigma),
-					       String(outfile));
+					       std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -500,7 +501,7 @@ imagepol::sigmafraclinpol(const double clip, const double sigma, const std::stri
     ImageInterface<float> *out;
     bool rstat(false);
     rstat = itsImPol->sigmaFracLinPol(out, float(clip), float(sigma),
-				      String(outfile));
+				      std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -526,7 +527,7 @@ imagepol::sigmafractotpol(const double clip, const double sigma, const std::stri
     ImageInterface<float> *out;
     bool rstat(false);
     rstat = itsImPol->sigmaFracTotPol(out, float(clip),
-				      float(sigma), String(outfile));
+				      float(sigma), std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -572,7 +573,7 @@ imagepol::sigmalinpolposang(const double clip, const double sigma, const std::st
     ImageInterface<float> *out;
     bool rstat(false);
     rstat = itsImPol->sigmaLinPolPosAng(out,float(clip),
-					float(sigma),String(outfile));
+					float(sigma),std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -597,7 +598,7 @@ imagepol::sigmastokes(const std::string& which, const double clip)
 	      << LogIO::POST;
       return rvalue;
     }
-    String type(which);
+    std::string type(which);
     casacore::ToUpperCaseInPlace(type);
     if (type=="I") {
       rvalue = itsImPol->sigmaStokesI(float(clip));
@@ -608,7 +609,7 @@ imagepol::sigmastokes(const std::string& which, const double clip)
     } else if (type=="V") {
       rvalue = itsImPol->sigmaStokesV(float(clip));
     } else {
-      throw(AipsError("Stokes "+String(which)+" is unrecognized"));
+      throw(AipsError("Stokes "+std::string(which)+" is unrecognized"));
     }
   } catch (AipsError x) {
      *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
@@ -724,18 +725,18 @@ imagepol::stokes(const std::string& which, const std::string& outfile)
     }
     ImageInterface<float> *out;
     bool rstat(false);
-    String type(which);
+    std::string type(which);
     casacore::ToUpperCaseInPlace(type);
     if (type=="I") {
-      rstat = itsImPol->stokesI(out,String(outfile));
+      rstat = itsImPol->stokesI(out,std::string(outfile));
     } else if (type=="Q") {
-      rstat = itsImPol->stokesQ(out,String(outfile));
+      rstat = itsImPol->stokesQ(out,std::string(outfile));
     } else if (type=="U") {
-      rstat = itsImPol->stokesU(out,String(outfile));
+      rstat = itsImPol->stokesU(out,std::string(outfile));
     } else if (type=="V") {
-      rstat = itsImPol->stokesV(out,String(outfile));
+      rstat = itsImPol->stokesV(out,std::string(outfile));
     } else {
-      throw(AipsError("Stokes "+String(which)+" is unrecognized"));
+      throw(AipsError("Stokes "+std::string(which)+" is unrecognized"));
     }
     if (rstat) {
         return new image(out);
@@ -761,7 +762,7 @@ imagepol::stokesi(const std::string& outfile)
     }
     ImageInterface<float> *out;
     bool rstat(false);
-    rstat = itsImPol->stokesI(out, String(outfile));
+    rstat = itsImPol->stokesI(out, std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -786,7 +787,7 @@ imagepol::stokesq(const std::string& outfile)
     }
     ImageInterface<float> *out;
     bool rstat(false);
-    rstat = itsImPol->stokesQ(out, String(outfile));
+    rstat = itsImPol->stokesQ(out, std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -811,7 +812,7 @@ imagepol::stokesu(const std::string& outfile)
     }
     ImageInterface<float> *out;
     bool rstat(false);
-    rstat = itsImPol->stokesU(out, String(outfile));
+    rstat = itsImPol->stokesU(out, std::string(outfile));
     if (rstat) {
         return new image(out);
     }
@@ -836,7 +837,7 @@ imagepol::stokesv(const std::string& outfile)
     }
     ImageInterface<float> *out;
     bool rstat(false);
-    rstat = itsImPol->stokesV(out, String(outfile));
+    rstat = itsImPol->stokesV(out, std::string(outfile));
     if (rstat) {
         return new image(out);
     }

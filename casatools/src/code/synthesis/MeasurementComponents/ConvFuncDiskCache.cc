@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 // -*- C++ -*-
 //# ConvFuncDiskCache.cc: Implementation of the ConvFuncDiskCache class
@@ -45,7 +46,7 @@ namespace casa{
   void ConvFuncDiskCache::initCache()
   {
     std::ostringstream name;
-    String line;
+    std::string line;
     Directory dirObj(Dir);
 
     if (Dir.length() == 0) 
@@ -57,8 +58,8 @@ namespace casa{
     if (!dirObj.exists()) dirObj.create();
     else if ((!dirObj.isWritable()) || (!dirObj.isReadable()))
       {
-	throw(SynthesisFTMachineError(String("Directory \"")+Dir+String("\"")+
-				      String(" for convolution function cache"
+	throw(SynthesisFTMachineError(std::string("Directory \"")+Dir+std::string("\"")+
+				      std::string(" for convolution function cache"
 					     " exists but is unreadable/unwriteable")));
       }
 
@@ -108,7 +109,7 @@ namespace casa{
       }
     catch(AipsError& x)
       {
-	throw(SynthesisFTMachineError(String("Error while initializing CF disk cache: ")
+	throw(SynthesisFTMachineError(std::string("Error while initializing CF disk cache: ")
 				      +x.getMesg()));
       }
   }
@@ -134,7 +135,7 @@ namespace casa{
 					    int &convSize,
 					    Cube<int> &convSupport, 
 					    float convSampling,
-					    String nameQualifier,
+					    std::string nameQualifier,
 					    bool savePA)
   {
     int N=paList.nelements();
@@ -486,7 +487,7 @@ namespace casa{
 					   Cube<int> &convSupport,
 					   Vector<float>& convSampling,
 					   double& cfRefFreq, CoordinateSystem& coordSys,
-					   String prefix)
+					   std::string prefix)
   {
     if (Dir.length() == 0) return false;
     if (where < (int)convFuncCache.nelements() && (convFuncCache[where] != NULL)) return false;

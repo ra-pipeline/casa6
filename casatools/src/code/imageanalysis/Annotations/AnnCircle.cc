@@ -15,6 +15,7 @@
 //#
 
 
+#include <string>
 #include <imageanalysis/Annotations/AnnCircle.h>
 
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -28,13 +29,13 @@ AnnCircle::AnnCircle(
 	const Quantity& xcenter,
 	const Quantity& ycenter,
 	const Quantity& radius,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrameString,
-	const String& dopplerString,
+	const std::string& freqRefFrameString,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,
@@ -103,7 +104,7 @@ void AnnCircle::_init(const Quantity& xcenter, const Quantity& ycenter) {
 	_inputCenter[0].first = xcenter;
 	_inputCenter[0].second = ycenter;
 
-	_checkAndConvertDirections(String(__FUNCTION__), _inputCenter);
+	_checkAndConvertDirections(std::string(__FUNCTION__), _inputCenter);
 
 	Vector<double> coords = getConvertedDirections()[0].getAngle("rad").getValue();
 

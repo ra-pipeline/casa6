@@ -23,6 +23,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <components/ComponentModels/GaussianDeconvolver.h>
 #include <imageanalysis/ImageAnalysis/CasaImageBeamSet.h>
 
@@ -55,8 +56,8 @@ CasaImageBeamSet& CasaImageBeamSet::operator=(const CasaImageBeamSet& other) {
 }
 
 
-const String& CasaImageBeamSet::className() {
-	static const String c = "CasaImageBeamSet";
+const std::string& CasaImageBeamSet::className() {
+	static const std::string c = "CasaImageBeamSet";
 	return c;
 }
 

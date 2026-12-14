@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageHanningSmoother.h>
 
 
@@ -6,8 +7,8 @@ namespace casa {
 template<class T> ImageHanningSmoother<T>::ImageHanningSmoother(
     const SPCIIT image,
     const casacore::Record *const region,
-    const casacore::String& mask,
-    const casacore::String& outname, bool overwrite
+    const std::string& mask,
+    const std::string& outname, bool overwrite
 ) : Image1DSmoother<T>(
         image, region, mask, outname, overwrite
     ) {
@@ -25,7 +26,7 @@ template<class T> SPIIT ImageHanningSmoother<T>::_smooth(
     casacore::IPosition sliceShape(image.ndim(), 1);
     sliceShape[axis] = image.shape()[axis];
     casacore::Array<T> slice(sliceShape);
-    casacore::String empty;
+    std::string empty;
     casacore::Record emptyRecord;
     SPIIT out(
         SubImageFactory<T>::createImage(
@@ -53,7 +54,7 @@ template<class T> SPIIT ImageHanningSmoother<T>::_smooth(
         casacore::Record x = lcbox.toRecord("");
         ImageDecimator<T> decimator(
             SPIIT(out->cloneII()), &x,
-            casacore::String(""), casacore::String(""), false
+            std::string(""), std::string(""), false
         );
         decimator.setFunction(f);
         decimator.setAxis(axis);

@@ -6,7 +6,6 @@
 
 namespace casacore{
 
-  class String;
   class Record;
   class UnitName;
   class QuantumHolder;

@@ -1,3 +1,4 @@
+#include <string>
 #include <algorithm>
 #include <cstddef>
 #include <memory>
@@ -25,10 +26,10 @@ using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
 
 SingleDishBeamUtil::SingleDishBeamUtil(const MeasurementSet &ms,
-				       const String &referenceFrame,
-				       const String &movingSource,
-				       const String &pointingColumn,
-				       const String &antenna)
+				       const std::string &referenceFrame,
+				       const std::string &movingSource,
+				       const std::string &pointingColumn,
+				       const std::string &antenna)
        : referenceFrame_(referenceFrame), movingSource_(movingSource),
 	 pointingColumn_(pointingColumn), antSel_(antenna)
 {
@@ -111,7 +112,7 @@ bool SingleDishBeamUtil::getMapPointings(Matrix<double> &pointingList) {
       ThrowIf (!getMapPointings(pointingList), "Failed to get map pointings");
       os << "got " << pointingList.column(0).size() << " pointings of " << antSel_  << LogIO::POST;
       // Get timestamps
-      Block<String> sortColumns(2);
+      Block<std::string> sortColumns(2);
       sortColumns[0] = "ANTENNA1";
       sortColumns[1] = "TIME";
       MSSelection thisSelection;

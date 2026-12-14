@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 //# $Id$
+#include <string>
 #include <flagging/Flagging/RFADiffBase.h>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <msvis/MSVis/VisBuffer.h>
@@ -84,14 +85,14 @@ const RecordInterface & RFADiffBase::getDefaults ()
 // RFADiffBase::getDesc
 // Returns description of parameters
 // -----------------------------------------------------------------------
-String RFADiffBase::getDesc ()
+std::string RFADiffBase::getDesc ()
 {
   char s[128];
   if( disable_row_clip )
     sprintf(s,"%s=%.1f",RF_THR,clip_level);
   else
     sprintf(s,"%s=%.1f %s=%.1f",RF_THR,clip_level,RF_ROW_THR,row_clip_level);
-  String str(s);
+  std::string str(s);
   return str+" "+RFAFlagCubeBase::getDesc();
 }
 
@@ -373,7 +374,7 @@ RFA::IterMode RFADiffMapBase::iterTime (unsigned int it)
 // RFADiffMapBase::getDesc
 // Returns short description of parameters
 // -----------------------------------------------------------------------
-String RFADiffMapBase::getDesc ()
+std::string RFADiffMapBase::getDesc ()
 {
   return RFDataMapper::description()+"; "+RFADiffBase::getDesc();
 }

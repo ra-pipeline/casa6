@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <nrao/VLA/VLAObsModeFilter.h>
 #include <nrao/VLA/VLALogicalRecord.h>
 #include <casacore/casa/Exceptions/Error.h>
@@ -42,7 +43,7 @@ VLAObsModeFilter::VLAObsModeFilter()
   setModeInternals();
 }
 
-VLAObsModeFilter::VLAObsModeFilter(const Vector<String>& obsModes) 
+VLAObsModeFilter::VLAObsModeFilter(const Vector<std::string>& obsModes)
     :itsObsModes(obsModes)
 {
   // any unsupported modes in obsModes will be skipped using itsSupportedModes as a check

@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_SDALGORITHMCLARKCLEAN2_H
 #define SYNTHESIS_SDALGORITHMCLARKCLEAN2_H
 
+#include <string>
+
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 //#include <synthesis/MeasurementComponents/SkyModel.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -52,7 +54,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   public:
     
     // Empty constructor
-    SDAlgorithmClarkClean2(casacore::String clarktype);
+    SDAlgorithmClarkClean2(std::string clarktype);
     virtual  ~SDAlgorithmClarkClean2();
      ///returns the estimate of memory used in kilobytes (kB);
     virtual long estimateRAM(const std::vector<int>& imstor);

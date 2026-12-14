@@ -113,13 +113,13 @@ protected:
 		if (worker_rank == 0 && num_workers > 1) {
 			auto accumulate_part_names =
 				[&] (std::array<casacore::Record *,2> im_norm_par) {
-				std::vector<casacore::String> part_names;
+				std::vector<std::string> part_names;
 				std::string image_path =
 				cwd + "/" + im_norm_par[0]->asString("imagename").c_str();
 				for (auto s : all_worker_suffixes) {
-					part_names.push_back(casacore::String(image_path + s));
+					part_names.push_back(std::string(image_path + s));
 				}
-				im_norm_par[1]->define("partimagenames", casacore::Vector<casacore::String>(part_names));
+				im_norm_par[1]->define("partimagenames", casacore::Vector<std::string>(part_names));
 			};
 			std::array<casacore::Record *,2> im_norm_params =
 				{ &initial.image, &initial.normalization };

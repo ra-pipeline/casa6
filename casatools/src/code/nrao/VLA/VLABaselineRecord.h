@@ -29,6 +29,8 @@
 #ifndef NRAO_VLABASELINERECORD_H
 #define NRAO_VLABASELINERECORD_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/IO/ByteSource.h>
 //# The following should be a forward declaration. But our casacore::Complex & DComplex
@@ -133,10 +135,10 @@ public:
   virtual VLABaselineRecord::Type type() const = 0;
 
   // Convert a Type enum into a String
-  static casacore::String name(VLABaselineRecord::Type typeEnum);
+  static std::string name(VLABaselineRecord::Type typeEnum);
 
   // Convert a given casacore::String to a Type enumerator
-  static VLABaselineRecord::Type type(const casacore::String& typeName);
+  static VLABaselineRecord::Type type(const std::string& typeName);
 
 protected:
   //# The default constructor creates a unusable object. Use the attach

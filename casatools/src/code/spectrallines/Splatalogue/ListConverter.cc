@@ -26,6 +26,7 @@
 //# $Id$
 //#
 
+#include <string>
 #include <spectrallines/Splatalogue/ListConverter.h>
 #include <algorithm>
 
@@ -43,7 +44,7 @@
 using namespace casacore;
 namespace casa {
 
-ListConverter::ListConverter(const Vector<String>& filenames, const String& table) :
+ListConverter::ListConverter(const Vector<std::string>& filenames, const std::string& table) :
 	_log(new LogIO()), _listFiles(Vector<RegularFile>(0)), _tableName(table), _freqUnit("") {
 	RegularFile t(_tableName);
 	if (t.exists()) {
@@ -53,7 +54,7 @@ ListConverter::ListConverter(const Vector<String>& filenames, const String& tabl
 	if(tableStatus == File::NOT_CREATABLE ) {
 		*_log << "Table " << _tableName << " cannot be created" << LogIO::EXCEPTION;
 	}
-	for (Vector<String>::const_iterator iter = filenames.begin(); iter != filenames.end(); iter++) {
+	for (Vector<std::string>::const_iterator iter = filenames.begin(); iter != filenames.end(); iter++) {
 		RegularFile file(*iter);
 		if (! file.exists()) {
 			*_log << "File " << *iter << " does not exist" << LogIO::EXCEPTION;
@@ -97,16 +98,16 @@ void ListConverter::_parseLists() {
 		int bufSize = 10000;
 		char *buffer = new char[bufSize];
 		int nRead;
-		String contents;
+		std::string contents;
 		while ((nRead = fileIO.read(bufSize, buffer, false)) == bufSize) {
-			String chunk(buffer, bufSize);
+			std::string chunk(buffer, bufSize);
 			contents += chunk;
 		}
 		// get the last chunk
-		String chunk(buffer, nRead);
+		std::string chunk(buffer, nRead);
 		contents += chunk;
 
-		Vector<String> lines = stringToVector(contents, '\n');
+		Vector<std::string> lines = stringToVector(contents, '\n');
 		unsigned int newSize = _frequency.size() + lines.size();
 		_species.resize(newSize, true);
 		_chemName.resize(newSize, true);
@@ -120,7 +121,7 @@ void ListConverter::_parseLists() {
 		_eL.resize(newSize, true);
 		_eU.resize(newSize, true);
 		unsigned int lineCount = 0;
-		for(Vector<String>::iterator liter=lines.begin(); liter!=lines.end(); liter++) {
+		for(Vector<std::string>::iterator liter=lines.begin(); liter!=lines.end(); liter++) {
 			if (
 				liter->empty() || (*liter).at(std::string::size_type(0)) == '#'
 				|| casacore::RegexMatches((*liter), blankLine) || casacore::RegexMatches((*liter), lastLine)
@@ -134,27 +135,27 @@ void ListConverter::_parseLists() {
 				*_log << "bad format for line " << (lineCount+1)
 					<< " in file " << iter->path().baseName() << LogIO::EXCEPTION;
 			}
-			Vector<String> parts = stringToVector(*liter, '\t');
-			for (Vector<String>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
+			Vector<std::string> parts = stringToVector(*liter, '\t');
+			for (Vector<std::string>::iterator viter = parts.begin(); viter != parts.end(); viter++) {
 				casacore::TrimInPlace((*viter));
 			}
-			String filename = iter->path().dirName() + "/" + iter->path().baseName();
-			String species = parts[0];
-			String recommended = parts[1];
-			String chemicalName = parts[2];
-			String frequency = parts[3];
-			String qns = parts[4];
-			String intensity = parts[5];
-			String smu2 = parts[6];
-			String logA = parts[7];
-			String eL = parts[8];
-			String eU = parts[9];
-			String lineList = parts[10];
+			std::string filename = iter->path().dirName() + "/" + iter->path().baseName();
+			std::string species = parts[0];
+			std::string recommended = parts[1];
+			std::string chemicalName = parts[2];
+			std::string frequency = parts[3];
+			std::string qns = parts[4];
+			std::string intensity = parts[5];
+			std::string smu2 = parts[6];
+			std::string logA = parts[7];
+			std::string eL = parts[8];
+			std::string eU = parts[9];
+			std::string lineList = parts[10];
 			if (lineCount == 0) {
 				// header line look for units
-				Vector<String> freqHeaderParts = stringToVector(frequency, ' ');
+				Vector<std::string> freqHeaderParts = stringToVector(frequency, ' ');
 				for (
-					Vector<String>::const_iterator viter=freqHeaderParts.begin();
+					Vector<std::string>::const_iterator viter=freqHeaderParts.begin();
 					viter!=freqHeaderParts.end(); viter++
 				) {
 					try {
@@ -166,13 +167,13 @@ void ListConverter::_parseLists() {
 					}
 					catch (AipsError x) {}
 				}
-				Vector<String> smuHeaderParts = stringToVector(smu2, ' ');
+				Vector<std::string> smuHeaderParts = stringToVector(smu2, ' ');
 				for (
-					Vector<String>::const_iterator viter=smuHeaderParts.begin();
+					Vector<std::string>::const_iterator viter=smuHeaderParts.begin();
 					viter!=smuHeaderParts.end(); viter++
 				) {
 					try {
-						String smu2(*viter);
+						std::string smu2(*viter);
 						if (casacore::RegexMatches(smu2, debye2)) {
 							_smu2Unit = "Debye*Debye";
 
@@ -180,13 +181,13 @@ void ListConverter::_parseLists() {
 					}
 					catch (AipsError x) {}
 				}
-				Vector<String> elHeaderParts = stringToVector(eL, ' ');
+				Vector<std::string> elHeaderParts = stringToVector(eL, ' ');
 				for (
-					Vector<String>::const_iterator viter=elHeaderParts.begin();
+					Vector<std::string>::const_iterator viter=elHeaderParts.begin();
 					viter!=elHeaderParts.end(); viter++
 				) {
 					try {
-						String el = *viter;
+						std::string el = *viter;
 						if (casacore::RegexMatches(el, k)) {
 							_elUnit = "K";
 						}
@@ -196,13 +197,13 @@ void ListConverter::_parseLists() {
 					}
 					catch (AipsError x) {}
 				}
-				Vector<String> euHeaderParts = stringToVector(eU, ' ');
+				Vector<std::string> euHeaderParts = stringToVector(eU, ' ');
 				for (
-					Vector<String>::const_iterator viter=euHeaderParts.begin();
+					Vector<std::string>::const_iterator viter=euHeaderParts.begin();
 					viter!=euHeaderParts.end(); viter++
 				) {
 					try {
-						String eu = *viter;
+						std::string eu = *viter;
 						if (casacore::RegexMatches(eu, k)) {
 							_euUnit = "K";
 						}
@@ -281,19 +282,19 @@ void ListConverter::_parseLists() {
 
 
 SplatalogueTable* ListConverter::_defineTable(const unsigned int nrows) {
-	String descName = _tableName + "_desc";
+	std::string descName = _tableName + "_desc";
 	TableDesc td(descName,TableDesc::Scratch);
-	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::SPECIES, SplatalogueTable::SPECIES));
+	td.addColumn (ScalarColumnDesc<std::string>(SplatalogueTable::SPECIES, SplatalogueTable::SPECIES));
 	td.addColumn (ScalarColumnDesc<bool>(SplatalogueTable::RECOMMENDED, SplatalogueTable::RECOMMENDED));
-	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::CHEMICAL_NAME, SplatalogueTable::CHEMICAL_NAME));
+	td.addColumn (ScalarColumnDesc<std::string>(SplatalogueTable::CHEMICAL_NAME, SplatalogueTable::CHEMICAL_NAME));
 	td.addColumn (ScalarColumnDesc<double>(SplatalogueTable::FREQUENCY, SplatalogueTable::FREQUENCY));
-	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::QUANTUM_NUMBERS, SplatalogueTable::QUANTUM_NUMBERS));
+	td.addColumn (ScalarColumnDesc<std::string>(SplatalogueTable::QUANTUM_NUMBERS, SplatalogueTable::QUANTUM_NUMBERS));
 	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::INTENSITY, SplatalogueTable::INTENSITY));
 	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::SMU2, SplatalogueTable::SMU2));
 	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::LOGA, SplatalogueTable::LOGA));
 	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::EL, SplatalogueTable::EL));
 	td.addColumn (ScalarColumnDesc<float>(SplatalogueTable::EU, SplatalogueTable::EU));
-	td.addColumn (ScalarColumnDesc<String>(SplatalogueTable::LINELIST, SplatalogueTable::LINELIST));
+	td.addColumn (ScalarColumnDesc<std::string>(SplatalogueTable::LINELIST, SplatalogueTable::LINELIST));
 	SetupNewTable tableSetup(_tableName, td, Table::New);
 	StandardStMan stm;
 	tableSetup.bindColumn(SplatalogueTable::SPECIES, stm);
@@ -315,15 +316,15 @@ SplatalogueTable* ListConverter::_defineTable(const unsigned int nrows) {
 }
 
 void ListConverter::_addData(const SplatalogueTable* table) const {
-	ScalarColumn<String> col(*table, SplatalogueTable::SPECIES);
+	ScalarColumn<std::string> col(*table, SplatalogueTable::SPECIES);
 	col.putColumn(_species);
 	ScalarColumn<bool> rcol(*table, SplatalogueTable::RECOMMENDED);
 	rcol.putColumn(_recommended);
-	ScalarColumn<String> cncol(*table, SplatalogueTable::CHEMICAL_NAME);
+	ScalarColumn<std::string> cncol(*table, SplatalogueTable::CHEMICAL_NAME);
 	cncol.putColumn(_chemName);
 	ScalarColumn<double> fcol(*table,SplatalogueTable::FREQUENCY);
 	fcol.putColumn(_frequency);
-	ScalarColumn<String> qncol(*table, SplatalogueTable::QUANTUM_NUMBERS);
+	ScalarColumn<std::string> qncol(*table, SplatalogueTable::QUANTUM_NUMBERS);
 	qncol.putColumn(_qns);
 	ScalarColumn<float> icol(*table, SplatalogueTable::INTENSITY);
 	icol.putColumn(_intensity);
@@ -335,7 +336,7 @@ void ListConverter::_addData(const SplatalogueTable* table) const {
 	elcol.putColumn(_eL);
 	ScalarColumn<float> eucol(*table, SplatalogueTable::EU);
 	eucol.putColumn(_eU);
-	ScalarColumn<String> llcol(*table, SplatalogueTable::LINELIST);
+	ScalarColumn<std::string> llcol(*table, SplatalogueTable::LINELIST);
 	llcol.putColumn(_lineList);
 }
 

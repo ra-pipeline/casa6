@@ -29,6 +29,8 @@
 #ifndef IMAGESANALYSIS_SUBIMAGEFACTORY_H
 #define IMAGESANALYSIS_SUBIMAGEFACTORY_H
 
+#include <string>
+
 #include <casacore/images/Images/SubImage.h>
 
 #include <imageanalysis/ImageTypedefs.h>
@@ -91,7 +93,7 @@ public:
 	static std::shared_ptr<casacore::SubImage<T> > createSubImageRW(
 		std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
 		casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-		const casacore::String& mask, casacore::LogIO *const &os,
+		const std::string& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
 		bool extendMask=false, bool preserveAxesOrder=false
 	);
@@ -100,7 +102,7 @@ public:
 	// about creating pointers it does not need returned.
 	static std::shared_ptr<casacore::SubImage<T> > createSubImageRW(
 		casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-		const casacore::String& mask, casacore::LogIO *const &os,
+		const std::string& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
 		bool extendMask=false, bool preserveAxesOrder=false
 	);
@@ -110,7 +112,7 @@ public:
 	static std::shared_ptr<const casacore::SubImage<T> > createSubImageRO(
 		std::shared_ptr<casacore::ImageRegion>& outRegion, std::shared_ptr<casacore::ImageRegion>& outMask,
 		const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-		const casacore::String& mask, casacore::LogIO *const &os,
+		const std::string& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
 		bool extendMask=false, bool preserveAxesOrder=false
 	);
@@ -119,7 +121,7 @@ public:
 	// about creating pointers it does not need returned.
 	static std::shared_ptr<const casacore::SubImage<T> > createSubImageRO(
 		const casacore::ImageInterface<T>& inImage, const casacore::Record& region,
-		const casacore::String& mask, casacore::LogIO *const &os,
+		const std::string& mask, casacore::LogIO *const &os,
 		const casacore::AxesSpecifier& axesSpecifier=casacore::AxesSpecifier(),
 		bool extendMask=false, bool preserveAxesOrder=false
 	);
@@ -137,16 +139,16 @@ public:
 	// be the same shape as the output image.
 	static SPIIT createImage(
 		const casacore::ImageInterface<T>& image,
-		const casacore::String& outfile, const casacore::Record& region,
-		const casacore::String& mask, bool dropDegenerateAxes,
+		const std::string& outfile, const casacore::Record& region,
+		const std::string& mask, bool dropDegenerateAxes,
 		bool overwrite, bool list, bool extendMask,
 		bool attachMask=false, const casacore::Lattice<T> *const data=nullptr
 	);
 
 	static SPIIT createImage(
 		const casacore::ImageInterface<T>& image,
-		const casacore::String& outfile, const casacore::Record& region,
-		const casacore::String& mask, const casacore::AxesSpecifier& axesSpec,
+		const std::string& outfile, const casacore::Record& region,
+		const std::string& mask, const casacore::AxesSpecifier& axesSpec,
 		bool overwrite, bool list, bool extendMask,
 		bool attachMask=false, const casacore::Lattice<T> *const data=nullptr
 	);
@@ -155,7 +157,7 @@ public:
 private:
 
 	static void _getMask(
-		std::shared_ptr<casacore::ImageRegion>& outMask, const casacore::String& mask,
+		std::shared_ptr<casacore::ImageRegion>& outMask, const std::string& mask,
 		bool extendMask, const casacore::IPosition& imageShape,
 		const casacore::CoordinateSystem& csys
 	);

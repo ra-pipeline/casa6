@@ -1,6 +1,8 @@
 #ifndef IMAGES_IMAGECOLLAPSER_H
 #define IMAGES_IMAGECOLLAPSER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <imageanalysis/ImageAnalysis/ImageCollapserData.h>
@@ -52,18 +54,18 @@ public:
     // <group>
 
     ImageCollapser(
-        const casacore::String& aggString, SPCIIT image,
+        const std::string& aggString, SPCIIT image,
         const casacore::Record *const regionRec,
-        const casacore::String& maskInp, const casacore::IPosition& axes,
+        const std::string& maskInp, const casacore::IPosition& axes,
         bool invertAxesSelection,
-        const casacore::String& outname, bool overwrite
+        const std::string& outname, bool overwrite
     );
 
     ImageCollapser(
         const SPCIIT image,
 		const casacore::IPosition& axes, bool invertAxesSelection,
         const ImageCollapserData::AggregateType aggregateType,
-		const casacore::String& outname, bool overwrite
+		const std::string& outname, bool overwrite
     );
     // </group>
 
@@ -72,7 +74,7 @@ public:
     // perform the collapse and return the resulting image.
     SPIIT collapse() const;
 
-	casacore::String getClass() const { const static casacore::String name = "ImageCollapser"; return name; }
+	std::string getClass() const { const static std::string name = "ImageCollapser"; return name; }
 
 protected:
     inline  CasacRegionManager::StokesControl _getStokesControl() const {

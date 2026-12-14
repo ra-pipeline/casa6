@@ -27,6 +27,7 @@
 
 
 //#include <casacore/ms/MeasurementSets/MeasurementSet.h>
+#include <string>
 #include <synthesis/MeasurementComponents/CalSolVi2Organizer.h>
 #include <msvis/MSVis/IteratingParameters.h>
 #include <msvis/MSVis/LayeredVi2Factory.h>
@@ -251,7 +252,7 @@ void CalSolVi2Organizer::addCalFilter(Record const &config) {
   AlwaysAssert(config.isDefined("mode"), AipsError);
 
   Record configuration(config);
-  String const mode = configuration.asString("mode");
+  std::string const mode = configuration.asString("mode");
   if (mode == "SDGAIN_OTFD") {
     configuration.define("type", (int)FilteringType::SDDoubleCircleFilter);
   } else {
@@ -267,7 +268,7 @@ void CalSolVi2Organizer::addCalFilter(Record const &config) {
 
 
 
-void CalSolVi2Organizer::addCorrCombine(String corrcombmode) {
+void CalSolVi2Organizer::addCorrCombine(std::string corrcombmode) {
   //  Must be at least one other layer already...
     AlwaysAssert(factories_.nelements()>0, AipsError);
 

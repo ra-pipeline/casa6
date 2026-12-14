@@ -25,6 +25,7 @@
 //#
 //# $Id: TabularSpectrum.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 
+#include <string>
 #include <components/ComponentModels/TabularSpectrum.h>
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/RecordInterface.h>
@@ -350,11 +351,11 @@ Vector<double> TabularSpectrum::errors() const {
   return Vector<double>(0);
 }
 
-bool TabularSpectrum::fromRecord(String& errorMessage, 
+bool TabularSpectrum::fromRecord(std::string& errorMessage,
  			       const RecordInterface& record) {
   if (!SpectralModel::fromRecord(errorMessage, record)) return false;
   //freqRef
-  if (!record.isDefined(String("freqRef"))) {
+  if (!record.isDefined(std::string("freqRef"))) {
     errorMessage += "The 'TabularSpectrum' record must have an 'freqRef' field\n";
     return false;
   }
@@ -371,7 +372,7 @@ bool TabularSpectrum::fromRecord(String& errorMessage,
 
 
 //tabFreqVal
-if (!record.isDefined(String("tabFreqVal"))) {
+if (!record.isDefined(std::string("tabFreqVal"))) {
     errorMessage += "The 'TabularSpectrum' record must have an 'tabFreqVal' field\n";
     return false;
   }
@@ -380,7 +381,7 @@ if (!record.isDefined(String("tabFreqVal"))) {
     tabFreqVal_p=Vector<double> (record.asArrayDouble("tabFreqVal"));
   }
 ////ival
- if (!record.isDefined(String("ival"))) {
+ if (!record.isDefined(std::string("ival"))) {
    errorMessage += "The 'TabularSpectrum' record must have an 'ival' field\n";
     return false;
  }
@@ -388,13 +389,13 @@ if (!record.isDefined(String("tabFreqVal"))) {
     ival_p.resize();
     ival_p=Vector<double> (record.asArrayDouble("ival"));
     
-    qval_p=record.isDefined(String("qval")) ? Vector<double> (record.asArrayDouble("qval")) : Vector<double>(ival_p.nelements(), 0.0);
-    uval_p=record.isDefined(String("uval")) ? Vector<double> (record.asArrayDouble("uval")) : Vector<double>(ival_p.nelements(), 0.0);
-    vval_p=record.isDefined(String("vval")) ? Vector<double> (record.asArrayDouble("vval")) : Vector<double>(ival_p.nelements(), 0.0);
+    qval_p=record.isDefined(std::string("qval")) ? Vector<double> (record.asArrayDouble("qval")) : Vector<double>(ival_p.nelements(), 0.0);
+    uval_p=record.isDefined(std::string("uval")) ? Vector<double> (record.asArrayDouble("uval")) : Vector<double>(ival_p.nelements(), 0.0);
+    vval_p=record.isDefined(std::string("vval")) ? Vector<double> (record.asArrayDouble("vval")) : Vector<double>(ival_p.nelements(), 0.0);
   }
 
 //referenceFreq
- if (!record.isDefined(String("referenceFreq"))) {
+ if (!record.isDefined(std::string("referenceFreq"))) {
    errorMessage += "The 'TabularSpectrum' record must have an 'referenceFreq' field\n";
     return false;
  }
@@ -403,7 +404,7 @@ if (!record.isDefined(String("tabFreqVal"))) {
  }
  setRefFrequency(MFrequency(Quantity(referenceFreq_p, "Hz"), freqRef_p));
 //maxFreq and minFreq
- if (!record.isDefined(String("maxFreq")) || !record.isDefined(String("minFreq")) ) {
+ if (!record.isDefined(std::string("maxFreq")) || !record.isDefined(std::string("minFreq")) ) {
    errorMessage += "The 'TabularSpectrum' record must have a 'maxFreq' and a 'minFreq' field\n";
    return false;
  }
@@ -415,7 +416,7 @@ if (!record.isDefined(String("tabFreqVal"))) {
   return true;
 }
 
-bool TabularSpectrum::toRecord(String& errorMessage,
+bool TabularSpectrum::toRecord(std::string& errorMessage,
  			     RecordInterface& record) const {
   DebugAssert(ok(), AipsError);
   if (!SpectralModel::toRecord(errorMessage, record)) return false;
@@ -437,7 +438,7 @@ bool TabularSpectrum::toRecord(String& errorMessage,
   return true;
 }
 
-bool TabularSpectrum::convertUnit(String& errorMessage,
+bool TabularSpectrum::convertUnit(std::string& errorMessage,
 				const RecordInterface& record) {
   if (!record.isDefined("freqRef")){
     errorMessage+="Not a tabularSpectrum object";

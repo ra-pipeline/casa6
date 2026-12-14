@@ -95,7 +95,7 @@ namespace casa {
     asdmPointingModelId_p(-1)
   {
     ASDM_p = new ASDM();
-    asdmVersion_p = String((ASDM_p->getEntity()).getEntityVersion());
+    asdmVersion_p = std::string((ASDM_p->getEntity()).getEntityVersion());
     setSBDuration(); // set to default values
     setSubScanDuration(); 
     setDataAPCorrected();
@@ -107,21 +107,21 @@ namespace casa {
     delete ASDM_p;
   }
   
-  const String& MS2ASDM::showversion()
+  const std::string& MS2ASDM::showversion()
   {
 
-    static String rstr = String(asdmVersion_p);
+    static std::string rstr = std::string(asdmVersion_p);
     if(rstr==""){
       ASDM* myASDM = new ASDM();
-      rstr = String((myASDM->getEntity()).getEntityVersion());
+      rstr = std::string((myASDM->getEntity()).getEntityVersion());
       delete myASDM;
     }
     return rstr;
   }
   
-  void MS2ASDM::setBaseUid(const String& baseuid){ baseUid_p = baseuid; }
+  void MS2ASDM::setBaseUid(const std::string& baseuid){ baseUid_p = baseuid; }
 
-  const String& MS2ASDM::getBaseUid(){ return baseUid_p; }
+  const std::string& MS2ASDM::getBaseUid(){ return baseUid_p; }
 
   const std::string& MS2ASDM::getCurrentUid(){ 
     static std::string str;
@@ -143,7 +143,7 @@ namespace casa {
     static char cstr[20];
     runningId_p++;
     if(sprintf(cstr,"%x", runningId_p) > 0){
-      currentUid_p = baseUid_p + String(cstr);
+      currentUid_p = baseUid_p + std::string(cstr);
       return true;
     }
     else{
@@ -152,8 +152,8 @@ namespace casa {
     }
   }
 
-  bool MS2ASDM::writeASDM(const String& asdmfile, const String& datacolumn, 
-			  const String& archiveid, const String& rangeid, bool verbose,
+  bool MS2ASDM::writeASDM(const std::string& asdmfile, const std::string& datacolumn,
+			  const std::string& archiveid, const std::string& rangeid, bool verbose,
 			  const double subscanDuration, const double schedBlockDuration,
 			  const bool msDataIsAPCorrected)
   {
@@ -312,7 +312,7 @@ namespace casa {
 
   }
 
-  bool MS2ASDM::setDirectory(const String& asdmfile){
+  bool MS2ASDM::setDirectory(const std::string& asdmfile){
 
     LogIO os(LogOrigin("MS2ASDM", "setDirectory()"));
 
@@ -348,7 +348,7 @@ namespace casa {
 
 
   int MS2ASDM::writeMainBinSubScanForOneDDIdFIdPair(const int theDDId, const int theFieldId, 
-						    const String& datacolumn, 
+						    const std::string& datacolumn,
 						    const unsigned int theScan, const unsigned int theSubScan,
 						    const unsigned int startRow, const unsigned int endRow,
 						    const Tag eBlockId,
@@ -449,7 +449,7 @@ namespace casa {
       }
       
       // open disk file for subscan
-      String subscanFileName = asdmDir_p+"/ASDMBinary/"+String(getCurrentUidAsFileName());
+      std::string subscanFileName = asdmDir_p+"/ASDMBinary/"+std::string(getCurrentUidAsFileName());
       if(verbosity_p>1){
 	cout << "  subscan filename is " << subscanFileName << endl;
       }
@@ -848,7 +848,7 @@ namespace casa {
 	  
 	  Matrix<casacore::Complex> dat;
 	  Matrix<bool> flagsm;
-	  String dataColumn(datacolumn);
+	  std::string dataColumn(datacolumn);
 	  casacore::ToUpperCaseInPlace(dataColumn);
 	  if(dataColumn == "MODEL"){
 	    dat.reference(modelData()(iRow));
@@ -1108,7 +1108,7 @@ namespace casa {
       }
 
       Tag stationId;
-      String sId = antenna().station()(irow);
+      std::string sId = antenna().station()(irow);
       tR = tT.newRow(name, position, type);
       
       asdm::StationRow* tR2 = 0;
@@ -1116,7 +1116,7 @@ namespace casa {
       tR2 = tT.add(tR);
       if(tR2 == tR){ // adding this row caused a new tag to be defined
 	// enter tag into the map
-          asdmStationId_p[String(name)] = tR->getStationId();
+          asdmStationId_p[std::string(name)] = tR->getStationId();
       }
       else{
 	os << LogIO::SEVERE << "Duplicate station in MS Antenna table: " << irow << LogIO::POST;
@@ -1169,7 +1169,7 @@ namespace casa {
       ArrayTime atime = ASDMArrayTime(time()(0)); // use start time of MS 
 
       Tag stationId;
-      String sId = antenna().station()(irow); // the station name
+      std::string sId = antenna().station()(irow); // the station name
       if(asdmStationId_p.find(sId) != asdmStationId_p.end( )){
           stationId = asdmStationId_p[sId];
       }
@@ -1843,7 +1843,7 @@ namespace casa {
       }
       int numpol = 0;
 
-      String msAngUnit = "rad"; // MS uses radians here
+      std::string msAngUnit = "rad"; // MS uses radians here
       Matrix< double > mdir; // aux. matrix
 
 
@@ -2056,7 +2056,7 @@ namespace casa {
       Matrix< double > mboffset; // aux. matrix
       mboffset.reference(feed().beamOffset()(irow));
 
-      Vector< String > polT; // aux. vector
+      Vector< std::string > polT; // aux. vector
       polT.reference(feed().polarizationType()(irow));
 
       Matrix< Complex > polR;
@@ -3202,7 +3202,7 @@ namespace casa {
     MPosition pos;
     {
       MPosition Xpos;
-      String Xobservatory;
+      std::string Xobservatory;
       if (observation().nrow() > 0) {
 	Xobservatory = observation().telescopeName()(observationId()(0));
       }
@@ -3327,7 +3327,7 @@ namespace casa {
       //cout << "   SBKey " << sbKey << endl;
       //cout << "   reprFreq " << reprFreq << endl;
 
-      String sbsUid("uid://SAFFEC0C0/X1/X1");
+      std::string sbsUid("uid://SAFFEC0C0/X1/X1");
       std::ostringstream oss;
       oss << sbKey;
       sbsUid += oss.str();
@@ -3456,7 +3456,7 @@ namespace casa {
 	  vector<std::string > observingLog(1);
 	  int numObservingLog = 1;
 	  observingLog[0] = "log not filled"; 
-	  Vector< String > sV;
+	  Vector< std::string > sV;
 	  if(observation().log().isDefined(obsId)){// log string array not empty
 	    sV.reference(observation().log()(obsId)); // the observation log is an array of strings
 	    observingLog.resize(sV.size());
@@ -3610,7 +3610,7 @@ namespace casa {
       vector<std::string > observingLog(1);
       int numObservingLog = 1;
       observingLog[0] = "log not filled"; 
-      Vector< String > sV;
+      Vector< std::string > sV;
       if(observation().log().isDefined(obsId)){// log string array not empty
 	sV.reference(observation().log()(obsId)); // the observation log is an array of strings
 	observingLog.resize(sV.size());
@@ -3688,14 +3688,14 @@ namespace casa {
     
   }
 
-  bool MS2ASDM::writeMainAndScanAndSubScan(const String& datacolumn){
+  bool MS2ASDM::writeMainAndScanAndSubScan(const std::string& datacolumn){
     LogIO os(LogOrigin("MS2ASDM", "writeMainAndScanAndSubScan()"));
     
     bool rstat = true;
     
     // check if datacolumn exists
     
-    String dataColumn(datacolumn);
+    std::string dataColumn(datacolumn);
     casacore::ToUpperCaseInPlace(dataColumn);
 
     if( (dataColumn == "CORRECTED" && !ms_p.tableDesc().isColumn("CORRECTED_DATA"))
@@ -4428,11 +4428,11 @@ namespace casa {
     case Stokes::Pangle:  	return StokesParameterMod::PANGLE; 
     case Stokes::Undefined:
     default:    
-      throw(AipsError("Undefined stokes parameter."+String(1, (int)s)) );
+      throw(AipsError("Undefined stokes parameter."+std::string(1, (int)s)) );
     }
   }
 
-  AntennaTypeMod::AntennaType MS2ASDM::ASDMAntennaType( const String& type ){
+  AntennaTypeMod::AntennaType MS2ASDM::ASDMAntennaType( const std::string& type ){
     LogIO os(LogOrigin("MS2ASDM", "(ASDMAntennaType)"));
     if(type == "GROUND-BASED"){
       return AntennaTypeMod::GROUND_BASED;
@@ -4588,7 +4588,7 @@ namespace casa {
     // return the band number as an Int, -1 means failure, 0 means unknown observatory
     int rval = -1;
 
-    Quantity theFreq( refFreq.get(), String(Frequency::unit()) );
+    Quantity theFreq( refFreq.get(), std::string(Frequency::unit()) );
     double theFreqGHz = theFreq.getValue("GHz");
     
     //cout << "tel " << telName_p << endl;

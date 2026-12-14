@@ -26,6 +26,7 @@ Modification history:
 // Includes
 // -----------------------------------------------------------------------------
 
+#include <string>
 #include <calanalysis/CalAnalysis/CalStats.h>
 
 // -----------------------------------------------------------------------------
@@ -245,7 +246,7 @@ Modification history:
 // -----------------------------------------------------------------------------
 
 CalStats::CalStats( const Cube<double>& oValue, const Cube<double>& oValueErr,
-    const Cube<bool>& oFlag, const Vector<String>& oFeed,
+    const Cube<bool>& oFlag, const Vector<std::string>& oFeed,
     const Vector<double>& oFrequency, const Vector<double>& oTime,
     const CalStats::AXIS& eAxisIterUserID ) {
 
@@ -279,7 +280,7 @@ CalStats::CalStats( const Cube<double>& oValue, const Cube<double>& oValueErr,
   
     case (unsigned int) CalStats::TIME:
       oAxisIterID = IPosition( 2, CalStats::FEED, CalStats::TIME );
-      oAxisIterFeed = Vector<String>( oFeed.copy() );
+      oAxisIterFeed = Vector<std::string>( oFeed.copy() );
       oAxisIterUser = Vector<double>( oTime.copy() );
       eAxisNonIterID = CalStats::AXIS( CalStats::FREQUENCY );
       oAxisNonIter = Vector<double>( oFrequency.copy() );
@@ -287,7 +288,7 @@ CalStats::CalStats( const Cube<double>& oValue, const Cube<double>& oValueErr,
 
     case (unsigned int) CalStats::FREQUENCY:
       oAxisIterID = IPosition( 2, CalStats::FEED, CalStats::FREQUENCY );
-      oAxisIterFeed = Vector<String>( oFeed.copy() );
+      oAxisIterFeed = Vector<std::string>( oFeed.copy() );
       oAxisIterUser = Vector<double>( oFrequency.copy() );
       eAxisNonIterID = CalStats::AXIS( CalStats::TIME );
       oAxisNonIter = Vector<double>( oTime.copy() );
@@ -634,7 +635,7 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-Vector<String> CalStats::axisIterFeed( void ) const {
+Vector<std::string> CalStats::axisIterFeed( void ) const {
 
   // Return the Vector<String> instance containing the feed
   // iteration axis values
@@ -897,11 +898,11 @@ Modification history:
 
 // -----------------------------------------------------------------------------
 
-String CalStats::axisName( const CalStats::AXIS& eAxis ) {
+std::string CalStats::axisName( const CalStats::AXIS& eAxis ) {
 
   // Return the string corresponding to the CalStats::AXIS enum
 
-  String axisName;
+  std::string axisName;
 
   switch ((unsigned int) eAxis) {
     case (unsigned int) CalStats::FEED:

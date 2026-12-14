@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALMAINCOLUMNS_H
 #define CALIBRATION_CALMAINCOLUMNS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/measures/Measures/MEpoch.h>
 #include <casacore/measures/Measures/MFrequency.h>
@@ -111,11 +113,11 @@ class ROCalMainColumns
   const casacore::ScalarColumn<int>& pulsarBin() const {return pulsarBin_p;};
   const casacore::ScalarColumn<int>& pulsarGateId() const {return pulsarGateId_p;};
   const casacore::ScalarColumn<int>& freqGrp() const {return freqGrp_p;};
-  const casacore::ScalarColumn<casacore::String>& freqGrpName() const {return freqGrpName_p;};
-  const casacore::ScalarColumn<casacore::String>& fieldName() const {return fieldName_p;};
-  const casacore::ScalarColumn<casacore::String>& fieldCode() const {return fieldCode_p;};
-  const casacore::ScalarColumn<casacore::String>& sourceName() const {return sourceName_p;};
-  const casacore::ScalarColumn<casacore::String>& sourceCode() const {return sourceCode_p;};
+  const casacore::ScalarColumn<std::string>& freqGrpName() const {return freqGrpName_p;};
+  const casacore::ScalarColumn<std::string>& fieldName() const {return fieldName_p;};
+  const casacore::ScalarColumn<std::string>& fieldCode() const {return fieldCode_p;};
+  const casacore::ScalarColumn<std::string>& sourceName() const {return sourceName_p;};
+  const casacore::ScalarColumn<std::string>& sourceCode() const {return sourceCode_p;};
   const casacore::ScalarColumn<int>& calGrp() const {return calGrp_p;};
   const casacore::ArrayColumn<casacore::Complex>& gain() const {return gain_p;};
   const casacore::ArrayColumn<int>& refAnt() const {return refAnt_p;};
@@ -183,11 +185,11 @@ class ROCalMainColumns
   casacore::ScalarColumn<int> pulsarBin_p;
   casacore::ScalarColumn<int> pulsarGateId_p;
   casacore::ScalarColumn<int> freqGrp_p;
-  casacore::ScalarColumn<casacore::String> freqGrpName_p;
-  casacore::ScalarColumn<casacore::String> fieldName_p;
-  casacore::ScalarColumn<casacore::String> fieldCode_p;
-  casacore::ScalarColumn<casacore::String> sourceName_p;
-  casacore::ScalarColumn<casacore::String> sourceCode_p;
+  casacore::ScalarColumn<std::string> freqGrpName_p;
+  casacore::ScalarColumn<std::string> fieldName_p;
+  casacore::ScalarColumn<std::string> fieldCode_p;
+  casacore::ScalarColumn<std::string> sourceName_p;
+  casacore::ScalarColumn<std::string> sourceCode_p;
   casacore::ScalarColumn<int> calGrp_p;
   casacore::ArrayColumn<casacore::Complex> gain_p;
   casacore::ArrayColumn<int> refAnt_p;
@@ -267,11 +269,11 @@ class CalMainColumns
   casacore::ScalarColumn<int>& pulsarBin() {return pulsarBin_p;};
   casacore::ScalarColumn<int>& pulsarGateId() {return pulsarGateId_p;};
   casacore::ScalarColumn<int>& freqGrp() {return freqGrp_p;};
-  casacore::ScalarColumn<casacore::String>& freqGrpName() {return freqGrpName_p;};
-  casacore::ScalarColumn<casacore::String>& fieldName() {return fieldName_p;};
-  casacore::ScalarColumn<casacore::String>& fieldCode() {return fieldCode_p;};
-  casacore::ScalarColumn<casacore::String>& sourceName() {return sourceName_p;};
-  casacore::ScalarColumn<casacore::String>& sourceCode() {return sourceCode_p;};
+  casacore::ScalarColumn<std::string>& freqGrpName() {return freqGrpName_p;};
+  casacore::ScalarColumn<std::string>& fieldName() {return fieldName_p;};
+  casacore::ScalarColumn<std::string>& fieldCode() {return fieldCode_p;};
+  casacore::ScalarColumn<std::string>& sourceName() {return sourceName_p;};
+  casacore::ScalarColumn<std::string>& sourceCode() {return sourceCode_p;};
   casacore::ScalarColumn<int>& calGrp() {return calGrp_p;};
   casacore::ArrayColumn<casacore::Complex>& gain() {return gain_p;};
   casacore::ArrayColumn<int>& refAnt() {return refAnt_p;};
@@ -333,11 +335,11 @@ class CalMainColumns
   casacore::ScalarColumn<int> pulsarBin_p;
   casacore::ScalarColumn<int> pulsarGateId_p;
   casacore::ScalarColumn<int> freqGrp_p;
-  casacore::ScalarColumn<casacore::String> freqGrpName_p;
-  casacore::ScalarColumn<casacore::String> fieldName_p;
-  casacore::ScalarColumn<casacore::String> fieldCode_p;
-  casacore::ScalarColumn<casacore::String> sourceName_p;
-  casacore::ScalarColumn<casacore::String> sourceCode_p;
+  casacore::ScalarColumn<std::string> freqGrpName_p;
+  casacore::ScalarColumn<std::string> fieldName_p;
+  casacore::ScalarColumn<std::string> fieldCode_p;
+  casacore::ScalarColumn<std::string> sourceName_p;
+  casacore::ScalarColumn<std::string> sourceCode_p;
   casacore::ScalarColumn<int> calGrp_p;
   casacore::ArrayColumn<casacore::Complex> gain_p;
   casacore::ArrayColumn<int> refAnt_p;

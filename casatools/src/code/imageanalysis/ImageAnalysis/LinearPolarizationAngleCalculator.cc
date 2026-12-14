@@ -23,15 +23,16 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/LinearPolarizationAngleCalculator.h>
 
 using namespace casacore;
 namespace casa {
 
-const String LinearPolarizationAngleCalculator::CLASS_NAME = "LinearPolarizationAngleCalculator";
+const std::string LinearPolarizationAngleCalculator::CLASS_NAME = "LinearPolarizationAngleCalculator";
 
 LinearPolarizationAngleCalculator::LinearPolarizationAngleCalculator(
-    const SPCIIF image, const String& outname, bool overwrite
+    const SPCIIF image, const std::string& outname, bool overwrite
 ) : ImagePolTask(image, outname, overwrite) {}
 
 LinearPolarizationAngleCalculator::~LinearPolarizationAngleCalculator() {}
@@ -50,7 +51,7 @@ SPIIF LinearPolarizationAngleCalculator::compute(bool radians) {
     float fac = radians ? M_PI / 180.0 : 1.0;
     LatticeExprNode node(fac*pa(*u, *q));
     LatticeExpr<float> le(node);
-    ImageExpr<float> ie(le, String("LinearlyPolarizedPositionAngle"));
+    ImageExpr<float> ie(le, std::string("LinearlyPolarizedPositionAngle"));
     ie.setUnits(Unit(radians ? "rad" : "deg"));
     ImageInfo ii = _getImage()->imageInfo();
     if (ii.hasMultipleBeams()) {
@@ -65,7 +66,7 @@ SPIIF LinearPolarizationAngleCalculator::compute(bool radians) {
     return _prepareOutputImage(ie);
 }
 
-String LinearPolarizationAngleCalculator::getClass() const {
+std::string LinearPolarizationAngleCalculator::getClass() const {
     return CLASS_NAME;
 }
 

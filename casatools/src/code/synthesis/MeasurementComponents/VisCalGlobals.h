@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_VISCALGLOBALS_H
 #define SYNTHESIS_VISCALGLOBALS_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <synthesis/MeasurementComponents/VisCal.h>
 #include <synthesis/MeasurementComponents/SolvableVisCal.h>
@@ -40,35 +42,35 @@ class VisSet;
 class MSMetaInfoForCal;
 
 // Create a specialized VisCal from VisSet
-VisCal* createVisCal(const casacore::String& type, VisSet& vs);
+VisCal* createVisCal(const std::string& type, VisSet& vs);
 
 // Create a specialized VisCal from msname, nAnt, nSpw
-VisCal* createVisCal(const casacore::String& type, casacore::String msname, int MSnAnt, int MSnSpw);
+VisCal* createVisCal(const std::string& type, std::string msname, int MSnAnt, int MSnSpw);
 
 // Create a specialized VisCal from MSMetaInfoForCal
-VisCal* createVisCal(const casacore::String& type, const MSMetaInfoForCal& msmc);
+VisCal* createVisCal(const std::string& type, const MSMetaInfoForCal& msmc);
 
 // Create a specialized VisCal from nAnt
-VisCal* createVisCal(const casacore::String& type, const int& nAnt);
+VisCal* createVisCal(const std::string& type, const int& nAnt);
 
 // Create a specialized SolvableVisCal from VisSet
-SolvableVisCal* createSolvableVisCal(const casacore::String& type, VisSet& vs);
+SolvableVisCal* createSolvableVisCal(const std::string& type, VisSet& vs);
 
 // Create a specialized SolvableVisCal from msname, nAnt, nSpw
-SolvableVisCal* createSolvableVisCal(const casacore::String& type, casacore::String msname, int MSnAnt, int MSnSpw);
+SolvableVisCal* createSolvableVisCal(const std::string& type, std::string msname, int MSnAnt, int MSnSpw);
 
 // Create a specialized SolvableVisCal from MSMetaInfoForCal
-SolvableVisCal* createSolvableVisCal(const casacore::String& type, const MSMetaInfoForCal& msmc);
+SolvableVisCal* createSolvableVisCal(const std::string& type, const MSMetaInfoForCal& msmc);
 
 // Create a specialized SolvableVisCal from nAnt
-SolvableVisCal* createSolvableVisCal(const casacore::String& type, const int& nAnt);
+SolvableVisCal* createSolvableVisCal(const std::string& type, const int& nAnt);
 
 // Parameter axis slicer for caltables
 //   (experimental)
 
  namespace viscal {
-   casacore::Slice calParSlice(casacore::String caltabname, casacore::String what, casacore::String pol);
-   casacore::Slice calParSliceByType(casacore::String type, casacore::String what, casacore::String pol);
+   casacore::Slice calParSlice(std::string caltabname, std::string what, std::string pol);
+   casacore::Slice calParSliceByType(std::string type, std::string what, std::string pol);
  }
 
 } //# NAMESPACE CASA - END

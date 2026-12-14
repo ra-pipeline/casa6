@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <string>
 #include <msvis/MSVis/VisBuffer.h>
 #include <msvis/MSVis/VisSet.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -68,7 +69,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 //---------------------------------------------------------------------- 
 //-------------------- constructors and descructors ---------------------- 
 //---------------------------------------------------------------------- 
-  MultiTermFT::MultiTermFT(FTMachine *subftm, String subFTMname, int nterms, double reffreq)
+  MultiTermFT::MultiTermFT(FTMachine *subftm, std::string subFTMname, int nterms, double reffreq)
     :FTMachine(), subftm_p(subftm), subFTMname_p(subFTMname), nterms_p(nterms), 
      thisterm_p(0), reffreq_p(reffreq), imweights_p(Matrix<float>(0,0)), machineName_p("MultiTermFT")
   {
@@ -91,7 +92,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 MultiTermFT::MultiTermFT(const RecordInterface& stateRec)
 : FTMachine()
 {
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -348,7 +349,7 @@ void MultiTermFT::initMaps(const VisBuffer& vb){
   //---------------------------------------------------------------------------------------------------
   //------------------------ To / From Records ---------------------------------------------------------
   //---------------------------------------------------------------------------------------------------
-bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, bool withImage, const String diskimage) 
+bool MultiTermFT::toRecord(std::string& error, RecordInterface& outRec, bool withImage, const std::string diskimage)
   {
     if(dbg_p) cout << "MTFT :: toRecord for term " << thisterm_p << endl;
     bool retval = true;
@@ -358,11 +359,11 @@ bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, bool withImag
       return false;
 
     Record subFTContainer;
-    String elimage="";
+    std::string elimage="";
     if(diskimage != ""){
-      elimage=diskimage+"_"+ casacore::String(casacore::ValueToString(rand()));
+      elimage=diskimage+"_"+ std::string(casacore::ValueToString(rand()));
       while(Table::isReadable(elimage))
-	    elimage=diskimage+"_"+ casacore::String(casacore::ValueToString(rand()));
+	    elimage=diskimage+"_"+ std::string(casacore::ValueToString(rand()));
     }
     subftm_p->toRecord(error, subFTContainer,withImage, elimage);
     
@@ -381,7 +382,7 @@ bool MultiTermFT::toRecord(String& error, RecordInterface& outRec, bool withImag
   }
   
   //---------------------------------------------------------------------------------------------------
-  bool MultiTermFT::fromRecord(String& error, const RecordInterface& inRec)
+  bool MultiTermFT::fromRecord(std::string& error, const RecordInterface& inRec)
   {
     
     bool retval = true;

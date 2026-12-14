@@ -27,6 +27,7 @@
 //
 
 
+#include <string>
 #include <imageanalysis/ImageAnalysis/ImageMomentsProgress.h>
 #include <imageanalysis/ImageAnalysis/ImageMomentsProgressMonitor.h>
 #include <casacore/casa/BasicMath/Math.h>
@@ -43,8 +44,8 @@ ImageMomentsProgress::~ImageMomentsProgress()
 void ImageMomentsProgress::initDerived()
 {
     delete itsMeter;
-    itsMeter = new ProgressMeter(0.0, double(expectedNsteps()), String("Compute Moments"),
-                                 String("Vectors extracted"), String(""), String(""),
+    itsMeter = new ProgressMeter(0.0, double(expectedNsteps()), std::string("Compute Moments"),
+                                 std::string("Vectors extracted"), std::string(""), std::string(""),
                                  true, max(1,int(expectedNsteps()/20)));
     maxReported = false;
 }

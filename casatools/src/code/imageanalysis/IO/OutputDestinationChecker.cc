@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <imageanalysis/IO/OutputDestinationChecker.h>
 
 #include <casacore/casa/OS/File.h>
@@ -37,8 +38,8 @@ OutputDestinationChecker::OutputDestinationChecker() {}
 OutputDestinationChecker::~OutputDestinationChecker() {}
 
 void OutputDestinationChecker::checkOutput(OutputStruct& output, LogIO& log) {
-	String label = output.label;
-	String name = *(output.outputFile);
+	std::string label = output.label;
+	std::string name = *(output.outputFile);
 	bool required = output.required;
 	bool replaceable = output.replaceable;
 	if (name.empty()) {

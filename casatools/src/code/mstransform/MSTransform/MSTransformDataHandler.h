@@ -23,6 +23,8 @@
 #ifndef MSTransformDataHandler_H_
 #define MSTransformDataHandler_H_
 
+#include <string>
+
 // Measurement Set
 #include <casacore/ms/MeasurementSets.h>
 
@@ -58,7 +60,7 @@ public:
 		USE_FOR_DATA_WEIGHT_SIGMA_FLAG
 	};
 
-	MSTransformDataHandler(const casacore::String& theMS, casacore::Table::TableOption option,
+	MSTransformDataHandler(const std::string& theMS, casacore::Table::TableOption option,
                                bool virtualModelCol=false, bool virtualCorrectedCol=false,
                                bool reindex=true);
 	MSTransformDataHandler(const casacore::MeasurementSet& ms,
@@ -68,7 +70,7 @@ public:
 
 	// Declared static because it's used in setupMS().
 	// colNameList is internally up-cased, so it is not const or passed by reference.
-	static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(casacore::String colNameList);
+	static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(std::string colNameList);
 
 	// This version uses the casacore::MeasurementSet to check what columns are present,
 	// i.e. it makes col=="all" smarter, and it is not necessary to call
@@ -76,29 +78,29 @@ public:
 	// about FLOAT_DATA and LAG_DATA.  It throws an exception if a
 	// _specifically_ requested column is absent.
 	static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(
-                     casacore::String colNameList, bool produceModel,
+                     std::string colNameList, bool produceModel,
                      const casacore::MeasurementSet& ms, bool virtualModelCol=false,
                      bool virtualCorrectedCol=false);
 
 	// Helper function for parseColumnNames().  Converts col to a list of
 	// casacore::MS::PredefinedColumnss, and returns the # of recognized data columns.
 	// static because parseColumnNames() is static.
-	static unsigned int dataColStrToEnums(const casacore::String& col,casacore::Vector<casacore::MS::PredefinedColumns>& colvec);
+	static unsigned int dataColStrToEnums(const std::string& col,casacore::Vector<casacore::MS::PredefinedColumns>& colvec);
 
 	// Selection method using msselection syntax. casacore::Time is not handled by this method.
-	bool setmsselect(	const casacore::String& spw = "", const casacore::String& field = "",
-						const casacore::String& baseline = "", const casacore::String& scan = "",
-						const casacore::String& uvrange = "", const casacore::String& taql = "",
+	bool setmsselect(	const std::string& spw = "", const std::string& field = "",
+						const std::string& baseline = "", const std::string& scan = "",
+						const std::string& uvrange = "", const std::string& taql = "",
 						const casacore::Vector<int>& step = casacore::Vector<int> (1, 1),
-						const casacore::String& subarray = "", const casacore::String& correlation = "",
-						const casacore::String& intent = "", const casacore::String& obs = "",
-                        const casacore::String& feed = "");
+						const std::string& subarray = "", const std::string& correlation = "",
+						const std::string& intent = "", const std::string& obs = "",
+                        const std::string& feed = "");
 
 	// Select source or field
 	bool selectSource(const casacore::Vector<int>& fieldid);
 
 	// Select spw and channels for each spw.
-	bool selectSpw(const casacore::String& spwstr, const casacore::Vector<int>& steps);
+	bool selectSpw(const std::string& spwstr, const casacore::Vector<int>& steps);
 
 	// Returns the set (possibly empty) of spectral windows that are
 	// in SPW but not listed in ms's DATA_DESCRIPTION sub-table.
@@ -106,19 +108,19 @@ public:
 	static std::set<int> findSpwsNotInDD(casacore::MeasurementSet& ms, casacore::Vector<int> spwv);
 
 	// Select Antennas to split out
-	void selectAntenna(const casacore::Vector<int>& antennaids,const casacore::Vector<casacore::String>& antennaSel);
+	void selectAntenna(const casacore::Vector<int>& antennaids,const casacore::Vector<std::string>& antennaSel);
 
 	// Helper function for selectAntenna()
 	static bool pickAntennas(	casacore::Vector<int>& selected_antennaids,
-								casacore::Vector<casacore::String>& selected_antenna_strs,
+								casacore::Vector<std::string>& selected_antenna_strs,
 								const casacore::Vector<int>& antennaids,
-								const casacore::Vector<casacore::String>& antennaSel);
+								const casacore::Vector<std::string>& antennaSel);
 
 	// Select array IDs to use.
-	void selectArray(const casacore::String& subarray);
+	void selectArray(const std::string& subarray);
 
 	// Setup polarization selection (for now, only from available correlations - no casacore::Stokes transformations.)
-	bool selectCorrelations(const casacore::String& corrstr);
+	bool selectCorrelations(const std::string& corrstr);
 
 	// Fills outToIn[pol] with a map from output correlation index to input
 	// correlation index, for each input polID pol.
@@ -132,7 +134,7 @@ public:
 								const bool areSelecting = false);
 
 	// Select time parameters
-	void selectTime(double timeBin=-1.0, casacore::String timerng="");
+	void selectTime(double timeBin=-1.0, std::string timerng="");
 
 	//Method to make the basic structure of the MS
 	//
@@ -144,12 +146,12 @@ public:
 	// combine sets combine_p.  (Columns to ignore while time averaging.)
 	//
         // createWeightSpectrumCols: add WEIGHT/SIGMA_SPECTRUM columns
-	bool makeMSBasicStructure(casacore::String& msname,
-                                            casacore::String& whichDataCol,
+	bool makeMSBasicStructure(std::string& msname,
+                                            std::string& whichDataCol,
                                             bool produceModel,
                                             bool createWeightSpectrumCols,
                                             const casacore::Vector<int>& tileShape = casacore::Vector<int> (1, 0),
-                                            const casacore::String& combine = "",
+                                            const std::string& combine = "",
                                             casacore::Table::TableOption option=casacore::Table::New);
 
 	bool isAllColumns(const casacore::Vector<casacore::MS::PredefinedColumns>& colNames);
@@ -160,8 +162,8 @@ public:
 	// This sets up a default new ms
 	// Declared static as it can be (and is) called directly from outside
 	// Therefore it is not dependent on any member variable.
-        static casacore::MeasurementSet* setupMS(const casacore::String& msname, const int nchan,
-                                                 const int npol, const casacore::String& telescop,
+        static casacore::MeasurementSet* setupMS(const std::string& msname, const int nchan,
+                                                 const int npol, const std::string& telescop,
                                                  const casacore::Vector<casacore::MS::PredefinedColumns>& colNamesTok,
                                                  bool createWeightSpectrumCols,
                                                  const int obstype = 0, const bool compress = false,
@@ -169,7 +171,7 @@ public:
                                                  casacore::Table::TableOption option=casacore::Table::New);
 
 	// Same as above except allowing manual tileshapes
-        static casacore::MeasurementSet* setupMS(const casacore::String& msname, const int nchan,
+        static casacore::MeasurementSet* setupMS(const std::string& msname, const int nchan,
                                                  const int npol, const casacore::Vector<casacore::MS::PredefinedColumns>& colNamesTok,
                                                  bool createWeightSpectrumCols,
                                                  const casacore::Vector<int>& tileShape = casacore::Vector<int> (1, 0),
@@ -214,7 +216,7 @@ public:
 	//
 	// If noRows is true, the structure will be setup but no
 	// rows will be copied  (useful for filtering).
-	void copySubtable(const casacore::String& tabName, const casacore::Table& inTab,const bool noRows = false);
+	void copySubtable(const std::string& tabName, const casacore::Table& inTab,const bool noRows = false);
 
 	// Sets mapper to to a map from the distinct values of inv,
 	// in increasing order, to 0, 1, 2, ..., mapper.size() - 1.
@@ -237,7 +239,7 @@ public:
 	void copyMainTableKeywords (casacore::TableRecord& outKeys,
 			const casacore::TableRecord& inKeys);
 
-	int getProcessorId(int dataDescriptionId, casacore::String msname);
+	int getProcessorId(int dataDescriptionId, std::string msname);
 
 	// This falls between copyGenericSubtables() and the copiers for standard
 	// sub-tables like copyFeed().  It is for optional sub-tables like CALDEVICE
@@ -247,19 +249,19 @@ public:
 	//
 	// It must be called BEFORE copyGenericSubtables()!
 	//
-	bool filterOptSubtable(const casacore::String& subtabname);
+	bool filterOptSubtable(const std::string& subtabname);
 
 	bool copyGenericSubtables();
 
 	// To consolidate several sub-tables when dealing with MMS
-	static bool mergeSpwSubTables(casacore::Vector<casacore::String> filenames);
-	static bool mergeDDISubTables(casacore::Vector<casacore::String> filenames);
-	static bool mergeFeedSubTables(casacore::Vector<casacore::String> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
-	static bool mergeSourceSubTables(casacore::Vector<casacore::String> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
-	static bool mergeSyscalSubTables(casacore::Vector<casacore::String> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
-	static bool mergeFreqOffsetTables(casacore::Vector<casacore::String> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
-	static bool mergeCalDeviceSubtables(casacore::Vector<casacore::String> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
-	static bool mergeSysPowerSubtables(casacore::Vector<casacore::String> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
+	static bool mergeSpwSubTables(casacore::Vector<std::string> filenames);
+	static bool mergeDDISubTables(casacore::Vector<std::string> filenames);
+	static bool mergeFeedSubTables(casacore::Vector<std::string> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
+	static bool mergeSourceSubTables(casacore::Vector<std::string> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
+	static bool mergeSyscalSubTables(casacore::Vector<std::string> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
+	static bool mergeFreqOffsetTables(casacore::Vector<std::string> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
+	static bool mergeCalDeviceSubtables(casacore::Vector<std::string> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
+	static bool mergeSysPowerSubtables(casacore::Vector<std::string> filenames, casacore::Vector<unsigned int> mapSubmsSpwid);
 // -----------------------------------------------------------------------
 //
 // -----------------------------------------------------------------------
@@ -334,19 +336,19 @@ protected:
 			//  			// vary with row number.
 			antennaSel_p; // Selecting by antenna?
 	double timeBin_p;
-	casacore::String scanString_p, // Selects scans by #number#.  Historically named.
+	std::string scanString_p, // Selects scans by #number#.  Historically named.
 			intentString_p, // Selects scans by string.  scanString_p was taken.
 			obsString_p, // casacore::String for observationID selection.
 			uvrangeString_p, taqlString_p, feedString_p;
-	casacore::String timeRange_p, arrayExpr_p, corrString_p, spwString_p;
-	casacore::String combine_p; // Should time averaging not split bins by
+	std::string timeRange_p, arrayExpr_p, corrString_p, spwString_p;
+	std::string combine_p; // Should time averaging not split bins by
 	// scan #, observation, and/or state ID?
 	// Must be lowercase at all times.
 	int fitorder_p; // The polynomial order for continuum fitting.
 	// If < 0 (default), continuum subtraction is
 	// not done.
-	casacore::String fitspw_p; // Selection string for line-free channels.
-	casacore::String fitoutspw_p; // Selection string for output channels if doing
+	std::string fitspw_p; // Selection string for line-free channels.
+	std::string fitoutspw_p; // Selection string for output channels if doing
 	// continuum subtraction.
 
 	// Uninitialized by ctors.
@@ -370,7 +372,7 @@ protected:
 	casacore::Vector<int> fieldid_p;
 	casacore::Vector<int> spwRelabel_p, fieldRelabel_p, sourceRelabel_p;
 	casacore::Vector<int> oldDDSpwMatch_p;
-	casacore::Vector<casacore::String> antennaSelStr_p;
+	casacore::Vector<std::string> antennaSelStr_p;
 	casacore::Vector<int> antennaId_p;
 	casacore::Vector<int> antIndexer_p;
 	casacore::Vector<int> antNewIndex_p;

@@ -26,6 +26,7 @@
 //#
 //#
 //# $Id$
+#include <string>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/ms/MeasurementSets/MSColumns.h>
 #include <casacore/ms/MeasurementSets/MSMainEnums.h>
@@ -128,7 +129,7 @@ class SubMS
     USE_FOR_DATA_WEIGHT_SIGMA_FLAG
   };
 
-  SubMS(casacore::String& theMS, casacore::Table::TableOption option = casacore::Table::Old);
+  SubMS(std::string& theMS, casacore::Table::TableOption option = casacore::Table::Old);
   
   // construct from an MS
   SubMS(casacore::MeasurementSet& ms);
@@ -146,7 +147,7 @@ class SubMS
   // Select spw and channels for each spw.
   // This is the version used by split.  It returns true on success and false
   // on failure.
-  bool selectSpw(const casacore::String& spwstr, const casacore::Vector<int>& steps);
+  bool selectSpw(const std::string& spwstr, const casacore::Vector<int>& steps);
 
   // This older version is used by the older version of setmsselect().
   void selectSpw(casacore::Vector<int> spw, casacore::Vector<int> nchan, casacore::Vector<int> start, 
@@ -154,7 +155,7 @@ class SubMS
   
   // Setup polarization selection (for now, only from available correlations -
   // no casacore::Stokes transformations.)
-  bool selectCorrelations(const casacore::String& corrstr);
+  bool selectCorrelations(const std::string& corrstr);
 
   //select casacore::Time and time averaging or regridding
   //void selectTime();
@@ -163,42 +164,42 @@ class SubMS
   // call it separately with timebin
   // This version returns a success value, and does not need nchan, start, and
   // step.  It is used by split.
-  bool setmsselect(const casacore::String& spw="", const casacore::String& field="", 
-		   const casacore::String& baseline="", const casacore::String& scan="",
-                   const casacore::String& uvrange="", const casacore::String& taql="", 
+  bool setmsselect(const std::string& spw="", const std::string& field="",
+		   const std::string& baseline="", const std::string& scan="",
+                   const std::string& uvrange="", const std::string& taql="",
 		   const casacore::Vector<int>& step=casacore::Vector<int> (1,1),
-		   const casacore::String& subarray="", const casacore::String& correlation="",
-                   const casacore::String& intent="", const casacore::String& obs="");
+		   const std::string& subarray="", const std::string& correlation="",
+                   const std::string& intent="", const std::string& obs="");
 
   // This older version does not return a success value, and does need nchan,
   // start, and step.  It is used elsewhere (i.e. ImagerMultiMS).
-  void setmsselect(const casacore::String& spw,        const casacore::String& field, 
-                   const casacore::String& baseline,   const casacore::String& scan,
-                   const casacore::String& obs,        const casacore::String& uvrange,
-                   const casacore::String& taql,       const casacore::Vector<int>& nchan,
+  void setmsselect(const std::string& spw,        const std::string& field,
+                   const std::string& baseline,   const std::string& scan,
+                   const std::string& obs,        const std::string& uvrange,
+                   const std::string& taql,       const casacore::Vector<int>& nchan,
                    const casacore::Vector<int>& start, const casacore::Vector<int>& step,
-                   const casacore::String& subarray, const casacore::String& intent="");
+                   const std::string& subarray, const std::string& intent="");
 
   // Select source or field
   bool selectSource(const casacore::Vector<int>& fieldid);
   
   // Select Antennas to split out  
   void selectAntenna(const casacore::Vector<int>& antennaids,
-		     const casacore::Vector<casacore::String>& antennaSel)
+		     const casacore::Vector<std::string>& antennaSel)
   {
     antennaSel_p = pickAntennas(antennaId_p, antennaSelStr_p,
 				antennaids, antennaSel);
   }
   static bool pickAntennas(casacore::Vector<int>& selected_antennaids,
-			   casacore::Vector<casacore::String>& selected_antenna_strs,
+			   casacore::Vector<std::string>& selected_antenna_strs,
 			   const casacore::Vector<int>& antennaids,
-			   const casacore::Vector<casacore::String>& antennaSel);
+			   const casacore::Vector<std::string>& antennaSel);
   
   // Select array IDs to use.
-  void selectArray(const casacore::String& subarray) {arrayExpr_p = subarray;}
+  void selectArray(const std::string& subarray) {arrayExpr_p = subarray;}
 
   //select time parameters
-  void selectTime(double timeBin=-1.0, casacore::String timerng="");
+  void selectTime(double timeBin=-1.0, std::string timerng="");
 
   //void selectSource(casacore::Vector<casacore::String> sourceid);
 
@@ -209,9 +210,9 @@ class SubMS
   // If < 0, continuum subtraction is not done.
   void setFitOrder(int fitorder, bool advise=true);
   // Set the selection string for line-free channels.
-  void setFitSpw(const casacore::String& fitspw) {fitspw_p = fitspw;}
+  void setFitSpw(const std::string& fitspw) {fitspw_p = fitspw;}
   // Selection string for output channels if doing continuum subtraction.
-  void setFitOutSpw(const casacore::String& fitoutspw) {fitoutspw_p = fitoutspw;}
+  void setFitOutSpw(const std::string& fitoutspw) {fitoutspw_p = fitoutspw;}
 
   //Method to make the subMS
   //
@@ -222,9 +223,9 @@ class SubMS
   //
   // combine sets combine_p.  (Columns to ignore while time averaging.)
   //
-  bool makeSubMS(casacore::String& submsname, casacore::String& whichDataCol,
+  bool makeSubMS(std::string& submsname, std::string& whichDataCol,
                  const casacore::Vector<int>& tileShape=casacore::Vector<int>(1, 0),
-                 const casacore::String& combine="");
+                 const std::string& combine="");
 
   //Method to make a scratch subMS and even in memory if posssible
   //Useful if temporary subselection/averaging is necessary
@@ -233,21 +234,21 @@ class SubMS
   virtual casacore::MeasurementSet* makeScratchSubMS(const casacore::Vector<casacore::MS::PredefinedColumns>& whichDataCols, 
 				   const bool forceInMemory=false);
   // In this form whichDataCol gets passed to parseColumnNames().
-  virtual casacore::MeasurementSet* makeScratchSubMS(const casacore::String& whichDataCol, 
+  virtual casacore::MeasurementSet* makeScratchSubMS(const std::string& whichDataCol,
 				   const bool forceInMemory=false);
 
   // This sets up a default new ms
   // Declared static as it can be (and is) called directly outside of SubMS.
   // Therefore it is not dependent on any member variable.
-  static casacore::MeasurementSet* setupMS(const casacore::String& msname, const int nchan,
-                                 const int npol, const casacore::String& telescop,
+  static casacore::MeasurementSet* setupMS(const std::string& msname, const int nchan,
+                                 const int npol, const std::string& telescop,
                                  const casacore::Vector<casacore::MS::PredefinedColumns>& colNamesTok,
 				 const int obstype=0,
                                  const bool compress=false,
 				 const asdmStManUseAlternatives asdmStManUse=DONT);
 
   // Same as above except allowing manual tileshapes
-  static casacore::MeasurementSet* setupMS(const casacore::String& msname, const int nchan,
+  static casacore::MeasurementSet* setupMS(const std::string& msname, const int nchan,
                                  const int npol,
                                  const casacore::Vector<casacore::MS::PredefinedColumns>& colNamesTok,
 				 const casacore::Vector<int>& tileShape=casacore::Vector<int>(1,0),
@@ -270,13 +271,13 @@ class SubMS
   // Declared static because it's used in setupMS().  Therefore it can't use
   // any member variables.  It is also used in MSFixvis.cc.
   // colNameList is internally upcased, so it is not const or passed by reference.
-  static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(casacore::String colNameList);
+  static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(std::string colNameList);
   // This version uses the casacore::MeasurementSet to check what columns are present,
   // i.e. it makes col=="all" smarter, and it is not necessary to call
   // verifyColumns() after calling this.  Unlike the other version, it knows
   // about FLOAT_DATA and LAG_DATA.  It throws an exception if a
   // _specifically_ requested column is absent.
-  static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(casacore::String colNameList,
+  static const casacore::Vector<casacore::MS::PredefinedColumns>& parseColumnNames(std::string colNameList,
                                                     const casacore::MeasurementSet& ms);
 
   void verifyColumns(const casacore::MeasurementSet& ms, const casacore::Vector<casacore::MS::PredefinedColumns>& colNames);
@@ -313,11 +314,11 @@ class SubMS
   // optionally regrid the frequency channels 
   // return values: -1 = casacore::MS not modified, 1 = casacore::MS modified and OK, 
   // 0 = casacore::MS modified but not OK (i.e. casacore::MS is probably damaged) 
-  int regridSpw(casacore::String& message, // returns the casacore::MS history entry 
-		const casacore::String& outframe="", // default = "keep the same"
-		const casacore::String& regridQuant="chan",
+  int regridSpw(std::string& message, // returns the casacore::MS history entry
+		const std::string& outframe="", // default = "keep the same"
+		const std::string& regridQuant="chan",
 		const double regridVeloRestfrq=-3E30, // default = "not set" 
-		const casacore::String& regridInterpMeth="LINEAR",
+		const std::string& regridInterpMeth="LINEAR",
 		const double regridCenter=-3E30, // default = "not set" 
 		const double regridBandwidth=-1., // default = "not set" 
 		const double regridChanWidth=-1., // default = "not set" 
@@ -346,8 +347,8 @@ class SubMS
   // TileShapeStMan data manager and hypercolumn (name copied from the old
   // hypercolumn) with given dimension, the old hypercolumn of name
   // hypercolumnName is renamed to name+"B"
-  bool createPartnerColumn(casacore::TableDesc& modMSTD, const casacore::String& oldName,
-                           const casacore::String& newName, const int& hypercolumnDim,
+  bool createPartnerColumn(casacore::TableDesc& modMSTD, const std::string& oldName,
+                           const std::string& newName, const int& hypercolumnDim,
                            const casacore::IPosition& tileShape);
 
   // Support method for regridSpw():
@@ -361,10 +362,10 @@ class SubMS
 			       const double regridBandwidth,
 			       const double regridChanWidth,
 			       const double regridVeloRestfrq, 
-			       const casacore::String regridQuant,
+			       const std::string regridQuant,
 			       const casacore::Vector<double>& transNewXin, 
 			       const casacore::Vector<double>& transCHAN_WIDTH,
-			       casacore::String& message, // message to the user, epsecially in case of error 
+			       std::string& message, // message to the user, epsecially in case of error
 			       const bool centerIsStart=false, // if true, the parameter regridCenter specifies the start
 			       const bool startIsEnd=false, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
 			       const int nchan=0, // if != 0 : used instead of regridBandwidth, -1 means use all channels
@@ -374,19 +375,19 @@ class SubMS
 
   // a helper function for handling the gridding parameter user input
   static bool convertGridPars(casacore::LogIO& os,
-			      const casacore::String& mode, 
+			      const std::string& mode,
 			      const int nchan, 
-			      const casacore::String& start, 
-			      const casacore::String& width,
-			      const casacore::String& interp, 
-			      const casacore::String& restfreq, 
-			      const casacore::String& outframe,
-			      const casacore::String& veltype,
-			      casacore::String& t_mode,
-			      casacore::String& t_outframe,
-			      casacore::String& t_regridQuantity,
+			      const std::string& start,
+			      const std::string& width,
+			      const std::string& interp,
+			      const std::string& restfreq,
+			      const std::string& outframe,
+			      const std::string& veltype,
+			      std::string& t_mode,
+			      std::string& t_outframe,
+			      std::string& t_regridQuantity,
 			      double& t_restfreq,
-			      casacore::String& t_regridInterpMeth,
+			      std::string& t_regridInterpMeth,
 			      double& t_cstart, 
 			      double& t_bandwidth,
 			      double& t_cwidth,
@@ -410,13 +411,13 @@ class SubMS
 			    const casacore::MFrequency::Types theOldRefFrame,
 			    const casacore::MEpoch theObsTime,
 			    const casacore::MPosition mObsPos,
-			    const casacore::String& mode, 
+			    const std::string& mode,
 			    const int nchan, 
-			    const casacore::String& start, 
-			    const casacore::String& width,
-			    const casacore::String& restfreq, 
-			    const casacore::String& outframe,
-			    const casacore::String& veltype,
+			    const std::string& start,
+			    const std::string& width,
+			    const std::string& restfreq,
+			    const std::string& outframe,
+			    const std::string& veltype,
 			    const bool verbose=false,
 			    const casacore::MRadialVelocity mRV=casacore::MRadialVelocity() // additional radial velo shift to apply, 
                                                                         // used e.g. when outframe=="SOURCE"
@@ -438,13 +439,13 @@ class SubMS
 			    const casacore::MFrequency::Types theOldRefFrame,
 			    const casacore::MEpoch theObsTime,
 			    const casacore::MPosition mObsPos,
-			    const casacore::String& mode, 
+			    const std::string& mode,
 			    const int nchan, 
-			    const casacore::String& start, 
-			    const casacore::String& width,
-			    const casacore::String& restfreq, 
-			    const casacore::String& outframe,
-			    const casacore::String& veltype,
+			    const std::string& start,
+			    const std::string& width,
+			    const std::string& restfreq,
+			    const std::string& outframe,
+			    const std::string& veltype,
 			    const bool verbose=false,
 			    const casacore::MRadialVelocity mRV=casacore::MRadialVelocity() // additional radial velo shift to apply, 
                                                                         // used e.g. when outframe=="SOURCE"
@@ -471,10 +472,10 @@ class SubMS
 			   std::vector< casacore::Vector<double> >& xin, 
 			   std::vector< int >& method, // interpolation method cast to Int
 			   bool& msMod,
-			   const casacore::String& outframe,
-			   const casacore::String& regridQuant,
+			   const std::string& outframe,
+			   const std::string& regridQuant,
 			   const double regridVeloRestfrq,
-			   const casacore::String& regridInterpMeth,
+			   const std::string& regridInterpMeth,
 			   const double regridCenter, 
 			   const double regridBandwidth, 
 			   const double regridChanWidth,
@@ -482,7 +483,7 @@ class SubMS
 			   const casacore::MDirection regridPhaseCenter, //    <- this value, >-1 = take from this field
 			   const bool writeTables,
 			   casacore::LogIO& os,
-			   casacore::String& regridMessage,
+			   std::string& regridMessage,
 			   const bool centerIsStart=false, // if true, the parameter regridCenter specifies the start
 			   const bool startIsEnd=false, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
 			   const int nchan=0, // if >0: used instead of regridBandwidth
@@ -557,7 +558,7 @@ class SubMS
   //
   // It must be called BEFORE copyGenericSubtables()!
   //
-  bool filterOptSubtable(const casacore::String& subtabname);
+  bool filterOptSubtable(const std::string& subtabname);
 
   //  casacore::Bool writeDiffSpwShape(const casacore::Vector<casacore::MS::PredefinedColumns>& colNames);
   bool fillAccessoryMainCols();
@@ -570,7 +571,7 @@ class SubMS
   //
   // If noRows is true, the structure will be setup but no rows will be
   // copied.  (Useful for filtering)
-  void copySubtable(const casacore::String& tabName, const casacore::Table& inTab,
+  void copySubtable(const std::string& tabName, const casacore::Table& inTab,
                     const bool noRows=false);
 
   bool getDataColumn(casacore::ArrayColumn<casacore::Complex>& data,
@@ -598,7 +599,7 @@ class SubMS
   // Helper function for parseColumnNames().  Converts col to a list of
   // casacore::MS::PredefinedColumnss, and returns the # of recognized data columns.
   // static because parseColumnNames() is static.
-  static unsigned int dataColStrToEnums(const casacore::String& col,
+  static unsigned int dataColStrToEnums(const std::string& col,
                                 casacore::Vector<casacore::MS::PredefinedColumns>& colvec);
     
   bool doChannelMods(const casacore::Vector<casacore::MS::PredefinedColumns>& colNames);
@@ -696,7 +697,7 @@ class SubMS
   //
   // Returns whether or not there were any conflicts between combine_p and
   // uncombinable.
-  bool setSortOrder(casacore::Block<int>& sort, const casacore::String& uncombinable="",
+  bool setSortOrder(casacore::Block<int>& sort, const std::string& uncombinable="",
                     const bool verbose=true) const;
 
   // Returns whether col is (not in combine_p) || in uncombinable.
@@ -708,8 +709,8 @@ class SubMS
   //
   // conflict is set to true if there is a conflict between combine_p and
   // uncombinable.
-  bool shouldWatch(bool& conflict, const casacore::String& col,
-                   const casacore::String& uncombinable="",
+  bool shouldWatch(bool& conflict, const std::string& col,
+                   const std::string& uncombinable="",
                    const bool verbose=true) const;
 
   // *** Member variables ***
@@ -725,20 +726,20 @@ class SubMS
        //  			// vary with row number.
        antennaSel_p;		// Selecting by antenna?
   double timeBin_p;
-  casacore::String scanString_p,          // Selects scans by #number#.  Historically named.
+  std::string scanString_p,          // Selects scans by #number#.  Historically named.
          intentString_p,        // Selects scans by string.  scanString_p was taken.
          obsString_p,           // casacore::String for observationID selection.
          uvrangeString_p,
          taqlString_p;
-  casacore::String timeRange_p, arrayExpr_p, corrString_p;
-  casacore::String combine_p;          // Should time averaging not split bins by
+  std::string timeRange_p, arrayExpr_p, corrString_p;
+  std::string combine_p;          // Should time averaging not split bins by
                              // scan #, observation, and/or state ID?
                              // Must be lowercase at all times.
   int fitorder_p;               // The polynomial order for continuum fitting.
                                 // If < 0 (default), continuum subtraction is
                                 // not done.
-  casacore::String fitspw_p;           // Selection string for line-free channels.
-  casacore::String fitoutspw_p;        // Selection string for output channels if doing
+  std::string fitspw_p;           // Selection string for line-free channels.
+  std::string fitoutspw_p;        // Selection string for output channels if doing
                              // continuum subtraction.
 
   // jagonzal: Allow main table to be left empty, so that it can be filled by another layer.
@@ -762,7 +763,7 @@ class SubMS
   casacore::Vector<int> fieldid_p;
   casacore::Vector<int> spwRelabel_p, fieldRelabel_p, sourceRelabel_p;
   casacore::Vector<int> oldDDSpwMatch_p;
-  casacore::Vector<casacore::String> antennaSelStr_p;
+  casacore::Vector<std::string> antennaSelStr_p;
   casacore::Vector<int> antennaId_p;
   casacore::Vector<int> antIndexer_p;
   casacore::Vector<int> antNewIndex_p;

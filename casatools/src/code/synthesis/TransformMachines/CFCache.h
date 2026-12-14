@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_CFCACHE_H
 #define SYNTHESIS_CFCACHE_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Matrix.h>
 #include <msvis/MSVis/VisBuffer.h>
 #include <casacore/images/Images/ImageInterface.h>
@@ -138,7 +140,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     std::vector<double> freqList, wList;
     std::vector<int> muellerList;
-    std::vector<casacore::String> cfNameList;
+    std::vector<std::string> cfNameList;
   };
   //
   //----------------------------------------------------------------------
@@ -162,11 +164,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     // Method to set the disk cache directory name
     //
-    void setCacheDir(const char *dir) {Dir = casacore::String(dir);}
-    casacore::String getCacheDir(CFCDirType dirType=USERDIR) {(void)dirType;return Dir;};
+    void setCacheDir(const char *dir) {Dir = std::string(dir);}
+    std::string getCacheDir(CFCDirType dirType=USERDIR) {(void)dirType;return Dir;};
 
     void setWtImagePrefix(const char *prefix) {WtImagePrefix = prefix;}
-    casacore::String getWtImagePrefix() {return WtImagePrefix;};
+    std::string getWtImagePrefix() {return WtImagePrefix;};
 
     void setLazyFill(const bool& val);
     bool isLazyFillOn() {return loadPixBuf_p;};
@@ -175,9 +177,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     void initCache();
     void initCache2(bool verbose=false, float selectedPA=400.0, float dPA=-1.0);
-    void initCacheFromList2(const casacore::String& path, 
-			    const casacore::Vector<casacore::String>& cfFileNames, 
-			    const casacore::Vector<casacore::String>& cfWtFileNames, 
+    void initCacheFromList2(const std::string& path,
+			    const casacore::Vector<std::string>& cfFileNames,
+			    const casacore::Vector<std::string>& cfWtFileNames,
 			    float selectedPA, float dPA,
 			    const int verbose=1);
     void initPolMaps(PolMapType& polMap, PolMapType& conjPolMap);
@@ -198,18 +200,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // Top level method interfacing with the CFStore object
     //-------------------------------------------------------------------
     void cacheConvFunction(CFStore& cfs, 
-			   casacore::String nameQualifier="",bool savePA=true)
+			   std::string nameQualifier="",bool savePA=true)
     {cacheConvFunction(cfs.pa, cfs,nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // One level lower - the Parallactic angle can be separately
     // provided.
     void cacheConvFunction(const casacore::Quantity pa, CFStore& cfs,
-			   casacore::String nameQualifier="",bool savePA=true)
+			   std::string nameQualifier="",bool savePA=true)
     {cacheConvFunction(pa.getValue("rad"), cfs, nameQualifier,savePA);}
     //-------------------------------------------------------------------
     // The Parallactic angle as a floating point number in radians.
     void cacheConvFunction(const float pa, CFStore& cfs, 
-			   casacore::String nameQualifier="",bool savePA=true);
+			   std::string nameQualifier="",bool savePA=true);
     //-------------------------------------------------------------------
     // Lowest level - all information about CFStore is explicitly
     // provided as basic types
@@ -217,7 +219,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			  casacore::CoordinateSystem& coords, casacore::CoordinateSystem& ftcoords, 
 			  int& convSize, 
 			  casacore::Vector<int>& xConvSupport, casacore::Vector<int>& yConvSupport, 
-			  float convSampling, casacore::String nameQualifier="",bool savePA=true);
+			  float convSampling, std::string nameQualifier="",bool savePA=true);
     //-------------------------------------------------------------------
     // Methods to sarch for a convolution function in the caches (disk
     // or memory) for the give Parallactic Angle value.
@@ -231,7 +233,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //
     int loadFromDisk(int where, float pa, float dPA,
 		     int Nx, CFStoreCacheType & convFuncCache,
-		     CFStore& cfs, casacore::String nameQualifier="");
+		     CFStore& cfs, std::string nameQualifier="");
     //
     // Method to locate a convolution function for the given w-term
     // index and PA value.  This is the top level function that must
@@ -250,7 +252,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 
     int locateConvFunction(CFStore& cfs, const int Nw, 
 			   const casacore::Quantity pa, const casacore::Quantity dPA, 
-			   const casacore::String& nameQualifier="",
+			   const std::string& nameQualifier="",
 			   const int mosXPos=0, const int mosYPos=0)
     {return locateConvFunction(cfs, Nw,pa.getValue("rad"), dPA.getValue("rad"),nameQualifier, mosXPos,mosYPos);};
 
@@ -259,10 +261,10 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 			   const int mosXPos=0, const int mosYPos=0);
 
     int locateConvFunction(CFStore& cfs, const int Nw, const float pa, const float dPA, 
-			   const casacore::String& nameQualifier="",
+			   const std::string& nameQualifier="",
 			   const int mosXPos=0, const int mosYPos=0);
 
-    casacore::TableRecord getCFParams(const casacore::String& fileName,
+    casacore::TableRecord getCFParams(const std::string& fileName,
 		     casacore::Array<casacore::Complex>& pixelBuffer,
 		     casacore::CoordinateSystem& coordSys, 
 		     double& sampling,
@@ -278,18 +280,18 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // anytime during the life of this object.
     //
     void flush();
-    void flush(casacore::ImageInterface<float>& avgPB, casacore::String qualifier=casacore::String(""));
-    int loadAvgPB(casacore::ImageInterface<float>& avgPB, casacore::String qualifier=casacore::String(""));
-    int loadAvgPB(std::shared_ptr<casacore::ImageInterface<float> > & avgPB, casacore::String qualifier=casacore::String(""))
+    void flush(casacore::ImageInterface<float>& avgPB, std::string qualifier=std::string(""));
+    int loadAvgPB(casacore::ImageInterface<float>& avgPB, std::string qualifier=std::string(""));
+    int loadAvgPB(std::shared_ptr<casacore::ImageInterface<float> > & avgPB, std::string qualifier=std::string(""))
     {if ((avgPB == nullptr)) avgPB.reset(new casacore::TempImage<float>()); return loadAvgPB(*avgPB,qualifier);};
 
     // loadAvgPB calls the method below if WtImgPrefix was set.
-    int loadWtImage(casacore::ImageInterface<float>& avgPB, casacore::String qualifier);
+    int loadWtImage(casacore::ImageInterface<float>& avgPB, std::string qualifier);
 
-    bool avgPBReady(const casacore::String& qualifier=casacore::String("")) 
+    bool avgPBReady(const std::string& qualifier=std::string(""))
     {return (avgPBReady_p && (avgPBReadyQualifier_p == qualifier));};
 
-    void summarize(CFStoreCacheType2& memCache, const casacore::String& message, const bool cfsInfo=true);
+    void summarize(CFStoreCacheType2& memCache, const std::string& message, const bool cfsInfo=true);
 
     CFStoreCacheType2 memCache2_p, memCacheWt2_p;
 
@@ -301,7 +303,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     casacore::Vector<float> paList, Sampling;
     std::vector<float> paList_p;
     casacore::Matrix<float> key2IndexMap; // Nx2 [PAVal, Freq]
-    casacore::String Dir, WtImagePrefix, cfPrefix, aux;
+    std::string Dir, WtImagePrefix, cfPrefix, aux;
     ParAngleChangeDetector paCD_p;
     //
     // Internal method to convert the direction co-ordinates of the
@@ -320,19 +322,19 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 		      casacore::Vector<int>& xConvSupport,
 		      casacore::Vector<int>& yConvSupport,
 		      float convSampling);
-    CFStoreCacheType& getMEMCacheObj(const casacore::String& nameQualifier);
+    CFStoreCacheType& getMEMCacheObj(const std::string& nameQualifier);
 
-    void fillCFSFromDisk(const casacore::Directory dirObj, const casacore::String& pattern, 
+    void fillCFSFromDisk(const casacore::Directory dirObj, const std::string& pattern,
 			 CFStoreCacheType2& memStore, bool showInfo=false, 
 			 float selectPAVal=400.0, float dPA=-1.0,
 			 const int verbose=1);
-    void fillCFListFromDisk(const casacore::Vector<casacore::String>& fileNames, const casacore::String& CFCDir,
+    void fillCFListFromDisk(const casacore::Vector<std::string>& fileNames, const std::string& CFCDir,
 			    CFStoreCacheType2& memStore,
 			    bool showInfo, float selectPAVal, float dPA,
 			    const int verbose=1);
 
     bool avgPBReady_p;
-    casacore::String avgPBReadyQualifier_p;
+    std::string avgPBReadyQualifier_p;
     bool OTODone_p, loadPixBuf_p;
   };
 }

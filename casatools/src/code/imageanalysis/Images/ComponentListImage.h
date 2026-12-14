@@ -28,6 +28,8 @@
 #ifndef IMAGES_COMPONENTlISTIMAGE_H
 #define IMAGES_COMPONENTlISTIMAGE_H
 
+#include <string>
+
 
 //# Includes
 #include <casacore/casa/aips.h>
@@ -118,7 +120,7 @@ namespace casa {
 class ComponentListImage: public casacore::ImageInterface<float> {
 public:
 
-    static const casacore::String IMAGE_TYPE;
+    static const std::string IMAGE_TYPE;
 
     // <group>
     // Create a new ComponentListImage from a component list, coordinate system, and shape.
@@ -133,7 +135,7 @@ public:
     // If tableName is empty, an exception is thrown.
     ComponentListImage(
         const ComponentList& compList, const casacore::CoordinateSystem& csys,
-        const casacore::IPosition& shape, const casacore::String& tableName,
+        const casacore::IPosition& shape, const std::string& tableName,
         const bool doCache=true
     );
 
@@ -147,7 +149,7 @@ public:
     // Construct an object by reading a persistent ComponentListImage from disk.
     // By default the image's default mask is used if it exists.
     explicit ComponentListImage(
-        const casacore::String& filename,
+        const std::string& filename,
         const bool doCache=true,
         casacore::MaskSpecifier maskSpec=casacore::MaskSpecifier()
     );
@@ -202,7 +204,7 @@ public:
 
     bool hasPixelMask() const;
 
-    casacore::String imageType() const;
+    std::string imageType() const;
 
     bool isMasked() const;
 
@@ -218,13 +220,13 @@ public:
 
     // If there is no persistent table associated with this object, returns
     // "Temporary ComponentListImage". Returns the name of the table otherwise.
-    casacore::String name(bool stripPath=false) const;
+    std::string name(bool stripPath=false) const;
 
     bool ok() const;
 
     // Open an existing ComponentListImage. This gets registered with ImageOpener. It simply calls and
     // returns the result of new ComponentListImage(name).
-    static casacore::LatticeBase* openCLImage(const casacore::String& name, const casacore::MaskSpecifier&);
+    static casacore::LatticeBase* openCLImage(const std::string& name, const casacore::MaskSpecifier&);
 
     // Throws an exception is there is no pixel mask.
     const casacore::Lattice<bool>& pixelMask() const;
@@ -235,7 +237,7 @@ public:
 
     // overrides ImageInterface method
     void removeRegion(
-        const casacore::String& name,
+        const std::string& name,
         casacore::RegionHandler::GroupType=casacore::RegionHandler::Any,
         bool throwIfUnknown=true
     );
@@ -254,7 +256,7 @@ public:
     // the table exists is writable.
     bool setCoordinateInfo (const casacore::CoordinateSystem& coords);
 
-    void setDefaultMask(const casacore::String& regionName);
+    void setDefaultMask(const std::string& regionName);
 
     bool setImageInfo(const casacore::ImageInfo& info);
 
@@ -311,7 +313,7 @@ private:
     casacore::MFrequency _defaultFreq = casacore::MFrequency();
     std::shared_ptr<casacore::TempImage<float>> _valueCache = nullptr;
 
-    void _applyMask (const casacore::String& maskName);
+    void _applyMask (const std::string& maskName);
 
     void _applyMaskSpecifier (const casacore::MaskSpecifier& spec);
 

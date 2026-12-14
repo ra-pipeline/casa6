@@ -39,7 +39,6 @@ namespace casacore{
 template <class T> class ImageInterface;
 template <class T> class Lattice;
 class CoordinateSystem;
-class String;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN

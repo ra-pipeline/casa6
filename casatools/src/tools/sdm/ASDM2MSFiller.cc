@@ -238,10 +238,10 @@ namespace casac {
                                  const asdm::SpectralWindowTable& spwT,
                                  bool withCorrectedData,
                                  bool useAsdmStMan4DATA) {
-        String aName(msName);
+        std::string aName(msName);
 
         // FLAG CATEGORY stuff.
-        Vector<String>  cat(itsNCat);
+        Vector<std::string>  cat(itsNCat);
         cat(0) = "FLAG_CMD";
         cat(1) = "ORIGINAL";
         cat(2) = "USER";
@@ -250,7 +250,7 @@ namespace casac {
         const int nTileChan = maxNumChan;
 
         //needed to call setupMS
-        String telescop(telescopeName);
+        std::string telescop(telescopeName);
         int inint = 0;
         Vector<MS::PredefinedColumns> colnames;
         if (complexData) {
@@ -298,7 +298,7 @@ namespace casac {
             sdmRcvrGenDesc.setDefault(-1);
             td.addColumn(sdmRcvrGenDesc);
 
-            ArrayColumnDesc<String> sdmFreqBandDesc("SDM_FREQUENCY_BAND", "frequencyBand value found in SMP for each receptor");
+            ArrayColumnDesc<std::string> sdmFreqBandDesc("SDM_FREQUENCY_BAND", "frequencyBand value found in SMP for each receptor");
             td.addColumn(sdmFreqBandDesc);
 
             itsMS->feed().addColumn(td, feedStMan);
@@ -309,7 +309,7 @@ namespace casac {
         // cout<<"update field table"<<endl;
         // And also add an Ephemeris column.
   
-        const String& ephemerisId = MSField::columnName(MSField::EPHEMERIS_ID);
+        const std::string& ephemerisId = MSField::columnName(MSField::EPHEMERIS_ID);
         itsMS->field().addColumn(ScalarColumnDesc<int>(ephemerisId, "Ephemeris id, pointer to EPHEMERIS table"), false);
 
         {
@@ -406,7 +406,7 @@ namespace casac {
             MSSpectralWindow::addColumnToDesc (td, MSSpectralWindow::ASSOC_NATURE);
 
             // add the non-standard SDM_WINDOW_FUNCTION, SDM_NUM_BIN, SDM_CORR_BIT columns
-            ScalarColumnDesc<String> sdmWinFuncDesc("SDM_WINDOW_FUNCTION","windowFunction value found in SDM");
+            ScalarColumnDesc<std::string> sdmWinFuncDesc("SDM_WINDOW_FUNCTION","windowFunction value found in SDM");
             sdmWinFuncDesc.setDefault("UNKNOWN");
             td.addColumn(sdmWinFuncDesc);
 
@@ -414,7 +414,7 @@ namespace casac {
             sdmNumBinDesc.setDefault(1);
             td.addColumn(sdmNumBinDesc);
 
-	    ScalarColumnDesc<String> sdmCorrBitDesc("SDM_CORR_BIT","correlationBit value found in SDM");
+	    ScalarColumnDesc<std::string> sdmCorrBitDesc("SDM_CORR_BIT","correlationBit value found in SDM");
 	    sdmCorrBitDesc.setDefault("UNKNOWN");
 	    td.addColumn(sdmCorrBitDesc);
 
@@ -526,7 +526,7 @@ namespace casac {
         //
         {
             TableDesc tableDesc_;
-            String name_ = "SYSPOWER";
+            std::string name_ = "SYSPOWER";
 
             //
             // Key columns.
@@ -555,7 +555,7 @@ namespace casac {
         //
         {
             TableDesc tableDesc_;
-            String name_ = "CALDEVICE";
+            std::string name_ = "CALDEVICE";
 
             //
             // Key columns.
@@ -571,7 +571,7 @@ namespace casac {
             // Data columns.
             //
             tableDesc_.addColumn(ScalarColumnDesc<int>("NUM_CAL_LOAD", "Number of calibration loads."));
-            tableDesc_.addColumn(ArrayColumnDesc<String>("CAL_LOAD_NAMES", "Calibration load names."));
+            tableDesc_.addColumn(ArrayColumnDesc<std::string>("CAL_LOAD_NAMES", "Calibration load names."));
             tableDesc_.addColumn(ScalarColumnDesc<int>("NUM_RECEPTOR", "Number of receptors."));
             tableDesc_.addColumn(ArrayColumnDesc<float>("NOISE_CAL", "Equivalent temperatures of the noise sources (TCAL for EVLA)."));
             tableDesc_.addColumn(ArrayColumnDesc<float>("CAL_EFF", "Calibration efficiencies (one per receptor per load)."));
@@ -602,7 +602,7 @@ namespace casac {
 
         // get the SPECTRAL_WINDOW::SDM_WINDOW_FUNCTION column here so it doesn't need to be
         // constructed each time a value is written to it
-        itsWinFuncCol = new ScalarColumn<String>(itsMS->spectralWindow(), "SDM_WINDOW_FUNCTION");
+        itsWinFuncCol = new ScalarColumn<std::string>(itsMS->spectralWindow(), "SDM_WINDOW_FUNCTION");
 
         // get the SPECTRAL_WINDOW::SDM_NUM_BIN column here so it doesn't need to be
         // constructed each time a value is written to it
@@ -610,7 +610,7 @@ namespace casac {
 
 	// get the SPECTRAL_WINDOW::SDM_CORR_BIT column here so it doesn't need to be
 	// constructed each time a value is written to it
-	itsCorrBitCol = new ScalarColumn<String>(itsMS->spectralWindow(), "SDM_CORR_BIT");
+	itsCorrBitCol = new ScalarColumn<std::string>(itsMS->spectralWindow(), "SDM_CORR_BIT");
 
         // these SPW non-standard columns are only added when found in the ASDM
         // make sure these pointers are null if they aren't needed
@@ -656,16 +656,16 @@ namespace casac {
 
         // get the FEED:SDM_FREQUENCY_BAND column here so it doesn't need to be
         // constructed each time a value is written to it
-        itsFreqBandCol = new ArrayColumn<String>(itsMS->feed(), "SDM_FREQUENCY_BAND");
+        itsFreqBandCol = new ArrayColumn<std::string>(itsMS->feed(), "SDM_FREQUENCY_BAND");
 
         //cout << "\n";
         {
             Path tmpPath(aName);
             Path tmpPath1(tmpPath);
 
-            String expanded = tmpPath1.expandedName();
+            std::string expanded = tmpPath1.expandedName();
             Path tmpPath2(expanded);
-            const String absolute = tmpPath2.absoluteName();
+            const std::string absolute = tmpPath2.absoluteName();
             itsMSPath = absolute;
         }
 
@@ -711,10 +711,10 @@ namespace casac {
         Vector<double>  antXYZ(3);
         Vector<double>  antOffset(3);
         msant.addRow();
-        msantCol.name().put(crow, String(name_));
-        msantCol.station().put(crow, String(station_));
-        msantCol.type().put(crow, String("GROUND-BASED"));
-        msantCol.mount().put(crow, String("ALT-AZ"));
+        msantCol.name().put(crow, std::string(name_));
+        msantCol.station().put(crow, std::string(station_));
+        msantCol.type().put(crow, std::string("GROUND-BASED"));
+        msantCol.mount().put(crow, std::string("ALT-AZ"));
 
         antXYZ(0) = lx_;
         antXYZ(1) = ly_;
@@ -1238,15 +1238,15 @@ namespace casac {
         int existFlag;
         int writableFlag;
 
-        const String s(path);
+        const std::string s(path);
         Path tmpPath(s);
         Path tmpPath1(tmpPath);
 
-        String expanded = tmpPath1.expandedName();
+        std::string expanded = tmpPath1.expandedName();
         Path tmpPath2(expanded);
-        const String absolute = tmpPath2.absoluteName();
+        const std::string absolute = tmpPath2.absoluteName();
         Path tmpPath3(absolute);
-        const String dirname = tmpPath3.dirName();
+        const std::string dirname = tmpPath3.dirName();
 
         existFlag = File(absolute).exists()?1:0;
   
@@ -1262,7 +1262,7 @@ namespace casac {
     // msPath() -
     // Returns the absolute name of the measurement set
     //
-    String ASDM2MSFiller::msPath() {
+    std::string ASDM2MSFiller::msPath() {
         return itsMSPath;
     }
 
@@ -1294,7 +1294,7 @@ namespace casac {
         Matrix<Complex>  polResponse(IPosition(2, num_receptors_, num_receptors_), &polarization_response_[0], SHARE);
         Vector<double>   position(IPosition(1, 3), &position_[0], SHARE);
         Vector<double>   receptorAngle(IPosition(1, num_receptors_), &feed_angle_[0], SHARE);
-        Vector<String>   polarizationType(num_receptors_);
+        Vector<std::string>   polarizationType(num_receptors_);
 
         /*
           for (i=0; i<num_receptors_; i++) {
@@ -1321,7 +1321,7 @@ namespace casac {
           }
         */
         for (i=0; i<num_receptors_; i++) {
-            polarizationType(i) = String(pol_type_[i]);
+            polarizationType(i) = std::string(pol_type_[i]);
         }
 
         crow = msfeed.nrow();
@@ -1346,7 +1346,7 @@ namespace casac {
 
         // non-standard SDM_FREQUENCY_BAND
         // need to convert frp, vector<string> to Vector<String>
-        Vector<String> freqBandVec(frequency_band_.size());
+        Vector<std::string> freqBandVec(frequency_band_.size());
         for (vector<std::string>::size_type iFreqBand = 0; iFreqBand < frequency_band_.size(); iFreqBand++) {
             freqBandVec(iFreqBand) = frequency_band_[iFreqBand];
         }
@@ -1383,7 +1383,7 @@ namespace casac {
         msfieldCol.time().put(crow, time_);
         msfieldCol.numPoly().put(crow, 0);
 
-        String s(direction_code_);
+        std::string s(direction_code_);
         if(s==""){
             // cout << "directionCode doesn't exist or is empty. Will try to determine it based on name." << endl;
             s=name_;
@@ -1476,8 +1476,8 @@ namespace casac {
         MSHistory mshistory = itsMS -> history();
         MSHistoryColumns mshistoryCol(mshistory);
 
-        Vector<String> cliCommand(1);
-        Vector<String> appParms(1);
+        Vector<std::string> cliCommand(1);
+        Vector<std::string> appParms(1);
         cliCommand = cli_command_;
         appParms = app_parms_;
 
@@ -1491,7 +1491,7 @@ namespace casac {
         mshistoryCol.priority().put(crow, priority_);
         mshistoryCol.origin().put(crow, origin_);
         mshistoryCol.objectId().put(crow, object_id_);
-        mshistoryCol.application().put(crow, String(application_));
+        mshistoryCol.application().put(crow, std::string(application_));
         mshistoryCol.cliCommand().put(crow, cliCommand);
         mshistoryCol.appParams().put(crow, appParms);
   
@@ -1516,7 +1516,7 @@ namespace casac {
   
         // cout << "\n addObservation: entering";
         // Build the log vector.
-        Vector<String> log(1);
+        Vector<std::string> log(1);
   
         if (log_.size() > 0) {
             log.resize(log_.size());
@@ -1525,7 +1525,7 @@ namespace casac {
             log(0) =  "" ;
 
         // Build the schedule vector
-        Vector<String> schedule(1);
+        Vector<std::string> schedule(1);
 
         if (schedule_.size() > 0) {
             schedule.resize(schedule_.size());
@@ -1542,13 +1542,13 @@ namespace casac {
         crow = msobs.nrow();
         msobs.addRow();
 
-        msobsCol.telescopeName().put(crow, String(telescopeName_));
+        msobsCol.telescopeName().put(crow, std::string(telescopeName_));
         msobsCol.timeRange().put(crow, timeRange);
-        msobsCol.observer().put(crow, String(observer_));
+        msobsCol.observer().put(crow, std::string(observer_));
         msobsCol.log().put(crow, log);
         msobsCol.scheduleType().put(crow, schedule_type_);
         msobsCol.schedule().put(crow, schedule);
-        msobsCol.project().put(crow, String(project_));
+        msobsCol.project().put(crow, std::string(project_));
         msobsCol.releaseDate().put(crow, release_date_);
         msobsCol.flagRow().put(crow, false);
         //msobs.flush();
@@ -1573,7 +1573,7 @@ namespace casac {
         Vector<double> time(IPosition(1, n_row_), &time_[0], SHARE);
         Vector<double> interval(IPosition(1, n_row_), &interval_[0], SHARE);
 
-        Vector<String> name(IPosition(1, n_row_), "");
+        Vector<std::string> name(IPosition(1, n_row_), "");
 
         Vector<int>    num_poly(IPosition(1, n_row_), 0);
         Cube<double>   direction(IPosition(3, 2, 1, n_row_), &direction_[0], SHARE);
@@ -1720,8 +1720,8 @@ namespace casac {
         crow = msproc.nrow();
         msproc.addRow();
 
-        msprocCol.type().put(crow, String(type_));
-        msprocCol.subType().put(crow, String(sub_type_));
+        msprocCol.type().put(crow, std::string(type_));
+        msprocCol.subType().put(crow, std::string(sub_type_));
         msprocCol.typeId().put(crow, type_id_);
         msprocCol.modeId().put(crow, mode_id_);
   
@@ -1763,7 +1763,7 @@ namespace casac {
         msstateCol.cal().put(crow, cal_);
         msstateCol.load().put(crow, load_);
         msstateCol.subScan().put(crow, sub_scan_);
-        msstateCol.obsMode().put(crow, String(obs_mode_));
+        msstateCol.obsMode().put(crow, std::string(obs_mode_));
         msstateCol.flagRow().put(crow, flag_row_);
 
         return crow;
@@ -1789,7 +1789,7 @@ namespace casac {
         MSSource mssource = itsMS -> source();
         MSSourceColumns mssourceCol(mssource);
 
-        String s(direction_code_);
+        std::string s(direction_code_);
         if(s==""){
             cout << "SOURCE table: directionCode doesn't exist or is empty. Will assume J2000." << endl;
             s="J2000";
@@ -1850,14 +1850,14 @@ namespace casac {
         mssourceCol.interval().put(crow,interval_);
         mssourceCol.spectralWindowId().put(crow,spectral_window_id_);
         mssourceCol.numLines().put(crow,num_lines_);
-        mssourceCol.name().put(crow,String(name_));
+        mssourceCol.name().put(crow,std::string(name_));
         mssourceCol.calibrationGroup().put(crow,calibration_group_);
-        mssourceCol.code().put(crow,String(code_));
+        mssourceCol.code().put(crow,std::string(code_));
         mssourceCol.directionMeas().put(crow,directionMD);
         if (position_.size() > 0) mssourceCol.position().put(crow,Vector<double>(IPosition(1, 3), &position_[0], SHARE));
         mssourceCol.properMotion().put(crow,properMotion);
         if ( transition_.size() > 0 ) {
-            Vector<String> transition(IPosition(1, transition_.size()));
+            Vector<std::string> transition(IPosition(1, transition_.size()));
             for (vector<std::string>::size_type i = 0; i < transition_.size(); i++)
                 transition(i) = transition_[i];
             mssourceCol.transition().put(crow, transition);
@@ -1905,7 +1905,7 @@ namespace casac {
         msspwin.addRow();
   
         msspwinCol.numChan().put(crow, num_chan_);
-        msspwinCol.name().put(crow, String(name_));
+        msspwinCol.name().put(crow, std::string(name_));
         msspwinCol.refFrequency().put(crow, ref_frequency_);
 
         msspwinCol.chanFreq().put(crow, chanFreq);
@@ -1918,7 +1918,7 @@ namespace casac {
         if (bbc_no_ >= 0) msspwinCol.bbcNo().put(crow, bbc_no_);
         msspwinCol.ifConvChain().put(crow, if_conv_chain_);
         msspwinCol.freqGroup().put(crow, freq_group_);
-        msspwinCol.freqGroupName().put(crow, String(freq_group_name_));
+        msspwinCol.freqGroupName().put(crow, std::string(freq_group_name_));
         /*
          * Put assoc informations if any.
          */
@@ -1927,7 +1927,7 @@ namespace casac {
         }
 
         if ( num_assoc_>0 && assoc_nature_.size() > 0  ) {
-            Vector<String> assocNature(assoc_nature_.size());
+            Vector<std::string> assocNature(assoc_nature_.size());
             for (vector<std::string>::size_type iAssocNature = 0;
                  iAssocNature < assoc_nature_.size();
                  iAssocNature++) 
@@ -2335,8 +2335,8 @@ namespace casac {
         ScalarColumn<int> numCalLoadCol(itsMSCalDeviceTable, "NUM_CAL_LOAD");
         numCalLoadCol.put(rowIndex, numCalLoad);
 
-        ArrayColumn<String> calloadNamesCol(itsMSCalDeviceTable, "CAL_LOAD_NAMES");
-        Vector<String> calloadNames_(IPosition(1, calloadNames.size()));
+        ArrayColumn<std::string> calloadNamesCol(itsMSCalDeviceTable, "CAL_LOAD_NAMES");
+        Vector<std::string> calloadNames_(IPosition(1, calloadNames.size()));
         for (size_t i = 0; i < calloadNames.size(); i++)
             calloadNames_(i) = calloadNames[i];
         calloadNamesCol.put(rowIndex, calloadNames_);

@@ -8,6 +8,8 @@
 #ifndef VISIBILITYBUFFERASYNC_H_
 #define VISIBILITYBUFFERASYNC_H_
 
+#include <string>
+
 #include <msvis/MSVis/VisBuffer.h>
 
 namespace casa {
@@ -98,14 +100,14 @@ protected:
     void fillFrom (const VisBufferAsync & other);
     casacore::MDirection & fillPhaseCenter();
     bool getAllBeamOffsetsZero () const;
-    const casacore::Vector <casacore::String> & getAntennaMounts () const;
+    const casacore::Vector <std::string> & getAntennaMounts () const;
     const casacore::Cube <casacore::RigidVector <double, 2> > & getBeamOffsets () const;
     const casacore::MeasurementSet & getMs () const;
     int getNSpw () const;
     casacore::MDirection getPhaseCenter () const;
     const casacore::Cube <double> & getReceptorAngles () const;
     void setAngleInfo (bool allBeamOffsetsZero,
-                       const casacore::Vector<casacore::String> antennaMounts,
+                       const casacore::Vector<std::string> antennaMounts,
                        casacore::Cube<casacore::RigidVector<double, 2> > beamOffsets,
                        const casacore::Cube<double> & receptorAngles);
     void initializeScalars ();
@@ -144,12 +146,12 @@ protected:
 private:
 
     bool fillAllBeamOffsetsZero ();
-    casacore::Vector <casacore::String> fillAntennaMounts ();
+    casacore::Vector <std::string> fillAntennaMounts ();
     casacore::Cube <casacore::RigidVector <double, 2> > fillBeamOffsets ();
     casacore::Cube <double> fillReceptorAngles ();
 
     bool                           allBeamOffsetsZero_p;
-    casacore::Vector<casacore::String>                 antennaMounts_p;
+    casacore::Vector<std::string>                 antennaMounts_p;
     mutable casacore::Vector<casacore::MDirection>     azelCached_p;      // mutable because it is a cached value
     mutable double                 azelCachedTime_p;  // mutable because it is a cached value
     casacore::Cube<casacore::RigidVector<double, 2> >  beamOffsets_p;

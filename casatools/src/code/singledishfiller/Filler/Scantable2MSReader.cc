@@ -23,8 +23,8 @@
 using namespace casacore;
 
 namespace {
-double queryAntennaDiameter(String const &name) {
-  String capitalized = name;
+double queryAntennaDiameter(std::string const &name) {
+  std::string capitalized = name;
   casacore::ToUpperCaseInPlace(capitalized);
   double diameter = 0.0;
   if (casacore::RegexMatches(capitalized, Regex(".*(DV|DA|PM)[0-9]+$"))) {
@@ -64,27 +64,27 @@ U getMapValue(std::map<T, U> const mymap, T const key, U const default_value) {
   }
 }
 
-String getIntent(int srctype) {
-  static std::map<int, String> intent_map;
+std::string getIntent(int srctype) {
+  static std::map<int, std::string> intent_map;
   if (intent_map.size() == 0) {
-    String sep1 = "#";
-    String sep2 = ",";
-    String target = "OBSERVE_TARGET";
-    String atmcal = "CALIBRATE_ATMOSPHERE";
-    String anycal = "CALIBRATE_SOMETHING";
-    String onstr = "ON_SOURCE";
-    String offstr = "OFF_SOURCE";
-    String pswitch = "POSITION_SWITCH";
-    String nod = "NOD";
-    String fswitch = "FREQUENCY_SWITCH";
-    String sigstr = "SIG";
-    String refstr = "REF";
-    String hot = "HOT";
-    String warm = "WARM";
-    String cold = "COLD";
-    String unspecified = "UNSPECIFIED";
-    String ftlow = "LOWER";
-    String fthigh = "HIGHER";
+    std::string sep1 = "#";
+    std::string sep2 = ",";
+    std::string target = "OBSERVE_TARGET";
+    std::string atmcal = "CALIBRATE_ATMOSPHERE";
+    std::string anycal = "CALIBRATE_SOMETHING";
+    std::string onstr = "ON_SOURCE";
+    std::string offstr = "OFF_SOURCE";
+    std::string pswitch = "POSITION_SWITCH";
+    std::string nod = "NOD";
+    std::string fswitch = "FREQUENCY_SWITCH";
+    std::string sigstr = "SIG";
+    std::string refstr = "REF";
+    std::string hot = "HOT";
+    std::string warm = "WARM";
+    std::string cold = "COLD";
+    std::string unspecified = "UNSPECIFIED";
+    std::string ftlow = "LOWER";
+    std::string fthigh = "HIGHER";
     intent_map[0] = target + sep1 + onstr + sep2 + pswitch;
     intent_map[1] = target + sep1 + offstr + sep2 + pswitch;
     intent_map[2] = target + sep1 + onstr + sep2 + nod;
@@ -115,7 +115,7 @@ String getIntent(int srctype) {
     intent_map[91] = target + sep1 + offstr + sep2 + unspecified;
     intent_map[92] = anycal + sep1 + offstr + sep2 + unspecified;
   }
-  String default_type = "UNKNOWN_INTENT";
+  std::string default_type = "UNKNOWN_INTENT";
   return getMapValue(intent_map, srctype, default_type);
 }
 
@@ -156,7 +156,7 @@ int getSubscan(int srctype) {
   return getMapValue(subscan_map, srctype, default_subscan);
 }
 
-casacore::Stokes::StokesTypes getPol(unsigned int const polno, casacore::String const poltype) {
+casacore::Stokes::StokesTypes getPol(unsigned int const polno, std::string const poltype) {
 	casacore::Stokes::StokesTypes stokes = casacore::Stokes::Undefined;
 	if (poltype == "linear") {
 		switch (polno) {
@@ -213,11 +213,11 @@ casacore::Stokes::StokesTypes getPol(unsigned int const polno, casacore::String 
 		}
 	} else {
 		throw casacore::AipsError(
-				casacore::String("Invalid poltype") + poltype);
+				std::string("Invalid poltype") + poltype);
 	}
 	if (stokes == casacore::Stokes::Undefined) {
 		throw casacore::AipsError(
-				casacore::String("Invalid polno for type ") + poltype);
+				std::string("Invalid polno for type ") + poltype);
 	}
 	return stokes;
 }
@@ -336,16 +336,16 @@ bool Scantable2MSReader::getAntennaRowImpl(AntennaRecord &record) {
   TableRecord const &header = main_table_->keywordSet();
 
   // header antenna name is constructed as <ObservatoryName>//<AntennaName>@<StationName>
-  String header_antenna_name = header.asString("AntennaName");
-  String::size_type separator = header_antenna_name.find("//");
-  String antenna_name;
-  if (separator != String::npos) {
+  std::string header_antenna_name = header.asString("AntennaName");
+  std::string::size_type separator = header_antenna_name.find("//");
+  std::string antenna_name;
+  if (separator != std::string::npos) {
     antenna_name = header_antenna_name.substr(separator + 2);
   } else {
     antenna_name = header_antenna_name;
   }
   separator = antenna_name.find("@");
-  if (separator != String::npos) {
+  if (separator != std::string::npos) {
     record.station = antenna_name.substr(separator + 1);
     record.name = antenna_name.substr(0, separator);
   } else {
@@ -384,9 +384,9 @@ bool Scantable2MSReader::getObservationRowImpl(ObservationRecord &record) {
   record.observer = header.asString("Observer");
   record.project = header.asString("Project");
   // header antenna name is constructed as <ObservatoryName>//<AntennaName>@<StationName>
-  String header_antenna_name = header.asString("AntennaName");
-  String::size_type separator = header_antenna_name.find("//");
-  if (separator != String::npos) {
+  std::string header_antenna_name = header.asString("AntennaName");
+  std::string::size_type separator = header_antenna_name.find("//");
+  if (separator != std::string::npos) {
     record.telescope_name = header_antenna_name.substr(0, separator);
   } else {
     separator = header_antenna_name.find("@");
@@ -443,7 +443,7 @@ bool Scantable2MSReader::getData(size_t irow, DataRecord &record) {
   record.intent = getIntent(srctype);
   record.scan = (int) scan_column_(index);
   record.subscan = getSubscan(srctype);
-  String field_name = fieldname_column_.get(index);
+  std::string field_name = fieldname_column_.get(index);
   record.field_id = field_map_[field_name];
   record.antenna_id = (int) 0;
   direction_column_.get(index, record.direction_vector);

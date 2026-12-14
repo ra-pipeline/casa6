@@ -29,6 +29,7 @@
  *  Created on: Jun 11, 2012
  *      Author: kgolap
  */
+#include <string>
 #include <msvis/MSVis/VisibilityIterator.h>
 #include <casacore/casa/Quanta/UnitMap.h>
 #include <casacore/casa/Quanta/UnitVal.h>
@@ -114,7 +115,7 @@ void sectdgridjy(Complex*,
 		 const Complex*,
 		 const double*);
 }
-SetJyGridFT::SetJyGridFT(long icachesize, int itilesize, String iconvType,
+SetJyGridFT::SetJyGridFT(long icachesize, int itilesize, std::string iconvType,
 	       	   MPosition mLocation, MDirection mTangent, float padding,
 	       	   bool usezero, bool useDoublePrec,const Vector<double>& frequencyscale, const Vector<double>& scale):GridFT(icachesize, itilesize, iconvType,
 	       			   mLocation, mTangent, padding, usezero,	useDoublePrec), freqscale_p(frequencyscale),
@@ -133,7 +134,7 @@ SetJyGridFT::SetJyGridFT(const RecordInterface& stateRec)
 : GridFT()
 {
   // Construct from the input state record
-  String error;
+  std::string error;
   if (!fromRecord(error, stateRec)) {
     throw (AipsError("Failed to create gridder: " + error));
   };
@@ -167,18 +168,18 @@ void SetJyGridFT::setScale(const Vector<double>& freq, const Vector<double>& sca
   scale_p=scale;
 
 }
-String SetJyGridFT::name() const{
+std::string SetJyGridFT::name() const{
 
-	return String("SetJyGridFT");
+	return std::string("SetJyGridFT");
 }
 void SetJyGridFT::initializeToVis(ImageInterface<Complex>& image,
 		       const VisBuffer& vb){
-	setFreqInterpolation(String("nearest"));
+	setFreqInterpolation(std::string("nearest"));
 	GridFT::initializeToVis(image, vb);
 }
 
-bool SetJyGridFT::toRecord(String& error,
-			   RecordInterface& outRec, bool withImage, const String diskimage)
+bool SetJyGridFT::toRecord(std::string& error,
+			   RecordInterface& outRec, bool withImage, const std::string diskimage)
 {
   if(!GridFT::toRecord(error, outRec, withImage, diskimage))
     return false;
@@ -186,7 +187,7 @@ bool SetJyGridFT::toRecord(String& error,
   outRec.define("scaleamp", scale_p);
   return true;
 }
-bool SetJyGridFT::fromRecord(String& error,
+bool SetJyGridFT::fromRecord(std::string& error,
 			const RecordInterface& inRec)
 {
   

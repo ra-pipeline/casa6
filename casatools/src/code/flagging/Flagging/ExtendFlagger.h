@@ -34,6 +34,8 @@
 #ifndef EXTENDFLAGGER_H
 #define EXTENDFLAGGER_H
 
+#include <string>
+
 //# Includes
 
 #include <casacore/casa/aips.h>
@@ -230,12 +232,12 @@ class FlagIDS {
        chan = "";
     }
 
-    casacore::String bl;
+    std::string bl;
     unsigned int field;
-    casacore::String time;
-    casacore::String spw;
-    casacore::String corr;
-    casacore::String chan;
+    std::string time;
+    std::string spw;
+    std::string corr;
+    std::string chan;
 
     FlagIDS &operator=(const FlagIDS &other) {
        bl = other.bl;
@@ -281,10 +283,10 @@ class FlagID {
     unsigned int ant1;
     unsigned int ant2;
     unsigned int field;
-    casacore::String time;
+    std::string time;
     unsigned int spw;
-    casacore::String corr;
-    casacore::String chan;
+    std::string corr;
+    std::string chan;
     unsigned int polid;
 
     FlagID &operator=(const FlagID &other) {
@@ -323,10 +325,10 @@ class ExtendFlagger
    public:
       // Constructor
       ExtendFlagger();  
-      ExtendFlagger(casacore::MeasurementSet& ms, const casacore::String& exchan,
-                const casacore::String& excorr, const casacore::String& exant,
-                const casacore::String& exspw, const casacore::String& time,
-                const casacore::Vector<casacore::Vector<casacore::String> >& corrs, const casacore::Vector<int>& chans);
+      ExtendFlagger(casacore::MeasurementSet& ms, const std::string& exchan,
+                const std::string& excorr, const std::string& exant,
+                const std::string& exspw, const std::string& time,
+                const casacore::Vector<casacore::Vector<std::string> >& corrs, const casacore::Vector<int>& chans);
 
       // Destructor
       virtual ~ExtendFlagger();
@@ -338,11 +340,11 @@ class ExtendFlagger
       bool attach(casacore::MeasurementSet &ms);
       void detach();
 
-      bool initdata(const casacore::String& field = "", const casacore::String& spw = "", 
-            const casacore::String& array = "", const casacore::String& feed = "", 
-            const casacore::String& scan = "", const casacore::String& baseline = "", 
-            const casacore::String& uvrange = "", const casacore::String& time = "", 
-            const casacore::String& correlation = "", const casacore::String& intent = "");
+      bool initdata(const std::string& field = "", const std::string& spw = "",
+            const std::string& array = "", const std::string& feed = "",
+            const std::string& scan = "", const std::string& baseline = "",
+            const std::string& uvrange = "", const std::string& time = "",
+            const std::string& correlation = "", const std::string& intent = "");
 
       bool setdata();
 
@@ -356,65 +358,65 @@ class ExtendFlagger
       bool extend(const casacore::Vector<FlagID>& flagids);
       bool extend2(const casacore::Vector<FlagID>& flagids);
 
-      void setField(const casacore::String& field);
-      void setSpw(const casacore::String& spw);
-      void setArray(const casacore::String& array);
-      void setFeed(const casacore::String& feed);
-      void setScan(const casacore::String& scan);
-      void setBaseline(const casacore::String& baseline);
-      void setUvrange(const casacore::String& uvrange);
-      void setTime(const casacore::String& time);
-      void setCorrelation(const casacore::String& correlation);
-      void setIntent(const casacore::String& intent);
+      void setField(const std::string& field);
+      void setSpw(const std::string& spw);
+      void setArray(const std::string& array);
+      void setFeed(const std::string& feed);
+      void setScan(const std::string& scan);
+      void setBaseline(const std::string& baseline);
+      void setUvrange(const std::string& uvrange);
+      void setTime(const std::string& time);
+      void setCorrelation(const std::string& correlation);
+      void setIntent(const std::string& intent);
       void setUnflag(bool unflg);
 
-      void setExtendChan(const casacore::String& exchan);
-      void setExtendCorr(const casacore::String& excorr);
-      void setExtendSpw(const casacore::String& exspw);
-      void setExtendTime(const casacore::String& extime);
-      void setExtendAnt(const casacore::String& exant);
-      void setExtend(const casacore::String& exchan, const casacore::String& excorr,
-                     const casacore::String& exspw, const casacore::String& exant,
-                     const casacore::String& extime,
-                const casacore::Vector<casacore::Vector<casacore::String> >& corrs, const casacore::Vector<int>& chans);
-      void setAbleCorr(const casacore::Vector<casacore::Vector<casacore::String> >& corrName);
+      void setExtendChan(const std::string& exchan);
+      void setExtendCorr(const std::string& excorr);
+      void setExtendSpw(const std::string& exspw);
+      void setExtendTime(const std::string& extime);
+      void setExtendAnt(const std::string& exant);
+      void setExtend(const std::string& exchan, const std::string& excorr,
+                     const std::string& exspw, const std::string& exant,
+                     const std::string& extime,
+                const casacore::Vector<casacore::Vector<std::string> >& corrs, const casacore::Vector<int>& chans);
+      void setAbleCorr(const casacore::Vector<casacore::Vector<std::string> >& corrName);
       void setChanNum(const casacore::Vector<int>& chanNum);
-      casacore::String halfExtendCorr(const casacore::String& corr, const unsigned int polid = 0);
-      casacore::String ableSpw(const int spw);
+      std::string halfExtendCorr(const std::string& corr, const unsigned int polid = 0);
+      std::string ableSpw(const int spw);
       void show();
    private:
       
       Flagger flagger;
       // casacore::Bool useoriginalms;
 
-      casacore::String field;
-      casacore::String spw;
-      casacore::String array;
-      casacore::String feed;
-      casacore::String scan;
-      casacore::String baseline;
-      casacore::String uvrange;
-      casacore::String time;
-      casacore::String correlation;
-      casacore::String intent;
+      std::string field;
+      std::string spw;
+      std::string array;
+      std::string feed;
+      std::string scan;
+      std::string baseline;
+      std::string uvrange;
+      std::string time;
+      std::string correlation;
+      std::string intent;
    
-      casacore::String clipexpr;
+      std::string clipexpr;
       casacore::Vector<double> cliprange;
-      casacore::String clipcolumn;
+      std::string clipcolumn;
       bool outside;
       bool channelavg;
       double quackinterval;
-      casacore::String opmode;
+      std::string opmode;
 
       bool unflag;
 
-      casacore::String extendChan;
-      casacore::String extendCorr;
-      casacore::String extendSpw;
-      casacore::String extendAnt;
-      casacore::String extendTime;
+      std::string extendChan;
+      std::string extendCorr;
+      std::string extendSpw;
+      std::string extendAnt;
+      std::string extendTime;
 
-      casacore::Vector<casacore::Vector<casacore::String> > ableCorr;
+      casacore::Vector<casacore::Vector<std::string> > ableCorr;
       casacore::Vector<int> chanNum;
 
 };

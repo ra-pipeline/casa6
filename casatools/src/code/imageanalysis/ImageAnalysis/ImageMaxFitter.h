@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_IMAGEMAXFITTER_H
 #define IMAGEANALYSIS_IMAGEMAXFITTER_H
 
+#include <string>
+
 #include <casacore/casa/namespace.h>
 
 namespace casa {
@@ -29,7 +31,7 @@ public:
 	// destructor
 	~ImageMaxFitter() {}
 
-	casacore::String getClass() const { const static casacore::String s = "ImageMaxFitter"; return s; }
+	std::string getClass() const { const static std::string s = "ImageMaxFitter"; return s; }
 
 	casacore::Record fit(bool point, int width=5, bool negfind=false, bool list=true) const;
 

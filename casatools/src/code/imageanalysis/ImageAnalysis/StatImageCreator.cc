@@ -1,3 +1,4 @@
+#include <string>
 #include <imageanalysis/ImageAnalysis/StatImageCreator.h>
 
 #include <imageanalysis/Annotations/AnnCenterBox.h>
@@ -8,7 +9,7 @@ namespace casa {
 
 StatImageCreator::StatImageCreator(
     const SPCIIF image, const Record *const region,
-	const String& mask, const String& outname, bool overwrite
+	const std::string& mask, const std::string& outname, bool overwrite
 ) : ImageStatsBase(image, region, mask, outname, overwrite) {
     this->_construct();
 	auto da = _getImage()->coordinates().directionAxesNumbers();
@@ -178,7 +179,7 @@ void StatImageCreator::_computeStat(
     RO_MaskedLatticeIterator<float> lattIter (
         *subImage, planeShape, true
     );
-    String algName;
+    std::string algName;
     auto alg = _getStatsAlgorithm(algName);
     std::set<StatisticsData::STATS> statToCompute;
     statToCompute.insert(_statType);
@@ -374,7 +375,7 @@ std::shared_ptr<
     StatisticsAlgorithm<double, Array<float>::const_iterator,
     Array<bool>::const_iterator>
 >
-StatImageCreator::_getStatsAlgorithm(String& algName) const {
+StatImageCreator::_getStatsAlgorithm(std::string& algName) const {
     auto ac = _getAlgConf();
     switch(ac.algorithm) {
     case StatisticsData::CLASSICAL:
@@ -426,11 +427,11 @@ void StatImageCreator::_nominalChunkInfo(
     ThrowIf(
         xPixLength >= shape[_dirAxes[0]] - 4,
         "x region length is nearly as large as or larger than the subimage extent of "
-        + casacore::String(casacore::ValueToString(shape[_dirAxes[0]])) + " pixels. Such a configuration is not supported"
+        + std::string(casacore::ValueToString(shape[_dirAxes[0]])) + " pixels. Such a configuration is not supported"
     );
     ThrowIf(
         xPixLength <= 0.5,
-        "x region length is only " + casacore::String(casacore::ValueToString(xPixLength))
+        "x region length is only " + std::string(casacore::ValueToString(xPixLength))
         + " pixels. Such a configuration is not supported"
     );
     double yPixLength = xPixLength;
@@ -449,11 +450,11 @@ void StatImageCreator::_nominalChunkInfo(
     ThrowIf(
         yPixLength >= shape[_dirAxes[1]] - 4,
         "y region length is nearly as large as or larger than the subimage extent of "
-        + casacore::String(casacore::ValueToString(_dirAxes[1])) + " pixels. Such a configuration is not supported"
+        + std::string(casacore::ValueToString(_dirAxes[1])) + " pixels. Such a configuration is not supported"
     );
     ThrowIf(
         yPixLength <= 0.5,
-        "y region length is only " + casacore::String(casacore::ValueToString(yPixLength))
+        "y region length is only " + std::string(casacore::ValueToString(yPixLength))
         + " pixels. Such a configuration is not supported"
     );
     IPosition templateShape(shape.size(), 1);
@@ -579,7 +580,7 @@ void StatImageCreator::setInterpAlgorithm(Interpolate2D::Method alg) {
         _interpName = "NEAREST";
         break;
     default:
-        ThrowCc("Unhandled interpolation method " + casacore::String(casacore::ValueToString(alg)));
+        ThrowCc("Unhandled interpolation method " + std::string(casacore::ValueToString(alg)));
     }
     _interpolater = Interpolate2D(alg);
 }
@@ -590,8 +591,8 @@ void StatImageCreator::setStatType(StatisticsData::STATS s) {
     casacore::ToUpperCaseInPlace(_statName);
 }
 
-void StatImageCreator::setStatType(const String& s) {
-    String m = s;
+void StatImageCreator::setStatType(const std::string& s) {
+    std::string m = s;
     StatisticsData::STATS stat;
     casacore::ToLowerCaseInPlace(m);
     if (m.starts_with("i")) {

@@ -27,6 +27,8 @@
 #ifndef IMAGEANALYSIS_FITTERESTIMATESFILEPARSER_H
 #define IMAGEANALYSIS_FITTERESTIMATESFILEPARSER_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/OS/RegularFile.h>
 #include <components/ComponentModels/ComponentList.h>
@@ -87,7 +89,7 @@ class FitterEstimatesFileParser {
 		// <src>filename</src> Name of file containing estimates
 		// <src>image</src> Image for which the estimates apply
     template <class T> explicit FitterEstimatesFileParser(
-        const casacore::String& filename,
+        const std::string& filename,
         const casacore::ImageInterface<T>& image
     );
 
@@ -97,18 +99,18 @@ class FitterEstimatesFileParser {
 		ComponentList getEstimates() const;
 
 		// Get the fixed parameter masks specified in the file.
-		casacore::Vector<casacore::String> getFixed() const;
+		casacore::Vector<std::string> getFixed() const;
 
 		// Get the contents of the file
-		casacore::String getContents() const;
+		std::string getContents() const;
 
 	private:
 		ComponentList _componentList;
-		casacore::Vector<casacore::String> _fixedValues;
+		casacore::Vector<std::string> _fixedValues;
 		std::unique_ptr<casacore::LogIO> _log;
 		casacore::Vector<double> _peakValues, _xposValues, _yposValues;
 		casacore::Vector<casacore::Quantity> _majValues, _minValues, _paValues;
-		casacore::String _contents;
+		std::string _contents;
 
 		// parse the file
 		void _parseFile(const casacore::RegularFile& myFile);

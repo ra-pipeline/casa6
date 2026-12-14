@@ -30,12 +30,13 @@
 #ifndef SYNTHESIS_ALGORITHM_H
 #define SYNTHESIS_ALGORITHM_H
 
+#include <string>
+
 //# Includes
 #include <synthesis/Parallel/Applicator.h>
 
 namespace casacore{
 
-class String;
 }
 
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -105,7 +106,7 @@ class Algorithm {
   virtual void put() = 0;
 
   // Return the name of the algorithm
-  virtual casacore::String &name() = 0;
+  virtual std::string &name() = 0;
 
  protected:
   // Do the work assigned as a parallel task

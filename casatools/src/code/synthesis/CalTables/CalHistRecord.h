@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALHISTRECORD_H
 #define CALIBRATION_CALHISTRECORD_H
 
+#include <string>
+
 #include <casacore/casa/aips.h>
 #include <casacore/casa/Containers/Record.h>
 
@@ -83,16 +85,16 @@ class CalHistoryRecord
 
    // Field accessors
    // a) define
-   void defineCalParms (const casacore::String& calParms);
-   void defineCalTables (const casacore::String& calTables);
-   void defineCalSelect (const casacore::String& calSelect);
-   void defineCalNotes (const casacore::String& calNotes);
+   void defineCalParms (const std::string& calParms);
+   void defineCalTables (const std::string& calTables);
+   void defineCalSelect (const std::string& calSelect);
+   void defineCalNotes (const std::string& calNotes);
      
    // b) get
-   void getCalParms (casacore::String& calParms);
-   void getCalTables (casacore::String& calTables);
-   void getCalSelect (casacore::String& calSelect);
-   void getCalNotes (casacore::String& calNotes);
+   void getCalParms (std::string& calParms);
+   void getCalTables (std::string& calTables);
+   void getCalSelect (std::string& calSelect);
+   void getCalNotes (std::string& calNotes);
 
  protected:
    // Add to itsRecord

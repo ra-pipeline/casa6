@@ -27,6 +27,8 @@
 
 #ifndef CALTABLES_CALINTERP_H
 #define CALTABLES_CALINTERP_H
+
+#include <string>
 #include <casacore/casa/aips.h>
 #include <casacore/casa/BasicSL/Constants.h>
 #include <synthesis/CalTables/CalSet.h>
@@ -46,8 +48,8 @@ public:
 
   // From CalSet 
   CalInterp(CalSet<casacore::Complex>& cs,
-	    const casacore::String& timetype,
-	    const casacore::String& freqtype);
+	    const std::string& timetype,
+	    const std::string& freqtype);
 
   // Destructor
   virtual ~CalInterp();
@@ -111,11 +113,11 @@ protected:
   inline int& nElem() { return cs_->nElem(); };
 
   // Access to imutable private data
-  inline casacore::String& timeType()  { return timeType_; };
+  inline std::string& timeType()  { return timeType_; };
   inline bool   nearestT() { return (timeType()=="nearest"); };
   inline bool   linearT()  { return (timeType()=="linear"); };
   inline bool   aipslinT() { return (timeType()=="aipslin"); };
-  inline casacore::String& freqType()  { return freqType_; };
+  inline std::string& freqType()  { return freqType_; };
   inline bool   nearestF() { return (freqType()=="nearest"); };
   inline bool   linearF()  { return (freqType()=="linear"); };
   inline bool   aipslinF() { return (freqType()=="aipslin"); };
@@ -181,7 +183,7 @@ private:
   CalSet<casacore::Complex>* cs_;
 
   // Interpolation modes
-  casacore::String timeType_, freqType_;
+  std::string timeType_, freqType_;
 
   // Spw map
   casacore::Vector<int> spwMap_;

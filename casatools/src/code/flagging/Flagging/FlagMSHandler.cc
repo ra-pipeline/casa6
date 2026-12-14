@@ -105,12 +105,12 @@ FlagMSHandler::open()
 
 	// Read antenna names and diameters from Antenna table
 	MSAntennaColumns antennaSubTable(originalMeasurementSet_p->antenna());
-	antennaNames_p = new Vector<String>(antennaSubTable.name().getColumn());
+	antennaNames_p = new Vector<std::string>(antennaSubTable.name().getColumn());
 	antennaDiameters_p = new Vector<double>(antennaSubTable.dishDiameter().getColumn());
 	antennaPositions_p = new ScalarMeasColumn<MPosition>(antennaSubTable.positionMeas());
 
 	// File the baseline to Ant1xAnt2 map
-	String baseline;
+	std::string baseline;
 	std::pair<int,int> ant1ant2;
 	for (int ant1Idx=0;ant1Idx < static_cast<int>(antennaNames_p->size());ant1Idx++)
 	{
@@ -127,14 +127,14 @@ FlagMSHandler::open()
 	// Read field names
 	{
 	  MSFieldColumns *fieldSubTable = new MSFieldColumns(originalMeasurementSet_p->field());
-	  fieldNames_p = new Vector<String>(fieldSubTable->name().getColumn());
+	  fieldNames_p = new Vector<std::string>(fieldSubTable->name().getColumn());
 	  delete fieldSubTable;
 	}
 
 	// Read polarizations
 	MSPolarizationColumns polarizationSubTable(originalMeasurementSet_p->polarization());
 	ArrayColumn<int> corrTypeColum = polarizationSubTable.corrType();
-	corrProducts_p = new std::vector<String>();
+	corrProducts_p = new std::vector<std::string>();
 	for (unsigned int polRow_idx=0;polRow_idx<corrTypeColum.nrow();polRow_idx++)
 	{
 		Array<int> polRow = corrTypeColum(polRow_idx);
@@ -152,67 +152,67 @@ FlagMSHandler::open()
 				case Stokes::Q:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product Q found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("Q")) == corrProducts_p->end()) corrProducts_p->push_back("Q");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("Q")) == corrProducts_p->end()) corrProducts_p->push_back("Q");
 					break;
 				}
 				case Stokes::U:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product U found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("U")) == corrProducts_p->end()) corrProducts_p->push_back("U");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("U")) == corrProducts_p->end()) corrProducts_p->push_back("U");
 					break;
 				}
 				case Stokes::V:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product V found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("V")) == corrProducts_p->end()) corrProducts_p->push_back("V");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("V")) == corrProducts_p->end()) corrProducts_p->push_back("V");
 					break;
 				}
 				case Stokes::XX:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product XX found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("XX")) == corrProducts_p->end()) corrProducts_p->push_back("XX");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("XX")) == corrProducts_p->end()) corrProducts_p->push_back("XX");
 					break;
 				}
 				case Stokes::YY:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product YY found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("YY")) == corrProducts_p->end()) corrProducts_p->push_back("YY");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("YY")) == corrProducts_p->end()) corrProducts_p->push_back("YY");
 					break;
 				}
 				case Stokes::XY:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product XY found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("XY")) == corrProducts_p->end()) corrProducts_p->push_back("XY");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("XY")) == corrProducts_p->end()) corrProducts_p->push_back("XY");
 					break;
 				}
 				case Stokes::YX:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product YX found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("YX")) == corrProducts_p->end()) corrProducts_p->push_back("YX");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("YX")) == corrProducts_p->end()) corrProducts_p->push_back("YX");
 					break;
 				}
 				case Stokes::RR:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product RR found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("RR")) == corrProducts_p->end()) corrProducts_p->push_back("RR");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("RR")) == corrProducts_p->end()) corrProducts_p->push_back("RR");
 					break;
 				}
 				case Stokes::LL:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product LL found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("LL")) == corrProducts_p->end()) corrProducts_p->push_back("LL");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("LL")) == corrProducts_p->end()) corrProducts_p->push_back("LL");
 					break;
 				}
 				case Stokes::RL:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product RL found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("RL")) == corrProducts_p->end()) corrProducts_p->push_back("RL");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("RL")) == corrProducts_p->end()) corrProducts_p->push_back("RL");
 					break;
 				}
 				case Stokes::LR:
 				{
 					*logger_p << LogIO::DEBUG1 << " Correlation product LR found" << LogIO::POST;
-					if (find(corrProducts_p->begin(),corrProducts_p->end(),String("LR")) == corrProducts_p->end()) corrProducts_p->push_back("LR");
+					if (find(corrProducts_p->begin(),corrProducts_p->end(),std::string("LR")) == corrProducts_p->end()) corrProducts_p->push_back("LR");
 					break;
 				}
 				default:
@@ -273,7 +273,7 @@ FlagMSHandler::selectData()
 	logger_p->origin(LogOrigin("FlagMSHandler",__FUNCTION__,WHERE));
 
 	// Create Measurement Selection object
-	const String dummyExpr = String("");
+	const std::string dummyExpr = std::string("");
 	if (measurementSetSelection_p) {
 		delete measurementSetSelection_p;
 		measurementSetSelection_p = NULL;
@@ -293,21 +293,21 @@ FlagMSHandler::selectData()
     measurementSetSelection_p->reset(
 			*originalMeasurementSet_p,
 			MSSelection::PARSE_NOW,
-			(const String)timeSelection_p,
-			(const String)baselineSelection_p,
-			(const String)fieldSelection_p,
-			(const String)spwSelection_p,
-			(const String)uvwSelection_p,
+			(const std::string)timeSelection_p,
+			(const std::string)baselineSelection_p,
+			(const std::string)fieldSelection_p,
+			(const std::string)spwSelection_p,
+			(const std::string)uvwSelection_p,
 			dummyExpr, // taqlExpr
-			(const String)polarizationSelection_p,
-			(const String)scanSelection_p,
-			(const String)arraySelection_p,
-			(const String)scanIntentSelection_p,
-			(const String)observationSelection_p);
+			(const std::string)polarizationSelection_p,
+			(const std::string)scanSelection_p,
+			(const std::string)arraySelection_p,
+			(const std::string)scanIntentSelection_p,
+			(const std::string)observationSelection_p);
 
 	// Apply Measurement Selection to a copy of the original Measurement Set
 	MeasurementSet auxMeasurementSet = MeasurementSet(*originalMeasurementSet_p);
-	measurementSetSelection_p->getSelectedMS(auxMeasurementSet, String(""));
+	measurementSetSelection_p->getSelectedMS(auxMeasurementSet, std::string(""));
 	if (selectedMeasurementSet_p) delete selectedMeasurementSet_p;
 	selectedMeasurementSet_p = new MeasurementSet(auxMeasurementSet);
 
@@ -707,7 +707,7 @@ FlagMSHandler::nextBuffer()
             }
             logger_p->origin(LogOrigin("FlagMSHandler",""));
 
-            String corrs = "[ ";
+            std::string corrs = "[ ";
             for (unsigned int corr_i=0;corr_i<(unsigned int) visibilityBuffer_p->nCorrelations();corr_i++)
             {
                 corrs += (*polarizationIndexMap_p)[corr_i] + " ";
@@ -874,7 +874,7 @@ FlagMSHandler::flushFlags()
 // -----------------------------------------------------------------------
 // Flush flags to MS
 // -----------------------------------------------------------------------
-String
+std::string
 FlagMSHandler::getTableName()
 {
 	return originalMeasurementSet_p->tableName();
@@ -884,7 +884,7 @@ FlagMSHandler::getTableName()
 // Check what data columns exist
 // -----------------------------------------------------------------------
 bool
-FlagMSHandler::checkIfColumnExists(String column)
+FlagMSHandler::checkIfColumnExists(std::string column)
 {
 	return originalMeasurementSet_p->tableDesc().isColumn(column);
 }
@@ -941,7 +941,7 @@ FlagMSHandler::processorTable()
 	}
 	else {
 		MSProcessorColumns tableCols(msSubtable);
-		ScalarColumn<String> typeCol = tableCols.type();
+		ScalarColumn<std::string> typeCol = tableCols.type();
 		processorTableExist_p = true;
 
 		/* Create a look-up boolean column to tell if a row is of type CORRELATOR.
@@ -952,7 +952,7 @@ FlagMSHandler::processorTable()
 		// Assign true to row in look-up table that have TYPE==CORRELATOR
 		for (unsigned int pid=0; pid<msSubtable.nrow(); pid++){
 
-			String proc_type = typeCol.asString(pid);
+			std::string proc_type = typeCol.asString(pid);
 
 			if (proc_type.compare("CORRELATOR") == 0){
 				isCorrelatorType_p(pid) = true;

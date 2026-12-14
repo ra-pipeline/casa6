@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 // -*- C++ -*-
 //# CFCell.cc: Implementation of the CFCell class
@@ -85,7 +86,7 @@ namespace casa{
        << "Parallactic Angle(d): "  << pa_p.getValue("deg")
        << endl;
     IPosition dummy;
-    Vector<String> csList;
+    Vector<std::string> csList;
     // os << "CoordSys: ";
     // csList = coordSys_p.list(log_l,MDoppler::RADIO,dummy,dummy);
     // os << csList << endl;
@@ -94,7 +95,7 @@ namespace casa{
   void CFCell::makePersistent(const char *dir, const char* cfName)
   {
     LogIO log_l(LogOrigin("CFCell","makePersistent[R&D]"));
-    String name(dir);
+    std::string name(dir);
     if (cfShape_p.nelements() == 0)
       {
     	//log_l << "Skipping making " << name << "/" << cfName << " persistent." << LogIO::WARN << LogIO::POST;
@@ -102,10 +103,10 @@ namespace casa{
       }
 
     // if (fileName_p != "" )name = "test.cf/"+fileName_p;
-    String tt=fileName_p;
+    std::string tt=fileName_p;
 
-    if (fileName_p == "") fileName_p = String(cfName);
-    name = String(dir) + "/" + fileName_p;
+    if (fileName_p == "") fileName_p = std::string(cfName);
+    name = std::string(dir) + "/" + fileName_p;
     // log_l << "Making " << name << " persistent. Was " << tt << LogIO::WARN << LogIO::POST;
     //    storeArrayAsImage(name, coordSys_p, *storage_p);
 

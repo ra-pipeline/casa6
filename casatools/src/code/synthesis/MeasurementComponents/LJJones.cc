@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <string>
 #include <synthesis/MeasurementComponents/LJJones.h>
 
 #include <msvis/MSVis/VisBuffer.h>
@@ -141,7 +142,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::setModel(const String& modelImageName)
+  void LJJones::setModel(const std::string& modelImageName)
   {
     ROVisIter& vi(vs_p->iter());
     VisBuffer vb(vi);
@@ -163,7 +164,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     //    Int nFacets=1; 
     long cachesize=200000000;
     float paInc=1.0; // 1 deg.
-    String cfCacheDirName("tmpCFCache.dir");
+    std::string cfCacheDirName("tmpCFCache.dir");
     //Bool doPBCorr=false;// applyPointingOffsets=true;
     if (solve.isDefined("cfcache"))
       cfCacheDirName=solve.asString("cfcache");
@@ -212,7 +213,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
       solint()=solve.asString("solint");
     
     QuantumHolder qhsolint;
-    String error;
+    std::string error;
     Quantity qsolint;
     qhsolint.fromString(error,solint());
     if (error.length()!=0)
@@ -647,7 +648,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
   //
   //-----------------------------------------------------------------------
   //  
-  void LJJones::store(const String& table,const bool& append) 
+  void LJJones::store(const std::string& table,const bool& append)
   {
     if (prtlev()>3) cout << " LJJ::store(table,append)" << endl;
     

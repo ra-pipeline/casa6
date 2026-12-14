@@ -20,6 +20,7 @@
 //#  MA 02111-1307  USA
 //# $Id: $
 
+#include <string>
 #include <flagging/Flagging/FlagAgentQuack.h>
 
 using namespace casacore;
@@ -69,7 +70,7 @@ FlagAgentQuack::setAgentParameters(Record config)
 	*logger_p << logLevel_p << " quackinterval is " << quackinterval_p << LogIO::POST;
 
 	exists = config.fieldNumber ("quackmode");
-	String quackmode;
+	std::string quackmode;
 	if (exists >= 0)
 	{
 	        if( config.type(exists) != TpString )

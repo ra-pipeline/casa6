@@ -29,6 +29,8 @@
 #ifndef SYNTHESIS_WPCONVFUNC_H
 #define SYNTHESIS_WPCONVFUNC_H
 
+#include <string>
+
 
 #include <casacore/casa/Arrays/Vector.h>
 #include <casacore/casa/Containers/Block.h>
@@ -109,7 +111,7 @@ namespace casa{
     {throw(casacore::AipsError("WPConvFunc::makeAverageRes() called"));};
       //Serialization
       bool toRecord(casacore::RecordInterface& rec);
-      bool fromRecord(casacore::String& err, const casacore::RecordInterface& rec);
+      bool fromRecord(std::string& err, const casacore::RecordInterface& rec);
       
       
     private:
@@ -117,7 +119,7 @@ namespace casa{
       void makeGWplane(casacore::Matrix<casacore::Complex>& screen, const int iw, double s0, double s1, float *& wsaveptr, int& lsav, int& inner, casacore::Complex*& cor, double&cpWscale);
       casacore::Block <std::shared_ptr<casacore::Cube<casacore::Complex> > > convFunctions_p;
       casacore::Block <std::shared_ptr<casacore::Vector<int> > > convSupportBlock_p;
-      std::map <casacore::String, int> convFunctionMap_p;
+      std::map <std::string, int> convFunctionMap_p;
 
       casacore::Vector<int> convSizes_p;
 

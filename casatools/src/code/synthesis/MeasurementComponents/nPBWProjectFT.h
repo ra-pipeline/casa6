@@ -30,6 +30,8 @@
 #ifndef SYNTHESIS_PBWPROJECTFT_H
 #define SYNTHESIS_PBWPROJECTFT_H
 
+#include <string>
+
 #include <synthesis/TransformMachines/FTMachine.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/scimath/Mathematics/FFTServer.h>
@@ -143,7 +145,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     // size of the tile used in gridding (cannot be less than
     // 12, 16 works in most cases). 
     // <group>
-    nPBWProjectFT(int nFacets, long cachesize, casacore::String& cfCacheDirName,
+    nPBWProjectFT(int nFacets, long cachesize, std::string& cfCacheDirName,
 		  bool applyPointingOffset=true,
 		  bool doPBCorr=true,
 		  int tilesize=16, 
@@ -262,9 +264,9 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void getWeightImage(casacore::ImageInterface<float>&, casacore::Matrix<float>&);
     
     // Save and restore the nPBWProjectFT to and from a record
-    bool toRecord(casacore::String& error, casacore::RecordInterface& outRec, 
-		  bool withImage=false, const casacore::String diskimage="");
-    bool fromRecord(casacore::String& error, const casacore::RecordInterface& inRec);
+    bool toRecord(std::string& error, casacore::RecordInterface& outRec,
+		  bool withImage=false, const std::string diskimage="");
+    bool fromRecord(std::string& error, const casacore::RecordInterface& inRec);
     
     // Can this FTMachine be represented by Fourier convolutions?
     bool isFourier() {return true;}
@@ -330,7 +332,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     void setPAIncrement(const casacore::Quantity &paIncrement);
 
     casacore::Vector<int>& getPolMap() {return polMap;};
-    virtual casacore::String name() const { return "PBWProjectFT";};
+    virtual std::string name() const { return "PBWProjectFT";};
     virtual bool verifyAvgPB(casacore::ImageInterface<float>& pb, casacore::ImageInterface<float>& sky)
     {return verifyShapes(pb.shape(),sky.shape());}
     virtual bool verifyAvgPB(casacore::ImageInterface<float>& pb, casacore::ImageInterface<casacore::Complex>& sky)

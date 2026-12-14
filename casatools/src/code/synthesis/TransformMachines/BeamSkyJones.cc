@@ -1,3 +1,4 @@
+#include <string>
 #include <memory>
 //# BeamSkyJones.cc: Implementation for BeamSkyJones
 //# Copyright (C) 1996,1997,1998,1999,2000,2001,2002,2003
@@ -116,7 +117,7 @@ void BeamSkyJones::showState(LogIO& os)
   os << "SquintType  = " << (int)(doSquint_p) << LogIO::POST;
 };
 
-String BeamSkyJones::telescope(){
+std::string BeamSkyJones::telescope(){
   return telescope_p;
 }
 // update the indices cache. This method could be made protected in the
@@ -615,7 +616,7 @@ bool BeamSkyJones::solve (SkyEquation&)
 // It would be good to rename this function to indexBeams as this name
 // is more appropriate. 
 //
-int BeamSkyJones::indexTelescope(const String &compareTelescope,
+int BeamSkyJones::indexTelescope(const std::string &compareTelescope,
                      const int &compareAntenna, const int &compareFeed) const
 {
   // for debugging
@@ -659,7 +660,7 @@ int BeamSkyJones::indexTelescope(const String &compareTelescope,
 // TODO: change the interface and make antennaID and feedID the
 // second and third parameter respectively to have a better looking code
 
-bool BeamSkyJones::getPBMath(const String &telescope, PBMath &myPBMath,
+bool BeamSkyJones::getPBMath(const std::string &telescope, PBMath &myPBMath,
                  const int &antennaID, const int &feedID) const
 {
   int indTel = indexTelescope(telescope,antennaID,feedID);
@@ -690,7 +691,7 @@ bool BeamSkyJones::getPBMath(unsigned int whichAnt, PBMath &myPBMath) const
 //
 // Note. It would be nice to change the interface and make antennaID
 // and feedID the second and the third parameter, respectively.
-void BeamSkyJones::setPBMath(const String &telescope, PBMath &myPBMath,
+void BeamSkyJones::setPBMath(const std::string &telescope, PBMath &myPBMath,
                 const int &antennaID, const int &feedID)
 {
    // for debug
@@ -776,7 +777,7 @@ MDirection BeamSkyJones::convertDir(const VisBuffer& vb, const MDirection& inDir
     return inDir;
   }
    MPosition pos;
-   String tel("");
+   std::string tel("");
    if (vb.msColumns().observation().nrow() > 0) {
      tel = vb.msColumns().observation().telescopeName()(vb.msColumns().observationId()(0));
    }
@@ -860,7 +861,7 @@ void BeamSkyJones::summary(int n)
   LogIO os(LogOrigin("BeamSkyJones", "summary"));
   os << "Beam Summary: "<< LogIO::POST;
   for (unsigned int i=0; i< nPBs; ++i) {
-    String pbclass;
+    std::string pbclass;
     myPBMaths_p[i].namePBClass(pbclass);
     os << "Model " << i+1 << " for " << myTelescopes_p[i] <<" ant="<<
           myAntennaIDs_p[i]<<" feed="<<myFeedIDs_p[i]<< " uses PB: "

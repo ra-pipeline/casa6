@@ -53,7 +53,7 @@ casacore::QuantumHolder
 quanta::quantumHolderFromVar(const ::casac::variant& theVar){
   casacore::QuantumHolder qh;
   try {
-    String error;
+    std::string error;
     if(theVar.type()== ::casac::variant::STRING ) {
       if(!qh.fromString(error, theVar.toString())) {
 	*itsLog << LogIO::SEVERE << "Error " << error
@@ -86,7 +86,7 @@ quanta::quantumHolderFromVar(const ::casac::variant& theVar){
 }
 
 template<class T> record* quanta::recordFromQuantity(const Quantum<T>& q) {
-    String error;
+    std::string error;
     casacore::Record rec;
     if (QuantumHolder(q).toRecord(error, rec)) {
         return fromRecord(rec);
@@ -153,7 +153,7 @@ record* quanta::quantity(
         auto vtype = v.type();
         if (vtype == variant::DOUBLE || vtype == variant::INT) {
             return recordFromQuantity(
-                casacore::Quantity(v.toDouble(),String(unitname))
+                casacore::Quantity(v.toDouble(),std::string(unitname))
             );
         }
         if (vtype == variant::DOUBLEVEC || vtype == variant::INTVEC) {
@@ -167,12 +167,12 @@ record* quanta::quantity(
                     valuesArray, Vector<double>(vecValues).reform(iShape)
                 );
                 return recordFromQuantity(
-                    Quantum<Array<double>>(valuesArray, String(unitname))
+                    Quantum<Array<double>>(valuesArray, std::string(unitname))
                 );
             }
             else {
                 return recordFromQuantity(
-                    Quantum<Vector<double>>(vecValues, String(unitname))
+                    Quantum<Vector<double>>(vecValues, std::string(unitname))
                 );
             }
         }
@@ -377,7 +377,7 @@ quanta::map(const std::string& v)
           v == "Const") {
     oss << "== Constants ====\n";
     const unsigned int N = 20;
-    static String types[N] = {
+    static std::string types[N] = {
       "pi    3.14..           ",
       "ee    2.71..           ",
       "c     light vel.       ",
@@ -409,7 +409,7 @@ quanta::map(const std::string& v)
       oss << types[i] << "\t\t" << res[i] << "\n";
   } else {
     const unsigned int N = 5;
-    static String types[N] = {"all", "Prefix", "SI", "Custom", "User"};
+    static std::string types[N] = {"all", "Prefix", "SI", "Custom", "User"};
 
     unsigned int p = MUString::minimaxNC(v, N, types);
 
@@ -466,8 +466,8 @@ quanta::angle(const ::casac::variant& v, const long prec, const std::vector<std:
 
   Vector<int> shape(1); // need to simplify code if we can assume 1-dim!!!
   shape[0] = (val.getValue()).size();
-  Vector<String> fmt = toVectorString(form);
-  Vector<String> returnval;
+  Vector<std::string> fmt = toVectorString(form);
+  Vector<std::string> returnval;
 
   int fm = quanta::makeFormA(fmt);
   int nelem = val.getValue().nelements();
@@ -510,8 +510,8 @@ quanta::time(const ::casac::variant& v, const long prec,
 
   Vector<int> shape(1);   // need to simplify code if we can assume 1-dim!!!
   shape[0] = (val.getValue()).size();
-  Vector<String> fmt = toVectorString(form);
-  Vector<String> returnval;
+  Vector<std::string> fmt = toVectorString(form);
+  Vector<std::string> returnval;
 
   int fm = quanta::makeFormT(fmt);
   int nelem = val.getValue().nelements();
@@ -755,10 +755,10 @@ quanta::pow(const ::casac::variant& v, const long a)
 ::casac::record*
 quanta::constants(const std::string& v)
 {
-  String in(v);
+  std::string in(v);
   const unsigned int N = 20;
-  String str;
-  static String types[N] = {
+  std::string str;
+  static std::string types[N] = {
     "pi", "ee", "c", "G", "h", "HI", "R", "NA", "e", "mp",
     "mp_me", "mu0", "epsilon0", "k", "F", "me", "re", "a0",
     "R0", "k2"
@@ -885,7 +885,7 @@ quanta::isquantity(const ::casac::variant& v)
   bool retval = false;
   try {
     casacore::QuantumHolder qh;
-    String error;
+    std::string error;
     if(v.type()== ::casac::variant::STRING ||
        v.type()== ::casac::variant::STRINGVEC){
       if(qh.fromString(error, v.toString())){
@@ -910,30 +910,30 @@ quanta::isquantity(const ::casac::variant& v)
 
 // Make list of known units
 void quanta::mapInsert(Record &out,
-                       const String &type,
-                       const std::map<String, UnitName> &mp) {
+                       const std::string &type,
+                       const std::map<std::string, UnitName> &mp) {
   const std::string name = "== " + type;
   out.define(RecordFieldId(name + " =="),
              name + " ==== " + casacore::ValueToString(mp.size()) + " ====");
-  for (std::map<String, UnitName>::const_iterator i=mp.begin();
+  for (std::map<std::string, UnitName>::const_iterator i=mp.begin();
        i != mp.end(); ++i) {
-    String str = casacore::ValueToString(i->second);
+    std::string str = casacore::ValueToString(i->second);
     out.define(RecordFieldId(type + "_" + i->first), str);
   };
 }
 
-Record quanta::mapit(const String &tp) {
+Record quanta::mapit(const std::string &tp) {
   const unsigned int N = 5;
   Record tmp;
-  String str;
-  static String types[N] = {
+  std::string str;
+  static std::string types[N] = {
     "all", "Prefix", "SI", "Custom", "User"};
 
   unsigned int p = MUString::minimaxNC(tp, N, types);
 
   if (p >= N) {
-    tmp.define(RecordFieldId(String("Error")),
-	       String("Unknown mapping requested"));
+    tmp.define(RecordFieldId(std::string("Error")),
+	       std::string("Unknown mapping requested"));
   } else {
     if (p == 0 || p == 1)
       quanta::mapInsert(tmp, types[1], UnitMap::givePref());
@@ -947,13 +947,13 @@ Record quanta::mapit(const String &tp) {
   return tmp;
 }
 
-int quanta::makeFormT(const Vector<String> &in) {
+int quanta::makeFormT(const Vector<std::string> &in) {
   int res = MVTime::giveMe("time");
   for (unsigned int i = 0; i<in.size(); i++) res |= MVTime::giveMe(in(i));
   return res;
 }
 
-int quanta::makeFormA(const Vector<String> &in) {
+int quanta::makeFormA(const Vector<std::string> &in) {
   int res = MVAngle::giveMe("angle");
   for (unsigned int i = 0; i<in.size(); i++) res |= MVAngle::giveMe(in(i));
   return res;
@@ -990,10 +990,10 @@ quanta::frqcv(const casacore::Quantity val, const casacore::Quantity arg) {
 };
 
 // tfreq - table freq formatter
-Vector<String>
+Vector<std::string>
 quanta:: tfreq(const Quantum<Vector<double> > &val, const Vector<int> &arg,
-	       const String &form, const bool form2) {
-  Vector<String> retval;
+	       const std::string &form, const bool form2) {
+  Vector<std::string> retval;
 
   int nelem = val.getValue().nelements();
   Vector<double> x(val.getValue());
@@ -1037,7 +1037,7 @@ quanta:: tfreq(const Quantum<Vector<double> > &val, const Vector<int> &arg,
 //// Two useless(?) classes from DOquanta.cc
 // unit(vector)
 casacore::Quantum<casacore::Array<double> >
-quanta::unitv(const Array<double> v, const String& unitname) {
+quanta::unitv(const Array<double> v, const std::string& unitname) {
   // returnval().getValue().resize(IPosition());
   // returnval() = Quantum<Array<Double> >(val(), arg());
   return Quantum<Array<double> >(v, unitname);

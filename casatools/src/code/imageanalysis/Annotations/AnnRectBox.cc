@@ -15,6 +15,7 @@
 //#
 
 
+#include <string>
 #include <imageanalysis/Annotations/AnnRectBox.h>
 
 #include <casacore/coordinates/Coordinates/DirectionCoordinate.h>
@@ -27,13 +28,13 @@ AnnRectBox::AnnRectBox(
 	const Quantity& blcy,
 	const Quantity& trcx,
 	const Quantity& trcy,
-	const String& dirRefFrameString,
+	const std::string& dirRefFrameString,
 	const CoordinateSystem& csys,
 	const IPosition& imShape,
 	const Quantity& beginFreq,
 	const Quantity& endFreq,
-	const String& freqRefFrameString,
-	const String& dopplerString,
+	const std::string& freqRefFrameString,
+	const std::string& dopplerString,
 	const Quantity& restfreq,
 	const Vector<Stokes::StokesTypes> stokes,
 	const bool annotationOnly,

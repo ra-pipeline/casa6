@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 //# Copyright (C) 1998,1999,2000,2001,2003
 //# Associated Universities, Inc. Washington DC, USA.
@@ -41,16 +42,16 @@ template <class T> ImageMaskHandler<T>::ImageMaskHandler(SPIIT image)
 
 template <class T> ImageMaskHandler<T>::~ImageMaskHandler() {}
 
-template <class T> void ImageMaskHandler<T>::set(const casacore::String& name) {
+template <class T> void ImageMaskHandler<T>::set(const std::string& name) {
 	_image->setDefaultMask(name);
 }
 
-template <class T> casacore::String ImageMaskHandler<T>::defaultMask() const {
+template <class T> std::string ImageMaskHandler<T>::defaultMask() const {
 	return _image->getDefaultMask();
 }
 
 template <class T> void ImageMaskHandler<T>::deleteMasks(
-	const std::set<casacore::String>& masks
+	const std::set<std::string>& masks
 ) {
 	ThrowIf(masks.empty(), "You have not supplied any mask names");
 	for (const auto& mask: masks) {
@@ -59,29 +60,29 @@ template <class T> void ImageMaskHandler<T>::deleteMasks(
 }
 
 template <class T> void ImageMaskHandler<T>::rename(
-	const casacore::String& oldName, const casacore::String& newName
+	const std::string& oldName, const std::string& newName
 ) {
 	_image->renameRegion(newName, oldName, casacore::RegionHandler::Masks, false);
 }
 
-template <class T> casacore::Vector<casacore::String> ImageMaskHandler<T>::get() const {
+template <class T> casacore::Vector<std::string> ImageMaskHandler<T>::get() const {
 	return _image->regionNames(casacore::RegionHandler::Masks);
 }
 
 template <class T> void ImageMaskHandler<T>::copy(
-	const casacore::String& currentName, const casacore::String& newName
+	const std::string& currentName, const std::string& newName
 ) {
 	ThrowIf(_image->hasRegion(
 		newName, casacore::RegionHandler::Any),
 		"Mask " + newName + " already exists"
 	);
-	casacore::Vector<casacore::String> mask2 = stringToVector(currentName, ':');
+	casacore::Vector<std::string> mask2 = stringToVector(currentName, ':');
 	ThrowIf(mask2.size() > 2, "Illegal mask specification " + currentName);
 	auto external = mask2.size() == 2;
 	_image->makeMask(newName, true, false);
 
 	if (external) {
-		casacore::ImageProxy proxy(casacore::Vector<casacore::String>(1, mask2[0]), 0);
+		casacore::ImageProxy proxy(casacore::Vector<std::string>(1, mask2[0]), 0);
 		ThrowIf(
 			! proxy.shape().isEqual(_image->shape()),
 			"Images have different shapes"
@@ -127,7 +128,7 @@ template <class T> template<class U> void ImageMaskHandler<T>::copy(
             // there is no point in copying anything.
             return;
         }
-        casacore::String maskname = "";
+        std::string maskname = "";
         casacore::LogIO log;
         ImageMaskAttacher::makeMask(*_image, maskname, false, true, log, false);
     }
@@ -141,8 +142,8 @@ template <class T> template<class U> void ImageMaskHandler<T>::copy(
 }
 
 template <class T> void ImageMaskHandler<T>::calcmask(
-	const casacore::String& mask, casacore::Record& regions,
-	const casacore::String& maskName, const bool makeDefault
+	const std::string& mask, casacore::Record& regions,
+	const std::string& maskName, const bool makeDefault
 ) {
 	ThrowIf(mask.empty(), "You must specify an expression");
 	ThrowIf (
@@ -165,7 +166,7 @@ template <class T> void ImageMaskHandler<T>::calcmask(
 
 template<class T> void ImageMaskHandler<T>::_calcmask(
     const casacore::LatticeExprNode& node,
-    const casacore::String& maskName, const bool makeDefault
+    const std::string& maskName, const bool makeDefault
 ) {
 	// Get the shape of the expression and check it matches that
 	// of the output image.  We don't check that the Coordinates
@@ -186,9 +187,9 @@ template<class T> void ImageMaskHandler<T>::_calcmask(
 	// function because I cant attach/make it default until the expression
 	// has been evaluated
 	// Generate mask name if not given
-	casacore::String maskName2 = maskName.empty()
+	std::string maskName2 = maskName.empty()
 		? _image->makeUniqueRegionName(
-			casacore::String("mask"), 0
+			std::string("mask"), 0
 		) : maskName;
 
 	// Make the mask if it does not exist

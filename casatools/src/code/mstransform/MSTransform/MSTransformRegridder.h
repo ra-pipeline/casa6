@@ -23,6 +23,8 @@
 #ifndef MSTransformRegridder_H_
 #define MSTransformRegridder_H_
 
+#include <string>
+
 // Logging
 #include <casacore/casa/Logging/LogIO.h>
 
@@ -52,7 +54,7 @@ public:
 
 	// Make one spectral window from all SPWs given by the SPW Ids vector
 	static bool combineSpws(	casacore::LogIO& os,
-								casacore::String msName,
+								std::string msName,
 								const casacore::Vector<int>& spwids, // casacore::Vector<casacore::Int>(1,-1) means: use all SPWs
 								casacore::Vector<double>& newCHAN_FREQ, // Will return the grid of the resulting SPW
 								casacore::Vector<double>& newCHAN_WIDTH,
@@ -87,32 +89,32 @@ public:
 								const casacore::MFrequency::Types theOldRefFrame,
 								const casacore::MEpoch theObsTime,
 								const casacore::MPosition mObsPos,
-								const casacore::String& mode,
+								const std::string& mode,
 								const int nchan,
-								const casacore::String& start,
-								const casacore::String& width,
-								const casacore::String& restfreq,
-								const casacore::String& outframe,
-								const casacore::String& veltype,
+								const std::string& start,
+								const std::string& width,
+								const std::string& restfreq,
+								const std::string& outframe,
+								const std::string& veltype,
 								const bool verbose=false,
 								// Additional radial velocity shift to apply, used e.g. when outframe=="SOURCE"
 								const casacore::MRadialVelocity mRV=casacore::MRadialVelocity() );
 
 	  // Helper function for handling the re-gridding parameter user input
 	  static bool convertGridPars(casacore::LogIO& os,
-				      	  	  	  const casacore::String& mode,
+                                                          const std::string& mode,
 				      	  	  	  const int nchan,
-				      	  	  	  const casacore::String& start,
-				      	  	  	  const casacore::String& width,
-				      	  	  	  const casacore::String& interp,
-				      	  	  	  const casacore::String& restfreq,
-				      	  	  	  const casacore::String& outframe,
-				      	  	  	  const casacore::String& veltype,
-				      	  	  	  casacore::String& t_mode,
-				      	  	  	  casacore::String& t_outframe,
-				      	  	  	  casacore::String& t_regridQuantity,
+                                                          const std::string& start,
+                                                          const std::string& width,
+                                                          const std::string& interp,
+                                                          const std::string& restfreq,
+                                                          const std::string& outframe,
+                                                          const std::string& veltype,
+                                                          std::string& t_mode,
+                                                          std::string& t_outframe,
+                                                          std::string& t_regridQuantity,
 				      	  	  	  double& t_restfreq,
-				      	  	  	  casacore::String& t_regridInterpMeth,
+                                                          std::string& t_regridInterpMeth,
 				      	  	  	  double& t_cstart,
 				      	  	  	  double& t_bandwidth,
 				      	  	  	  double& t_cwidth,
@@ -131,10 +133,10 @@ public:
 				       	   	   	   const double regridBandwidth,
 				       	   	   	   const double regridChanWidth,
 				       	   	   	   const double regridVeloRestfrq,
-				       	   	   	   const casacore::String regridQuant,
+                                                           const std::string regridQuant,
 				       	   	   	   const casacore::Vector<double>& transNewXin,
 				       	   	   	   const casacore::Vector<double>& transCHAN_WIDTH,
-				       	   	   	   casacore::String& message, // message to the user, especially in case of error
+                                                           std::string& message, // message to the user, especially in case of error
 				       	   	   	   const bool centerIsStart=false, // if true, the parameter regridCenter specifies the start
 				       	   	   	   const bool startIsEnd=false, // if true, and centerIsStart is true, regridCenter specifies the upper end in frequency
 				       	   	   	   const int nchan=0, // if != 0 : used instead of regridBandwidth, -1 means use all channels

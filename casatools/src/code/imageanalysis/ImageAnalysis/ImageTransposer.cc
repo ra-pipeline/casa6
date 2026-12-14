@@ -1,3 +1,4 @@
+#include <string>
 #include <sstream>
 #include <algorithm>
 /*
@@ -18,17 +19,17 @@
 using namespace casacore;
 namespace casa {
 
-const String ImageTransposer::_class = "ImageTransposer";
+const std::string ImageTransposer::_class = "ImageTransposer";
 
 ImageTransposer::ImageTransposer(
-        const SPCIIF image, const String& order, const String& outputImage
+        const SPCIIF image, const std::string& order, const std::string& outputImage
 )
     : ImageTask<float>(
         image, "", 0, "", "", "",
         "", outputImage, false
     ),
     _order(Vector<int>(0)), _reverse(IPosition(0)) {
-    LogOrigin origin(_class, String(__FUNCTION__) + "_1");
+    LogOrigin origin(_class, std::string(__FUNCTION__) + "_1");
     *_getLog() << origin;
     //_construct();
     *_getLog() << origin;
@@ -43,18 +44,18 @@ ImageTransposer::ImageTransposer(
 }
 
 ImageTransposer::ImageTransposer(
-        const SPCIIF image, const Vector<String> order,
-    const String& outputImage
+        const SPCIIF image, const Vector<std::string> order,
+    const std::string& outputImage
 )
 :  ImageTask<float>(
         image, "", 0, "", "", "",
         "", outputImage, false
     ), _order(Vector<int>()), _reverse(IPosition(0)) {
-    LogOrigin origin(_class, String(__FUNCTION__) + "_2");
+    LogOrigin origin(_class, std::string(__FUNCTION__) + "_2");
     *_getLog() << origin;
     //_construct();
     *_getLog() << origin;
-    Vector<String> orderCopy = order;
+    Vector<std::string> orderCopy = order;
     std::vector<bool> rev(orderCopy.size());
     unsigned int nRev = 0;
 
@@ -84,13 +85,13 @@ ImageTransposer::ImageTransposer(
 
 ImageTransposer::ImageTransposer(
         const SPCIIF image, unsigned int order,
-    const String& outputImage
+    const std::string& outputImage
 )
 :  ImageTask<float>(
         image, "", 0, "", "", "",
         "", outputImage, false
     ), _order(Vector<int>()), _reverse(IPosition(0)) {
-    LogOrigin origin(_class, String(__FUNCTION__) + "_3");
+    LogOrigin origin(_class, std::string(__FUNCTION__) + "_3");
     *_getLog() << origin;
     //_construct();
     *_getLog() << origin;
@@ -147,13 +148,13 @@ SPIIF ImageTransposer::transpose() const {
 ImageTransposer::~ImageTransposer() {}
 
 Vector<int> ImageTransposer::_getOrder(unsigned int order) const {
-    *_getLog() << LogOrigin(_class, String(__func__));
+    *_getLog() << LogOrigin(_class, std::string(__func__));
     unsigned int naxes = _getImage()->ndim();
     unsigned int raxes = static_cast<unsigned int>(log10(order)) + 1;
     if (naxes != raxes) {
         std::istringstream is;
         is >> order;
-        if (! casacore::StringContains(String(is.str()), "0")) {
+        if (! casacore::StringContains(std::string(is.str()), "0")) {
             raxes++;
         }
     }
@@ -196,11 +197,11 @@ Vector<int> ImageTransposer::_getOrder(unsigned int order) const {
     return myorder;
 }
 
-Vector<int> ImageTransposer::_getOrder(const String& order) {
-    String orderCopy = order;
+Vector<int> ImageTransposer::_getOrder(const std::string& order) {
+    std::string orderCopy = order;
     if ((casacore::IndexString(orderCopy, '-', 0) != std::string::npos)) {
         unsigned int maxn = std::count(orderCopy.begin(), orderCopy.end(), '-') + 1;
-        String *parts = new String[maxn];
+        std::string *parts = new std::string[maxn];
         split(order, parts, maxn, '-');
         // disregard the first element because that won't have a -
         _reverse.resize(maxn - 1);

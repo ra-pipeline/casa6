@@ -28,6 +28,8 @@
 #ifndef MSVIS_VISIBILITYITERATORIMPLASYNC2_H
 #define MSVIS_VISIBILITYITERATORIMPLASYNC2_H
 
+#include <string>
+
 #include <casacore/casa/Arrays/Cube.h>
 #include <casacore/casa/Arrays/Matrix.h>
 #include <casacore/casa/Arrays/Slicer.h>
@@ -283,7 +285,7 @@ public:
     virtual const casacore::Cube<double> & receptorAngles () const;
 
     // return a string mount identifier for each antenna
-    virtual const casacore::Vector<casacore::String> & antennaMounts () const;
+    virtual const casacore::Vector<std::string> & antennaMounts () const;
 
     // Return a cube containing pairs of coordinate offsets for each
     // receptor of each feed (values are in radians, coordinate system is fixed
@@ -666,7 +668,7 @@ protected:
 
     // Returns true if the named column uses a tiled data manager in the specified MS
 
-    bool usesTiledDataManager (const casacore::String & columnName, const casacore::MeasurementSet & ms) const;
+    bool usesTiledDataManager (const std::string & columnName, const casacore::MeasurementSet & ms) const;
 
 private:
 

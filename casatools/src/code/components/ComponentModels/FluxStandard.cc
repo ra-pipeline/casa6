@@ -26,6 +26,7 @@
 //# $Id: FluxStandard.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 //----------------------------------------------------------------------------
 
+#include <string>
 #include <components/ComponentModels/FluxStandard.h>
 //#include <components/ComponentModels/FluxStdsQS.h>
 #include <components/ComponentModels/FluxStdsQS2.h>
@@ -79,7 +80,7 @@ FluxStandard::~FluxStandard()
 
 //----------------------------------------------------------------------------
 
-bool FluxStandard::compute (const String& sourceName, 
+bool FluxStandard::compute (const std::string& sourceName,
                             const MDirection& sourceDir,
                             const MFrequency& mfreq,
                             const MEpoch& mtime,
@@ -98,7 +99,7 @@ bool FluxStandard::compute (const String& sourceName,
   return success;
 }
 
-bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const std::string& sourceName,
                            const MDirection& sourceDir,
                            const Vector<Vector<MFrequency> >& mfreqs,
                            const MEpoch& mtime,
@@ -115,7 +116,7 @@ bool FluxStandard::compute(const String& sourceName,
   return success;
 }
 
-bool FluxStandard::compute(const String& sourceName, 
+bool FluxStandard::compute(const std::string& sourceName,
                            const MDirection& sourceDir,
                            const Vector<MFrequency>& mfreqs,
                            const MEpoch& mtime,
@@ -260,13 +261,13 @@ bool FluxStandard::compute(const String& sourceName,
 //                                           ComponentLists.  "" if no
 //                                           components were made.
 //
-bool FluxStandard::computeCL(const String& sourceName,
+bool FluxStandard::computeCL(const std::string& sourceName,
                              const Vector<Vector<MFrequency> >& mfreqs,
                              const MEpoch& mtime, const MDirection& position,
                              Vector<Vector<Flux<double> > >& values,
                              Vector<Vector<Flux<double> > >& errors,
-                             Vector<String>& clpaths,
-			     const String& prefix)
+                             Vector<std::string>& clpaths,
+			     const std::string& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "computeCL"));
   unsigned int nspws = mfreqs.nelements();
@@ -282,7 +283,7 @@ bool FluxStandard::computeCL(const String& sourceName,
       for(unsigned int spw = 0; spw < nspws; ++spw){
         clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                          values[spw], point,
-					 prefix + "spw" + casacore::String(casacore::ValueToString(spw)) + "_");
+					 prefix + "spw" + std::string(casacore::ValueToString(spw)) + "_");
       }
       success = true;
     }
@@ -311,7 +312,7 @@ bool FluxStandard::computeCL(const String& sourceName,
 
           clpaths[spw] = makeComponentList(sourceName, mfreqs[spw], mtime,
                                            values[spw], disk,
-					   prefix + "spw" + casacore::String(casacore::ValueToString(spw)) + "_");
+					   prefix + "spw" + std::string(casacore::ValueToString(spw)) + "_");
           success = true;
           break;
         }
@@ -327,7 +328,7 @@ bool FluxStandard::computeCL(const String& sourceName,
   return success;
 }
 
-void FluxStandard::setInterpMethod(const String& interpmethod)
+void FluxStandard::setInterpMethod(const std::string& interpmethod)
 {
   LogIO os(LogOrigin("FluxStandard", "setInterpMode"));
   if(casacore::StringContains(interpmethod, "nearest")) {
@@ -351,12 +352,12 @@ void FluxStandard::setInterpMethod(const String& interpmethod)
 
 
 
-String FluxStandard::makeComponentList(const String& sourceName,
+std::string FluxStandard::makeComponentList(const std::string& sourceName,
                                        const Vector<MFrequency>& mfreqs,
                                        const MEpoch& mtime,
                                        const Vector<Flux<double> >& values,
                                        const ComponentShape& cmp,
-				       const String& prefix)
+				       const std::string& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "makeComponentList"));
   unsigned int nchans = mfreqs.nelements();
@@ -380,13 +381,13 @@ String FluxStandard::makeComponentList(const String& sourceName,
   }
 }
 
-String FluxStandard::makeComponentList(const String& sourceName,
+std::string FluxStandard::makeComponentList(const std::string& sourceName,
                                        const MFrequency& mfreq,
                                        const MEpoch& mtime,
                                        const Flux<double>& fluxval,
                                        const ComponentShape& cmp,
                                        const SpectralModel& spectrum,
-				       const String& prefix)
+				       const std::string& prefix)
 {
   LogIO os(LogOrigin("FluxStandard", "makeComponentList"));
 
@@ -396,7 +397,7 @@ String FluxStandard::makeComponentList(const String& sourceName,
       << mfreq.get("GHz").getValue() << "GHz";
   //  String datetime;  // to nearest minute.
   oss << mtime.get("d").getValue() << "d.cl";
-  String clpath(oss.str());
+  std::string clpath(oss.str());
   // allow space as a part of the path
   //uInt nspaces = clpath.gsub(" ", "_");
 
@@ -434,9 +435,9 @@ String FluxStandard::makeComponentList(const String& sourceName,
 
 //----------------------------------------------------------------------------
 
-bool FluxStandard::matchStandard (const String& name, 
+bool FluxStandard::matchStandard (const std::string& name,
 				  FluxStandard::FluxScale& stdEnum,
-				  String& stdName)
+				  std::string& stdName)
 {
 // Match an input string to a standard/catalog enum and descriptor
 // Inputs:
@@ -453,7 +454,7 @@ bool FluxStandard::matchStandard (const String& name,
   //  stdEnum = FluxStandard::PERLEY_BUTLER_2010;   // Not yet!
 
   // Local lowercase copy of input string
-  String lname = name;
+  std::string lname = name;
   casacore::ToLowerCaseInPlace(lname);
   bool matched = true;
 
@@ -517,7 +518,7 @@ bool FluxStandard::matchStandard (const String& name,
 
 //----------------------------------------------------------------------------
 
-String FluxStandard::standardName (const FluxStandard::FluxScale& stdEnum)
+std::string FluxStandard::standardName (const FluxStandard::FluxScale& stdEnum)
 {
 // Return the standard descriptor for a specified standard/catalog enum
 // Inputs:
@@ -527,7 +528,7 @@ String FluxStandard::standardName (const FluxStandard::FluxScale& stdEnum)
 //
   // Case scale enum of:
   //
-  String stdName;
+  std::string stdName;
   switch (stdEnum) {
   case BAARS: {
     stdName = "Baars";

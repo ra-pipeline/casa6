@@ -26,6 +26,8 @@
 #ifndef IMAGEANALYSIS_IMAGEFITTER_H
 #define IMAGEANALYSIS_IMAGEFITTER_H
 
+#include <string>
+
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
 
 #include <components/ComponentModels/ComponentList.h>
@@ -94,13 +96,13 @@ public:
 
 
     ImageFitter(
-        const SPCIIT image, const casacore::String& region,
+        const SPCIIT image, const std::string& region,
         const casacore::Record *const &regionRec,
-        const casacore::String& box="", const casacore::String& chanInp="",
-        const casacore::String& stokes="", const casacore::String& maskInp="",
-        const casacore::String& estiamtesFilename="",
-        const casacore::String& newEstimatesInp="",
-        const casacore::String& compListName=""
+        const std::string& box="", const std::string& chanInp="",
+        const std::string& stokes="", const std::string& maskInp="",
+        const std::string& estiamtesFilename="",
+        const std::string& newEstimatesInp="",
+        const std::string& compListName=""
     );
 
     ImageFitter(const ImageFitter& other) = delete;
@@ -118,7 +120,7 @@ public:
         _writeControl = x;
     }
 
-    inline casacore::String getClass() const {return _class;}
+    inline std::string getClass() const {return _class;}
 
     // Did the fit converge for the specified channel?
     // Throw casacore::AipsError if the fit has not yet been done.
@@ -158,10 +160,10 @@ public:
     }
 
     // set the output model image name
-    void setModel(const casacore::String& m) { _model = m; }
+    void setModel(const std::string& m) { _model = m; }
 
     // set the output residual image name
-    void setResidual(const casacore::String& r) { _residual = r; }
+    void setResidual(const std::string& r) { _residual = r; }
 
     // set noise correlation beam FWHM
     void setNoiseFWHM(const casacore::Quantity& q);
@@ -178,7 +180,7 @@ public:
     casacore::Record getOutputRecord() const {return _output; }
 
     // Set The summary text file name.
-    void setSummaryFile(const casacore::String& f) { _summary = f; }
+    void setSummaryFile(const std::string& f) { _summary = f; }
 
 protected:
 
@@ -192,12 +194,12 @@ private:
 
     using Angular2DGaussian = casacore::GaussianBeam;
 
-    casacore::String _regionString{};
-    casacore::String _residual{}, _model{}, _estimatesString{}, _summary{};
-    casacore::String _newEstimatesFileName, _compListName, _bUnit;
+    std::string _regionString{};
+    std::string _residual{}, _model{}, _estimatesString{}, _summary{};
+    std::string _newEstimatesFileName, _compListName, _bUnit;
     std::shared_ptr<std::pair<T, T>> _includePixelRange{}, _excludePixelRange{};
     ComponentList _estimates{}, _curConvolvedList, _curDeconvolvedList;
-    casacore::Vector<casacore::String> _fixed{}, _deconvolvedMessages;
+    casacore::Vector<std::string> _fixed{}, _deconvolvedMessages;
     bool _fitDone{false}, _noBeam{false}, _doZeroLevel{false},
         _zeroLevelIsFixed{false}, _correlatedNoise, _useBeamForNoise;
     casacore::Vector<bool> _fitConverged{};
@@ -216,7 +218,7 @@ private:
     std::vector<bool> _isPoint;
     casacore::Record _residStats, inputStats, _output;
     double _rms = -1;
-    casacore::String _kludgedStokes;
+    std::string _kludgedStokes;
     typename ImageFitterResults<T>::CompListWriteControl _writeControl{
         ImageFitterResults<T>::NO_WRITE
     };
@@ -230,12 +232,12 @@ private:
     std::unique_ptr<casacore::Quantity> _noiseFWHM{};
     casacore::Quantity _pixWidth{0, "arcsec"};
 
-    const static casacore::String _class;
+    const static std::string _class;
 
     void _fitLoop(
         bool& anyConverged, ComponentList& convolvedList,
         ComponentList& deconvolvedList, SPIIT templateImage,
-        SPIIT residualImage, SPIIT modelImage, casacore::String& resultsString
+        SPIIT residualImage, SPIIT modelImage, std::string& resultsString
     );
 
     std::vector<OutputDestinationChecker::OutputStruct> _getOutputStruct();
@@ -244,15 +246,15 @@ private:
 
     CasacRegionManager::StokesControl _getStokesControl() const;
 
-    void _finishConstruction(const casacore::String& estimatesFilename);
+    void _finishConstruction(const std::string& estimatesFilename);
 
     // summarize the results in a nicely formatted string
-    casacore::String _resultsToString(unsigned int nPixels);
+    std::string _resultsToString(unsigned int nPixels);
 
     //summarize the size details in a nicely formatted string
-    casacore::String _sizeToString(const unsigned int compNumber) const;
+    std::string _sizeToString(const unsigned int compNumber) const;
 
-    casacore::String _spectrumToString(unsigned int compNumber) const;
+    std::string _spectrumToString(unsigned int compNumber) const;
 
     void _setDeconvolvedSizes();
 
@@ -263,11 +265,11 @@ private:
     void _getRMSs(double& inputRMS, double& residRMS) const;
 
     double _getStatistic(
-        const casacore::String& type, const unsigned int index,
+        const std::string& type, const unsigned int index,
         const casacore::Record& stats
     ) const;
 
-    casacore::String _statisticsToString() const;
+    std::string _statisticsToString() const;
 
     SPIIT _createImageTemplate() const;
 
@@ -281,7 +283,7 @@ private:
         double& zeroLevelOffsetSolution,
         double& zeroLevelOffsetError,
         std::pair<int, int>& pixelOffsets,
-        const casacore::Vector<casacore::String>& models, bool fitIt,
+        const casacore::Vector<std::string>& models, bool fitIt,
         bool deconvolveIt,
         double zeroLevelEstimate
     );

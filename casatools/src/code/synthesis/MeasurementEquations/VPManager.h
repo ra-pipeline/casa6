@@ -28,6 +28,8 @@
 #ifndef SYNTHESIS_VPMANAGER_H
 #define SYNTHESIS_VPMANAGER_H
 
+#include <string>
+
 #include <map>
 #include <mutex>
 #include <synthesis/MeasurementEquations/AntennaResponses.h>
@@ -53,23 +55,23 @@ namespace casa {
 
       void reset(bool verbose=false);
 
-      bool saveastable(const casacore::String& tablename);
+      bool saveastable(const std::string& tablename);
 
-      bool loadfromtable(const casacore::String& tablename);
+      bool loadfromtable(const std::string& tablename);
 
       bool summarizevps(const bool verbose);
 
 
-      bool setcannedpb(const casacore::String& tel, 
-		       const casacore::String& other, 
+      bool setcannedpb(const std::string& tel,
+		       const std::string& other,
 		       const bool dopb,
-		       const casacore::String& commonpb,
+		       const std::string& commonpb,
 		       const bool dosquint, 
 		       const casacore::Quantity& paincrement, 
 		       const bool usesymmetricbeam,
 		       casacore::Record& rec);
 
-      bool setpbairy(const casacore::String& telescope, const casacore::String& othertelescope, 
+      bool setpbairy(const std::string& telescope, const std::string& othertelescope,
 		     const bool dopb, const casacore::Quantity& dishdiam, 
 		     const casacore::Quantity& blockagediam, 
 		     const casacore::Quantity& maxrad, 
@@ -80,21 +82,21 @@ namespace casa {
 		     const bool usesymmetricbeam,
 		     casacore::Record& rec);
 
-      bool setpbcospoly(const casacore::String& telescope, const casacore::String& othertelescope,
+      bool setpbcospoly(const std::string& telescope, const std::string& othertelescope,
 			const bool dopb, const casacore::Vector<double>& coeff,
 			const casacore::Vector<double>& scale,
 			const casacore::Quantity& maxrad,
 			const casacore::Quantity& reffreq,
-			const casacore::String& isthispb,
+			const std::string& isthispb,
 			casacore::MDirection& squintdir,
 			const casacore::Quantity& squintreffreq, const bool dosquint,
 			const casacore::Quantity& paincrement,
 			const bool usesymmetricbeam,
 			casacore::Record& rec);
 
-      bool setpbgauss(const casacore::String& tel, const casacore::String& other, const bool dopb,
+      bool setpbgauss(const std::string& tel, const std::string& other, const bool dopb,
 		      const casacore::Quantity& halfwidth, const casacore::Quantity maxrad, 
-		      const casacore::Quantity& reffreq, const casacore::String& isthispb, 
+		      const casacore::Quantity& reffreq, const std::string& isthispb,
 		      casacore::MDirection& squintdir, const casacore::Quantity& squintreffreq,
 		      const bool dosquint, const casacore::Quantity& paincrement, 
 		      const bool usesymmetricbeam, casacore::Record& rec);
@@ -102,34 +104,34 @@ namespace casa {
       
      
 
-      bool setpbinvpoly(const casacore::String& telescope, const casacore::String& othertelescope,
+      bool setpbinvpoly(const std::string& telescope, const std::string& othertelescope,
 			const bool dopb, const casacore::Vector<double>& coeff,
 			const casacore::Quantity& maxrad,
 			const casacore::Quantity& reffreq,
-			const casacore::String& isthispb,
+			const std::string& isthispb,
 			casacore::MDirection& squintdir,
 			const casacore::Quantity& squintreffreq, const bool dosquint,
 			const casacore::Quantity& paincrement,
 			const bool usesymmetricbeam,
 			casacore::Record& rec);
 
-      bool setpbinvpoly(const casacore::String& telescope, const casacore::String& othertelescope,
+      bool setpbinvpoly(const std::string& telescope, const std::string& othertelescope,
 			const bool dopb, const casacore::Matrix<double>& coeff,
 			const casacore::Vector<double>& freqs,
 			const casacore::Quantity& maxrad,
 			const casacore::Quantity& reffreq,
-			const casacore::String& isthispb,
+			const std::string& isthispb,
 			casacore::MDirection& squintdir,
 			const casacore::Quantity& squintreffreq, const bool dosquint,
 			const casacore::Quantity& paincrement,
 			const bool usesymmetricbeam,
 			casacore::Record& rec);
 
-      bool setpbnumeric(const casacore::String& telescope, const casacore::String& othertelescope,
+      bool setpbnumeric(const std::string& telescope, const std::string& othertelescope,
 			const bool dopb, const casacore::Vector<double>& vect,
 			const casacore::Quantity& maxrad,
 			const casacore::Quantity& reffreq,
-			const casacore::String& isthispb,
+			const std::string& isthispb,
 			casacore::MDirection& squintdir,
 			const casacore::Quantity& squintreffreq, const bool dosquint,
 			const casacore::Quantity& paincrement,
@@ -137,18 +139,18 @@ namespace casa {
 			casacore::Record &rec);
 
       ///antnames => Antenna names for which this PB image applies. "*" is for all 
-      bool setpbimage(const casacore::String& telescope, const casacore::String& othertelescope, 
-		      const bool dopb, const casacore::String& realimage, 
-		      const casacore::String& imagimage, const casacore::String& compleximage, const casacore::Vector<casacore::String>& antnames,  casacore::Record& rec);
+      bool setpbimage(const std::string& telescope, const std::string& othertelescope,
+		      const bool dopb, const std::string& realimage,
+		      const std::string& imagimage, const std::string& compleximage, const casacore::Vector<std::string>& antnames,  casacore::Record& rec);
       ///////Returns the image beam that the vpmananger has in state
       ////// antnames contains the antenna names for which each element of the image beams apply
-      bool imagepbinfo(casacore::Vector<casacore::Vector<casacore::String> >& antnames, casacore::Vector<casacore::Record>& imagebeams);
+      bool imagepbinfo(casacore::Vector<casacore::Vector<std::string> >& antnames, casacore::Vector<casacore::Record>& imagebeams);
 
-      bool setpbpoly(const casacore::String& telescope, const casacore::String& othertelescope,
+      bool setpbpoly(const std::string& telescope, const std::string& othertelescope,
 		     const bool dopb, const casacore::Vector<double>& coeff,
 		     const casacore::Quantity& maxrad,
 		     const casacore::Quantity& reffreq,
-		     const casacore::String& isthispb,
+		     const std::string& isthispb,
 		     casacore::MDirection& squintdir,
 		     const casacore::Quantity& squintreffreq, const bool dosquint,
 		     const casacore::Quantity& paincrement,
@@ -156,27 +158,27 @@ namespace casa {
 		     casacore::Record &rec);
       
 
-      bool setpbantresptable(const casacore::String& telescope, const casacore::String& othertelescope,
-			     const bool dopb, const casacore::String& tablepath);
+      bool setpbantresptable(const std::string& telescope, const std::string& othertelescope,
+			     const bool dopb, const std::string& tablepath);
                             // no record filled, need to access via getvp()
 
       // set the default voltage pattern for the given telescope
       bool setuserdefault(const int vplistfield,
-			  const casacore::String& telescope,
-			  const casacore::String& antennatype="");
+			  const std::string& telescope,
+			  const std::string& antennatype="");
 
       bool getuserdefault(int& vplistfield,
-			  const casacore::String& telescope,
-			  const casacore::String& antennatype="");
+			  const std::string& telescope,
+			  const std::string& antennatype="");
 
-      bool getanttypes(casacore::Vector<casacore::String>& anttypes,
-		       const casacore::String& telescope,
+      bool getanttypes(casacore::Vector<std::string>& anttypes,
+		       const std::string& telescope,
 		       const casacore::MEpoch& obstime,
 		       const casacore::MFrequency& freq, 
 		       const casacore::MDirection& obsdirection); // default: Zenith
 			      
       // return number of voltage patterns satisfying the given constraints
-      int numvps(const casacore::String& telescope,
+      int numvps(const std::string& telescope,
 		 const casacore::MEpoch& obstime,
 		 const casacore::MFrequency& freq, 
 		 const casacore::MDirection& obsdirection=casacore::MDirection(casacore::Quantity( 0., "deg"), // default is the Zenith
@@ -187,10 +189,10 @@ namespace casa {
 
       // get the voltage pattern satisfying the given constraints
       bool getvp(casacore::Record &rec,
-		 const casacore::String& telescope,
+		 const std::string& telescope,
 		 const casacore::MEpoch& obstime,
 		 const casacore::MFrequency& freq, 
-		 const casacore::String& antennatype="", 
+		 const std::string& antennatype="",
 		 const casacore::MDirection& obsdirection=casacore::MDirection(casacore::Quantity( 0., "deg"), // default is the Zenith
 							   casacore::Quantity(90., "deg"), 
 							   casacore::MDirection::AZEL)
@@ -198,17 +200,17 @@ namespace casa {
 
       // get a general voltage pattern for the given telescope and ant type if available
       bool getvp(casacore::Record &rec,
-		 const casacore::String& telescope,
-		 const casacore::String& antennatype=""
+		 const std::string& telescope,
+		 const std::string& antennatype=""
 		 ); 
 
       // get a set of all necessary beams and their properties for a given antenna list
       bool getvps(casacore::Vector<casacore::Record> & unique_out_rec_list, // the list of unique beam records
 		  casacore::Vector<casacore::Vector<unsigned int> >& beam_index, // indices to the above vectors in sync with AntennaNames
-		  const casacore::String& telescope,
+		  const std::string& telescope,
 		  const casacore::Vector<casacore::MEpoch>& inpTimeRange, // only elements 0 and 1 are used; if 1 is not present it is assumed to be inf
 		  const casacore::Vector<casacore::MFrequency>& inpFreqRange, // must contain at least one element; beams will be provided for each element 
-		  const casacore::Vector<casacore::String>& AntennaNames, // characters 0 and 1 are used for ALMA to determine the antenna type
+		  const casacore::Vector<std::string>& AntennaNames, // characters 0 and 1 are used for ALMA to determine the antenna type
 		  const casacore::MDirection& obsdirection=casacore::MDirection(casacore::Quantity( 0., "deg"), // default is the Zenith
 							    casacore::Quantity(90., "deg"), 
 							    casacore::MDirection::AZEL)
@@ -225,23 +227,23 @@ namespace casa {
       static std::recursive_mutex mutex_p;
 
       casacore::Record vplist_p; 
-      std::map<casacore::String, int > vplistdefaults_p; 
+      std::map<std::string, int > vplistdefaults_p;
       AntennaResponses aR_p; 
 
-      inline casacore::String antennaDescription(const casacore::String& telescope,
-				       const casacore::String& antennatype){
+      inline std::string antennaDescription(const std::string& telescope,
+				       const std::string& antennatype){
 	if(antennatype.empty()) return telescope;
 	return telescope + " " + antennatype;
       };
 
-      inline casacore::String telFromAntDesc(const casacore::String& antDesc){
-	casacore::String tempstr = antDesc;
+      inline std::string telFromAntDesc(const std::string& antDesc){
+	std::string tempstr = antDesc;
 	if(casacore::StringContains(tempstr, " ")) return std::string(casacore::GetStringUpToExcluding(tempstr, " "));
 	return tempstr;
       };
 
-      inline casacore::String antTypeFromAntDesc(const casacore::String& antDesc){
-	casacore::String tempstr = antDesc;
+      inline std::string antTypeFromAntDesc(const std::string& antDesc){
+	std::string tempstr = antDesc;
 	if(casacore::StringContains(tempstr, " ")) return std::string(casacore::GetStringAfter(tempstr, " "));
 	tempstr = "";
 	return tempstr;

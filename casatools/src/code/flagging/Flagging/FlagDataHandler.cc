@@ -110,18 +110,18 @@ FlagDataHandler::FlagDataHandler(std::string tablename, unsigned short iteration
 	// Initialize selection ranges
 	anySelection_p = false;
 	inrowSelection_p = false;
-	timeSelection_p = String("");
-	baselineSelection_p = String("");
-	fieldSelection_p = String("");
+	timeSelection_p = std::string("");
+	baselineSelection_p = std::string("");
+	fieldSelection_p = std::string("");
 	// NOTE (after Dic 2011 testing): As far as I know spw selection does not have to be *
 	// (can be empty) and in fact applying a spw selection slows down the MSSelection class
-	spwSelection_p = String("");
-	uvwSelection_p = String("");
-	polarizationSelection_p = String("");
-	scanSelection_p = String("");
-	arraySelection_p = String("");
-	observationSelection_p = String("");
-	scanIntentSelection_p = String("");
+	spwSelection_p = std::string("");
+	uvwSelection_p = std::string("");
+	polarizationSelection_p = std::string("");
+	scanSelection_p = std::string("");
+	arraySelection_p = std::string("");
+	observationSelection_p = std::string("");
+	scanIntentSelection_p = std::string("");
 
 	// Initialize iteration parameters
 	chunksInitialized_p = false;
@@ -747,7 +747,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		arraySelection_p = String("");
+		arraySelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no array selection" << LogIO::POST;
 	}
 
@@ -764,7 +764,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		fieldSelection_p = String("");
+		fieldSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no field selection" << LogIO::POST;
 	}
 
@@ -781,7 +781,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		scanSelection_p = String("");
+		scanSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no scan selection" << LogIO::POST;
 	}
 
@@ -798,7 +798,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		timeSelection_p = String("");
+		timeSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no timerange selection" << LogIO::POST;
 	}
 
@@ -815,7 +815,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		spwSelection_p = String("");
+		spwSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no spw selection" << LogIO::POST;
 	}
 
@@ -832,7 +832,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		baselineSelection_p = String("");
+		baselineSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no antenna selection" << LogIO::POST;
 	}
 
@@ -849,7 +849,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		uvwSelection_p = String("");
+		uvwSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no uvrange selection" << LogIO::POST;
 	}
 
@@ -866,7 +866,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		polarizationSelection_p = String("");
+		polarizationSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no correlation selection" << LogIO::POST;
 	}
 
@@ -883,7 +883,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		observationSelection_p = String("");
+		observationSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no observation selection" << LogIO::POST;
 	}
 
@@ -900,7 +900,7 @@ FlagDataHandler::setDataSelection(Record record)
 	}
 	else
 	{
-		scanIntentSelection_p = String("");
+		scanIntentSelection_p = std::string("");
 		*logger_p << LogIO::DEBUG1 << " no scan intent selection" << LogIO::POST;
 	}
 
@@ -1768,7 +1768,7 @@ FlagDataHandler::weightVisCube()
 /////////////////////////////////////
 /// VisMapper implementation ////////
 /////////////////////////////////////
-VisMapper::VisMapper(String expression,polarizationMap *polMap,CubeView<Complex> *leftVis,CubeView<Complex> *rightVis)
+VisMapper::VisMapper(std::string expression,polarizationMap *polMap,CubeView<Complex> *leftVis,CubeView<Complex> *rightVis)
 {
 	rightVis_p = NULL;
 	leftVis_p = NULL;
@@ -1777,7 +1777,7 @@ VisMapper::VisMapper(String expression,polarizationMap *polMap,CubeView<Complex>
 }
 
 
-VisMapper::VisMapper(String expression,polarizationMap *polMap)
+VisMapper::VisMapper(std::string expression,polarizationMap *polMap)
 {
 	rightVis_p = NULL;
 	leftVis_p = NULL;
@@ -1820,7 +1820,7 @@ VisMapper::setParentCubes(CubeView<Complex> *leftVis,CubeView<Complex> *rightVis
 
 
 void
-VisMapper::setExpressionMapping(String expression,polarizationMap *polMap)
+VisMapper::setExpressionMapping(std::string expression,polarizationMap *polMap)
 {
 	selectedCorrelationProducts_p.clear();
 	selectedCorrelations_p.clear();

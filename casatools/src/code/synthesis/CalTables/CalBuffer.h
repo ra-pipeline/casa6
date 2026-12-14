@@ -29,6 +29,8 @@
 #ifndef CALIBRATION_CALBUFFER_H
 #define CALIBRATION_CALBUFFER_H
 
+#include <string>
+
 #include <synthesis/CalTables/CalIterBase.h>
 #include <synthesis/CalTables/CalTable.h>
 #include <synthesis/CalTables/CalMainColumns.h>
@@ -111,11 +113,11 @@ class CalBuffer
   casacore::Vector<int>& pulsarBin();
   casacore::Vector<int>& pulsarGateId();
   casacore::Vector<int>& freqGrp();
-  casacore::Vector<casacore::String>& freqGrpName();
-  casacore::Vector<casacore::String>& fieldName();
-  casacore::Vector<casacore::String>& fieldCode();
-  casacore::Vector<casacore::String>& sourceName();
-  casacore::Vector<casacore::String>& sourceCode();
+  casacore::Vector<std::string>& freqGrpName();
+  casacore::Vector<std::string>& fieldName();
+  casacore::Vector<std::string>& fieldCode();
+  casacore::Vector<std::string>& sourceName();
+  casacore::Vector<std::string>& sourceCode();
   casacore::Vector<int>& calGrp();
   casacore::Array<casacore::Complex>& gain();
   casacore::Array<int>& refAnt();
@@ -154,11 +156,11 @@ class CalBuffer
   casacore::Vector<int> pulsarBin_p;
   casacore::Vector<int> pulsarGateId_p;
   casacore::Vector<int> freqGrp_p;
-  casacore::Vector<casacore::String> freqGrpName_p;
-  casacore::Vector<casacore::String> fieldName_p;
-  casacore::Vector<casacore::String> fieldCode_p;
-  casacore::Vector<casacore::String> sourceName_p;
-  casacore::Vector<casacore::String> sourceCode_p;
+  casacore::Vector<std::string> freqGrpName_p;
+  casacore::Vector<std::string> fieldName_p;
+  casacore::Vector<std::string> fieldCode_p;
+  casacore::Vector<std::string> sourceName_p;
+  casacore::Vector<std::string> sourceCode_p;
   casacore::Vector<int> calGrp_p;
   casacore::Array<casacore::Complex> gain_p;
   casacore::Array<int> refAnt_p;

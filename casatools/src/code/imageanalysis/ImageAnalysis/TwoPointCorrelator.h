@@ -1,6 +1,8 @@
 #ifndef IMAGEANALYSIS_TWOPOINTCORRELATOR_H
 #define IMAGEANALYSIS_TWOPOINTCORRELATOR_H
 
+#include <string>
+
 #include <casacore/lattices/LatticeMath/LatticeTwoPtCorr.h>
 
 #include <imageanalysis/ImageAnalysis/ImageTask.h>
@@ -32,8 +34,8 @@ public:
 	TwoPointCorrelator() = delete;
 
 	TwoPointCorrelator(
-		SPCIIT image, const casacore::Record *const region, const casacore::String& mask,
-		const casacore::String& outname, bool overwrite
+		SPCIIT image, const casacore::Record *const region, const std::string& mask,
+		const std::string& outname, bool overwrite
 	);
 
 	// destructor
@@ -41,12 +43,12 @@ public:
 
 	SPIIT correlate();
 
-	casacore::String getClass() const { const static casacore::String s = "TwoPointCorrelator"; return s; }
+	std::string getClass() const { const static std::string s = "TwoPointCorrelator"; return s; }
 
 	// Set the pixel axes over which to do correlation
 	void setAxes(const casacore::IPosition& axes);
 
-	void setMethod(const casacore::String& method) {
+	void setMethod(const std::string& method) {
 		_method = casacore::LatticeTwoPtCorr<T>::fromString(method);
 	}
 

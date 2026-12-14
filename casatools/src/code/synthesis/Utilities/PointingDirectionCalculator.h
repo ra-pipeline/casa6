@@ -29,6 +29,8 @@
 #ifndef _SYNTHESIS_POINTING_DIRECTION_CALCULATOR_H_
 #define _SYNTHESIS_POINTING_DIRECTION_CALCULATOR_H_
 
+#include <string>
+
 #include <casacore/casa/aipstype.h>
 #include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Arrays/Matrix.h>
@@ -178,16 +180,16 @@ public:
 
     // Select data in the given MS.
     // Each selection parameters accept MS data selection syntax.
-    void selectData(casacore::String const &antenna = "", 
-		casacore::String const &spw ="",
-		casacore::String const &field = "", 
-		casacore::String const &time = "",
-            	casacore::String const &scan = "", 
-		casacore::String const &feed = "",
-            	casacore::String const &intent = "", 
-		casacore::String const &observation = "", 
-		casacore::String const &uvrange = "",
-            	casacore::String const &msselect = "");
+    void selectData(std::string const &antenna = "",
+		std::string const &spw ="",
+		std::string const &field = "",
+		std::string const &time = "",
+                std::string const &scan = "",
+		std::string const &feed = "",
+                std::string const &intent = "",
+		std::string const &observation = "",
+		std::string const &uvrange = "",
+                std::string const &msselect = "");
 
     //+
     // Select which POINTING column to use for pointing direction calculation.
@@ -199,7 +201,7 @@ public:
     //   Once this is done, the object will be reused.
     //-
        
-    void setDirectionColumn(casacore::String const &columnName = "DIRECTION");
+    void setDirectionColumn(std::string const &columnName = "DIRECTION");
 
     //+
     // Set output direction reference frame. This accepts reference strings which
@@ -207,7 +209,7 @@ public:
     // If given string is invalid, the frame will be set to "J2000".
     //-
  
-    void setFrame(casacore::String const frameType);
+    void setFrame(std::string const frameType);
 
     //+
     // Set output direction matrix shape. If "ROW_MAJOR" is given, the shape will be
@@ -227,7 +229,7 @@ public:
     // If given string is invalid, exception will be thrown. User can specify the moving source
     // using a string or the MDirection instance.
     
-    void setMovingSource(casacore::String const sourceName);
+    void setMovingSource(std::string const sourceName);
     void setMovingSource(casacore::MDirection const &sourceDirection);
     
     // </group>
@@ -331,7 +333,7 @@ private:
     casacore::ScalarMeasColumn<casacore::MEpoch> 		timeColumn_;
     casacore::ScalarColumn<double> 			intervalColumn_;
     casacore::ScalarColumn<int> 			antennaColumn_;
-    casacore::String 						directionColumnName_;
+    std::string 						directionColumnName_;
 
     casacore::MDirection (*accessor_)(	casacore::MSPointingColumns &pointingColumns,
             				unsigned int rownr);
@@ -388,7 +390,7 @@ private:
     // check specified Column when creating Spline-Object.
 
       bool checkColumn(casacore::MeasurementSet const &ms,
-                        casacore::String const &columnName );
+                        std::string const &columnName );
 
     // Initialize Coefficient table.
       bool initializeSplinefromPointingColumn(casacore::MeasurementSet const &ms, PtColID  colNo );

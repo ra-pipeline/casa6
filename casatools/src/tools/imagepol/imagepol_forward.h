@@ -6,7 +6,6 @@ namespace casacore {
     class LogIO;
     class ImageRegion;
 	class LatticeExprNode;
-	class String;
 }
 
 namespace casa {
