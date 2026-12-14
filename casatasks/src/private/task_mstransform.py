@@ -232,6 +232,7 @@ def mstransform(
             # Only add non-empty string parameters to config dictionary
             start, width = pdh.defaultRegridParams()
             nchan = pdh.normalizeNChanParam(nchan)
+            phasecenter = pdh.normalizePhaseCenterParam(phasecenter)
 
             # Per-SPW regridding parameters cannot be combined with options that
             # reshape or renumber the SPWs. The input per-SPW dicts refer to the input

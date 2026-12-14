@@ -1476,6 +1476,27 @@ class ParallelDataHelper(ParallelTaskHelper):
             seen.add(spw_key)
             yield spw_key, spw_value
 
+    @staticmethod
+    def __fieldDictItems(value: Dict[Any, Any],
+                         param_name: str) -> Iterator[Tuple[str, Any]]:
+        """ Yield validated (FIELD ID key, value) pairs from a parameter dict.
+
+        Keys that normalize to the same string (for example 2 and '2') are
+        rejected as duplicates. """
+        seen = set()
+        for field, field_value in value.items():
+            field_key = str(field)
+            if not field_key.isdigit():
+                raise ValueError(
+                    f"Keys of the '{param_name}' dictionary must be integer "
+                    f"FIELD IDs; got {field!r}")
+            if field_key in seen:
+                raise ValueError(
+                    f"Field {field_key} is given more than once in the "
+                    f"'{param_name}' dictionary")
+            seen.add(field_key)
+            yield field_key, field_value
+
     def __normalizeRegridParam(self, value: Any, mode: str, param_name: str,
                                is_start: bool) -> Any:
         """ Normalize the 'start' or 'width' regridding parameter, given as a
@@ -1536,6 +1557,25 @@ class ParallelDataHelper(ParallelTaskHelper):
                     for spw, value in self.__spwDictItems(nchan, 'nchan')}
         else:
             return normalize(nchan)
+
+    def normalizePhaseCenterParam(self, phasecenter: Any) -> Any:
+        """ Normalize the phasecenter parameter, given as a field ID, a
+            direction string, or a per-field dictionary. """
+        def normalize(value: Any, field: Optional[str] = None) -> Any:
+            value = self.__toPythonScalar(value)
+            if isinstance(value, bool) or not isinstance(value, (int, str)):
+                where = '' if field is None else f" for field {field}"
+                raise ValueError(
+                    f"The 'phasecenter' parameter must be a field ID "
+                    f"(integer) or a direction string{where}; got {value!r}")
+            return value
+
+        if isinstance(phasecenter, dict):
+            return {field: normalize(value, field)
+                    for field, value in self.__fieldDictItems(phasecenter,
+                                                              'phasecenter')}
+        else:
+            return normalize(phasecenter)
 
     def postExecution(self):
         """ This method overrides the postExecution method of ParallelTaskHelper,
