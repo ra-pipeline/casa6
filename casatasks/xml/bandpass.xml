@@ -329,6 +329,30 @@ pol, ant, and timestamp
 <description>Point source Stokes parameters for source model.</description>
                <value/>
         </param>
+	<param name="solmode" type="string">
+<shortdescription>Robust solving mode: (\'\', \'L1\', \'R\',\'L1R\')</shortdescription>
+<description>Robust solving mode: 
+                     Options: '', 'L1', 'R', 'L1R'
+</description>
+        <value/>
+        <allowed kind="enum">
+            <value/>
+            <value>L1</value>
+            <value>L1R</value>
+            <value>R</value>
+        </allowed>
+    </param>
+
+    <param name="rmsthresh" type="doubleVec">
+<shortdescription>RMS Threshold sequence (for solmode=\'R\' or \'L1R\'; see help)</shortdescription>
+<description>RMS Threshold sequence
+                     Subparameter of solmode='R' or 'L1R'
+
+                     See CASA Docs for more information
+                     (https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.calibration.gaincal.html)
+</description>
+        <value/>
+    </param>
 
     <param type="bool" name="corrdepflags">
       <shortdescription>Respect correlation-dependent flags</shortdescription>

@@ -2284,7 +2284,8 @@ to use the correct direction in which the antenna is pointing with respect to th
 
                        auto-multithresh : auto-masking by multiple thresholds for deconvolution.
                           subparameters : sidelobethreshold, noisethreshold, lownoisethreshold, negativethrehsold,  smoothfactor,
-                                          minbeamfrac, cutthreshold, pbmask, growiterations, dogrowprune, minpercentchange, verbose.
+                                          minbeamfrac, cutthreshold, pbmask, growiterations, dogrowprune, minpercentchange, 
+                                          copystokesimask, verbose.
                           Additional top level parameter relevant to auto-multithresh: fastnoise.
 
                           if pbmask is &gt;0.0, the region outside the specified pb gain level is excluded from
@@ -2455,6 +2456,14 @@ to use the correct direction in which the antenna is pointing with respect to th
 </description>
     </param>
 
+    <param type="bool" name="copystokesimask" subparam="true">
+           <shortdescription>True: use Stokes I mask for Stokes imaging </shortdescription>
+           <value type="bool">False</value>
+<description> If it is set to True and Stokes I and other Stokes planes are specified in the parameter, stokes, the mask generated for Stokes I 
+                       is copied to the other Stokes planes. 
+</description>
+    </param>
+           
     <param type="bool" name="verbose" subparam="true">
            <shortdescription>True: print more automasking information in the logger</shortdescription>
            <value type="bool">False</value>
@@ -2996,6 +3005,7 @@ to use the correct direction in which the antenna is pointing with respect to th
          <default param="growiterations"><value>75</value></default>
          <default param="dogrowprune"><value type="bool">True</value></default>
          <default param="minpercentchange"><value>-1.0</value></default>
+         <default param="copystokesimask"><value>False</value></default>
          <default param="verbose"><value type="bool">False</value></default>
          
        </equals>

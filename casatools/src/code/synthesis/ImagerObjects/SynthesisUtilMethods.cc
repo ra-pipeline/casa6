@@ -4570,6 +4570,15 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                 err+= "minpercentchange must be a float or double";
             }
           }
+        if( inrec.isDefined("copystokesimask"))
+          {
+            if (inrec.dataType("copystokesimask")==TpBool) {
+                err+= readVal(inrec, String("copystokesimask"), copyStokesIMask );
+            }
+            else {
+                err+= "copystokesimask must be a bool";
+            }
+          }
         if( inrec.isDefined("verbose")) 
           {
             if (inrec.dataType("verbose")==TpBool ) {
@@ -4801,6 +4810,7 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     decpar.define("growiterations",growIterations);
     decpar.define("dogrowprune",doGrowPrune);
     decpar.define("minpercentchange",minPercentChange);
+    decpar.define("copystokesimask",copyStokesIMask);
     decpar.define("verbose", verbose);
     decpar.define("fastnoise", fastnoise);
     decpar.define("interactive",interactive);

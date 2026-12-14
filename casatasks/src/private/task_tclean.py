@@ -157,6 +157,7 @@ def tclean(
     growiterations,  # =100
     dogrowprune,  # =True
     minpercentchange,  # =0.0
+    copystokesimask, # =False
     verbose,  # =False
     fastnoise,  # =False
     ## Misc
@@ -326,6 +327,15 @@ def tclean(
             "WARN",
             "task_tclean",
         )
+
+    #CAS-14917
+    if copystokesimask and 'I' not in stokes:
+        casalog.post(
+            "copystokesimask=True is only valid if Stokes I is listed in stokes. Please set copystokesimask=False or include 'I' in stokes.",
+            "WARN",
+            "task_tclean",
+        )
+        return 
 
     #####################################################
     #### Construct ImagerParameters object
