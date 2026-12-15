@@ -1379,6 +1379,172 @@ class test_regridms_default_phasecenter_multiple_fields(test_base):
                         f'field {field}')
 
 
+class test_regridms_per_field_phasecenter_dict(test_base):
+    '''Tests for per-field phasecenter dictionaries in regridms'''
+
+    def setUp(self):
+        self.setUp_CAS_5172()
+        self.outvis = 'test_regrid_phasecenter_dict_multi.ms'
+        os.system('rm -rf ' + self.outvis)
+
+    def tearDown(self):
+        os.system('rm -rf ' + self.outvis)
+        os.system('rm -rf test_regrid_phasecenter_dict_field*.ms')
+
+    @staticmethod
+    def _get_data(visname, field):
+        mslocal = ms()
+        mslocal.open(visname)
+        try:
+            mslocal.msselect({'spw': '0', 'field': str(field)})
+            return mslocal.getdata(['data', 'flag'])
+        finally:
+            mslocal.close()
+
+    def _compare_with_scalar_phasecenter(self, phasecenter, scalar_by_field):
+        '''Run with a per-field phasecenter dictionary and compare each output
+        field against a separate single-field run with the equivalent scalar
+        phasecenter.'''
+
+        common = dict(vis=self.vis, datacolumn='data', regridms=True, spw='0',
+                      mode='frequency', nchan=64, start='36392.0MHz',
+                      width='250kHz', outframe='LSRK', veltype='radio')
+
+        mstransform(outputvis=self.outvis, field='2,3',
+                    phasecenter=phasecenter, **common)
+
+        for index, field in enumerate((2, 3)):
+            single_vis = f'test_regrid_phasecenter_dict_field{field}.ms'
+            mstransform(outputvis=single_vis, field=str(field),
+                        phasecenter=scalar_by_field[field], **common)
+
+            multi = self._get_data(self.outvis, index)
+            single = self._get_data(single_vis, 0)
+
+            self.assertEqual(
+                multi['data'].shape, single['data'].shape,
+                f'Multi-field and single-field data shapes differ for '
+                f'field {field}')
+            numpy.testing.assert_allclose(
+                multi['data'], single['data'], rtol=1e-5, atol=1e-6,
+                err_msg=f'The per-field phasecenter dictionary gives '
+                        f'different data for field {field}')
+            numpy.testing.assert_array_equal(
+                multi['flag'], single['flag'],
+                err_msg=f'The per-field phasecenter dictionary gives '
+                        f'different flags for field {field}')
+
+    @staticmethod
+    def _direction_string(visname, field):
+        '''Return the FIELD direction as a CASA direction string.'''
+
+        msmd = msmetadata()
+        msmd.open(visname)
+        try:
+            direction = msmd.phasecenter(field)
+        finally:
+            msmd.close()
+
+        ra = math.degrees(direction['m0']['value']) / 15.0
+        dec = math.degrees(direction['m1']['value'])
+        hours = int(ra)
+        minutes = int((ra - hours) * 60)
+        seconds = ((ra - hours) * 60 - minutes) * 60
+
+        sign = '-' if dec < 0 else '+'
+        dec = abs(dec)
+        degrees = int(dec)
+        arcminutes = int((dec - degrees) * 60)
+        arcseconds = ((dec - degrees) * 60 - arcminutes) * 60
+
+        return (f'J2000 {hours:02d}h{minutes:02d}m{seconds:.10f}s '
+                f'{sign}{degrees:02d}d{arcminutes:02d}m{arcseconds:.10f}s')
+
+    def test_phasecenter_dict_with_field_ids(self):
+        '''mstransform: per-field phasecenter dictionary with field IDs'''
+
+        phasecenter = {2: 3, 3: 2}
+        # The dictionary values are also the expected per-field scalars.
+        self._compare_with_scalar_phasecenter(phasecenter, phasecenter)
+
+    def test_phasecenter_dict_with_direction_strings(self):
+        '''mstransform: per-field phasecenter dictionary with directions'''
+
+        directions = {2: self._direction_string(self.vis, 3),
+                      3: self._direction_string(self.vis, 2)}
+        self._compare_with_scalar_phasecenter(directions, {2: 3, 3: 2})
+
+    def test_phasecenter_dict_with_mixed_values(self):
+        '''mstransform: per-field phasecenter dictionary with mixed values'''
+
+        direction = self._direction_string(self.vis, 3)
+        self._compare_with_scalar_phasecenter({2: 3, 3: direction},
+                                              {2: 3, 3: 3})
+
+    def test_phasecenter_dict_missing_field_uses_default(self):
+        '''mstransform: fields missing from phasecenter use their own center'''
+
+        self._compare_with_scalar_phasecenter({2: 3}, {2: 3, 3: ''})
+
+    def test_phasecenter_dict_empty_uses_default(self):
+        '''mstransform: an empty phasecenter dictionary uses the defaults'''
+
+        self._compare_with_scalar_phasecenter({}, {2: '', 3: ''})
+
+    def test_phasecenter_dict_invalid_key(self):
+        '''mstransform: phasecenter dictionary keys must be field IDs'''
+
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outvis, datacolumn='data',
+                        regridms=True, spw='0', mode='frequency', nchan=64,
+                        start='36392.0MHz', width='250kHz', outframe='LSRK',
+                        phasecenter={'field2': 3})
+
+    def test_phasecenter_dict_invalid_value(self):
+        '''mstransform: phasecenter dictionary values must be IDs or strings'''
+
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outvis, datacolumn='data',
+                        regridms=True, spw='0', mode='frequency', nchan=64,
+                        start='36392.0MHz', width='250kHz', outframe='LSRK',
+                        phasecenter={2: 3.5})
+
+    def test_phasecenter_dict_out_of_range_field(self):
+        '''mstransform: phasecenter dictionary field IDs must exist'''
+
+        # The input MS has 8 fields, so field 99 is out of range, both as a
+        # value and as a key.
+        common = dict(vis=self.vis, outputvis=self.outvis, datacolumn='data',
+                      regridms=True, spw='0', mode='frequency', nchan=64,
+                      start='36392.0MHz', width='250kHz', outframe='LSRK')
+
+        with self.assertRaisesRegex(RuntimeError, 'Invalid field ID 99'):
+            mstransform(phasecenter={2: 99}, **common)
+
+        # A failed run can leave a partial output behind.
+        os.system('rm -rf ' + self.outvis)
+
+        with self.assertRaisesRegex(RuntimeError, 'Invalid field ID 99'):
+            mstransform(phasecenter={99: 3}, **common)
+
+    def test_phasecenter_dict_duplicate_field(self):
+        '''mstransform: phasecenter dictionaries cannot repeat a field ID'''
+
+        # 2 and '2' normalize to the same key, so this is detected in Python.
+        with self.assertRaises(ValueError):
+            mstransform(vis=self.vis, outputvis=self.outvis, datacolumn='data',
+                        regridms=True, spw='0', mode='frequency', nchan=64,
+                        start='36392.0MHz', width='250kHz', outframe='LSRK',
+                        phasecenter={2: 3, '2': 2})
+
+        # '2' and '02' only normalize to the same field ID in the tool.
+        with self.assertRaises(RuntimeError):
+            mstransform(vis=self.vis, outputvis=self.outvis, datacolumn='data',
+                        regridms=True, spw='0', mode='frequency', nchan=64,
+                        start='36392.0MHz', width='250kHz', outframe='LSRK',
+                        phasecenter={'2': 3, '02': 2})
+
+
 class test_regridms_spw_with_different_number_of_channels(test_base):
     '''Tests for regridms w/o combining SPWS'''
 
