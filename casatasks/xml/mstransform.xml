@@ -336,7 +336,7 @@
             </allowed>
         </param>
 
-        <param type="any" name="phasecenter" subparam="true"><shortdescription>Phase center direction to be used for the spectral coordinate transformation: direction measure or field index</shortdescription><description>Phase center direction to be used for the spectral coordinate transformation. It can be given as a direction measure or a field index. By default, the phase center of each field is taken from the FIELD subtable.</description>
+        <param type="any" name="phasecenter" subparam="true"><shortdescription>Phase center direction to be used for the spectral coordinate transformation: direction measure, field ID, or dictionary per field ID</shortdescription><description>Phase center direction to be used for the spectral coordinate transformation. It can be given as a direction measure, a field ID, or a dictionary keyed by input field ID whose values are input field IDs or direction measures. The keys are input field IDs, given as integers or strings; a field ID value means the center of that field. For example: phasecenter={2: 3, 3: 'J2000 19h30m00 -40d00m00'}. Fields that are not present in the dictionary use their own phase center from the FIELD subtable, which is also the default when phasecenter itself is not given. An empty dictionary means that all fields use their own center, and an empty string, as the scalar value or as a dictionary entry, selects the field's own center.</description>
             
             <any type="variant"/>
             <value type="string"/>
@@ -349,7 +349,7 @@
     
         <param subparam="true" name="outframe" type="string">
         <shortdescription>Output reference frame (''=keep input frame).</shortdescription>
-        <description>Output reference frame (''=keep input frame).</description>
+        <description>Output reference frame (''=keep input frame). With the 'SOURCE' frame, a radial velocity correction is applied to each field that has ephemeris data in the FIELD subtable, with GEO as the radial velocity reference type.</description>
             
             <value/>
             <allowed kind="enum" ignorecase="True">
@@ -876,11 +876,14 @@
             default: 'linear'
             options: 'nearest', 'cubic', 'spline', 'fftshift'
 
-        phasecenter -- Direction measure  or fieldid. To be used in mosaics to indicate
-               the center direction to be used in the spectral coordinate transformation.
+        phasecenter -- Direction measure, field ID, or a dictionary per field ID. To be used
+               in mosaics to indicate the center direction to be used in the spectral
+               coordinate transformation.
             default: '' (the phase center of each field is used)
-            options: FIELD_ID (int) or center coordinate measure (str).
+            options: FIELD_ID (int), center coordinate measure (str), or a dictionary keyed
+               by field ID with values of either type.
             example: phasecenter=6 or phasecenter='J2000 19h30m00 -40d00m00'
+            example2: phasecenter={2: 2, 3: 'J2000 19h30m00 -40d00m00'}
 
         restfreq -- Specify rest frequency to use for output.
             default: ''; occasionally it is necessary to set this.
