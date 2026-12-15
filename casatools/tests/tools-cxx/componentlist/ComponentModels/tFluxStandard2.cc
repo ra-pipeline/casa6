@@ -25,6 +25,7 @@
 //#
 
 #include <string>
+#include <casacore/tables/Tables/TableUtil.h>
 #include <casa/aips.h>
 #include <casa/System/Aipsrc.h>
 //#include <components/ComponentModels/ComponentType.h>
@@ -260,8 +261,8 @@ int main(int argc, char* argv[])
 	  	       AipsError);
 	  cout << "\tPassed flux density test." << endl;
 	  if(tempCLs[spwInd] != ""){
-	    if(Table::canDeleteTable(tempCLs[spwInd]))
-	      Table::deleteTable(tempCLs[spwInd]);
+	    if(TableUtil::canDeleteTable(tempCLs[spwInd]))
+	      TableUtil::deleteTable(tempCLs[spwInd]);
 	    else
 	      cout << "Table::canDeleteTable(" << tempCLs[spwInd]
 		   << ") returned false" << endl;
@@ -313,8 +314,8 @@ int main(int argc, char* argv[])
         }
       }
       if(tempCLs[0] != ""){
-        if(Table::canDeleteTable(tempCLs[0]))
-          Table::deleteTable(tempCLs[0]);
+        if(TableUtil::canDeleteTable(tempCLs[0]))
+          TableUtil::deleteTable(tempCLs[0]);
         else
           cout << "Table::canDeleteTable(" << tempCLs[0]
                << ") returned false" << endl;

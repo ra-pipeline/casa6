@@ -26,6 +26,7 @@
 //# $Id: tSepImConvolver.cc 20329 2008-06-06 07:59:22Z gervandiepen $
 //
 #include <string>
+#include <casacore/tables/Tables/TableUtil.h>
 #include <casa/aips.h>
 #include <scimath/Functionals/Gaussian1D.h>
 #include <casa/Arrays/Vector.h>
@@ -202,8 +203,8 @@ try {
 
 // Clean up
 
-  Table::deleteTable(out1, true);
-  Table::deleteTable(out2, true);
+  TableUtil::deleteTable(out1, true);
+  TableUtil::deleteTable(out2, true);
 }
 
   catch (AipsError x) {

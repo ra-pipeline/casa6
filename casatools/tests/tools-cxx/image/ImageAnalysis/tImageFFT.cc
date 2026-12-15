@@ -27,6 +27,7 @@
 // 
 //
 #include <string>
+#include <casacore/tables/Tables/TableUtil.h>
 #include <casa/aips.h>
 #include <casa/Arrays/MaskArrLogi.h>
 #include <casa/Arrays/ArrayMath.h>
@@ -218,17 +219,17 @@ try {
 
 // Delete output files
 
-      Table::deleteTable(std::string("tImageFFT_tmp_real.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_imag.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_amp.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_phase.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_complex.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_real.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_imag.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_amp.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_phase.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_complex.img"), true);
 //
-      Table::deleteTable(std::string("tImageFFT_tmp_real2.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_imag2.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_amp2.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_phase2.img"), true);
-      Table::deleteTable(std::string("tImageFFT_tmp_complex2.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_real2.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_imag2.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_amp2.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_phase2.img"), true);
+      TableUtil::deleteTable(std::string("tImageFFT_tmp_complex2.img"), true);
    } else {
       os << LogIO::NORMAL << "images of type " << int(imageType)
 	 << " not yet supported" << LogIO::POST;

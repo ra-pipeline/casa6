@@ -26,6 +26,7 @@
 //# $Id: tImageConvolver.cc 20329 2008-06-06 07:59:22Z gervandiepen $
 //
 #include <string>
+#include <casacore/tables/Tables/TableUtil.h>
 #include <casa/aips.h>
 #include <casa/Arrays/Vector.h>
 #include <casa/OS/EnvVar.h>
@@ -125,7 +126,7 @@ try {
    }
 //
 
-   Table::deleteTable(out, true);
+   TableUtil::deleteTable(out, true);
 }
 
   catch (AipsError x) {

@@ -26,6 +26,7 @@
 //# $Id: $
 
 #include <string>
+#include <casacore/tables/Tables/TableUtil.h>
 #include <imageanalysis/ImageAnalysis/ImageFitter.h>
 
 #include <casa/BasicMath/Math.h>
@@ -66,7 +67,7 @@ void checkImage(
     ImageExprCalculator<float> calc(expr, differenceImage, true);
     auto x = calc.compute();
     cout << "*** after " << endl;
-    cout << "** info " << Table::tableInfo(differenceImage).type();
+    cout << "** info " << TableUtil::tableInfo(differenceImage).type();
     cout << "after open" << endl;
     Vector<int> axes(2);
     axes[0] = 0;
