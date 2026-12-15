@@ -30,6 +30,8 @@
 
 #include <iomanip>
 #include <limits>
+#include <set>
+#include <string>
 
 using namespace casacore;
 namespace casa { //# NAMESPACE CASA - BEGIN
@@ -807,6 +809,14 @@ void MSTransformManager::parseFreqTransParams(Record &configuration)
 	return;
 }
 
+namespace
+{
+// Defined with the other dictionary parse helpers below.
+void parsePerFieldPhaseCenterDict(const Record &rec,
+				  std::map<int, int> &fieldIds,
+				  std::map<int, std::string> &directions);
+}
+
 // -----------------------------------------------------------------------
 // Method to parse the reference frame transformation parameters
 // -----------------------------------------------------------------------
@@ -834,6 +844,9 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	// configure() can be called more than once on the same manager, so reset
 	// the phase center to its per-field default before parsing it.
 	perFieldPhaseCenter_p = true;
+	inputPhaseCenterFieldIdPerField_p.clear();
+	inputPhaseCenterStringPerField_p.clear();
+	phaseCenterPerField_p.clear();
 	if (phaseCenterPar_p) delete phaseCenterPar_p;
 	phaseCenterPar_p = new casac::variant("");
 
@@ -841,28 +854,40 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	exists = configuration.fieldNumber ("phasecenter");
 	if (exists >= 0)
 	{
-		//If phase center is a simple numeric value then it is taken
-		// as a FIELD_ID otherwise it is converted to a MDirection
-        if( configuration.type(exists) == TpInt )
-        {
-        	int fieldIdForPhaseCenter = -1;
-    		configuration.get (exists, fieldIdForPhaseCenter);
-    		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-    				<< "Field Id for phase center is " << fieldIdForPhaseCenter << LogIO::POST;
-    		if (phaseCenterPar_p) delete phaseCenterPar_p;
-    		phaseCenterPar_p = new casac::variant((long)fieldIdForPhaseCenter);
-		perFieldPhaseCenter_p = false;
-        }
-        else
-        {
-        	String phaseCenter("");
-    		configuration.get (exists, phaseCenter);
-    		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-    				<< "Phase center is " << phaseCenter << LogIO::POST;
-    		if (phaseCenterPar_p) delete phaseCenterPar_p;
-    		phaseCenterPar_p = new casac::variant(phaseCenter);
-		perFieldPhaseCenter_p = phaseCenter.empty();
-        }
+		// A numeric value is a FIELD_ID, a string is converted to a
+		// MDirection, and a dictionary gives either of those per field ID.
+		const auto type = configuration.type(exists);
+		if (type == TpRecord)
+		{
+			parsePerFieldPhaseCenterDict(configuration.asRecord(exists),
+						    inputPhaseCenterFieldIdPerField_p,
+						    inputPhaseCenterStringPerField_p);
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Phase center overrides are given for "
+					<< inputPhaseCenterFieldIdPerField_p.size() +
+					   inputPhaseCenterStringPerField_p.size()
+					<< " fields" << LogIO::POST;
+			perFieldPhaseCenter_p = true;
+		}
+		else if (type == TpInt)
+		{
+			int fieldIdForPhaseCenter = -1;
+			configuration.get (exists, fieldIdForPhaseCenter);
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Field Id for phase center is " << fieldIdForPhaseCenter << LogIO::POST;
+			if (phaseCenterPar_p) delete phaseCenterPar_p;
+			phaseCenterPar_p = new casac::variant((long)fieldIdForPhaseCenter);
+			perFieldPhaseCenter_p = false;
+		}
+		else
+		{
+			const std::string phaseCenter(configuration.asString(exists));
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
+					<< "Phase center is " << phaseCenter << LogIO::POST;
+			if (phaseCenterPar_p) delete phaseCenterPar_p;
+			phaseCenterPar_p = new casac::variant(phaseCenter);
+			perFieldPhaseCenter_p = phaseCenter.empty();
+		}
 	}
 
 	if (perFieldPhaseCenter_p)
@@ -970,7 +995,8 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 
 namespace
 {
-// Parse helpers for dict regridding parameters (nchan/start/width), with internal linkage
+// Parse helpers for dictionary regridding parameters
+// (nchan/start/width/phasecenter), with internal linkage
 
 // Parse one SPW ID used as a key in a per-SPW regridding dictionary.
 int parsePerSpwKey(const String &key, const String &paramName)
@@ -1060,6 +1086,58 @@ void parsePerSpwIntDict(const Record &rec, const String &paramName,
     if (!out.insert(std::make_pair(spwId, value)).second) {
       throw AipsError("SPW " + key + " is given more than once in the '" +
 		      paramName + "' dictionary.");
+    }
+  }
+}
+
+int parsePerFieldKey(const std::string &key, const std::string &paramName)
+{
+  long fieldId = -1;
+  size_t pos = 0;
+  try {
+    fieldId = std::stol(key, &pos);
+  } catch (const std::exception &) {
+    throw AipsError("Invalid field ID '" + key + "' in the '" + paramName +
+		    "' dictionary. Keys must be integer field IDs.");
+  }
+
+  if (pos != key.size() || fieldId < 0) {
+    throw AipsError("Invalid field ID '" + key + "' in the '" + paramName +
+		    "' dictionary. Keys must be non-negative integer field IDs.");
+  }
+
+  return static_cast<int>(fieldId);
+}
+
+void parsePerFieldPhaseCenterDict(const Record &rec,
+				  std::map<int, int> &fieldIds,
+				  std::map<int, std::string> &directions)
+{
+  // An empty dictionary is valid: it means that no field overrides the
+  // default phase center.
+  fieldIds.clear();
+  directions.clear();
+  std::set<int> seen;
+  for (unsigned int i = 0; i < rec.nfields(); ++i) {
+    const std::string key = rec.name(RecordFieldId(i));
+    const int fieldId = parsePerFieldKey(key, "phasecenter");
+    if (!seen.insert(fieldId).second) {
+      throw AipsError("Field " + key + " is given more than once in the "
+		      "'phasecenter' dictionary.");
+    }
+
+    switch (rec.type(i)) {
+    case TpInt:
+      fieldIds.insert(std::make_pair(fieldId, rec.asInt(RecordFieldId(i))));
+      break;
+    case TpString:
+      directions.insert(std::make_pair(
+		fieldId, std::string(rec.asString(RecordFieldId(i)))));
+      break;
+    default:
+      throw AipsError("Invalid value for field " + key + " in the "
+		      "'phasecenter' dictionary. Values must be field IDs "
+		      "(integers) or direction strings.");
     }
   }
 }
@@ -2681,6 +2759,7 @@ void MSTransformManager::initRefFrameTransParams()
   inputMSFieldCols_p = std::make_shared<MSFieldColumns>(selectedInputMs_p->field());
 
   phaseCenter_p = determinePhaseCenter();
+  initPhaseCenterPerField();
 }
 
 /**
@@ -2790,6 +2869,60 @@ casacore::MDirection MSTransformManager::determinePhaseCenter() {
   }
 
   return result;
+}
+
+void MSTransformManager::initPhaseCenterPerField()
+{
+  phaseCenterPerField_p.clear();
+
+  if (inputPhaseCenterFieldIdPerField_p.empty() and
+      inputPhaseCenterStringPerField_p.empty()) {
+    return;
+  }
+
+  const Int nFields = static_cast<Int>(inputMSFieldCols_p->nrow());
+  auto checkFieldId = [&](Int fieldId) {
+    if (fieldId < 0 or fieldId >= nFields) {
+      throw AipsError("Invalid field ID " + std::to_string(fieldId) +
+		      " in the 'phasecenter' dictionary. The input MS has " +
+		      std::to_string(nFields) + " fields.");
+    }
+  };
+
+  auto fieldDirection = [&](Int fieldId) {
+    if (radialVelocityCorrection_p) {
+      return inputMSFieldCols_p->phaseDirMeas(
+	  fieldId, referenceTime_p.get("s").getValue());
+    }
+    return inputMSFieldCols_p->phaseDirMeasCol()(fieldId)(IPosition(1, 0));
+  };
+
+  for (const auto &entry : inputPhaseCenterFieldIdPerField_p) {
+    checkFieldId(entry.first);
+    checkFieldId(entry.second);
+    phaseCenterPerField_p[entry.first] = fieldDirection(entry.second);
+  }
+
+  for (const auto &entry : inputPhaseCenterStringPerField_p) {
+    checkFieldId(entry.first);
+    if (entry.second.empty()) {
+      continue;
+    }
+
+    MDirection direction;
+    if (!casaMDirection(entry.second, direction)) {
+      throw AipsError("Cannot interpret phase center '" + entry.second +
+		      "' for field " + std::to_string(entry.first) + ".");
+    }
+    phaseCenterPerField_p[entry.first] = direction;
+  }
+
+  // Use the first selected field's override for the shared output grid.
+  const Int firstSelectedField = selectedInputMsCols_p->fieldId()(0);
+  const auto it = phaseCenterPerField_p.find(firstSelectedField);
+  if (it != phaseCenterPerField_p.end()) {
+    phaseCenter_p = it->second;
+  }
 }
 
 // -----------------------------------------------------------------------
@@ -6207,7 +6340,7 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 
 	// CAS-6778: Support for new ref. frame SOURCE that requires radial velocity correction
 	MDoppler radVelCorr;
-	MDirection inputFieldDirection;
+	MDirection fieldOwnDirection;
 	bool radVelSignificant = false;
 	if (radialVelocityCorrection_p && inputMSFieldCols_p->needInterTime(vb->fieldId()(0)))
 	{
@@ -6216,20 +6349,31 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 		radVelCorr =  MDoppler(-mrv); // NOTE: opposite sign to achieve correction
 		if (fabs(mrv.getValue()) > 1E-6) radVelSignificant = true;
 
-		inputFieldDirection = inputMSFieldCols_p->phaseDirMeas(vb->fieldId()(0), vb->time()(0));
+		fieldOwnDirection = inputMSFieldCols_p->phaseDirMeas(vb->fieldId()(0), vb->time()(0));
 	}
 	else
 	{
-		inputFieldDirection = vb->phaseCenter();
+		fieldOwnDirection = vb->phaseCenter();
 	}
 
 	MFrequency::Ref inputFrameRef = MFrequency::Ref(inputReferenceFrame_p,
-													MeasFrame(inputFieldDirection, observatoryPosition_p, currentRowTime));
+													MeasFrame(fieldOwnDirection, observatoryPosition_p, currentRowTime));
 
-	// By default each field is transformed using its own phase center. An
-	// explicit phasecenter still overrides this with a single direction.
-	const MDirection outputFieldDirection =
-			perFieldPhaseCenter_p ? inputFieldDirection : phaseCenter_p;
+	// An explicit scalar phasecenter is used as is. Otherwise use this field's
+	// dictionary entry, or the field's own center if it has none.
+	MDirection outputFieldDirection;
+	if (not perFieldPhaseCenter_p)
+	{
+		outputFieldDirection = phaseCenter_p;
+	}
+	else
+	{
+		const auto fieldPhaseCenter =
+				phaseCenterPerField_p.find(vb->fieldId()(0));
+		outputFieldDirection = fieldPhaseCenter != phaseCenterPerField_p.end()
+				? fieldPhaseCenter->second
+				: fieldOwnDirection;
+	}
 
 	MFrequency::Ref outputFrameRef;
 	outputFrameRef = MFrequency::Ref(outputReferenceFrame_p,
@@ -6252,7 +6396,7 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 		{
 			// The reference-time grid in the SPW map was built with the first
 			// selected field. Rebuild it for this field, at the reference
-			// time, so that fftshift uses the same direction as the per-field
+			// time, so that fftshift uses the same direction as the field
 			// transformation.
 			const MDirection referenceFieldDirection =
 					inputMSFieldCols_p->phaseDirMeas(
@@ -6326,7 +6470,7 @@ void MSTransformManager::initFrequencyTransGrid(vi::VisBuffer2 *vb)
 	    /*
 		ostringstream oss;
 		oss.precision(30);
-		oss << " field direction input frame=" << inputFieldDirection << endl;
+		oss << " field direction input frame=" << fieldOwnDirection << endl;
 		oss << " input frame=" << inputFrameRef << endl;
 		oss << " field direction output frame=" << phaseCenter_p << endl;
 		oss << " output frame=" << outputFrameRef << endl;
