@@ -22,9 +22,18 @@
 # Declare this component using the function in the top level CMakeList.txt
 declare_casacpp_component("mstransform")
 
+pkg_check_modules(FFTW3F REQUIRED fftw3f)
+target_include_directories(casacpp_mstransform PRIVATE ${FFTW3F_INCLUDE_DIRS})
+target_link_directories(casacpp_mstransform PRIVATE ${FFTW3F_LIBRARY_DIRS})
+
+
 # External dependencies
 target_link_libraries(casacpp_mstransform PUBLIC PkgConfig::CASACORE)
 target_link_libraries(casacpp_mstransform PUBLIC GSL::gsl)
+target_link_libraries(casacpp_mstransform PUBLIC PkgConfig::FFTWF ${FFTW_FLOAT_THREADS_LIB})
+#FFTW single precision dependency
+
+
 
 # Internal dependencies
 add_dependencies(casacpp_mstransform casacpp_msvis casacpp_imageanalysis casacpp_stdcasa casacpp_atmosphere casacpp_asdmstman)

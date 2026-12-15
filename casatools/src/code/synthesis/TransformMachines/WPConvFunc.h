@@ -36,7 +36,7 @@
 #include <casacore/casa/Containers/Block.h>
 #include <memory>
 #include <casacore/casa/Arrays/ArrayFwd.h>
-
+#include <fftw3.h>
 namespace casacore{
 
   template<class T> class ImageInterface;
@@ -89,17 +89,7 @@ namespace casa{
 			    int& convsize,
 			    casacore::Vector<int>& convSupport,
 			    double& wScale);
-       void findConvFunction2(const casacore::ImageInterface<casacore::Complex>& iimage, 
-			    const VisBuffer& vb,
-			    const int& wConvSize,
-			    const casacore::Vector<double>& uvScale,
-			    const casacore::Vector<double>& uvOffset,
-			    const float& padding, 
-			    int& convSampling,
-			    casacore::Cube<casacore::Complex>& convFunc, 
-			    int& convsize,
-			    casacore::Vector<int>& convSupport,
-			    double& wScale);
+
 
       bool findSupport(casacore::Array<casacore::Complex>& /*func*/, float& /*threshold*/,int& /*origin*/, int& /*R*/) 
     {throw(casacore::AipsError("IlluminationConvFunc::findSupport() not implemented"));};
@@ -116,7 +106,10 @@ namespace casa{
       
     private:
       bool checkCenterPix(const casacore::ImageInterface<casacore::Complex>& image);
-      void makeGWplane(casacore::Matrix<casacore::Complex>& screen, const int iw, double s0, double s1, float *& wsaveptr, int& lsav, int& inner, casacore::Complex*& cor, double&cpWscale);
+	void makeGWplane(casacore::Matrix<casacore::Complex> &screen,
+			const int iw, double s0, double s1,
+			const fftwf_plan &plan, int &inner,
+			casacore::Complex *&cor, double &cpWscale);
       casacore::Block <std::shared_ptr<casacore::Cube<casacore::Complex> > > convFunctions_p;
       casacore::Block <std::shared_ptr<casacore::Vector<int> > > convSupportBlock_p;
       std::map <std::string, int> convFunctionMap_p;
