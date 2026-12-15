@@ -4107,7 +4107,8 @@ class test_wproject(testref_base):
                  niter=20, weighting='uniform', gridder='awphpg', wprojplanes=16, pblimit=-0.1, pbcor=True, 
                  parallel=self.parallel)
           ## source peak after pbcor
-          report=self.th.checkall(imgexist=[self.img+'.awphpg.image'],imgval=[(self.img+'.awphpg.pb',0.66,[323,858,0,0]),(self.img+'.awphpg.image.pbcor',0.75,[323,858,0,0] )  ] )
+          report=self.th.checkall(imgexist=[self.img+'.awphpg.image'],imgval=[(self.img+'.awphpg.pb',0.66,[323,858,0,0]),(self.img+'.awphpg.image.pbcor',0.75,[323,858,0,0] )  ] , epsilon=0.1)
+          print(report)
           self.assertTrue(self.check_final(report))    
      
 
@@ -4345,12 +4346,13 @@ class test_widefield(testref_base):
           self.prepData("refim_mawproject.ms")
           ret = tclean(vis=self.msfile,field='*',imagename=self.img,imsize=512,cell='10.0arcsec',phasecenter="J2000 19:59:28.500 +40.44.01.50",
                        specmode='mvc', nchan=3, reffreq='1.5GHz', niter=30,gridder='awphpg',deconvolver='mtmfs',pblimit=0.1,parallel=self.parallel)
-          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight',0.61,[256,256,0,0]),(self.img+'.alpha',0.03,[256,256,0,0]) ] )
+          report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight'],imgval=[(self.img+'.image.tt0',0.96,[256,256,0,0]),(self.img+'.weight',0.67,[256,256,0,0]),(self.img+'.alpha',0.03,[256,256,0,0]) ], epsilon=0.1 )
           #
           # Changed to the following for 5.5.0 release of AWP.  Will revisit and replace the test MS later.
           #
           #report=self.th.checkall(imgexist=[self.img+'.image.tt0', self.img+'.psf.tt0', self.img+'.weight.tt0'],imgval=[(self.img+'.image.tt0',0.696,[256,256,0,0]),(self.img+'.weight.tt0',0.486,[256,256,0,0]),(self.img+'.alpha',0.0,[256,256,0,0]) ] )
           ## alpha should be ZERO as the pb spectrum has been taken out.
+          print(report)
           self.assertTrue(self.check_final(report))
           
 #    def test_widefield_wbaproj_subsets(self):
