@@ -23,23 +23,23 @@ class TestAlgorithm : public casa::Algorithm {
       void put();
       std::string &name(){return myName;}
    private :
-      Int      one;
-      Float    two;
-      Double   three;
+      int      one;
+      float    two;
+      double   three;
       Complex  four;
       DComplex five;
       std::string   six;
-      Bool     seven;
+      bool     seven;
       
-      Vector<Int>      aOne;
-      Vector<Float>    aTwo;
-      Vector<Double>   aThree;
+      Vector<int>      aOne;
+      Vector<float>    aTwo;
+      Vector<double>   aThree;
       Vector<Complex>  aFour;
       Vector<DComplex> aFive;
       Record           rec;
       void             task();
       std::string           myName;
-    Int m_multiproc;
+    int m_multiproc;
 };
 
 void TestAlgorithm::get(){
@@ -72,7 +72,7 @@ void TestAlgorithm::get(){
       cout << "got aFour " << '\n';
       casa::applicator.get(aFive);
       cout << "got aFive " << '\n';
-      for (uInt k=1; k < 10 ; ++k){
+      for (unsigned int k=1; k < 10 ; ++k){
         casa::applicator.get(rec);
         cerr << "Got record with " << k*10000000 << " array" << rec  << endl;
       }
@@ -87,7 +87,7 @@ void TestAlgorithm::get(){
       }
       cout << "got " << ncx << " complex, last val: " << val << '\n';
 
-      Array<Float> farray;
+      Array<float> farray;
       casa::applicator.get(farray);
       cout << "got casacore multidimensional array (float) of " << farray.ndim()
            << " dimensions. Sizes: " << farray.shape() << '\n';
@@ -95,14 +95,14 @@ void TestAlgorithm::get(){
       cout << " value of first element: " << farray(fpos) << ", last element: "
            << farray(farray.endPosition()) << '\n';
 
-      Array<Double> darray;
+      Array<double> darray;
       casa::applicator.get(darray);
       cout << "got casacore multidimensional array (Double) of " << darray.ndim()
            << " dimensions. Sizes: " << darray.shape() << '\n';
       IPosition dpos(4,0,0,0,0);
       cout << " value of first element: " << darray(dpos) << '\n';
 
-      Array<Int> iarray;
+      Array<int> iarray;
       casa::applicator.get(iarray);
       cout << "got casacore multidimensional array (Int) of " << iarray.ndim()
            << " dimensions. Sizes: " << iarray.shape() << '\n';
@@ -142,7 +142,7 @@ void TestAlgorithm::task(){
 // mpirun ./tApplicator
 // mpirun -n 32 ./tApplicater
 // etc.
-int main(Int argc, Char *argv[]){
+int main(int argc, char *argv[]){
 
    TestAlgorithm *testMe = new TestAlgorithm(casa::applicator.numProcs() > 1);
    casa::applicator.defineAlgorithm(testMe);
@@ -151,18 +151,18 @@ int main(Int argc, Char *argv[]){
    cout << "Number of procs: " << casa::applicator.numProcs() << '\n';
 
    if(casa::applicator.isController()){
-      Int rank(1);
+      int rank(1);
       casa::applicator.nextAvailProcess(*testMe, rank);
       // nextAvailProcess does a put(int)!
 
       // This sequence of puts must match the sequence of gets in the "algorithm" above
-      Int      one(1);
-      Float    two(2.0f);
-      Double   three(3.0);
+      int      one(1);
+      float    two(2.0f);
+      double   three(3.0);
       Complex  four(4.0,4.0);
       DComplex five(5.0,5.0);
       std::string   six("Six");
-      Bool     seven(true);
+      bool     seven(true);
       cout << "one " << one << '\n';
       cout << "two " << two << '\n';
       cout << "three " << three << '\n';
@@ -179,9 +179,9 @@ int main(Int argc, Char *argv[]){
       casa::applicator.put(six);
       casa::applicator.put(seven);
 
-      Vector<Int>      aOne(3,one);
-      Vector<Float>    aTwo(4,two);
-      Vector<Double>   aThree(5,three);
+      Vector<int>      aOne(3,one);
+      Vector<float>    aTwo(4,two);
+      Vector<double>   aThree(5,three);
       Vector<Complex>  aFour(6,four);
       Vector<DComplex> aFive(7,five);
 
@@ -200,7 +200,7 @@ int main(Int argc, Char *argv[]){
       subrec.define("fs2", "bla1 bla2");
       subrec.define("fs3", aOne);
       rec.defineRecord("field_d", subrec);
-      for (uInt k=1; k < 10 ; ++k){
+      for (unsigned int k=1; k < 10 ; ++k){
         Vector<Complex> bigArray(10000000*k, Complex(k,0));
         rec.define("field_c", bigArray);
         cerr << "put rec with " << 10000000*k << " elements array " << endl; 
@@ -215,17 +215,17 @@ int main(Int argc, Char *argv[]){
 
       // send casacore arrays of different types
       IPosition fdims(2,2,10);
-      Array<Float> farray2d(fdims);
+      Array<float> farray2d(fdims);
       farray2d = VALFLOAT;
       casa::applicator.put(farray2d);
 
       IPosition ddims(4,2,4,5,3);
-      Array<Double> darray4d(ddims);
+      Array<double> darray4d(ddims);
       darray4d = VALDOUBLE;
       casa::applicator.put(darray4d);
 
       IPosition idims(5,2,2,2,3,2);
-      Array<Int> iarray5d(idims);
+      Array<int> iarray5d(idims);
       iarray5d = VALINT;
       casa::applicator.put(iarray5d);
 
@@ -240,7 +240,7 @@ int main(Int argc, Char *argv[]){
       casa::applicator.put(dcarray3d);
 
       casa::applicator.apply(*testMe);
-      Bool status;
+      bool status;
       casa::applicator.get(status);
 /*
       Bool allDone;

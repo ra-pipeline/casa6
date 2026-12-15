@@ -48,18 +48,18 @@ using namespace casacore;
 #define JONES_VERBOSE true
 
 
-void testVisVector (Bool verbose=false) {
+void testVisVector (bool verbose=false) {
 
   cout << endl << "testVisVector:" << endl;
 
 
   {
-    Int nCorr(4), nChan(32), nRow(10);
+    int nCorr(4), nChan(32), nRow(10);
 
     Cube<Complex> visCube(nCorr,nChan,nRow,Complex(0.0));
     visCube(Slice(0,1,1),Slice(),Slice())=Complex(1.,0);
     visCube(Slice(nCorr-1,1,1),Slice(),Slice())=Complex(1.,0);
-    Cube<Bool> flagCube(nCorr,nChan,nRow);
+    Cube<bool> flagCube(nCorr,nChan,nRow);
     flagCube.set(false);
 
     if (verbose) {
@@ -71,9 +71,9 @@ void testVisVector (Bool verbose=false) {
     AlwaysAssert( real(sum(visCube))==visCube.nelements()/2, AipsError)
 
     VisVector V(visType(nCorr),false);
-    for (Int irow=0;irow<nRow;++irow) {
+    for (int irow=0;irow<nRow;++irow) {
       V.sync(visCube(0,0,irow),flagCube(0,0,irow));
-      for (Int ich=0;ich<nChan;++ich,++V) 
+      for (int ich=0;ich<nChan;++ich,++V) 
 	V.zero();
     }
 
@@ -89,9 +89,9 @@ void testVisVector (Bool verbose=false) {
 
 }
 
-void initVis(Cube<Complex>& v,Float I,Float Q,Float U,Float V) {
+void initVis(Cube<Complex>& v,float I,float Q,float U,float V) {
 
-  Int nCorr=v.shape()(0);
+  int nCorr=v.shape()(0);
 
   Complex RR(I+V,0.0);
   Complex RL(Q,U);
@@ -114,33 +114,33 @@ void initVis(Cube<Complex>& v,Float I,Float Q,Float U,Float V) {
 
 }
 
-void testJonesApply (Bool verbose=false) {
+void testJonesApply (bool verbose=false) {
 
   cout << endl << "testJonesApply:" << endl;
 
   {
-    Int nAnt(5);
-    Int nCorr(4), nChan(1);
-    Float I(1.0), Q(0.1), U(0.01);
+    int nAnt(5);
+    int nCorr(4), nChan(1);
+    float I(1.0), Q(0.1), U(0.01);
 
 
-    Int nRow(nAnt*(nAnt+1)/2);
+    int nRow(nAnt*(nAnt+1)/2);
 
     Cube<Complex> visCubeMod(nCorr,nChan,nRow,Complex(0.0));
     visCubeMod(Slice(0,1,1),Slice(),Slice())=Complex(I,0);
     visCubeMod(Slice(1,1,1),Slice(),Slice())=Complex(Q,U);
     visCubeMod(Slice(2,1,1),Slice(),Slice())=Complex(Q,-U);
     visCubeMod(Slice(3,1,1),Slice(),Slice())=Complex(I,0);
-    Cube<Bool> flagCube(nCorr,nChan,nRow);
+    Cube<bool> flagCube(nCorr,nChan,nRow);
     flagCube.set(false);
 
     Cube<Complex> B(2,nChan,nAnt);
-    Cube<Bool> Bok(2,nChan,nAnt);
+    Cube<bool> Bok(2,nChan,nAnt);
     Bok.set(true);
 
-    for (Int ia1=0;ia1<nAnt;++ia1) {
-      for (Int ich=0;ich<nChan;++ich) {
-	Float a=Float(ia1+1) - Float(ich*ich)/Float(nChan*nChan);
+    for (int ia1=0;ia1<nAnt;++ia1) {
+      for (int ich=0;ich<nChan;++ich) {
+	float a=float(ia1+1) - float(ich*ich)/float(nChan*nChan);
 	B(Slice(0,1,1),Slice(ich,1,1),Slice(ia1,1,1))=Complex(a,0.0);
 	B(Slice(1,1,1),Slice(ich,1,1),Slice(ia1,1,1))=Complex(0.0,a);
       }
@@ -155,13 +155,13 @@ void testJonesApply (Bool verbose=false) {
     Cube<Complex> visCubeObs;
     visCubeObs=visCubeMod;
 
-    Int irow=0;
-    for (Int ia1=0;ia1<nAnt;++ia1) {
-      for (Int ia2=ia1;ia2<nAnt;++ia2) {
-	for (Int ich=0;ich<nChan;++ich) {
-	  Int icorr=0;
-	  for (Int ip1=0;ip1<2;++ip1) {
-	    for (Int ip2=0;ip2<2;++ip2) {
+    int irow=0;
+    for (int ia1=0;ia1<nAnt;++ia1) {
+      for (int ia2=ia1;ia2<nAnt;++ia2) {
+	for (int ich=0;ich<nChan;++ich) {
+	  int icorr=0;
+	  for (int ip1=0;ip1<2;++ip1) {
+	    for (int ip2=0;ip2<2;++ip2) {
 	      visCubeObs(icorr,ich,irow)*=B(ip1,ich,ia1);
 	      visCubeObs(icorr,ich,irow)*=conj(B(ip2,ich,ia2));
 	      ++icorr;
@@ -184,9 +184,9 @@ void testJonesApply (Bool verbose=false) {
     JonesDiag J1, J2;
 
     // Invert the matrices
-    for (Int ia1=0;ia1<nAnt;++ia1) {
+    for (int ia1=0;ia1<nAnt;++ia1) {
       J1.sync(B(0,0,ia1),Bok(0,0,ia1));
-      for (Int ich=0;ich<nChan;++ich,++J1)
+      for (int ich=0;ich<nChan;++ich,++J1)
 	J1.invert();
     }
 
@@ -194,14 +194,14 @@ void testJonesApply (Bool verbose=false) {
 
     // Apply the corrections
     irow=0;
-    for (Int ia1=0;ia1<nAnt;++ia1) {
-      for (Int ia2=ia1;ia2<nAnt;++ia2) {
+    for (int ia1=0;ia1<nAnt;++ia1) {
+      for (int ia2=ia1;ia2<nAnt;++ia2) {
 	J1.sync(B(0,0,ia1),Bok(0,0,ia1));
 	J2.sync(B(0,0,ia2),Bok(0,0,ia2));
 
 	V.sync(visCubeCorr(0,0,irow),flagCube(0,0,irow));
 
-	for (Int ich=0;ich<nChan;++ich,++J1,++J2,++V) {
+	for (int ich=0;ich<nChan;++ich,++J1,++J2,++V) {
 	  J1.applyRight(V);
 	  J2.applyLeft(V);
 	}
@@ -230,9 +230,9 @@ void testJonesApply (Bool verbose=false) {
 
 
     // Invert the matrices
-    for (Int ia1=0;ia1<nAnt;++ia1) {
+    for (int ia1=0;ia1<nAnt;++ia1) {
       J1.sync(B(0,0,ia1),Bok(0,0,ia1));
-      for (Int ich=0;ich<nChan;++ich,++J1)
+      for (int ich=0;ich<nChan;++ich,++J1)
 	J1.invert();
     }
 
@@ -242,7 +242,7 @@ void testJonesApply (Bool verbose=false) {
 }
 
 
-void testGenLinJones (Bool /*verbose=false*/) {
+void testGenLinJones (bool /*verbose=false*/) {
 
   cout << endl << "testGenLinJones:" << endl;
 
@@ -252,7 +252,7 @@ void testGenLinJones (Bool /*verbose=false*/) {
     vis(0)=vis(3)=Complex(1.);
     vis(1)=vis(2)=Complex(0.);
 
-    Vector<Bool> fl(4);
+    Vector<bool> fl(4);
     fl.set(false);
     
     Vector<Complex> D1(4), D2(4);
@@ -264,7 +264,7 @@ void testGenLinJones (Bool /*verbose=false*/) {
     D2(1)=Complex(0.015,0.025);
     D2(2)=Complex(-0.035,-0.045);
     D2(3)=Complex(1.);
-    Vector<Bool> Ok1(4), Ok2(4);
+    Vector<bool> Ok1(4), Ok2(4);
     Ok1.set(true);
     Ok2.set(true);
 
@@ -274,7 +274,7 @@ void testGenLinJones (Bool /*verbose=false*/) {
     d1(1)=D1(2);
     d2(0)=D2(1);
     d2(1)=D2(2);
-    Vector<Bool> ok1(2), ok2(2);
+    Vector<bool> ok1(2), ok2(2);
     ok1.set(true);
     ok2.set(true);
       
@@ -315,7 +315,7 @@ void testGenLinJones (Bool /*verbose=false*/) {
 
 
 
-void testGenJones (Bool /*verbose=false*/) {
+void testGenJones (bool /*verbose=false*/) {
 
   cout << endl << "testGenJones:" << endl;
 
@@ -325,7 +325,7 @@ void testGenJones (Bool /*verbose=false*/) {
     vis(0)=vis(3)=Complex(1.);
     vis(1)=vis(2)=Complex(0.);
 
-    Vector<Bool> fl(4);
+    Vector<bool> fl(4);
     fl.set(false);
     
 
@@ -337,7 +337,7 @@ void testGenJones (Bool /*verbose=false*/) {
     d2(0)=d2(3)=Complex(1.0);
     d2(1)=Complex(0.01,0.02);
     d2(2)=Complex(0.03,0.04);
-    Vector<Bool> ok1(4), ok2(4);
+    Vector<bool> ok1(4), ok2(4);
     ok1.set(true);
     ok2.set(true);
       
@@ -370,7 +370,7 @@ void testGenJones (Bool /*verbose=false*/) {
   }
 }
 
-void testGenJones2 (Bool /*verbose=false*/) {
+void testGenJones2 (bool /*verbose=false*/) {
 
   cout << endl << "testGenJones2" << endl;
 
@@ -380,7 +380,7 @@ void testGenJones2 (Bool /*verbose=false*/) {
     vis(0)=vis(3)=Complex(1.);
     vis(1)=vis(2)=Complex(0.);
 
-    Vector<Bool> fl(4);
+    Vector<bool> fl(4);
     fl.set(false);
     
 
@@ -392,7 +392,7 @@ void testGenJones2 (Bool /*verbose=false*/) {
     d2(0)=d2(3)=Complex(1.0);
     d2(1)=Complex(0.01,0.02);
     d2(2)=Complex(0.03,0.04);
-    Vector<Bool> ok1(4), ok2(4);
+    Vector<bool> ok1(4), ok2(4);
     ok1.set(true);
     ok2.set(true);
       
@@ -436,7 +436,7 @@ void testGenJones2 (Bool /*verbose=false*/) {
   }
 }
 
-void testDiagJones (Bool /*verbose=false*/) {
+void testDiagJones (bool /*verbose=false*/) {
 
   cout << endl << "testDiagJones:" << endl;
 
@@ -447,7 +447,7 @@ void testDiagJones (Bool /*verbose=false*/) {
     vis(0)=vis(3)=Complex(1.);
     vis(1)=vis(2)=Complex(0.);
 
-    Vector<Bool> fl(4);
+    Vector<bool> fl(4);
     fl.set(false);
     
 
@@ -457,7 +457,7 @@ void testDiagJones (Bool /*verbose=false*/) {
     g1(1)=Complex(0.025,0.035);
     g2(0)=Complex(0.01,0.02);
     g2(1)=Complex(0.03,0.04);
-    Vector<Bool> ok1(2), ok2(2);
+    Vector<bool> ok1(2), ok2(2);
     ok1.set(true);
     ok2.set(true);
       
@@ -491,27 +491,27 @@ void testDiagJones (Bool /*verbose=false*/) {
 }
 
 #define complextype Complex
-#define floattype Float 
+#define floattype float 
 
-void testMueller (Bool verbose=false) {
+void testMueller (bool verbose=false) {
 
   cout << endl << "testMueller:" << endl;
 
   {
 
-    Double tol(10*FLT_EPSILON);
+    double tol(10*FLT_EPSILON);
     
     if (verbose) {
       cout << boolalpha;
       cout << "tol = " << tol << endl;
     }
 
-    Float I(10.0),Q(0.1),U(0.0),V(0.0);
+    float I(10.0),Q(0.1),U(0.0),V(0.0);
 
     // vis4o,fl4o
     Cube<complextype> vis4o(4,1,16);
     initVis(vis4o,I,Q,U,V);
-    Cube<Bool> fl4o(4,1,16,false);  
+    Cube<bool> fl4o(4,1,16,false);  
     fl4o(Slice(0,1,1),Slice(),Slice(8,8,1))=true;
     fl4o(Slice(1,1,1),Slice(),Slice(4,4,1))=true;
     fl4o(Slice(1,1,1),Slice(),Slice(12,4,1))=true;
@@ -522,7 +522,7 @@ void testMueller (Bool verbose=false) {
     // vis2o,fl2o
     Cube<complextype> vis2o(2,1,3); 
     initVis(vis2o,I,Q,U,V);
-    Cube<Bool> fl2o(2,1,3,false);
+    Cube<bool> fl2o(2,1,3,false);
     fl2o(0,0,1)=true;
     fl2o(1,0,2)=true;
 
@@ -530,10 +530,10 @@ void testMueller (Bool verbose=false) {
     Vector<complextype> m4o(4);
     m4o(0)=m4o(3)=Complex(Q);
     m4o(1)=m4o(2)=Complex(I);
-    Vector<Bool> ok4o(4,true);
+    Vector<bool> ok4o(4,true);
     Vector<complextype> m4;
     m4.assign(m4o);
-    Vector<Bool> ok4;
+    Vector<bool> ok4;
     ok4.assign(ok4o);
     MuellerDiag M4;
     M4.sync(m4(0),ok4(0));
@@ -541,10 +541,10 @@ void testMueller (Bool verbose=false) {
     // M2, all ok
     Vector<complextype> m2o(2);
     m2o(0)=m2o(1)=Complex(Q);
-    Vector<Bool> ok2o(2,true);
+    Vector<bool> ok2o(2,true);
     Vector<complextype> m2;
     m2.assign(m2o);
-    Vector<Bool> ok2;
+    Vector<bool> ok2;
     ok2.assign(ok2o);
     MuellerDiag2 M2;
     M2.sync(m2(0),ok2(0));
@@ -556,7 +556,7 @@ void testMueller (Bool verbose=false) {
       cout << "M4(V4) tests.............." << endl;
 
       Cube<complextype> vis4(4,1,16);
-      Cube<Bool> fl4(4,1,16);
+      Cube<bool> fl4(4,1,16);
       VisVector V4(visType(4),false);
 
       // M4(V4) tests
@@ -572,15 +572,15 @@ void testMueller (Bool verbose=false) {
 	M4.sync(m4(0),ok4(0));
 
 	V4.sync(vis4(0,0,0),fl4(0,0,0));
-	for (Int i=0;i<16;++i,V4++) {
+	for (int i=0;i<16;++i,V4++) {
 	  //cout << i << ": " << V4 << "->";
 	  M4.apply(V4);
 	  //cout << V4 << endl;
 	}
 	
-	Cube<Bool> tfl(4,1,16,false);
+	Cube<bool> tfl(4,1,16,false);
 	tfl.assign(fl4o);
-	for (Int i=0;i<4;++i) {
+	for (int i=0;i<4;++i) {
 	  if (!ok4o(i))
 	    tfl(Slice(i,1,1),Slice(),Slice())=true;
 	}
@@ -603,7 +603,7 @@ void testMueller (Bool verbose=false) {
 	
 	
 	V4.sync(vis4(0,0,0),fl4(0,0,0));
-	for (Int i=0;i<16;++i,V4++) {
+	for (int i=0;i<16;++i,V4++) {
 	  //cout << i << ": " << V4 << "->";
 	  M4.apply(V4);
 	  //cout << V4 << endl;
@@ -627,7 +627,7 @@ void testMueller (Bool verbose=false) {
 	ok4(2)=ok4(3)=false;
 	
 	V4.sync(vis4(0,0,0),fl4(0,0,0));
-	for (Int i=0;i<16;++i,V4++) {
+	for (int i=0;i<16;++i,V4++) {
 	  //cout << i << ": " << V4 << "->";
 	  M4.apply(V4);
 	  //cout << V4 << endl;
@@ -658,7 +658,7 @@ void testMueller (Bool verbose=false) {
 	fl4.assign(fl4o);
 
 	V4.sync(vis4(0,0,0),fl4(0,0,0));
-	for (Int i=0;i<16;++i,V4++) {
+	for (int i=0;i<16;++i,V4++) {
 	  //cout << i << ": " << V4 << "->";
 	  M2.apply(V4);
 	  //cout << V4 << endl;
@@ -684,7 +684,7 @@ void testMueller (Bool verbose=false) {
 	
 	
 	V4.sync(vis4(0,0,0),fl4(0,0,0));
-	for (Int i=0;i<16;++i,V4++) {
+	for (int i=0;i<16;++i,V4++) {
 	  //cout << i << ": " << V4 << "->";
 	  M2.apply(V4);
 	  //cout << V4 << endl;
@@ -708,7 +708,7 @@ void testMueller (Bool verbose=false) {
 	ok2(1)=false;
 	
 	V4.sync(vis4(0,0,0),fl4(0,0,0));
-	for (Int i=0;i<16;++i,V4++) {
+	for (int i=0;i<16;++i,V4++) {
 	  //cout << i << ": " << V4 << "->";
 	  M2.apply(V4);
 	  //cout << V4 << endl;
@@ -732,7 +732,7 @@ void testMueller (Bool verbose=false) {
       cout << "M4(V2) tests.............." << endl;
 
       Cube<complextype> vis2(2,1,3);
-      Cube<Bool> fl2(2,1,3);
+      Cube<bool> fl2(2,1,3);
       VisVector V2(visType(2),false);
 
       // M4(V2) tests
@@ -747,7 +747,7 @@ void testMueller (Bool verbose=false) {
 	M4.sync(m4(0),ok4(0));
 
 	V2.sync(vis2(0,0,0),fl2(0,0,0));
-	for (Int i=0;i<3;++i,V2++) {
+	for (int i=0;i<3;++i,V2++) {
 	  //cout << i << ": " << V2 << "->";
 	  M4.apply(V2);
 	  //cout << V2 << endl;
@@ -771,7 +771,7 @@ void testMueller (Bool verbose=false) {
 	
 	
 	V2.sync(vis2(0,0,0),fl2(0,0,0));
-	for (Int i=0;i<3;++i,V2++) {
+	for (int i=0;i<3;++i,V2++) {
 	  //cout << i << ": " << V2 << "->";
 	  M4.apply(V2);
 	  //cout << V2 << endl;
@@ -795,7 +795,7 @@ void testMueller (Bool verbose=false) {
 	ok4(2)=ok4(3)=false;
 	
 	V2.sync(vis2(0,0,0),fl2(0,0,0));
-	for (Int i=0;i<3;++i,V2++) {
+	for (int i=0;i<3;++i,V2++) {
 	  //cout << i << ": " << V2 << "->";
 	  M4.apply(V2);
 	  //cout << V2 << endl;
@@ -826,7 +826,7 @@ void testMueller (Bool verbose=false) {
 	M2.sync(m2(0),ok2(0));
 
 	V2.sync(vis2(0,0,0),fl2(0,0,0));
-	for (Int i=0;i<3;++i,V2++) {
+	for (int i=0;i<3;++i,V2++) {
 	  //cout << i << ": " << V2 << "->";
 	  M2.apply(V2);
 	  //cout << V2 << endl;
@@ -850,7 +850,7 @@ void testMueller (Bool verbose=false) {
 	
 	
 	V2.sync(vis2(0,0,0),fl2(0,0,0));
-	for (Int i=0;i<3;++i,V2++) {
+	for (int i=0;i<3;++i,V2++) {
 	  //cout << i << ": " << V2 << "->";
 	  M2.apply(V2);
 	  //cout << V2 << endl;
@@ -874,7 +874,7 @@ void testMueller (Bool verbose=false) {
 	ok2(1)=false;
 	
 	V2.sync(vis2(0,0,0),fl2(0,0,0));
-	for (Int i=0;i<3;++i,V2++) {
+	for (int i=0;i<3;++i,V2++) {
 	  //cout << i << ": " << V2 << "->";
 	  M2.apply(V2);
 	  //cout << V2 << endl;

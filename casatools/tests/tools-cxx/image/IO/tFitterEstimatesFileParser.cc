@@ -56,7 +56,7 @@ int main() {
             writeTestString(
                 "test constructor throws error in case where file does not exist"
             );
-            Bool thrown = false;
+            bool thrown = false;
             try {
             	FitterEstimatesFileParser parser(datadir + "bogusfile.txt", fitsImage);
             }
@@ -72,7 +72,7 @@ int main() {
         	writeTestString(
         		"test constructor throws error in case where file is formatted incorrectly"
         	);
-        	Bool thrown = false;
+        	bool thrown = false;
             try {
             	FitterEstimatesFileParser parser(datadir + "badEstimatesFormat.txt", fitsImage);
             }
@@ -88,7 +88,7 @@ int main() {
         	writeTestString(
         		"test constructor throws error in case where fixed parameters contain unrecognized flag"
         	);
-        	Bool thrown = false;
+        	bool thrown = false;
             try {
             	FitterEstimatesFileParser parser(
             		datadir + "badFixedFormat.txt", fitsImage
@@ -109,36 +109,36 @@ int main() {
             FitterEstimatesFileParser parser(datadir + "goodEstimatesFormat.txt", fitsImage);
             ComponentList compList = parser.getEstimates();
             AlwaysAssert(compList.nelements() == 2, AipsError);
-            Vector<Double> expectedFlux(2);
+            Vector<double> expectedFlux(2);
             expectedFlux[0] = 67.985402127407909;
             expectedFlux[1] = 135.88582250215657;
             Vector<Quantity> flux;
-            Vector<Double> dirTuple;
-            Vector<Vector<Double> > expectedDir(2);
+            Vector<double> dirTuple;
+            Vector<Vector<double> > expectedDir(2);
             expectedDir[0].resize(2);
             expectedDir[1].resize(2);
             expectedDir[0][0] = 0.00167746;
             expectedDir[0][1] = 0.000121203;
             expectedDir[1][0] = 0.00190532;
             expectedDir[1][1] = 0.000610865;
-            Vector<Double> expectedMaj(2);
+            Vector<double> expectedMaj(2);
             expectedMaj[0] = 4;
             expectedMaj[1] = 6.5;
-            Vector<Double> expectedMin(2);
+            Vector<double> expectedMin(2);
             expectedMin[0] = 3.0;
             expectedMin[1] = 4.1;
-            Vector<Double> expectedPA(2);
+            Vector<double> expectedPA(2);
             expectedPA[0] = 60.0;
             expectedPA[1] = 95.11;
             Vector<std::string> expectedFixed(2);
             expectedFixed[0] = "";
             expectedFixed[1] = "a";
-            for (uInt i=0; i<compList.nelements(); i++) {
+            for (unsigned int i=0; i<compList.nelements(); i++) {
             	compList.getFlux(flux,i);
                 AlwaysAssert(near(flux[0].getValue(), expectedFlux[i], 1e-7), AipsError);
             	dirTuple = compList.getRefDirection(i).getAngle().getValue();
             	AlwaysAssert(dirTuple.size() == 2, AipsError);
-            	for (uInt j=0; j<dirTuple.size(); j++) {
+            	for (unsigned int j=0; j<dirTuple.size(); j++) {
             		AlwaysAssert(near(dirTuple[j], expectedDir[i][j], 1e-5), AipsError);
             	}
             	const GaussianShape *gaussShape = static_cast<const GaussianShape * >(
@@ -158,18 +158,18 @@ int main() {
                 );
             }
                 Vector<std::string> fixed = parser.getFixed();
-           	for(uInt i=0; i<fixed.size(); i++) {
+           	for(unsigned int i=0; i<fixed.size(); i++) {
            		AlwaysAssert(fixed[i] == expectedFixed[i], AipsError);
            	}
         }
         {
             FitterEstimatesFileParser parser(datadir + "goodEstimatesFormat.txt", FITSImage(datadir + "jyperbeammap.fits"));
             ComponentList compList = parser.getEstimates();
-            Vector<Double> expectedFlux(2);
+            Vector<double> expectedFlux(2);
             expectedFlux[0] = 20.0;
             expectedFlux[1] = 39.975;
             Vector<Quantity> flux;
-            for (uInt i=0; i<compList.nelements(); i++) {
+            for (unsigned int i=0; i<compList.nelements(); i++) {
             	compList.getFlux(flux,i);
                 AlwaysAssert(near(flux[0].getValue(), expectedFlux[i], 1e-7), AipsError);
             }

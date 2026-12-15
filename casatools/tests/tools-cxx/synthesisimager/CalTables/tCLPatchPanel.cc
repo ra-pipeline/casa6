@@ -49,9 +49,9 @@ using namespace casa;
 // Control verbosity
 #define CLPATCHPANELTEST_VERBOSE false
 
-void tMSCalPatchKey (Bool verbose=false) {
+void tMSCalPatchKey (bool verbose=false) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tMSCalPatchKey--BEGIN--" << endl;
 
@@ -107,9 +107,9 @@ void tMSCalPatchKey (Bool verbose=false) {
 
 }
 
-void tMSCalPatchKey2 (Bool verbose=false) {
+void tMSCalPatchKey2 (bool verbose=false) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tMSCalPatchKey2--BEGIN--" << endl;
 
@@ -137,9 +137,9 @@ void tMSCalPatchKey2 (Bool verbose=false) {
 }
 
 
-void tCalMap1 (Bool verbose=false) {
+void tCalMap1 (bool verbose=false) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tCalMap1--BEGIN--" << endl;
 
@@ -156,7 +156,7 @@ void tCalMap1 (Bool verbose=false) {
 
     cout << "NEED TO FIX THESE..." << endl;
 
-    Vector<Int> msids(3);
+    Vector<int> msids(3);
     indgen(msids);
     msids+=1;
     //    AlwaysAssert( allEQ(c.ctids(msids),msids), AipsError );
@@ -169,23 +169,23 @@ void tCalMap1 (Bool verbose=false) {
 
 }
 
-void tCalMap2 (Bool verbose=false) {
+void tCalMap2 (bool verbose=false) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tCalMap2--BEGIN--" << endl;
 
   {
 
-    Vector<Int> map(4,0);
+    Vector<int> map(4,0);
     indgen(map);
     map(2)=1;
     CalMap cmap(map);
 
     if (v) cout << "cmap.vmap() = " << cmap.vmap() << endl;
 
-    for (Int i=0;i<4;++i) {
-      Int shouldbe(map(i));
+    for (int i=0;i<4;++i) {
+      int shouldbe(map(i));
       AlwaysAssert( cmap(i)==shouldbe, AipsError );
       if (v) 
 	cout << "ms " << i << " by ct " << cmap(i) 
@@ -194,11 +194,11 @@ void tCalMap2 (Bool verbose=false) {
     }
 
     {
-      Vector<Int> msids(2);
+      Vector<int> msids(2);
       indgen(msids);
       msids+=1;
       
-      Vector<Int> shouldbe(1,1);
+      Vector<int> shouldbe(1,1);
       AlwaysAssert( allEQ(cmap.ctids(msids),shouldbe), AipsError );
       if (v)
 	cout << "ms " <<  msids << " requires ct " << cmap.ctids(msids) 
@@ -207,11 +207,11 @@ void tCalMap2 (Bool verbose=false) {
     }
     
     {
-      Vector<Int> msids(4);
+      Vector<int> msids(4);
       indgen(msids);
 
-      for (Int i=0;i<4;++i) {
-	Vector<Int> shouldbe=msids(cmap.vmap()==i).getCompressedArray();
+      for (int i=0;i<4;++i) {
+	Vector<int> shouldbe=msids(cmap.vmap()==i).getCompressedArray();
 	AlwaysAssert( allEQ(cmap.msids(i),shouldbe), AipsError );
 	if (v)
 	  cout << "ct " << i << " cals ms " << cmap.msids(i) 
@@ -225,9 +225,9 @@ void tCalMap2 (Bool verbose=false) {
 
 }
 
-void tCalLibSlice1 (Bool verbose=false) {
+void tCalLibSlice1 (bool verbose=false) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tCalLibSlice1--BEGIN--" << endl;
 
@@ -239,9 +239,9 @@ void tCalLibSlice1 (Bool verbose=false) {
     std::string ent("");
     std::string spw("0,1,2");
     std::string tinterp("linear"),finterp("linear");
-    Vector<Int> spwmap(3,0);
+    Vector<int> spwmap(3,0);
     spwmap(1)=spwmap(2)=1;
-    Vector<Int> obsmap(1,-1), scanmap(1, -1), fldmap(1,-1), antmap(1,-1);
+    Vector<int> obsmap(1,-1), scanmap(1, -1), fldmap(1,-1), antmap(1,-1);
 
     CalLibSlice cls(obs,scan,fld,ent,spw,tinterp,finterp,
 		    obsmap,scanmap,fldmap,spwmap,antmap);
@@ -279,9 +279,9 @@ void tCalLibSlice1 (Bool verbose=false) {
 
 }
 
-void testCLPPResult (Bool verbose=true) {
+void testCLPPResult (bool verbose=true) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tCLPPResult1--BEGIN--" << endl;
 
@@ -295,7 +295,7 @@ void testCLPPResult (Bool verbose=true) {
     if (v)
       cout << "clpp.result_ = " << clpp.result_ << endl;
 
-    Matrix<Float> m2;
+    Matrix<float> m2;
     m2.reference(clpp(5));
     m2.set(5.0);
 
@@ -348,21 +348,21 @@ void testCLPPResult (Bool verbose=true) {
 }
 
 
-void tCLPatchPanel1 (Bool verbose=true) {
+void tCLPatchPanel1 (bool verbose=true) {
 
-  Bool& v(verbose);
+  bool& v(verbose);
 
   cout << "---tCLPatchPanel1--BEGIN--" << endl;
 
 
   { // inner scope
     // Make a testing NewCalTable (Table::Memory)
-    uInt nFld(3), nAnt(4), nSpw(4), nObs(2), nScan(4),nTime(10);
-    Vector<Int> nChan(nSpw,4);
-    Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-    Double tint(60.0);
+    unsigned int nFld(3), nAnt(4), nSpw(4), nObs(2), nScan(4),nTime(10);
+    Vector<int> nChan(nSpw,4);
+    double refTime(4832568000.0); // 2012 Jan 06 @ noon
+    double tint(60.0);
     
-    Bool disk(true); // verbose);
+    bool disk(true); // verbose);
     NewCalTable tnct("tCTSelection1.ct","Complex",
 		     nObs,nScan,nTime,
 		     nAnt,nSpw,nChan,
@@ -377,19 +377,19 @@ void tCLPatchPanel1 (Bool verbose=true) {
     std::string ent("");
     std::string spw("");
     std::string tinterp("linear"),finterp("linear");
-    Vector<Int> obsmap(1,-1), scanmap(1,-1), fldmap(1,-1),antmap(1,-1);
+    Vector<int> obsmap(1,-1), scanmap(1,-1), fldmap(1,-1),antmap(1,-1);
 
     std::string fld0("0,1");
-    Vector<Int> spwmap0(nSpw,0); indgen(spwmap0); spwmap0(1)=spwmap0(2)=1;
-    Vector<Int> fldmap0(nFld,1); //fldmap0(2)=-1;
+    Vector<int> spwmap0(nSpw,0); indgen(spwmap0); spwmap0(1)=spwmap0(2)=1;
+    Vector<int> fldmap0(nFld,1); //fldmap0(2)=-1;
     CalLibSlice cls0(obs,scan,fld0,ent,spw,tinterp,finterp,
 		     obsmap,scanmap,fldmap0,spwmap0,antmap);
 
     std::string fld1("2");
-    Vector<Int> obsmap1(nObs,0); indgen(obsmap1);
-    Vector<Int> spwmap1(nSpw,2); indgen(spwmap1); spwmap1(0)=spwmap1(1)=0;
-    Vector<Int> antmap1(nAnt,0); indgen(antmap1); antmap1(0)=2; antmap1(1)=1;antmap1(2)=0;
-    Vector<Int> fldmap1(nFld,0);
+    Vector<int> obsmap1(nObs,0); indgen(obsmap1);
+    Vector<int> spwmap1(nSpw,2); indgen(spwmap1); spwmap1(0)=spwmap1(1)=0;
+    Vector<int> antmap1(nAnt,0); indgen(antmap1); antmap1(0)=2; antmap1(1)=1;antmap1(2)=0;
+    Vector<int> fldmap1(nFld,0);
     CalLibSlice cls1(obs,scan,fld1,ent,spw,tinterp,finterp,
 		     obsmap1,scanmap,fldmap1,spwmap1,antmap1);
 
@@ -404,11 +404,11 @@ void tCLPatchPanel1 (Bool verbose=true) {
       ctpp.listmappings();
 
       // Simple time-dep-only interp
-      Int ispw(1);
+      int ispw(1);
       Cube<Complex> res;
-      Cube<Bool> resfl;
-      Double t=refTime+27.0;
-      Bool newcal(false);
+      Cube<bool> resfl;
+      double t=refTime+27.0;
+      bool newcal(false);
       newcal=ctpp.interpolate(res,resfl,0,-1,2,0,ispw,t,-1.0);
       
       if (v) {
@@ -419,8 +419,8 @@ void tCLPatchPanel1 (Bool verbose=true) {
 	cout << "phase(res)     = " << phase(res) << endl;
       }
       // Subtract manually-calculated result, expecting ZERO
-      for (uInt iant=0;iant<nAnt;++iant) {
-	for (Int ich=0;ich<nChan(ispw);++ich) {
+      for (unsigned int iant=0;iant<nAnt;++iant) {
+	for (int ich=0;ich<nChan(ispw);++ich) {
 	  res(0,ich,iant)-=NewCalTable::NCTtestvalueC(antmap1(iant),spwmap1(ispw),ich,t,refTime,tint);
 	}
       }
@@ -428,7 +428,7 @@ void tCLPatchPanel1 (Bool verbose=true) {
       if (v)
 	cout << "zeroed res = " << res << endl;
       
-      Double maxres=max(amplitude(res));
+      double maxres=max(amplitude(res));
       cout << "Max res residual: " << maxres << " " << maxres/FLT_EPSILON << endl;
       
       // res should be all ~zero
@@ -442,16 +442,16 @@ void tCLPatchPanel1 (Bool verbose=true) {
 
       // Non-trivially resampled freq interp
 
-      Int ispw(0);
+      int ispw(0);
       Cube<Complex> res;
-      Cube<Bool> resfl;
-      Double t=refTime+27.0;
-      Bool newcal(false);
-      Int nChan1(7);
-      Vector<Double> freq(nChan1,60.0005e9);
+      Cube<bool> resfl;
+      double t=refTime+27.0;
+      bool newcal(false);
+      int nChan1(7);
+      Vector<double> freq(nChan1,60.0005e9);
 
-      for (Int ich=1;ich<nChan1;++ich) 
-	freq[ich]+=Double(ich)*0.5e6;
+      for (int ich=1;ich<nChan1;++ich) 
+	freq[ich]+=double(ich)*0.5e6;
 
       freq/=1.e9;  // in GHz
 
@@ -465,9 +465,9 @@ void tCLPatchPanel1 (Bool verbose=true) {
 	cout << "phase(res)     = " << phase(res) << endl;
       }
       // Subtract manually-calculated result, expecting ZERO
-      for (uInt iant=0;iant<nAnt;++iant) {
-	for (Int ich=0;ich<nChan1;++ich) {
-	  Double chan=Double(ich)/2.0;
+      for (unsigned int iant=0;iant<nAnt;++iant) {
+	for (int ich=0;ich<nChan1;++ich) {
+	  double chan=double(ich)/2.0;
 	  cout << res(0,ich,iant) << " " << NewCalTable::NCTtestvalueC(antmap1(iant),spwmap1(ispw),chan,t,refTime,tint) << endl;
 	  res(0,ich,iant)-=NewCalTable::NCTtestvalueC(antmap1(iant),spwmap1(ispw),chan,t,refTime,tint);
 	}
@@ -476,7 +476,7 @@ void tCLPatchPanel1 (Bool verbose=true) {
       if (v)
 	cout << "zeroed res = " << res << endl;
       
-      Double maxres=max(amplitude(res));
+      double maxres=max(amplitude(res));
       cout << "Max res residual: " << maxres << " " << maxres/FLT_EPSILON << endl;
       
       // res should be all ~zero

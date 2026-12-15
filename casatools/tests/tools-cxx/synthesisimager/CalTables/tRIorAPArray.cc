@@ -44,12 +44,12 @@ using namespace casacore;
 // Control verbosity
 #define RIORAPARRAYTEST_VERBOSE true
 
-void doTest1 (Bool verbose=false) {
+void doTest1 (bool verbose=false) {
 
   cout << "---doTest1--BEGIN--" << endl;
 
   {  
-    Matrix<Float> fl(2,3);
+    Matrix<float> fl(2,3);
     fl(0,0)=1.0;  fl(1,0)=0.0;
     fl(0,1)=1.0;  fl(1,1)=C::pi_2;
     fl(0,2)=5.0;  fl(1,2)=-C::pi+1.0e-6;
@@ -65,13 +65,13 @@ void doTest1 (Bool verbose=false) {
     }
 
 
-    Matrix<Float> fl1;
+    Matrix<float> fl1;
     fl1=b.f(false);
 
     if (verbose)
       cout << "new fl=" << fl1 << endl;
 
-    Matrix<Float> fldiff;
+    Matrix<float> fldiff;
     fldiff=fl1-fl;
 
     if (verbose) {
@@ -84,16 +84,16 @@ void doTest1 (Bool verbose=false) {
 
 }
 
-void doTest2 (Bool verbose=false) {
+void doTest2 (bool verbose=false) {
 
   cout << "---doTest2--BEGIN--" << endl;
 
   {
     
-    uInt n(5);
+    unsigned int n(5);
     Vector<Complex> gain(n);
-    for (uInt i=0;i<n;++i) {
-      Float ph=(-178.0-Float(i))*C::pi/180.0;
+    for (unsigned int i=0;i<n;++i) {
+      float ph=(-178.0-float(i))*C::pi/180.0;
       gain(i)=Complex(cos(ph),sin(ph));
     }
 
@@ -134,13 +134,13 @@ void doTest3 () {
 
   // This demos reference semantics of Array initialization
 
-  Vector<Float> a(6,0.0);
-  Vector<Float>& b(a);   // same object as a (c++ reference)
-  Vector<Float> c(a);    // new object, same data (implicit Array data reference)
-  Vector<Float> d;       // new object, 
+  Vector<float> a(6,0.0);
+  Vector<float>& b(a);   // same object as a (c++ reference)
+  Vector<float> c(a);    // new object, same data (implicit Array data reference)
+  Vector<float> d;       // new object, 
   d.reference(a);        //    ...same data  (explicit Array data reference)
-  Vector<Float> e=a;     // new object, same data?!  (??)
-  Vector<Float> f;       // new object,
+  Vector<float> e=a;     // new object, same data?!  (??)
+  Vector<float> f;       // new object,
   f=a;                   //   ...new data (Array::operater= is deep copy)
 
   cout << endl << "Originals: " << endl;

@@ -81,7 +81,7 @@ using namespace casacore;
     //}
 	  
     SynthesisParamsImage impars;
-    Vector<Int> ims(2);ims[0]=1000; ims[1]=1000;
+    Vector<int> ims(2);ims[0]=1000; ims[1]=1000;
     impars.imsize=ims;
     Vector<Quantity> cells(2); cells[0]=Quantity(1, "arcsec"), cells[1]=Quantity(2,"arcsec");
     impars.cellsize=cells;
@@ -103,7 +103,7 @@ using namespace casacore;
     impars.veltype="RADIO";
 
     MeasurementSet elms(msname, Table::Old);
-    Block<Int> sort;
+    Block<int> sort;
     ROVisibilityIterator vi(elms, sort);
 
     CoordinateSystem cs=impars.buildCoordinateSystem(&vi);
@@ -112,9 +112,9 @@ using namespace casacore;
     SpectralCoordinate spCoord=cs.spectralCoordinate(2);
     cerr << "Returned tabular values " << spCoord.worldValues() << endl;
     VelocityMachine vm(MFrequency::Ref(MFrequency::LSRK),  Unit("Hz"),  MVFrequency(Quantity(1.420, "GHz")), MDoppler::Ref(MDoppler::OPTICAL), Unit("km/s"));
-    Vector<Double> worldFreq(impars.nchan);
-    for (Int k=0; k< impars.nchan; ++k)
-      worldFreq[k]=vm.makeFrequency(impars.velStart.getValue() + impars.velStep.getValue()*Double(k)).getValue();
+    Vector<double> worldFreq(impars.nchan);
+    for (int k=0; k< impars.nchan; ++k)
+      worldFreq[k]=vm.makeFrequency(impars.velStart.getValue() + impars.velStep.getValue()*double(k)).getValue();
     //cerr << "should be these values " << worldFreq << endl;
     
 
@@ -141,13 +141,13 @@ using namespace casacore;
   
 
     Vector<CoordinateSystem> oCs;
-    Vector<Int> oNchan;
+    Vector<int> oNchan;
     
     Record rec=SynthesisUtilMethods::cubeDataImagePartition(parsrec, cs, 10, impars.nchan, oCs, oNchan);
     cerr << "rec.nfields()="<<rec.nfields()<< endl;
     //cerr<<" rec ========="<<rec<<endl;
     cerr<<" ********************************\n"<<endl;
-    for (uInt i = 0; i < rec.nfields(); i++ ) {
+    for (unsigned int i = 0; i < rec.nfields(); i++ ) {
          Record newcsrec;
          Record newcsrec2;
          oCs[i].save(newcsrec,"coordsys");

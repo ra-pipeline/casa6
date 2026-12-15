@@ -76,7 +76,7 @@ using namespace casacore;
 
 	  MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
 	  std::string msname("Test.ms");
-	  const Int numchan=10;
+	  const int numchan=10;
 	  MakeMS::makems(msname, thedir, 1.5e9, 1e6, numchan, 20);
 	  MeasurementSet thems(msname, Table::Update);
 	  thems.markForDelete();
@@ -90,16 +90,16 @@ using namespace casacore;
 	  MeasurementSet tab(msname);
 	  MDirection phasecenter=MSFieldColumns(tab.field()).phaseDirMeas(0,0.0);
 	  Quantity freqBeg=MSSpWindowColumns(tab.spectralWindow()).chanFreqQuant()(0)(IPosition(1,0));
-	  Int ndataChan=MSSpWindowColumns(tab.spectralWindow()).numChan()(0);
+	  int ndataChan=MSSpWindowColumns(tab.spectralWindow()).numChan()(0);
 	  Quantity freqWidth=MSSpWindowColumns(tab.spectralWindow()).chanFreqQuant()(0)(IPosition(1,ndataChan-1));
 	  freqWidth-=freqBeg;
 	  int nx = 100;
 	  int ny = 100;
 	  Quantity cellx( 0.5, "arcsec" );
 	  Quantity celly( 0.5, "arcsec" );
-	  Vector<Int> spwids(2);
+	  Vector<int> spwids(2);
 	  std::string stokes="I";
-	  Int nchan=1;
+	  int nchan=1;
 	  cerr << "nx=" << nx << " ny=" << ny
 			  << " cellx='" << cellx.getValue() << cellx.getUnit()
 			  << "' celly='" << celly.getValue() << celly.getUnit()
@@ -107,7 +107,7 @@ using namespace casacore;
 			  << " field=" <<   0 << endl;
 	  ////lets do a cube of ndatachan
 	  //nchan=ndataChan;
-	  freqWidth /= Double(nchan);
+	  freqWidth /= double(nchan);
 	  if(imtype==std::string("continuum")){
 
 	    system("rm -rf test_cont_image.*");
@@ -128,7 +128,7 @@ using namespace casacore;
 
 		  ////lets do a cube of ndatachan
 		  nchan=ndataChan;
-		  freqWidth /= Double(nchan);
+		  freqWidth /= double(nchan);
 		  imgr->defineImage(/*imagename*/"test_cube_image", nx, ny, cellx, celly,
 				  stokes,phasecenter, nchan,
 				  freqBeg, freqWidth, Vector<Quantity>(1,Quantity(1.420, "GHz")), 1);
@@ -162,16 +162,16 @@ using namespace casacore;
 	  		  nx = 100;
 	  		  ny = 100;
 	  		  nchan=ndataChan;
-	  		  freqWidth /= Double(nchan);
+	  		  freqWidth /= double(nchan);
 	  		  imgr->defineImage(/*imagename*/"test_cubesliced_image", nx, ny, cellx, celly,
 	  				  stokes,phasecenter, nchan,
 	  				  freqBeg, freqWidth, Vector<Quantity>(1,Quantity(1.420, "GHz")), 1);
 	  		  CountedPtr<SIImageStore> si=imgr->imageStore(0);
-	  		  CountedPtr<ImageInterface<Float> > resid=si->residual();
-	  		  CountedPtr<ImageInterface<Float> > psf=si->psf();
-	  		  CountedPtr<ImageInterface<Float> > wgt=si->weight();
-	  		  CountedPtr<ImageInterface<Float> > mod=si->model();
-	  		  CountedPtr<ImageInterface<Float> > restor=si->image();
+	  		  CountedPtr<ImageInterface<float> > resid=si->residual();
+	  		  CountedPtr<ImageInterface<float> > psf=si->psf();
+	  		  CountedPtr<ImageInterface<float> > wgt=si->weight();
+	  		  CountedPtr<ImageInterface<float> > mod=si->model();
+	  		  CountedPtr<ImageInterface<float> > restor=si->image();
 	  		  /////Imaging a channel at a time
 	  		  ////you could do a chunk at a time if memory allows
 
@@ -180,7 +180,7 @@ using namespace casacore;
 	  		  {
 //////#pragma omp for
 
-	  		  for (Int k=0; k < nchan; ++k){
+	  		  for (int k=0; k < nchan; ++k){
 			    /*    std::shared_ptr<ImageInterface<Float> >subresid=std::make_shared<SubImage<Float> >(SpectralImageUtil::getChannel(*resid, k, k, true));
 			    std::shared_ptr<ImageInterface<Float> >subpsf= std::make_shared<SubImage<Float> >(SpectralImageUtil::getChannel(*psf, k, k, true));
 			    std::shared_ptr<ImageInterface<Float> > subwgt= std::make_shared<SubImage<Float> >(SpectralImageUtil::getChannel(*wgt, k, k, true));
@@ -191,8 +191,8 @@ using namespace casacore;
 			    CountedPtr<SIImageStore> subImStor=new SIImageStore(submod, subresid, subpsf, subwgt, subrestor, nullptr, nullptr, resid->coordinates(), "");
 			    */
 			    std::shared_ptr<SIImageStore> subImStor=si->getSubImageStore(0, 1, k, nchan, 0,1);
-			    std::string freqBeg=casacore::ValueToString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), Double(-0.5)))+"Hz";
-			    std::string freqEnd=casacore::ValueToString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), Double(0.5)))+"Hz";
+			    std::string freqBeg=casacore::ValueToString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), double(-0.5)))+"Hz";
+			    std::string freqEnd=casacore::ValueToString(SpectralImageUtil::worldFreq((subImStor->residual())->coordinates(), double(0.5)))+"Hz";
 			    SynthesisImager subImgr;
 	  			  //can select the right channel to match subimage
 			    subImgr.selectData(msname, /*spw=*/"0", freqBeg, freqEnd, MFrequency::LSRK, /*field=*/"0",  /*antenna=*/"",  /*timestr*/"", /*scan*/"", /*obs*/"", /*state*/"",/*uvdist*/"", 

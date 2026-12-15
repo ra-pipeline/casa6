@@ -44,10 +44,10 @@ int main () {
 			log << LogIO::NORMAL
 				<< "mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity x(0.01, "pix");
 			Quantity y(0, "deg");
-			Char s = 'o';
+			char s = 'o';
 
 			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
@@ -70,10 +70,10 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity x(0.01, "km/s");
 			Quantity y(0, "deg");
-			Char s = 'o';
+			char s = 'o';
 
 			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
@@ -95,10 +95,10 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test bad symbol character throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity x(0.01, "km/s");
 			Quantity y(0, "deg");
-			Char c = '?';
+			char c = '?';
 
 			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
@@ -122,7 +122,7 @@ int main () {
 				<< LogIO::POST;
 			Quantity x(0.05, "deg");
 			Quantity y(0, "deg");
-			Char s = 'o';
+			char s = 'o';
 
 			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
@@ -153,7 +153,7 @@ int main () {
 				<< LogIO::POST;
 			Quantity x(0.05, "deg");
 			Quantity y(0, "deg");
-			Char s = 'o';
+			char s = 'o';
 
 			std::string refFrame = "B1950";
 			AnnSymbol symbol(
@@ -184,7 +184,7 @@ int main () {
 				<< LogIO::POST;
 			Quantity x(0.05, "deg");
 			Quantity y(0, "deg");
-			Char s = 'o';
+			char s = 'o';
 
 			std::string dirTypeString = MDirection::showType(
 				csys.directionCoordinate().directionType(false)
@@ -198,12 +198,12 @@ int main () {
 			symbol.setLabel(label);
 			AlwaysAssert(symbol.getLabel() == label, AipsError);
 			symbol.setLabelPosition("bottom");
-			symbol.setLabelOffset(vector<Int>(2, 5));
+			symbol.setLabelOffset(vector<int>(2, 5));
 			cout << symbol << endl;
 			log << LogIO::NORMAL
 				<< "Test label offset parsing (CAS-4358)"
 				<< LogIO::POST;
-			vector<Int> offset(2);
+			vector<int> offset(2);
 			offset[0] = -1;
 			offset[1] = 4;
 			symbol.setLabelOffset(offset);

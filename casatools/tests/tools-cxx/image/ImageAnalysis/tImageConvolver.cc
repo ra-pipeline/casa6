@@ -90,15 +90,15 @@ try {
 
 // Construct image
 
-   PagedImage<Float> inImage(in);
+   PagedImage<float> inImage(in);
 
 // Make kernel
 
    IPosition shape = inImage.shape();
-   Array<Float> kernel(shape);
+   Array<float> kernel(shape);
    kernel = 0.0;
    IPosition pos(shape);
-   for (uInt i=0; i<pos.nelements(); i++) {
+   for (unsigned int i=0; i<pos.nelements(); i++) {
       pos(i) = shape(i) / 2;
    }
    kernel(pos) = 1.0;
@@ -106,12 +106,12 @@ try {
 // Convolve
 
    {
-      ImageConvolver<Float> aic;
-      PagedImage<Float> outImage(inImage.shape(), inImage.coordinates(), out);
+      ImageConvolver<float> aic;
+      PagedImage<float> outImage(inImage.shape(), inImage.coordinates(), out);
 
 // This function calls the other convolve function
 
-      aic.convolve (os, outImage, inImage, kernel, ImageConvolver<Float>::AUTOSCALE, 
+      aic.convolve (os, outImage, inImage, kernel, ImageConvolver<float>::AUTOSCALE, 
                     1.0, true);
    }
 
@@ -119,8 +119,8 @@ try {
 // Test some other things
 
    {
-      ImageConvolver<Float> aic;
-      ImageConvolver<Float> aic2(aic);
+      ImageConvolver<float> aic;
+      ImageConvolver<float> aic2(aic);
       aic2 = aic;
    }
 //

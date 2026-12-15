@@ -43,7 +43,7 @@ int main()
   {
     IDL idl(0);
     idl.runCommand("print,'hello'");
-    Matrix<Float> test(5,4);
+    Matrix<float> test(5,4);
     test=1.0;
     idl.sendArray(test, "AARRAY");
     idl.runCommand("print,AARRAY");

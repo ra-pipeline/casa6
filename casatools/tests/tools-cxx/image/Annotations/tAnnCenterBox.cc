@@ -47,7 +47,7 @@ int main () {
 			log << LogIO::NORMAL
 				<<"Test mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "pix");
 			Quantity widthx(30, "arcsec");
@@ -85,7 +85,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "cm");
 			Quantity widthx(30, "arcsec");
@@ -123,7 +123,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity widthx(30, "arcsec");
@@ -146,13 +146,13 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity widthx(30, "arcsec");
 			Quantity widthy(45, "arcsec");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnCenterBox box(
 					centerx, centery, widthx, widthy,
@@ -253,9 +253,9 @@ int main () {
 				dopplerString, restfreq, stokes, false
 			);
 			Vector<MDirection> corners = box.getCorners();
-			Double got = corners[0].getAngle("deg").getValue("deg")[0];
-			Double expec = (centerx + widthx/2).getValue("deg");
-			Double tol = 1e-7;
+			double got = corners[0].getAngle("deg").getValue("deg")[0];
+			double expec = (centerx + widthx/2).getValue("deg");
+			double tol = 1e-7;
 			AlwaysAssert(near(got, expec, tol), AipsError);
 			got = corners[0].getAngle("deg").getValue("deg")[1];
 			expec = (centery - widthy/2).getValue("deg");
@@ -311,9 +311,9 @@ int main () {
 				dopplerString, restfreq, stokes, false
 			);
 			Vector<MDirection> corners = box.getCorners();
-			Double got = corners[0].getAngle("deg").getValue("deg")[0];
-			Double expec = (centerx + Quantity(900, "arcsec")).getValue("deg");
-			Double tol = 1e-4;
+			double got = corners[0].getAngle("deg").getValue("deg")[0];
+			double expec = (centerx + Quantity(900, "arcsec")).getValue("deg");
+			double tol = 1e-4;
 			AlwaysAssert(near(got, expec, tol), AipsError);
 			got = corners[0].getAngle("deg").getValue("deg")[1];
 			expec = (centerx - Quantity(1350, "arcsec")).getValue("deg");
@@ -388,7 +388,7 @@ int main () {
 				dopplerString, restfreq, stokes, false
 			);
 			SpectralCoordinate sp = csys.spectralCoordinate();
-			Double expBeg, expEnd;
+			double expBeg, expEnd;
 			sp.toWorld(expBeg, beginFreq.getValue());
 			sp.toWorld(expEnd, endFreq.getValue());
 

@@ -44,7 +44,7 @@ int main () {
 	LogIO log;
 	try {
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
-		Vector<Double> refVal = csys.referenceValue();
+		Vector<double> refVal = csys.referenceValue();
 		cout << refVal << endl;
 		Vector<std::string> units = csys.worldAxisUnits();
 		units[0] = units[1] = "rad";
@@ -103,7 +103,7 @@ int main () {
 		Quantity k(4.1122334455667778, "km");
 		cout << std::setprecision(10) << k << endl;
 		{
-			ImageInterface<Float> *image;
+			ImageInterface<float> *image;
 			ImageUtilities::openImage(image, imageName);
 			csys = image->coordinates();
 			RegionTextList list2(
@@ -111,7 +111,7 @@ int main () {
 				IPosition{2000, 2000}
 			);
 			Vector<AsciiAnnotationFileLine>  lines2 = list2.getLines();
-			for (uInt i=0; i < lines2.size(); ++i) {
+			for (unsigned int i=0; i < lines2.size(); ++i) {
 				auto ann = lines2[i].getAnnotationBase();
 				if (lines2[i].getType() != AsciiAnnotationFileLine::ANNOTATION) {
 					continue;
@@ -142,7 +142,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test RegionTextList ignores annotation regions outside image" 
 				<< LogIO::POST;
-			ImageInterface<Float> *image;
+			ImageInterface<float> *image;
 			ImageUtilities::openImage(image, imageName);
 			csys = image->coordinates();
 			RegionTextList list3(
@@ -163,7 +163,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test RegionTextList created regions outside image" 
 				<< LogIO::POST;
-			Bool requireRegion = false;
+			bool requireRegion = false;
 			RegionTextList list4(
 				circleFile, csys,
 				IPosition{10, 10},

@@ -42,14 +42,14 @@ int main () {
 		IPosition shape(4, 400, 400, 1, 5500);
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
 		AnnRegion::unitInit();
-		Vector<Double> refpix = csys.referencePixel();
+		Vector<double> refpix = csys.referencePixel();
 		refpix[0] = 200;
 		csys.setReferencePixel(refpix);
 		{
 			log << LogIO::NORMAL
 				<<"Test mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "pix");
 			Quantity mi(30, "arcsec");
@@ -87,7 +87,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "cm");
 			Quantity mi(30, "arcsec");
@@ -127,7 +127,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that minor axis larger than major axis throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "deg");
 			Quantity mi(30, "arcsec");
@@ -166,7 +166,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that position angle not in angular units throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "deg");
 			Quantity mi(30, "arcsec");
@@ -206,7 +206,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity mi(3, "arcmin");
@@ -230,14 +230,14 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity mi(3, "arcmin");
 			Quantity ma(4, "arcmin");
 			Quantity pa(30, "deg");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnEllipse ellipse(
 					centerx, centery, mi, ma, pa,
@@ -349,7 +349,7 @@ int main () {
 			TableRecord regionRec = ellipse.asRecord();
 			QuantumHolder qh;
 			std::string err;
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
 					regionRec.asRecord("center").asRecord(0)
@@ -400,8 +400,8 @@ int main () {
 				dopplerString, restfreq, stokes, false
 			);
 			MDirection center = ellipse.getCenter();
-			Double xnew = 0.012055422536187882;
-			Double ynew = 0.00485808148440817;
+			double xnew = 0.012055422536187882;
+			double ynew = 0.00485808148440817;
 			AlwaysAssert(
 				near(
 					center.getAngle("rad").getValue("rad")[0],
@@ -417,7 +417,7 @@ int main () {
 			TableRecord regionRec = ellipse.asRecord();
 			QuantumHolder qh;
 			std::string err;
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
 					regionRec.asRecord("center").asRecord(0)
@@ -748,7 +748,7 @@ int main () {
 			cout << regionRec << endl;
 			QuantumHolder qh;
 			std::string err;
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
 					regionRec.asRecord("center").asRecord(0)
@@ -794,7 +794,7 @@ int main () {
 				csys.spectralCoordinate().restFrequency(), "Hz"
 			);
 			Vector<Stokes::StokesTypes> stokes(0);
-			Vector<Double> inc =csys.increment();
+			Vector<double> inc =csys.increment();
 			inc[0] = -1.4;
 			csys.setIncrement(inc);
 			AnnEllipse ellipse(

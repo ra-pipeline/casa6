@@ -25,17 +25,17 @@ class FillState {
 
 public:
 
-    casacore::Int antenna1_p;
-    casacore::Int antenna2_p;
-    casacore::Int nAntennas_p;
-    casacore::Int nFlagCategories_p;
-    casacore::Int nChannels_p;
-    casacore::Int nCorrelations_p;
-    casacore::Int rowNumber_p;
-    casacore::Int spectralWindow_p;
-    casacore::Double time_p;
-    casacore::Double timeDelta_p;
-    casacore::Double uvw_p [3];
+    int antenna1_p;
+    int antenna2_p;
+    int nAntennas_p;
+    int nFlagCategories_p;
+    int nChannels_p;
+    int nCorrelations_p;
+    int rowNumber_p;
+    int spectralWindow_p;
+    double time_p;
+    double timeDelta_p;
+    double uvw_p [3];
 
 };
 
@@ -53,7 +53,7 @@ public:
 
     virtual ~Generator () {}
 
-    virtual T operator() (const FillState &, casacore::Int channel, casacore::Int correlation) const = 0;
+    virtual T operator() (const FillState &, int channel, int correlation) const = 0;
 
 };
 
@@ -65,7 +65,7 @@ public:
     GenerateConstant (const T & c) : c_p (c) {}
 
     T
-    operator () (const FillState &, casacore::Int, casacore::Int ) const {
+    operator () (const FillState &, int, int ) const {
         return c_p;
     }
 
@@ -74,71 +74,71 @@ private:
     T c_p;
 };
 
-class GenerateAntenna1 : public Generator<casacore::Int> {
+class GenerateAntenna1 : public Generator<int> {
 
 public:
 
-    casacore::Int
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    int
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.antenna1_p;
     }
 };
 
-class GenerateAntenna2 : public Generator<casacore::Int> {
+class GenerateAntenna2 : public Generator<int> {
 
 
 public:
 
-    casacore::Int
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    int
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.antenna2_p;
     }
 };
 
-class GenerateDdi: public Generator<casacore::Int> {
+class GenerateDdi: public Generator<int> {
 
 public:
 
-    casacore::Int
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    int
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.spectralWindow_p;
     }
 };
 
-class GenerateExposure : public Generator<casacore::Double> {
+class GenerateExposure : public Generator<double> {
 
 public:
 
-    casacore::Double
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    double
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.timeDelta_p * .98;
     }
 };
 
-class GenerateFlag : public Generator<casacore::Bool> {
+class GenerateFlag : public Generator<bool> {
 
 public:
 
-    casacore::Bool
-    operator () (const FillState & /*fillState*/, casacore::Int channel, casacore::Int correlation) const {
+    bool
+    operator () (const FillState & /*fillState*/, int channel, int correlation) const {
 
         // Generate a of T F T F ... for even rows and F T F T ... for odd rows
 
-        casacore::Bool value = (channel % 2 == 0) == (correlation % 2 == 0);
+        bool value = (channel % 2 == 0) == (correlation % 2 == 0);
         return value;
     }
 };
 
-class GenerateFlagRow : public Generator<casacore::Bool> {
+class GenerateFlagRow : public Generator<bool> {
 
 public:
 
-    casacore::Bool
-    operator () (const FillState & fillState, casacore::Int /*channel*/, casacore::Int /*correlation*/) const {
+    bool
+    operator () (const FillState & fillState, int /*channel*/, int /*correlation*/) const {
 
         // Generate a of T F T F ... for even rows and F T F T ... for odd rows
 
-        casacore::Bool value = (fillState.rowNumber_p % 3 == 0) || (fillState.rowNumber_p % 5 == 0);
+        bool value = (fillState.rowNumber_p % 3 == 0) || (fillState.rowNumber_p % 5 == 0);
         return value;
     }
 };
@@ -147,10 +147,10 @@ class GenerateFlagCategory : public GeneratorBase {
 
 public:
 
-    virtual casacore::Bool
-    operator () (const FillState & fillState, casacore::Int channel, casacore::Int correlation, casacore::Int /*category*/) const {
+    virtual bool
+    operator () (const FillState & fillState, int channel, int correlation, int /*category*/) const {
 
-        casacore::Bool result;
+        bool result;
 
         switch (correlation){
 
@@ -196,7 +196,7 @@ public:
     GenerateUsingRow (T c) : c_p (c) {}
 
     T
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.rowNumber_p * 100 + c_p;
     }
 
@@ -206,43 +206,43 @@ private:
 };
 
 
-class GenerateTime : public Generator<casacore::Double> {
+class GenerateTime : public Generator<double> {
 
 
 public:
 
-    casacore::Double
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    double
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.time_p;
     }
 };
 
-class GenerateTimeCentroid : public Generator<casacore::Double> {
+class GenerateTimeCentroid : public Generator<double> {
 
 public:
 
-    casacore::Double
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    double
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.time_p; // same as time for this model
     }
 };
 
-class GenerateTimeInterval : public Generator<casacore::Double> {
+class GenerateTimeInterval : public Generator<double> {
 
 public:
 
-    casacore::Double
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    double
+    operator () (const FillState & fillState, int, int ) const {
         return fillState.timeDelta_p;
     }
 };
 
-class GenerateUvw : public Generator <casacore::Vector <casacore::Double> > {
+class GenerateUvw : public Generator <casacore::Vector <double> > {
 
-    casacore::Vector<casacore::Double>
-    operator () (const FillState & fillState, casacore::Int, casacore::Int ) const {
+    casacore::Vector<double>
+    operator () (const FillState & fillState, int, int ) const {
 
-        casacore::Vector <casacore::Double> result (3);
+        casacore::Vector <double> result (3);
         result [0] = fillState.rowNumber_p * 10;
         result [1] = result [0] + 1;
         result [2] = result [0] + 2;
@@ -254,62 +254,62 @@ class GenerateVisibility : public Generator<casacore::Complex> {
 
 public:
 
-    GenerateVisibility (casacore::Int c) : c_p (c) {}
+    GenerateVisibility (int c) : c_p (c) {}
 
     casacore::Complex
-    operator () (const FillState & fillState, casacore::Int channel, casacore::Int correlation) const {
+    operator () (const FillState & fillState, int channel, int correlation) const {
 
-        casacore::Float r = fillState.rowNumber_p * 10 + fillState.spectralWindow_p;
-        casacore::Float i = channel * 100 + correlation * 10 + c_p;
+        float r = fillState.rowNumber_p * 10 + fillState.spectralWindow_p;
+        float i = channel * 100 + correlation * 10 + c_p;
         return casacore::Complex (r, i);
     }
 
 private:
 
-    const casacore::Int c_p;
+    const int c_p;
 };
 
-class GenerateFloatData : public Generator<casacore::Float> {
+class GenerateFloatData : public Generator<float> {
 
 public:
 
-    GenerateFloatData (casacore::Int c) : c_p (c) {}
+    GenerateFloatData (int c) : c_p (c) {}
 
-    casacore::Float
-    operator () (const FillState & fillState, casacore::Int channel, casacore::Int correlation) const {
+    float
+    operator () (const FillState & fillState, int channel, int correlation) const {
 
-        casacore::Float r = fillState.rowNumber_p * 10 + 
+        float r = fillState.rowNumber_p * 10 + 
             fillState.spectralWindow_p + channel * 100 + correlation * 1000;
         return r;
     }
 
 private:
 
-    const casacore::Int c_p;
+    const int c_p;
 };
 
 
-class GenerateWeightSpectrum : public Generator<casacore::Float> {
+class GenerateWeightSpectrum : public Generator<float> {
 
 public:
 
-    casacore::Float
-    operator () (const FillState & fillState, casacore::Int channel, casacore::Int correlation) const {
+    float
+    operator () (const FillState & fillState, int channel, int correlation) const {
 
-        casacore::Float r = fillState.rowNumber_p * 1000 + fillState.spectralWindow_p * 100 +
+        float r = fillState.rowNumber_p * 1000 + fillState.spectralWindow_p * 100 +
                   channel * 10 + correlation + 1;
         return r;
     }
 };
 
-class GenerateWeightSpectrumCorrected : public Generator<casacore::Float> {
+class GenerateWeightSpectrumCorrected : public Generator<float> {
 
 public:
 
-    casacore::Float
-    operator () (const FillState & fillState, casacore::Int channel, casacore::Int correlation) const {
+    float
+    operator () (const FillState & fillState, int channel, int correlation) const {
 
-        casacore::Float r = fillState.rowNumber_p * 1000 + fillState.spectralWindow_p * 100 +
+        float r = fillState.rowNumber_p * 1000 + fillState.spectralWindow_p * 100 +
                   channel * 10 + correlation + 2;
         return r;
     }
@@ -326,35 +326,35 @@ public:
 
     std::pair<casacore::MeasurementSet *, casacore::rownr_t> createMs ();
 
-    void addAntennas (casacore::Int nAntennas);
+    void addAntennas (int nAntennas);
 
     //// void addColumn (casacore::MSMainEnums::PredefinedColumns columnId);
-    void addWeightSpectrum (casacore::Bool addIt);
-    void addFloatData (casacore::Bool addIt);
+    void addWeightSpectrum (bool addIt);
+    void addFloatData (bool addIt);
 
     void addCubeColumn (casacore::MSMainEnums::PredefinedColumns columnId,
                         const std::string & dataStorageMangerName);
 
     void removeColumn (casacore::MSMainEnums::PredefinedColumns columnId);
 
-    void addFeeds (casacore::Int nFeeds);
+    void addFeeds (int nFeeds);
     void addField (const std::string & name,
                    const casacore::MDirection & direction);
     void addSpectralWindow (const std::string & name,
-                            casacore::Int nChannels,
-                            casacore::Double frequency,
-                            casacore::Double frequencyDelta,
+                            int nChannels,
+                            double frequency,
+                            double frequencyDelta,
                             const std::string & stokes,
-                            casacore::Double endingTime = -1);
+                            double endingTime = -1);
     void addSpectralWindows (int nSpectralWindows);
 
     void setDataGenerator (casacore::MSMainEnums::PredefinedColumns, GeneratorBase * generator);
 
-    void setIncludeAutocorrelations (casacore::Bool includeThem);
+    void setIncludeAutocorrelations (bool includeThem);
 
-    void setTimeInfo (casacore::Double startingTime,
-                      casacore::Double endingTime,
-                      casacore::Double interval);
+    void setTimeInfo (double startingTime,
+                      double endingTime,
+                      double interval);
 
 protected:
 
@@ -399,33 +399,33 @@ private:
 
         Columns & operator= (const Columns & other);
 
-        casacore::ScalarColumn<casacore::Int>    antenna1_p;
-        casacore::ScalarColumn<casacore::Int>    antenna2_p;
-        casacore::ScalarColumn<casacore::Int>    array_p;
+        casacore::ScalarColumn<int>    antenna1_p;
+        casacore::ScalarColumn<int>    antenna2_p;
+        casacore::ScalarColumn<int>    array_p;
         casacore::ArrayColumn<casacore::Complex> corrVis_p;
-        casacore::ScalarColumn<casacore::Int>    dataDescriptionId_p;
-        casacore::ScalarColumn<casacore::Double> exposure_p;
-        casacore::ScalarColumn<casacore::Int>    feed1_p;
-        casacore::ScalarColumn<casacore::Int>    feed2_p;
-        casacore::ScalarColumn<casacore::Int>    field_p;
-        casacore::ArrayColumn<casacore::Bool>    flagCategory_p;
-        casacore::ScalarColumn<casacore::Bool>   flagRow_p;
-        casacore::ArrayColumn<casacore::Bool>    flag_p;
-        casacore::ArrayColumn<casacore::Float>   floatVis_p;
+        casacore::ScalarColumn<int>    dataDescriptionId_p;
+        casacore::ScalarColumn<double> exposure_p;
+        casacore::ScalarColumn<int>    feed1_p;
+        casacore::ScalarColumn<int>    feed2_p;
+        casacore::ScalarColumn<int>    field_p;
+        casacore::ArrayColumn<bool>    flagCategory_p;
+        casacore::ScalarColumn<bool>   flagRow_p;
+        casacore::ArrayColumn<bool>    flag_p;
+        casacore::ArrayColumn<float>   floatVis_p;
         casacore::ArrayColumn<casacore::Complex> modelVis_p;
-        casacore::ScalarColumn<casacore::Int>    observation_p;
-        casacore::ScalarColumn<casacore::Int>    processor_p;
-        casacore::ScalarColumn<casacore::Int>    scan_p;
-        casacore::ArrayColumn<casacore::Float>   sigma_p;
-        casacore::ScalarColumn<casacore::Int>    state_p;
-        casacore::ScalarColumn<casacore::Double> timeCentroid_p;
-        casacore::ScalarColumn<casacore::Double> timeInterval_p;
-        casacore::ScalarColumn<casacore::Double> time_p;
-        casacore::ArrayColumn<casacore::Double>  uvw_p;
+        casacore::ScalarColumn<int>    observation_p;
+        casacore::ScalarColumn<int>    processor_p;
+        casacore::ScalarColumn<int>    scan_p;
+        casacore::ArrayColumn<float>   sigma_p;
+        casacore::ScalarColumn<int>    state_p;
+        casacore::ScalarColumn<double> timeCentroid_p;
+        casacore::ScalarColumn<double> timeInterval_p;
+        casacore::ScalarColumn<double> time_p;
+        casacore::ArrayColumn<double>  uvw_p;
         casacore::ArrayColumn<casacore::Complex> vis_p;
-        casacore::ArrayColumn<casacore::Float>   weightSpectrum_p;
-        casacore::ArrayColumn<casacore::Float>   weightSpectrumCorrected_p;
-        casacore::ArrayColumn<casacore::Float>   weight_p;
+        casacore::ArrayColumn<float>   weightSpectrum_p;
+        casacore::ArrayColumn<float>   weightSpectrumCorrected_p;
+        casacore::ArrayColumn<float>   weight_p;
 
     };
 
@@ -439,30 +439,30 @@ private:
         {
             generatorMap_p [casacore::MSMainEnums::ANTENNA1] = new GenerateAntenna1 ();
             generatorMap_p [casacore::MSMainEnums::ANTENNA2] = new GenerateAntenna2 ();
-            generatorMap_p [casacore::MSMainEnums::ARRAY_ID] = new GenerateConstant<casacore::Int> (17);
+            generatorMap_p [casacore::MSMainEnums::ARRAY_ID] = new GenerateConstant<int> (17);
             generatorMap_p [casacore::MSMainEnums::DATA_DESC_ID] = new GenerateDdi ();
-            generatorMap_p [casacore::MSMainEnums::EXPOSURE] = new GenerateUsingRow<casacore::Double> (8);
-            generatorMap_p [casacore::MSMainEnums::FEED1] = new GenerateConstant<casacore::Int> (0);
-            generatorMap_p [casacore::MSMainEnums::FEED2] = new GenerateConstant<casacore::Int> (0);
-            generatorMap_p [casacore::MSMainEnums::FIELD_ID] = new GenerateConstant<casacore::Int> (0);
+            generatorMap_p [casacore::MSMainEnums::EXPOSURE] = new GenerateUsingRow<double> (8);
+            generatorMap_p [casacore::MSMainEnums::FEED1] = new GenerateConstant<int> (0);
+            generatorMap_p [casacore::MSMainEnums::FEED2] = new GenerateConstant<int> (0);
+            generatorMap_p [casacore::MSMainEnums::FIELD_ID] = new GenerateConstant<int> (0);
             generatorMap_p [casacore::MSMainEnums::FLAG_CATEGORY] = new GenerateFlagCategory ();
             generatorMap_p [casacore::MSMainEnums::FLAG_ROW] = new GenerateFlagRow ();
-            generatorMap_p [casacore::MSMainEnums::OBSERVATION_ID] = new GenerateUsingRow<casacore::Int> (7);
-            generatorMap_p [casacore::MSMainEnums::PROCESSOR_ID] = new GenerateConstant<casacore::Int> (0);
-            generatorMap_p [casacore::MSMainEnums::SCAN_NUMBER] = new GenerateUsingRow<casacore::Int> (5);
-            generatorMap_p [casacore::MSMainEnums::STATE_ID] = new GenerateConstant<casacore::Int> (0);
-            generatorMap_p [casacore::MSMainEnums::TIME_CENTROID] = new GenerateUsingRow<casacore::Double> (1);
-            generatorMap_p [casacore::MSMainEnums::INTERVAL] = new GenerateUsingRow<casacore::Double> (2);
+            generatorMap_p [casacore::MSMainEnums::OBSERVATION_ID] = new GenerateUsingRow<int> (7);
+            generatorMap_p [casacore::MSMainEnums::PROCESSOR_ID] = new GenerateConstant<int> (0);
+            generatorMap_p [casacore::MSMainEnums::SCAN_NUMBER] = new GenerateUsingRow<int> (5);
+            generatorMap_p [casacore::MSMainEnums::STATE_ID] = new GenerateConstant<int> (0);
+            generatorMap_p [casacore::MSMainEnums::TIME_CENTROID] = new GenerateUsingRow<double> (1);
+            generatorMap_p [casacore::MSMainEnums::INTERVAL] = new GenerateUsingRow<double> (2);
             generatorMap_p [casacore::MSMainEnums::TIME] = new GenerateTime ();
             generatorMap_p [casacore::MSMainEnums::FLAG] = new GenerateFlag ();
-            generatorMap_p [casacore::MSMainEnums::SIGMA] = new GenerateUsingRow<casacore::Float> (3);
-            generatorMap_p [casacore::MSMainEnums::SIGMA_SPECTRUM] = new GenerateConstant<casacore::Float> (0);
+            generatorMap_p [casacore::MSMainEnums::SIGMA] = new GenerateUsingRow<float> (3);
+            generatorMap_p [casacore::MSMainEnums::SIGMA_SPECTRUM] = new GenerateConstant<float> (0);
             generatorMap_p [casacore::MSMainEnums::UVW] = new GenerateUvw ();
             generatorMap_p [casacore::MSMainEnums::CORRECTED_DATA] = new GenerateVisibility (1);
             generatorMap_p [casacore::MSMainEnums::MODEL_DATA] = new GenerateVisibility (2);
             generatorMap_p [casacore::MSMainEnums::DATA] = new GenerateVisibility (0);
             generatorMap_p [casacore::MSMainEnums::FLOAT_DATA] = new GenerateFloatData (3);
-            generatorMap_p [casacore::MSMainEnums::WEIGHT] = new GenerateUsingRow<casacore::Float> (4);
+            generatorMap_p [casacore::MSMainEnums::WEIGHT] = new GenerateUsingRow<float> (4);
             generatorMap_p [casacore::MSMainEnums::WEIGHT_SPECTRUM] = new GenerateWeightSpectrum ();
             generatorMap_p [casacore::MSMainEnums::CORRECTED_WEIGHT_SPECTRUM] = new GenerateWeightSpectrumCorrected ();
 
@@ -510,19 +510,19 @@ private:
 
     };
 
-    casacore::Bool addWeightSpectrum_p;
-    casacore::Bool addFloatData_p;
+    bool addWeightSpectrum_p;
+    bool addFloatData_p;
     Columns columns_p;
     Generators generators_p;
-    casacore::Bool includeAutocorrelations_p;
+    bool includeAutocorrelations_p;
     casacore::MeasurementSet * ms_p;
-    casacore::Int nAntennas_p;
+    int nAntennas_p;
     casacore::rownr_t nRows_p;
     std::unique_ptr<casacore::NewMSSimulator> simulator_p;
-    casacore::Double timeEnd_p;
-    casacore::Double timeInterval_p;
-    casacore::Double timeStart_p;
-    std::map<casacore::Int, casacore::Double> endingTimePerSpw_p;
+    double timeEnd_p;
+    double timeInterval_p;
+    double timeStart_p;
+    std::map<int, double> endingTimePerSpw_p;
 };
 
 inline MsFactory::MsFactory (const std::string & msName)
@@ -540,17 +540,17 @@ inline MsFactory::~MsFactory ()
 }
 
 
-inline void MsFactory::addAntennas (casacore::Int nAntennas)
+inline void MsFactory::addAntennas (int nAntennas)
 {
-    casacore::Vector<casacore::Double> x (nAntennas), y (nAntennas), z (nAntennas),
+    casacore::Vector<double> x (nAntennas), y (nAntennas), z (nAntennas),
                    diameter (nAntennas), offset (nAntennas);
 
     casacore::Vector<std::string> mount (nAntennas), name (nAntennas), pad (nAntennas);
 
-    for (casacore::Int i = 0; i < nAntennas; i++){
+    for (int i = 0; i < nAntennas; i++){
 
-        casacore::Double angle = ((i - 1) % 3) * (2 * 3.14159 / 3.0);
-        casacore::Double radius = (i - 1) / 3.0 * 100;
+        double angle = ((i - 1) % 3) * (2 * 3.14159 / 3.0);
+        double radius = (i - 1) / 3.0 * 100;
 
         x [i] = radius * cos (angle);
         y [i] = radius * sin (angle);
@@ -579,7 +579,7 @@ inline void MsFactory::addDefaults ()
 {
     // Configure fields if not present.
 
-    casacore::Int nFields;
+    int nFields;
     casacore::Vector<std::string> sourceName;
     casacore::Vector<casacore::MDirection> sourceDirection;
     casacore::Vector<std::string> calCode;
@@ -598,17 +598,17 @@ inline void MsFactory::addDefaults ()
     // Configure antennas if not present
 
     std::string telescope;
-    casacore::Int nAntennas;
-    casacore::Matrix<casacore::Double> xyz;
-    casacore::Vector<casacore::Double> diameter;
-    casacore::Vector<casacore::Double> offset;
+    int nAntennas;
+    casacore::Matrix<double> xyz;
+    casacore::Vector<double> diameter;
+    casacore::Vector<double> offset;
     casacore::Vector<std::string> mount;
     casacore::Vector<std::string> name;
     casacore::Vector<std::string> pad;
     std::string coordinateSystem;
     casacore::MPosition referenceLocation;
 
-    casacore::Bool ok = simulator_p->getAnt (telescope, nAntennas, & xyz, diameter, offset,
+    bool ok = simulator_p->getAnt (telescope, nAntennas, & xyz, diameter, offset,
                                    mount, name, pad, coordinateSystem, referenceLocation);
 
     if (! ok){
@@ -617,7 +617,7 @@ inline void MsFactory::addDefaults ()
 
     // Configure feeds
 
-    casacore::Vector<casacore::Double> x (2) , y (2);
+    casacore::Vector<double> x (2) , y (2);
     casacore::Vector<std::string> polarization (2);
 
     x[0] = 0;
@@ -630,9 +630,9 @@ inline void MsFactory::addDefaults ()
 
     simulator_p->initFeeds ("", x, y, polarization);
 
-    casacore::Int nSpectralWindows;
+    int nSpectralWindows;
     casacore::Vector<std::string> spWindowNames;
-    casacore::Vector<casacore::Int> nChannels;
+    casacore::Vector<int> nChannels;
     casacore::Vector<casacore::Quantity> startFrequencies;
     casacore::Vector<casacore::Quantity> frequencyDeltas;
     casacore::Vector<std::string> stokesString;
@@ -663,16 +663,16 @@ inline void MsFactory::addField (const std::string & name,
     simulator_p->initFields (name, direction, "");
 }
 
-inline void MsFactory::addFeeds (casacore::Int nFeeds)
+inline void MsFactory::addFeeds (int nFeeds)
 {
-    casacore::Vector<casacore::Double> x (nFeeds, 0);
+    casacore::Vector<double> x (nFeeds, 0);
     casacore::Vector<std::string> polarization (nFeeds, "RR");
     simulator_p->initFeeds ("", x, x, polarization);
 }
 
 inline void MsFactory::addSpectralWindows (int nSpectralWindows)
 {
-    for (casacore::Int i = 0; i < nSpectralWindows; i++){
+    for (int i = 0; i < nSpectralWindows; i++){
 
         std::string name = casacore::FormatString ("sp%d", i);
 
@@ -685,11 +685,11 @@ inline void MsFactory::addSpectralWindows (int nSpectralWindows)
 }
 
 inline void MsFactory::addSpectralWindow (const std::string & name,
-                              casacore::Int nChannels,
-                              casacore::Double frequency,
-                              casacore::Double frequencyDelta,
+                              int nChannels,
+                              double frequency,
+                              double frequencyDelta,
                               const std::string & stokes,
-                              casacore::Double endingTime)
+                              double endingTime)
 {
     simulator_p->initSpWindows (name,
                                 nChannels,
@@ -703,9 +703,9 @@ inline void MsFactory::addSpectralWindow (const std::string & name,
     if(endingTime != -1 )
     {
       // Get how many SPWs are present
-      casacore::Int currentNSpectralWindows;
+      int currentNSpectralWindows;
       casacore::Vector<std::string> currentSpWindowNames;
-      casacore::Vector<casacore::Int> currentNChannels;
+      casacore::Vector<int> currentNChannels;
       casacore::Vector<casacore::Quantity> currentStartFrequencies;
       casacore::Vector<casacore::Quantity> currentFrequencyDeltas;
       casacore::Vector<std::string> currentStokesString;
@@ -722,12 +722,12 @@ inline void MsFactory::addSpectralWindow (const std::string & name,
     }
 }
 
-inline void MsFactory::addWeightSpectrum (casacore::Bool addIt)
+inline void MsFactory::addWeightSpectrum (bool addIt)
 {
     addWeightSpectrum_p = addIt;
 }
 
-inline void MsFactory::addFloatData (casacore::Bool addIt)
+inline void MsFactory::addFloatData (bool addIt)
 {
     addFloatData_p = addIt;
 }
@@ -852,11 +852,11 @@ inline void MsFactory::fillData ()
     fillState.nFlagCategories_p = 3;
     fillState.timeDelta_p = timeInterval_p;
 
-    casacore::Double time = timeStart_p;
+    double time = timeStart_p;
 
-    casacore::Int nSpectralWindows;
+    int nSpectralWindows;
     casacore::Vector<std::string> spWindowNames;
-    casacore::Vector<casacore::Int> nChannels;
+    casacore::Vector<int> nChannels;
     casacore::Vector<casacore::Quantity> startFrequencies;
     casacore::Vector<casacore::Quantity> frequencyDeltas;
     casacore::Vector<std::string> stokesString;
@@ -871,7 +871,7 @@ inline void MsFactory::fillData ()
     while (time < timeEnd_p){
         fillState.time_p = time;
 
-        for (casacore::Int j = 0; j < nSpectralWindows; j++){
+        for (int j = 0; j < nSpectralWindows; j++){
             // Only add this time to this SPW if either this SPW does not have
             // a custom end time or if the timestamp is less than this
             // SPW custom end time 
@@ -901,20 +901,20 @@ inline void MsFactory::fillRows (FillState & fillState)
     // Extend the MS to have one row per every unique pairing
     // of antennas.
 
-    casacore::Int n = fillState.nAntennas_p + (includeAutocorrelations_p ? 1 : 0);
-    casacore::Int nNewRows = (n * (n - 1)) / 2;
+    int n = fillState.nAntennas_p + (includeAutocorrelations_p ? 1 : 0);
+    int nNewRows = (n * (n - 1)) / 2;
     ms_p->addRow(nNewRows);
 
     // Fill in a row for every unique antenna pairing.
 
 
-    for (casacore::Int a1 = 0; a1 < fillState.nAntennas_p; a1 ++){
+    for (int a1 = 0; a1 < fillState.nAntennas_p; a1 ++){
 
         fillState.antenna1_p = a1;
 
-        casacore::Int firstA2 = includeAutocorrelations_p ? a1 : a1 + 1;
+        int firstA2 = includeAutocorrelations_p ? a1 : a1 + 1;
 
-        for (casacore::Int a2 = firstA2; a2 < fillState.nAntennas_p; a2 ++){
+        for (int a2 = firstA2; a2 < fillState.nAntennas_p; a2 ++){
 
             fillState.antenna2_p = a2;
 
@@ -942,9 +942,9 @@ void MsFactory::fillCube (ArrayColumn<T> & column, const FillState & fillState,
 
     casacore::Matrix <T> cell (casacore::IPosition (2, fillState.nCorrelations_p, fillState.nChannels_p));
 
-    for (casacore::Int channel = 0; channel < fillState.nChannels_p; channel ++){
+    for (int channel = 0; channel < fillState.nChannels_p; channel ++){
 
-        for (casacore::Int correlation = 0;
+        for (int correlation = 0;
              correlation < fillState.nCorrelations_p;
              correlation ++){
 
@@ -992,20 +992,20 @@ inline void MsFactory::fillFlagCategories (const FillState & fillState)
 
     ThrowIf (generator == 0, "Bad return type on generator");
 
-    Cube <casacore::Bool> cell (casacore::IPosition (3, fillState.nCorrelations_p, fillState.nChannels_p,
+    Cube <bool> cell (casacore::IPosition (3, fillState.nCorrelations_p, fillState.nChannels_p,
                                   fillState.nFlagCategories_p));
 
-    for (casacore::Int channel = 0; channel < fillState.nChannels_p; channel ++){
+    for (int channel = 0; channel < fillState.nChannels_p; channel ++){
 
-        for (casacore::Int correlation = 0;
+        for (int correlation = 0;
              correlation < fillState.nCorrelations_p;
              correlation ++){
 
-            for (casacore::Int category = 0;
+            for (int category = 0;
                  category < fillState.nFlagCategories_p;
                  category ++){
 
-                casacore::Bool value = (* generator) (fillState, channel, correlation, category);
+                bool value = (* generator) (fillState, channel, correlation, category);
 
                 cell (correlation, channel, category) = value;
             }
@@ -1019,10 +1019,10 @@ inline void MsFactory::fillFlagCategories (const FillState & fillState)
 inline void MsFactory::fillUvw (FillState & fillState)
 {
     const GeneratorBase * generatorBase = generators_p.get (casacore::MSMainEnums::UVW);
-    const Generator<casacore::Vector <casacore::Double> > * generator =
-            dynamic_cast<const Generator<casacore::Vector <casacore::Double> > *> (generatorBase);
+    const Generator<casacore::Vector <double> > * generator =
+            dynamic_cast<const Generator<casacore::Vector <double> > *> (generatorBase);
 
-    casacore::Vector<casacore::Double> uvw (3);
+    casacore::Vector<double> uvw (3);
     uvw = (* generator) (fillState, -1, -1);
 
     columns_p.uvw_p.put (fillState.rowNumber_p, uvw);
@@ -1111,11 +1111,11 @@ inline void MsFactory::fillScalars (FillState & fillState)
 
 inline void MsFactory::fillSigma (FillState & fillState)
 {
-    casacore::Vector<Float> sigmas (fillState.nCorrelations_p);
-    const Generator<Float> * generator =
-            dynamic_cast <const Generator<Float> *> (generators_p.get (casacore::MSMainEnums::SIGMA));
+    casacore::Vector<float> sigmas (fillState.nCorrelations_p);
+    const Generator<float> * generator =
+            dynamic_cast <const Generator<float> *> (generators_p.get (casacore::MSMainEnums::SIGMA));
 
-    for (casacore::Int i = 0; i < fillState.nCorrelations_p; i ++){
+    for (int i = 0; i < fillState.nCorrelations_p; i ++){
         sigmas (i) = (* generator) (fillState, -1, i);
     }
 
@@ -1126,12 +1126,12 @@ inline void MsFactory::fillSigma (FillState & fillState)
 
 inline void MsFactory::fillWeight (FillState & fillState)
 {
-    casacore::Vector<Float> weights (fillState.nCorrelations_p);
+    casacore::Vector<float> weights (fillState.nCorrelations_p);
     const GeneratorBase * generatorBase = generators_p.get (casacore::MSMainEnums::WEIGHT);
-    const Generator<Float> * generator =
-        dynamic_cast <const Generator<Float> *> (generatorBase);
+    const Generator<float> * generator =
+        dynamic_cast <const Generator<float> *> (generatorBase);
 
-    for (casacore::Int i = 0; i < fillState.nCorrelations_p; i ++){
+    for (int i = 0; i < fillState.nCorrelations_p; i ++){
         weights (i) = (* generator) (fillState, -1, i);
     }
 
@@ -1143,12 +1143,12 @@ inline void MsFactory::setDataGenerator (casacore::MSMainEnums::PredefinedColumn
     generators_p.set (column, generator);
 }
 
-inline void MsFactory::setIncludeAutocorrelations (casacore::Bool includeThem)
+inline void MsFactory::setIncludeAutocorrelations (bool includeThem)
 {
     includeAutocorrelations_p = includeThem;
 }
 
-inline void MsFactory::setTimeInfo (casacore::Double startingTime, casacore::Double endingTime, casacore::Double interval)
+inline void MsFactory::setTimeInfo (double startingTime, double endingTime, double interval)
 {
     timeStart_p = startingTime;
     timeEnd_p = endingTime;

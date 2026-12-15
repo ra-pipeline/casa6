@@ -41,10 +41,10 @@
 using namespace casa;
 
 void testCorners(const Vector<MDirection>& corners) {
-	Vector<Bool> found(4, false);
-	for (uInt i=0; i<4; i++) {
-		Double ra = corners[i].getAngle("arcmin").getValue("arcmin")[0];
-		Double dec = corners[i].getAngle("arcmin").getValue("arcmin")[1];
+	Vector<bool> found(4, false);
+	for (unsigned int i=0; i<4; i++) {
+		double ra = corners[i].getAngle("arcmin").getValue("arcmin")[0];
+		double dec = corners[i].getAngle("arcmin").getValue("arcmin")[1];
 		cout << "*** ra dec " << std::setprecision(19) << ra << " " << dec << endl;
 		if (
 			near(
@@ -109,7 +109,7 @@ int main () {
 		LogIO log;
 		IPosition imShape(4,500,500,1,6000);
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
-		Vector<Double> refVal = csys.referenceValue();
+		Vector<double> refVal = csys.referenceValue();
 		refVal[0] = 300;
 		csys.setReferenceValue(refVal);
 		AnnRegion::unitInit();
@@ -117,7 +117,7 @@ int main () {
 			log << LogIO::NORMAL
 				<<"Test mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "pix");
 			Quantity widthx(30, "arcsec");
@@ -158,7 +158,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "cm");
 			Quantity widthx(30, "arcsec");
@@ -197,7 +197,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that bad quantity for position angle throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "cm");
 			Quantity widthx(30, "arcsec");
@@ -237,7 +237,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(550, "pix");
 			Quantity centery(300, "pix");
 			Quantity widthx(30, "arcsec");
@@ -261,14 +261,14 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(550, "pix");
 			Quantity centery(300, "pix");
 			Quantity widthx(30, "arcsec");
 			Quantity widthy(45, "arcsec");
 			Quantity pa(30, "deg");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnRotBox box(
 					centerx, centery, widthx, widthy, pa,

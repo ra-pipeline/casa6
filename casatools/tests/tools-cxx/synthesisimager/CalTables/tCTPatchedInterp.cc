@@ -46,17 +46,17 @@ using namespace casa;
 // Control verbosity
 #define CTPATCHEDINTERPTEST_VERBOSE false
 
-void doTest1 (Bool verbose=false) {
+void doTest1 (bool verbose=false) {
 
   cout << "****----doTest1()----****" << endl;
   
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(1), nAnt(3), nSpw(2), nObs(1), nScan(1), nTime(100);
-  Vector<Int> nChan(nSpw,1);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
+  unsigned int nFld(1), nAnt(3), nSpw(2), nObs(1), nScan(1), nTime(100);
+  Vector<int> nChan(nSpw,1);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
 
-  Bool disk(verbose);
+  bool disk(verbose);
   NewCalTable tnct("tCTPatchedInterp_test1.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -77,8 +77,8 @@ void doTest1 (Bool verbose=false) {
   CTPatchedInterp ci(tnct,VisCalEnum::JONES,1,"linear","none","");
   if (verbose) ci.state();
   
-  Bool newcal1=ci.interpolate(0,0,0,0,4832568310.0);
-  Bool newcal2=ci.interpolate(0,0,0,1,4832568310.0);
+  bool newcal1=ci.interpolate(0,0,0,0,4832568310.0);
+  bool newcal2=ci.interpolate(0,0,0,1,4832568310.0);
 
   if (verbose) {
     cout << "new = " << newcal1  << endl;
@@ -87,7 +87,7 @@ void doTest1 (Bool verbose=false) {
     cout << "resultF = " << ci.resultF(0,0,0,1) << endl;
   }
 
-  Double tol(2.e-7);
+  double tol(2.e-7);
   Complex cfval0=NewCalTable::NCTtestvalueC(0,0,0,4832568310.0,refTime,tint);
   Complex cfval1=NewCalTable::NCTtestvalueC(0,1,0,4832568310.0,refTime,tint);
 
@@ -105,16 +105,16 @@ void doTest1 (Bool verbose=false) {
 
 }
 
-void doTest2 (Bool verbose=false) {
+void doTest2 (bool verbose=false) {
 
   cout << "****----doTest2()----****" << endl;
 
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(1), nAnt(1), nSpw(1), nObs(1), nScan(1),  nTime(2);
-  Vector<Int> nChan(nSpw,10);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
-  Bool disk(verbose);
+  unsigned int nFld(1), nAnt(1), nSpw(1), nObs(1), nScan(1),  nTime(2);
+  Vector<int> nChan(nSpw,10);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
+  bool disk(verbose);
   NewCalTable tnct("tCTPatchedInterp_test2.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -135,13 +135,13 @@ void doTest2 (Bool verbose=false) {
   CTPatchedInterp ci(tnct,VisCalEnum::JONES,1,"linear","linear","");
   if (verbose) ci.state();
 
-  Vector<Double> f(40); indgen(f);
+  Vector<double> f(40); indgen(f);
   f-=3.1;  
   f*=0.5e6;  f+=60.e9; f/=1e9;  // in GHz
 
-  Double t(4832568311.0);
+  double t(4832568311.0);
 
-  Bool newcal=ci.interpolate(0,0,0,0,t,f);
+  bool newcal=ci.interpolate(0,0,0,0,t,f);
 
   if (verbose) {
     cout.precision(7);
@@ -155,39 +155,39 @@ void doTest2 (Bool verbose=false) {
   
   // Invent comparison values at fraction ichans manually (see NCTtestvalueC)
   Vector<Complex> cfval(40,NewCalTable::NCTtestvalueC(0,0,0,4832568060.0,refTime,tint));
-  Vector<Double> fichan;
+  Vector<double> fichan;
   fichan=f;  // in GHz
   fichan-=60.0;  // relative to 60.0 GHz
   fichan*=1000.0; // in MHz
   fichan-=0.5; // channels are centered at half-MHz
-  for (Int ich=0;ich<40;++ich) {
+  for (int ich=0;ich<40;++ich) {
     if (fichan(ich)<0.0) fichan(ich)=0.0;
     if (fichan(ich)>9.0) fichan(ich)=9.0;
-    Double a=Double(abs(cfval(ich)))+fichan(ich)/10000.0;
-    Double p=Double(arg(cfval(ich)))+fichan(ich)/100.0;
+    double a=double(abs(cfval(ich)))+fichan(ich)/10000.0;
+    double p=double(arg(cfval(ich)))+fichan(ich)/100.0;
     cfval(ich)=Complex(a*cos(p),a*sin(p));
   }
  
   Vector<Complex> diff=r-cfval;
   if (verbose) cout << "diff = " << diff << endl;
-  Double tol(2.e-7);
+  double tol(2.e-7);
   AlwaysAssert( allNearAbs(amplitude(diff),0.0f,tol), AipsError);
 
 
 }
 
-void doTest3 (Bool verbose=false) {
+void doTest3 (bool verbose=false) {
 
   cout << "****----doTest3()----****" << endl;
 
   
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(1), nAnt(1), nSpw(1), nObs(3),nScan(1),nTime(1);
-  Vector<Int> nChan(nSpw,1);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
+  unsigned int nFld(1), nAnt(1), nSpw(1), nObs(3),nScan(1),nTime(1);
+  Vector<int> nChan(nSpw,1);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
 
-  Bool disk(verbose);
+  bool disk(verbose);
   NewCalTable tnct("tCTPatchedInterp_test3.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -220,16 +220,16 @@ void doTest3 (Bool verbose=false) {
     
     Cube<Complex> r;
     cout.precision(10);
-    Double thistime=refTime-30.0;
-    Double tol(2.e-7);
-    for (uInt iobs=0;iobs<nObs;++iobs) {
-      for (Int itime=0;itime<10;++itime) {
-	thistime+=Double(6.0);
+    double thistime=refTime-30.0;
+    double tol(2.e-7);
+    for (unsigned int iobs=0;iobs<nObs;++iobs) {
+      for (int itime=0;itime<10;++itime) {
+	thistime+=double(6.0);
 	//    cout << itime << " " << thistime << endl;
 	ci.interpolate(iobs,0,0,0,thistime);
 	r.reference(ci.resultC(iobs,0,0,0));
 
-	Float reltime=thistime-refTime;   // precise reltime
+	float reltime=thistime-refTime;   // precise reltime
 	reltime=max(reltime,0.0);
 	reltime=min(reltime,(nObs-1)*tint);
 	Complex cfval=NewCalTable::NCTtestvalueC(0,0,0,reltime,0.0,tint);
@@ -260,16 +260,16 @@ void doTest3 (Bool verbose=false) {
     
     Cube<Complex> r;
     cout.precision(10);
-    Double thistime=refTime-30.0;
-    Double tol(2.e-7); // float precision
-    for (uInt iobs=0;iobs<nObs;++iobs) {
-      for (Int itime=0;itime<10;++itime) {
-	thistime+=Double(6.0);
+    double thistime=refTime-30.0;
+    double tol(2.e-7); // float precision
+    for (unsigned int iobs=0;iobs<nObs;++iobs) {
+      for (int itime=0;itime<10;++itime) {
+	thistime+=double(6.0);
 	//    cout << itime << " " << thistime << endl;
 	ci.interpolate(iobs,0,0,0,thistime);
 	r.reference(ci.resultC(iobs,0,0,0));
 
-	Float reltime=iobs*tint;  // effective time is caltable timestamps
+	float reltime=iobs*tint;  // effective time is caltable timestamps
 	Complex cfval=NewCalTable::NCTtestvalueC(0,0,0,reltime,0.0,tint);
 	Complex diff=r(0,0,0)-cfval;
 
@@ -288,17 +288,17 @@ void doTest3 (Bool verbose=false) {
 
 }
 
-void doTest4 (Bool verbose=false) {
+void doTest4 (bool verbose=false) {
 
   cout << "****----doTest4()----****" << endl;
 
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(1), nAnt(1), nSpw(1), nObs(3),nScan(1),nTime(1);
-  Vector<Int> nChan(nSpw,1);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
+  unsigned int nFld(1), nAnt(1), nSpw(1), nObs(3),nScan(1),nTime(1);
+  Vector<int> nChan(nSpw,1);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
 
-  Bool disk(verbose);
+  bool disk(verbose);
   NewCalTable tnct("tCTPatchedInterp_test4.ct","Float",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -329,22 +329,22 @@ void doTest4 (Bool verbose=false) {
     CTPatchedInterp ci(tnct,VisCalEnum::JONES,1,"linear","none","");
     //  ci.state();
     
-    Cube<Float> r;
+    Cube<float> r;
     cout.precision(10);
-    Double thistime=refTime-30.0;
-    Double tol(2.e-7);
-    for (uInt iobs=0;iobs<nObs;++iobs) {
-      for (Int itime=0;itime<10;++itime) {
-	thistime+=Double(6.0);
+    double thistime=refTime-30.0;
+    double tol(2.e-7);
+    for (unsigned int iobs=0;iobs<nObs;++iobs) {
+      for (int itime=0;itime<10;++itime) {
+	thistime+=double(6.0);
 	//    cout << itime << " " << thistime << endl;
 	ci.interpolate(iobs,0,0,0,thistime);
 	r.reference(ci.resultF(iobs,0,0,0));
 
-	Float reltime=thistime-refTime;   // precise reltime
+	float reltime=thistime-refTime;   // precise reltime
 	reltime=max(reltime,0.0);
 	reltime=min(reltime,(nObs-1)*tint);
-	Float cfval=NewCalTable::NCTtestvalueF(0,0,0,reltime,0.0,tint);
-	Float diff=r(0,0,0)-cfval;
+	float cfval=NewCalTable::NCTtestvalueF(0,0,0,reltime,0.0,tint);
+	float diff=r(0,0,0)-cfval;
 
 	if (verbose)
 	  cout << "iobs="<< iobs << " t=" << thistime-refTime 
@@ -369,20 +369,20 @@ void doTest4 (Bool verbose=false) {
     CTPatchedInterp ci(tnct,VisCalEnum::JONES,1,"linearperobs","none","");
     //  ci.state();
     
-    Cube<Float> r;
+    Cube<float> r;
     cout.precision(10);
-    Double thistime=refTime-30.0;
-    Double tol(2.e-7); // float precision
-    for (uInt iobs=0;iobs<nObs;++iobs) {
-      for (Int itime=0;itime<10;++itime) {
-	thistime+=Double(6.0);
+    double thistime=refTime-30.0;
+    double tol(2.e-7); // float precision
+    for (unsigned int iobs=0;iobs<nObs;++iobs) {
+      for (int itime=0;itime<10;++itime) {
+	thistime+=double(6.0);
 	//    cout << itime << " " << thistime << endl;
 	ci.interpolate(iobs,0,0,0,thistime);
 	r.reference(ci.resultF(iobs,0,0,0));
 
-	Float reltime=iobs*tint;  // effective time is caltable timestamps
-	Float cfval=NewCalTable::NCTtestvalueF(0,0,0,reltime,0.0,tint);
-	Float diff=r(0,0,0)-cfval;
+	float reltime=iobs*tint;  // effective time is caltable timestamps
+	float cfval=NewCalTable::NCTtestvalueF(0,0,0,reltime,0.0,tint);
+	float diff=r(0,0,0)-cfval;
 
 	if (verbose)
 	  cout << "iobs="<< iobs << " t=" << thistime-refTime 
@@ -399,7 +399,7 @@ void doTest4 (Bool verbose=false) {
 
 }
 
-void doTest5 (Bool verbose=false) {
+void doTest5 (bool verbose=false) {
 
   cout << "****----doTest5()----**** (performance)" << endl;
 
@@ -408,13 +408,13 @@ void doTest5 (Bool verbose=false) {
   timer.mark();
   
   // Make a testing NewCalTable (Table::Memory)
-  Int nhour=6;
-  uInt nFld(1), nAnt(62), nSpw(8), nObs(1),nScan(nhour*10),nTime(6);
-  Vector<Int> nChan(nSpw,1);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
+  int nhour=6;
+  unsigned int nFld(1), nAnt(62), nSpw(8), nObs(1),nScan(nhour*10),nTime(6);
+  Vector<int> nChan(nSpw,1);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
 
-  Bool disk(verbose);
+  bool disk(verbose);
   NewCalTable tnct("tCTPatchedInterp_test5.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -439,47 +439,47 @@ void doTest5 (Bool verbose=false) {
   // Make a CTPatchedInterp  (no freq interp yet)
   CTPatchedInterp ci(tnct,VisCalEnum::JONES,1,"linear","none","");
 
-  Int N=60*60*nhour;
+  int N=60*60*nhour;
   Cube<Complex> r;
   cout.precision(10);
 
-  Double thistime=refTime;
-  for (uInt ispw=0;ispw<nSpw;++ispw) {
-    for (Int itime=0;itime<N;++itime) {
-      thistime=refTime+Double(itime);
+  double thistime=refTime;
+  for (unsigned int ispw=0;ispw<nSpw;++ispw) {
+    for (int itime=0;itime<N;++itime) {
+      thistime=refTime+double(itime);
       ci.interpolate(0,0,0,ispw,thistime);
       r.reference(ci.resultC(0,0,0,ispw));
     }
     if (verbose)
       cout << ispw << " time =" << timer.real() << " (dt="<<thistime-refTime<<")"<< endl;
   }
-  Double t=timer.real();
-  Int nsamp(N*nSpw*nAnt);
+  double t=timer.real();
+  int nsamp(N*nSpw*nAnt);
 
-  cout << "Interpolated " << nsamp << " samples in " << t << " ("<< Double(nsamp)/t<<"/s)" << endl;
+  cout << "Interpolated " << nsamp << " samples in " << t << " ("<< double(nsamp)/t<<"/s)" << endl;
 
 }
 
-Complex NCTtestvalueC2(Int iant,Int ispw,
-		    Double freq,Double refFreq,Double fint, Int nchan,
-		    Double time,Double refTime,Double tint) {
-  Double ich=(freq-refFreq-fint/2)/fint;
+Complex NCTtestvalueC2(int iant,int ispw,
+		    double freq,double refFreq,double fint, int nchan,
+		    double time,double refTime,double tint) {
+  double ich=(freq-refFreq-fint/2)/fint;
   if (ich<0.0) ich=0.0;
   if (ich>nchan-1) ich=nchan-1;
   return NewCalTable::NCTtestvalueC(iant,ispw,ich,time,refTime,tint);
 }
 
 
-void doTest6 (Bool verbose=false) {
+void doTest6 (bool verbose=false) {
 
   cout << "****----doTest6()----****" << endl;
 
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(8), nAnt(1), nSpw(1), nObs(1), nScan(8),  nTime(1);
-  Vector<Int> nChan(nSpw,10);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
-  Bool disk(verbose);
+  unsigned int nFld(8), nAnt(1), nSpw(1), nObs(1), nScan(8),  nTime(1);
+  Vector<int> nChan(nSpw,10);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
+  bool disk(verbose);
   NewCalTable tnct("tCTPatchedInterp_test6.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -507,26 +507,26 @@ void doTest6 (Bool verbose=false) {
   //  AlwaysAssert( (tnct.nrow()==nObs*nScan*nTime*nSpw*nAnt), AipsError);
   
   // Make a CTPatchedInterp 
-  Vector<Int> fldmap(nFld,0);
+  Vector<int> fldmap(nFld,0);
   fldmap(Slice(3,5,1))=5;
   CTPatchedInterp ci(tnct,VisCalEnum::JONES,1,"nearest","linear",
-		     "map",Vector<Int>(), fldmap);
+		     "map",Vector<int>(), fldmap);
   if (verbose) ci.state();
 
-  Int nMSCh(4);
-  Vector<Double> f(nMSCh); indgen(f);
+  int nMSCh(4);
+  Vector<double> f(nMSCh); indgen(f);
   f*=0.5e6;  f+=60.e9; f/=1e9;  // in GHz
 
-  Double t(4832568000.0);  // doesn't matter much, since using 'nearest'
+  double t(4832568000.0);  // doesn't matter much, since using 'nearest'
 
   // Invent comparison values at fraction ichans manually (see NCTtestvalueC)
-  std::map<Int,Cube<Complex> > cfval;
+  std::map<int,Cube<Complex> > cfval;
   cfval[0]=Cube<Complex>(1,nMSCh,nAnt,0.0);
   cfval[5]=Cube<Complex>(1,nMSCh,nAnt,0.0);
 
-  Double tnear0(refTime), tnear5(refTime+5*tint);
-  for (uInt iant=0;iant<nAnt;++iant) {
-    for (Int ich=0;ich<nMSCh;++ich) {
+  double tnear0(refTime), tnear5(refTime+5*tint);
+  for (unsigned int iant=0;iant<nAnt;++iant) {
+    for (int ich=0;ich<nMSCh;++ich) {
       cfval[0](0,ich,iant) = NCTtestvalueC2(iant,0,f(ich),60.0,1.0e-3,10,
 					 tnear0,refTime,tint);
       cfval[5](0,ich,iant) = NCTtestvalueC2(iant,0,f(ich),60.0,1.0e-3,10,
@@ -535,7 +535,7 @@ void doTest6 (Bool verbose=false) {
   }
 
   // Get interpolation for a ~random sequence of fields
-  Vector<Int> flds(13,0);
+  Vector<int> flds(13,0);
   flds(0)=0;
   flds(1)=2;
   flds(2)=1;
@@ -551,14 +551,14 @@ void doTest6 (Bool verbose=false) {
   flds(12)=6;
 
 
-  Vector<Float*> rAddr(nFld,NULL);
+  Vector<float*> rAddr(nFld,NULL);
 
-  for (Int i=0;i<13;++i) {
+  for (int i=0;i<13;++i) {
 
-    Int& fld(flds(i));
-    Bool newcal=ci.interpolate(0,0,fld,0,t,f);
+    int& fld(flds(i));
+    bool newcal=ci.interpolate(0,0,fld,0,t,f);
 
-    Cube<Float> r(ci.resultF(0,0,fld,0));
+    Cube<float> r(ci.resultF(0,0,fld,0));
     if (verbose) {
       cout.precision(7);
       cout << "fld=" << fld
@@ -576,7 +576,7 @@ void doTest6 (Bool verbose=false) {
       AlwaysAssert(rAddr(fld)==r.data(),AipsError)
 
     // if (verbose) cout << "diff = " << diff << endl;
-    Double tol(2.e-7);
+    double tol(2.e-7);
     AlwaysAssert( allNearAbs(amplitude(diff),0.0f,tol), AipsError);
   }
 

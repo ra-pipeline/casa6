@@ -77,7 +77,7 @@ int main() {
       {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::J2000,
 		     AipsError);
-	const Vector<Double> v = pc.refDirection().getValue().get();
+	const Vector<double> v = pc.refDirection().getValue().get();
 	AlwaysAssert(nearAbs(v(0), 0.0), AipsError);
 	AlwaysAssert(near(v(1), C::pi_2), AipsError);
       }
@@ -89,7 +89,7 @@ int main() {
       {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::B1950,
 		     AipsError);
-	const Vector<Double> v = pc.refDirection().getValue().get();
+	const Vector<double> v = pc.refDirection().getValue().get();
 	AlwaysAssert(nearAbs(v(0), C::pi), AipsError);
 	AlwaysAssert(near(v(1), C::pi/4.0), AipsError);
       }
@@ -100,17 +100,17 @@ int main() {
       pc.setRefDirection(MDirection(MVDirection(Quantity(0,"deg"), 
 						Quantity(0, "deg")),
 				    MDirection::AZEL));
-      pc.setRefDirectionError(Quantum<Double>(1.0, "deg"),
- 			      Quantum<Double>(2.0, "arcsec"));
+      pc.setRefDirectionError(Quantum<double>(1.0, "deg"),
+ 			      Quantum<double>(2.0, "arcsec"));
       shapePtr->setRefDirection(MDirection(MVDirection(Quantity(90,"deg"), 
 						       Quantity(45, "deg")),
 					   MDirection::SUPERGAL));
-      shapePtr->setRefDirectionError(Quantum<Double>(3.0, "rad"),
- 				     Quantum<Double>(4.0, "arcmin"));
+      shapePtr->setRefDirectionError(Quantum<double>(3.0, "rad"),
+ 				     Quantum<double>(4.0, "arcmin"));
       {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::AZEL,
 		     AipsError);
-	const Vector<Double> v = pc.refDirection().getValue().get();
+	const Vector<double> v = pc.refDirection().getValue().get();
 	AlwaysAssert(near(v(0), 0.0), AipsError);
 	AlwaysAssert(near(v(1), 0.0), AipsError);
 	AlwaysAssert(near(pc.refDirectionErrorLat().getValue(), 1.0),
@@ -125,7 +125,7 @@ int main() {
       {
 	AlwaysAssert(shapePtr->refDirection().getRef().getType() 
 		     == MDirection::SUPERGAL, AipsError);
-	const Vector<Double> v = shapePtr->refDirection().getValue().get();
+	const Vector<double> v = shapePtr->refDirection().getValue().get();
 	AlwaysAssert(near(v(0), C::pi_2), AipsError);
 	AlwaysAssert(near(v(1), C::pi_4), AipsError);
 	AlwaysAssert(near(shapePtr->refDirectionErrorLat().getValue(), 3.0),
@@ -140,7 +140,7 @@ int main() {
       {
 	AlwaysAssert(otherpc.refDirection().getRef().getType() 
 		     == MDirection::B1950, AipsError);
-	const Vector<Double> v = otherpc.refDirection().getValue().get();
+	const Vector<double> v = otherpc.refDirection().getValue().get();
 	AlwaysAssert(near(v(0), C::pi), AipsError);
 	AlwaysAssert(near(v(1), C::pi_4), AipsError);
 	AlwaysAssert(near(otherpc.refDirectionErrorLat().getValue(), 0.0),
@@ -161,7 +161,7 @@ int main() {
       dirs(0) = MVDirection(Quantity(0,"deg"), Quantity(0, "deg"));
       dirs(1) = MVDirection(Quantity(90,"deg"), Quantity(45, "deg"));
       MDirection::Ref ref(shapePtr->refDirection().getRef());
-      Vector<Double> scales(2, -1.0);
+      Vector<double> scales(2, -1.0);
       shapePtr->sample(scales, dirs, ref, pixSize, pixSize);
       AlwaysAssert(nearAbs(scales(0), 0.0), AipsError);
       AlwaysAssert(near(scales(1), 1.0), AipsError);
@@ -170,13 +170,13 @@ int main() {
       AlwaysAssert(nearAbs(scales(0), 0.0), AipsError);
       AlwaysAssert(near(scales(1), 1.0), AipsError);
       
-      Vector<Double> uvw(3,0.0);
-      Double freq = 1E6;
+      Vector<double> uvw(3,0.0);
+      double freq = 1E6;
       AlwaysAssert(near(shapePtr->visibility(uvw, freq).real(), 1.0),
 		   AipsError);
       AlwaysAssert(near(shapePtr->visibility(uvw, freq).imag(), 0.0),
 		   AipsError);
-      Matrix<Double> uvws(3, 2);
+      Matrix<double> uvws(3, 2);
       uvws = 0.0; uvws(1,1) = 1.0;
       freq = 1;
       Vector<DComplex> results(2, DComplex(10.0, 10.0));
@@ -195,10 +195,10 @@ int main() {
     }
     {
       AlwaysAssert(shapePtr->nParameters() == 0, AipsError);
-      Vector<Double> v = shapePtr->parameters().copy();
+      Vector<double> v = shapePtr->parameters().copy();
       AlwaysAssert(v.nelements() == 0, AipsError);
       shapePtr->setParameters(v);
-      Vector<Double> e = shapePtr->errors().copy();
+      Vector<double> e = shapePtr->errors().copy();
       AlwaysAssert(e.nelements() == 0, AipsError);
       shapePtr->setErrors(e);
 #if defined(AIPS_DEBUG)

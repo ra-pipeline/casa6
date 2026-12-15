@@ -41,7 +41,7 @@ void writeTestString(const std::string& test) {
 
 
 int main() {
-	Bool ok = true;
+	bool ok = true;
 	try {
 		CoordinateSystem csys = CoordinateUtil::defaultCoords3D();
 		ObsInfo obsInfo = csys.obsInfo();
@@ -49,13 +49,13 @@ int main() {
 		obsInfo.setObsDate(MEpoch(Quantity(1406663443, "s")));
 		csys.setObsInfo(obsInfo);
 		TiledShape shape(IPosition(3, 20));
-		SPIIF image(new TempImage<Float>(shape, csys));
+		SPIIF image(new TempImage<float>(shape, csys));
 		image->set(0);
-		PixelValueManipulator<Float> pvm(image, NULL, "");
+		PixelValueManipulator<float> pvm(image, NULL, "");
 		Record ret = pvm.getProfile(
 			2, ImageCollapserData::MEAN, "Hz", PixelValueManipulatorData::DEFAULT, NULL, "LSRK"
 		);
-		Double got = ret.asArrayDouble("coords")(IPosition(1, 0));
+		double got = ret.asArrayDouble("coords")(IPosition(1, 0));
 		AlwaysAssert(got == 1.415e9, AipsError);
 		ret = pvm.getProfile(
 			2,ImageCollapserData::MEAN,"GHz", PixelValueManipulatorData::DEFAULT, NULL, "LSRK"

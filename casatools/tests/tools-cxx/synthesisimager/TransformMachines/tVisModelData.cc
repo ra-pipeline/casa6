@@ -59,11 +59,11 @@ main(int argc, char **argv){
     cerr << "ISWritable " << myms.isWritable() << endl;
     
     TableExprNode condition;
-    Vector<Int> field(1); field(0)=1; //field(1)=1;
+    Vector<int> field(1); field(0)=1; //field(1)=1;
     condition=myms.col("FIELD_ID").in(field);
     MeasurementSet mssel(myms(condition));
 
-    Block<Int> sort(0); // create empty block with sortColumns
+    Block<int> sort(0); // create empty block with sortColumns
     VisibilityIterator vi(mssel,sort);
     VisBuffer vb(vi);
     
@@ -71,7 +71,7 @@ main(int argc, char **argv){
     MDirection myDir=vi.msColumns().field().phaseDirMeas(0);
     ComponentList cl;
     SkyComponent otherPoint(ComponentType::POINT);
-    otherPoint.flux() = Flux<Double>(0.00001, 0.0, 0.0, 0.00000);
+    otherPoint.flux() = Flux<double>(0.00001, 0.0, 0.0, 0.00000);
     otherPoint.shape().setRefDirection(myDir);
     cl.add(otherPoint);
     Record container;
@@ -80,19 +80,19 @@ main(int argc, char **argv){
     Record clrec;
     clrec.define("type", "componentlist");
     clrec.define("fields", field);
-    clrec.define("spws", Vector<Int>(1, 0));
+    clrec.define("spws", Vector<int>(1, 0));
     clrec.defineRecord("container", container);
     Record outRec;
     outRec.define("numcl", 1);
     outRec.defineRecord("cl_0", clrec);
     VisModelData vm;
     //vm.addModel(outRec, Vector<Int>(1, 0), vb);
-    Vector<Int>spws(4);
+    Vector<int>spws(4);
     indgen(spws);
-    vm.putModel(myms, container, field, spws, Vector<Int>(1,0), Vector<Int>(1,63), Vector<Int>(1,1), true, false);
+    vm.putModel(myms, container, field, spws, Vector<int>(1,0), Vector<int>(1,63), Vector<int>(1,1), true, false);
     vm.clearModel(myms, "1", "2");
     if(argc>2){
-      PagedImage<Float> modim(argv[2]);
+      PagedImage<float> modim(argv[2]);
       TempImage<Complex> cmod(modim.shape(), modim.coordinates());
       StokesImageUtil::From(cmod, modim);
       MPosition loc;
@@ -104,8 +104,8 @@ main(int argc, char **argv){
       ftm.toRecord(err, elrec, true);
       Record ftrec;
       ftrec.define("type", "ftmachine");
-      ftrec.define("fields", Vector<Int>(1, 0));
-      ftrec.define("spws", Vector<Int>(1, 0));
+      ftrec.define("fields", Vector<int>(1, 0));
+      ftrec.define("spws", Vector<int>(1, 0));
       ftrec.defineRecord("container", elrec);
       Record outRec1;
       outRec1.define("numft", 1);

@@ -56,7 +56,7 @@ using namespace casacore;
     std::string msname("Test.ms");
     casa::test::MakeMS::makems(msname, thedir);
     //Bool compress = false;
-    Bool useModel = True;
+    bool useModel = true;
     MeasurementSet myms(msname, Table::Update);
     ImagerMultiMS* imgr = new ImagerMultiMS( );
     cout <<"--Imager created for MeasurementSet object. " << endl;
@@ -66,14 +66,14 @@ using namespace casacore;
     LogIO os(LogOrigin("tImager", "main()", WHERE), logSink_p);
     MRadialVelocity dummy;
     MFrequency dummy1;
-    imgr->setDataPerMS(msname, "none", Vector<Int>(1,100), Vector<Int>(1,0), Vector<Int>(1,1), Vector<Int>(1,0), Vector<Int>(1,0),"", "","", Vector<Int>(0), "", "", "", "", "", "", useModel);
+    imgr->setDataPerMS(msname, "none", Vector<int>(1,100), Vector<int>(1,0), Vector<int>(1,1), Vector<int>(1,0), Vector<int>(1,0),"", "","", Vector<int>(0), "", "", "", "", "", "", useModel);
     imgr->defineImage(600, 600, Quantity(1.1, "arcsec"), Quantity(1.1, "arcsec"), "I",
-		      thedir, 0, "channel", 1, 40, 1, dummy1, dummy, Quantity(1.0, "Hz"), Vector<Int>(1,0));
-    imgr->setvp(True,True,"",False, Quantity(360.0, "deg") ,Quantity(180.0,"deg"));
+		      thedir, 0, "channel", 1, 40, 1, dummy1, dummy, Quantity(1.0, "Hz"), Vector<int>(1,0));
+    imgr->setvp(true,true,"",false, Quantity(360.0, "deg") ,Quantity(180.0,"deg"));
     //imgr->summary();
     imgr->makeimage("pb", "pb.image");
     {
-      PagedImage<Float> pi("pb.image");
+      PagedImage<float> pi("pb.image");
       pi.set(0.0);
     }
     ////Let's make a component now...bang on a pixel centre
@@ -81,7 +81,7 @@ using namespace casacore;
     {
       ComponentList cl;
       SkyComponent otherPoint(ComponentType::POINT);
-      otherPoint.flux() = Flux<Double>(1.0);
+      otherPoint.flux() = Flux<double>(1.0);
       otherPoint.shape().setRefDirection(thedir1);
       cl.add(otherPoint);
       cl.rename(std::string("p.cl"));
@@ -89,14 +89,14 @@ using namespace casacore;
     imgr->pb("pb.image", "applypb.image", "p.cl", "", "apply", thedir, Quantity(360.0, "deg"),"pb");
     imgr->ft(Vector<std::string>(0), "p.cl");
     imgr->makeimage("model", "model.image");
-    PagedImage<Float> mod("model.image");
+    PagedImage<float> mod("model.image");
     DirectionCoordinate dc=mod.coordinates().directionCoordinate();
-    Vector<Double> dirpix=dc.toPixel(thedir1);
-    IPosition pixat(4, Int(std::round(dirpix[0])), Int(std::round(dirpix[1])), 0,0);
+    Vector<double> dirpix=dc.toPixel(thedir1);
+    IPosition pixat(4, int(std::round(dirpix[0])), int(std::round(dirpix[1])), 0,0);
     //cerr <<"dirpix " << dirpix << "   " << pixat << endl;
-    Float modelval=mod.getAt(pixat);
-    PagedImage<Float> compim("applypb.image");
-    Float compval=compim.getAt(pixat);
+    float modelval=mod.getAt(pixat);
+    PagedImage<float> compim("applypb.image");
+    float compval=compim.getAt(pixat);
     //cerr << "Values " << modelval << "  " << compval << endl;
     AlwaysAssertExit(near(modelval, compval, 1.0e-2));
     cerr <<"OK" << endl;

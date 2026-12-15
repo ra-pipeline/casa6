@@ -56,7 +56,7 @@ int main()
 
     
 
-    Matrix<Double> xform(2,2);                                    
+    Matrix<double> xform(2,2);                                    
     xform = 0.0; xform.diagonal() = 1.0;                          
     /*    DirectionCoordinate dirCoords(MDirection::J2000,                  
                                   Projection(Projection::SIN),        

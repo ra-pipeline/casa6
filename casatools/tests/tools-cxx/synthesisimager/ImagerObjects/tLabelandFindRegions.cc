@@ -69,24 +69,24 @@ int main(int argc, char **argv)
     }
     else {
       imagename="tLabelandFindRegions.temp.mask";
-      Int imsize = 100;
-      Int nchan = 2; 
+      int imsize = 100;
+      int nchan = 2; 
       IPosition blc(4,45,50,0,0); 
       IPosition trc(4,55,55,0,0); 
       IPosition shape(4, imsize, imsize, 1, nchan);
       CoordinateSystem csys=CoordinateUtil::defaultCoords4D();
-      PagedImage<Float> maskImage(TiledShape(shape), csys, imagename);
+      PagedImage<float> maskImage(TiledShape(shape), csys, imagename);
       maskImage.setUnits(Unit("Jy/pixel"));
       maskImage.set(0.0);
       // sanity check
       if (blc(0) <= trc(0) && blc(1) <= trc(1) && blc(3) < nchan) {
-        Int dx = trc(0) - blc(0);
-        Int dy = trc(1) - blc(1);
-        for (uInt i=0+blc(3); i < trc(3)+1; i++) {
-          for (uInt j=0; j < (uInt)dx+1; j++) {
-            for (uInt k=0; k < (uInt)dy+1; k++) {
-              IPosition loc(4,blc(0)+j, blc(1)+k, 0, Int(i));
-              Float val = 1.0;
+        int dx = trc(0) - blc(0);
+        int dy = trc(1) - blc(1);
+        for (unsigned int i=0+blc(3); i < trc(3)+1; i++) {
+          for (unsigned int j=0; j < (unsigned int)dx+1; j++) {
+            for (unsigned int k=0; k < (unsigned int)dy+1; k++) {
+              IPosition loc(4,blc(0)+j, blc(1)+k, 0, int(i));
+              float val = 1.0;
               maskImage.putAt(val, loc);
             }
           }
@@ -94,24 +94,24 @@ int main(int argc, char **argv)
       }
     }
 
-    CountedPtr<ImageInterface<Float> > im;
-    im = ImageUtilities::openImage<Float>(imagename);
+    CountedPtr<ImageInterface<float> > im;
+    im = ImageUtilities::openImage<float>(imagename);
     IPosition shp=im->shape();
     cerr<<"shp="<<shp<<endl;
     IPosition start(4, 0, 0, 0, 0);
     IPosition length(4, shp(0),shp(1),shp(2),1);
     Slicer sl(start, length);
-    AxesSpecifier aspec(False);
-    SubImage<Float>* subIm = new SubImage<Float>(*im, sl, aspec, True);
+    AxesSpecifier aspec(false);
+    SubImage<float>* subIm = new SubImage<float>(*im, sl, aspec, true);
     cerr<<"subIm shape="<<subIm->shape()<<" slice="<<sl<<endl;
     SDMaskHandler smh;
 
-    TempImage<Float>* tempIm = new TempImage<Float> (TiledShape(subIm->shape(), subIm->niceCursorShape()), subIm->coordinates() );
-    tempIm->copyData(LatticeExpr<Float> (*subIm));
+    TempImage<float>* tempIm = new TempImage<float> (TiledShape(subIm->shape(), subIm->niceCursorShape()), subIm->coordinates() );
+    tempIm->copyData(LatticeExpr<float> (*subIm));
     cerr<<"tempIm shape="<<tempIm->shape()<<endl;
 
     cerr<<"setup a blobmap ..."<<endl;
-    TempImage<Float>* blobMap = new TempImage<Float> (TiledShape(subIm->shape(), subIm->niceCursorShape()), subIm->coordinates() );
+    TempImage<float>* blobMap = new TempImage<float> (TiledShape(subIm->shape(), subIm->niceCursorShape()), subIm->coordinates() );
     blobMap->set(0);
     cerr<<"blobMap shape="<<blobMap->shape()<<endl;
 
@@ -122,8 +122,8 @@ int main(int argc, char **argv)
     //smh.getarr(*blobMap, True);
     smh.labelRegions(*subIm, *blobMap);
     cerr<<"Calling findBlobSize()..."<<endl;
-    Vector<Float> bloblist=smh.findBlobSize(*blobMap);
-    for (uInt iblob=0; iblob<bloblist.nelements(); ++iblob) {
+    Vector<float> bloblist=smh.findBlobSize(*blobMap);
+    for (unsigned int iblob=0; iblob<bloblist.nelements(); ++iblob) {
         cerr<<iblob<<" : "<<bloblist[iblob]<<endl;
     } 
 

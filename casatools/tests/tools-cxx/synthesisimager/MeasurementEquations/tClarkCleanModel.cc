@@ -47,36 +47,36 @@ using namespace casacore;
 
 int main()
 {
-  Bool Failed = false;
+  bool Failed = false;
   // Setup the sizes for the model,psf and dirty image.
-  const uInt moddims = 2, modSize = 256; 
-  const uInt dirtydims = moddims, dirtySize = modSize;
-  const uInt psfdims = 2, psfSize = 4;
-  const uInt maxIterations=10000;
-  const Float fluxLimit=1E-2;
+  const unsigned int moddims = 2, modSize = 256; 
+  const unsigned int dirtydims = moddims, dirtySize = modSize;
+  const unsigned int psfdims = 2, psfSize = 4;
+  const unsigned int maxIterations=10000;
+  const float fluxLimit=1E-2;
   // Create a psf 
-  Array<Float> psf(IPosition(psfdims, psfSize));
-  psf = Float(0);
+  Array<float> psf(IPosition(psfdims, psfSize));
+  psf = float(0);
   IPosition psfOrigin(psfdims,psfSize/2);
-  psf(psfOrigin) = Float(1);
-  for (uInt i = 0; i < psfdims; i++){
+  psf(psfOrigin) = float(1);
+  for (unsigned int i = 0; i < psfdims; i++){
     psfOrigin(i)++; 
-    psf(psfOrigin) = Float(0.3); 
+    psf(psfOrigin) = float(0.3); 
     psfOrigin(i)--; psfOrigin(i)--; 
-    psf(psfOrigin) = Float(0.35);
+    psf(psfOrigin) = float(0.35);
     psfOrigin(i)++; 
   }
 
   // Create a model Image
-  Array<Float> model(IPosition(moddims, modSize));
-  model = Float(0);
+  Array<float> model(IPosition(moddims, modSize));
+  model = float(0);
   {
     Time now;
     MLCG gen(now.seconds(), now.seconds()); 
     DiscreteUniform rnd(& gen, 0, modSize-1);
     IPosition pos(moddims, 0);
-    for (Int j = 0; j < pow((int) modSize, (int) moddims)/400; j++){
-      for (uInt k = 0; k < moddims; k++){
+    for (int j = 0; j < pow((int) modSize, (int) moddims)/400; j++){
+      for (unsigned int k = 0; k < moddims; k++){
 	pos(k) = rnd.asInt();
       }
       model(pos) = rnd()/(modSize-1);
@@ -84,9 +84,9 @@ int main()
   }
 
   // Create the dirty image (by convolving the psf with the model)
-  Array<Float> dirty(IPosition(dirtydims, dirtySize));
+  Array<float> dirty(IPosition(dirtydims, dirtySize));
   {
-    Convolver<Float> conv(psf, model.shape());
+    Convolver<float> conv(psf, model.shape());
     conv.linearConv(dirty, model);
   }
 
@@ -96,16 +96,16 @@ int main()
   ConvolutionEquation ConvEqn(psf, dirty);
   // Now start testing the Clean model
   // Firstly Set the initial model to all zeros
-  myModel.setModel(model*Float(0.0));
+  myModel.setModel(model*float(0.0));
   // check that the model it is set correctly
   {
     // This checks that model and myModel are not references of each other
     IPosition zeroIndex =IPosition(model.ndim(),0);
-    Float firstElement = model(zeroIndex);
-    model(zeroIndex) = Float(-10); 
-    Array<Float> initialModel;
+    float firstElement = model(zeroIndex);
+    model(zeroIndex) = float(-10); 
+    Array<float> initialModel;
     myModel.getModel(initialModel);
-    if (allNearAbs(initialModel, Float(0), 1E-6) == false){
+    if (allNearAbs(initialModel, float(0), 1E-6) == false){
       cout << "Initial model is not set correctly" << endl;
       Failed = true;
     }
@@ -143,13 +143,13 @@ int main()
   cout << "The maximum number of minor iterations in a major cycle was "
        << myModel.getMaxNumberMinorIterations() << endl;
   // Now get the results
-  Array<Float> solvedModel;
+  Array<float> solvedModel;
   myModel.getModel(solvedModel);
 
-  Array<Float> solvedResidual;
+  Array<float> solvedResidual;
   ConvEqn.residual(solvedResidual, myModel);
 
-  if (myModel.numberIterations() < (Int)maxIterations) {
+  if (myModel.numberIterations() < (int)maxIterations) {
   // if less than the maximum number of Residuals is used then
   // check the Residual is less than the fluxlimit
     if (max(abs(solvedResidual)) > 1.0001*fluxLimit) {

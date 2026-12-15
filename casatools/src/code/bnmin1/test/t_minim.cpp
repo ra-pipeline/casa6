@@ -530,12 +530,12 @@ void FlatPrior_NoParam()
   
   AlwaysAssertExit(pr.pprob()> 1e5);
   
-  Bool thrown = False;
+  bool thrown = false;
   try{
     pr.AddPrior("d", 0,1);
   }
   catch(...){
-    thrown = True;
+    thrown = true;
   }
   AlwaysAssertExit(thrown);
   

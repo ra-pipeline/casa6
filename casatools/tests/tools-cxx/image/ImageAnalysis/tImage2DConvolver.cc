@@ -61,7 +61,7 @@ int main() {
 			gauss[0] = Quantity(10, "arcmin");
 			gauss[1] = Quantity(8, "arcmin");
 			gauss[2] = Quantity(80, "deg");
-			Image2DConvolver<Float> c(in, nullptr, "", "", false);
+			Image2DConvolver<float> c(in, nullptr, "", "", false);
 			c.setKernel("gauss", gauss[0], gauss[1], gauss[2]);
 			c.setAxes(make_pair(0, 1));
 			c.setScale(-1);
@@ -76,7 +76,7 @@ int main() {
 		}
 		{
 			SPCIIF in(
-				new PagedImage<Float>(
+				new PagedImage<float>(
 					datadir + "test_image2dconvolver_multibeam.im"
 				)
 			);
@@ -84,7 +84,7 @@ int main() {
 			gauss[0] = Quantity(10, "arcmin");
 			gauss[1] = Quantity(8, "arcmin");
 			gauss[2] = Quantity(80, "deg");
-			Image2DConvolver<Float> c(in, nullptr, "", "", false);
+			Image2DConvolver<float> c(in, nullptr, "", "", false);
 			c.setKernel("gauss", gauss[0], gauss[1], gauss[2]);
 			c.setAxes(make_pair(0, 1));
 			c.setScale(-1);
@@ -93,12 +93,12 @@ int main() {
 			IPosition shape = in->shape();
 			IPosition start(in->ndim(), 0);
 			IPosition end = shape - 1;
-			for (Int i=0; i<shape[2]; i++) {
+			for (int i=0; i<shape[2]; i++) {
 				start[2] = i;
 				end[2] = i;
 				Slicer slice(start, end, Slicer::endIsLast);
-				SPCIIF expIn(new SubImage<Float>(*in, slice));
-				Image2DConvolver<Float> c2(expIn, nullptr, "", "", false);
+				SPCIIF expIn(new SubImage<float>(*in, slice));
+				Image2DConvolver<float> c2(expIn, nullptr, "", "", false);
 				c2.setKernel("gauss", gauss[0], gauss[1], gauss[2]);
 				c2.setAxes(make_pair(0, 1));
 				c2.setScale(-1);
@@ -107,8 +107,8 @@ int main() {
 				GaussianBeam gotBeam = got->imageInfo().restoringBeam(i, -1);
 				GaussianBeam expBeam = exp->imageInfo().restoringBeam();
 				AlwaysAssert(near(expBeam, gotBeam, 1e-7, Quantity(1e-4, "deg")), AipsError);
-				Array<Float> gotData = got->get()(slice);
-				Array<Float> expData = exp->get();
+				Array<float> gotData = got->get()(slice);
+				Array<float> expData = exp->get();
 				AlwaysAssert(
 					max(fabs(gotData - expData)) < 3e-5,
 					AipsError
@@ -116,12 +116,12 @@ int main() {
 			}
 		}
 		{
-			const Double fac = 4*std::log(2);
+			const double fac = 4*std::log(2);
 			cout << "*** Test targetres parameter for single beam image" << endl;
 			CoordinateSystem csys = CoordinateUtil::defaultCoords2D();
 			csys.setWorldAxisUnits(Vector<std::string>(2, "arcsec"));
-			csys.setIncrement(Vector<Double>(2, 1.0));
-			SPIIF tim(new TempImage<Float>(TiledShape(IPosition(2, 100, 100)), csys));
+			csys.setIncrement(Vector<double>(2, 1.0));
+			SPIIF tim(new TempImage<float>(TiledShape(IPosition(2, 100, 100)), csys));
 			tim->setUnits("Jy/beam");
 			ImageInfo info = tim->imageInfo();
 			info.setRestoringBeam(
@@ -131,12 +131,12 @@ int main() {
 				)
 			);
 			tim->setImageInfo(info);
-			Array<Float> values(tim->shape());
-			Array<Float> expected(tim->shape());
-			for (Int i=0; i<tim->shape()[0]; i++) {
-				Double x = (Int)tim->shape()[0]/2 - i;
-				for (Int j=0; j<tim->shape()[1]; j++) {
-					Double y = (Int)tim->shape()[1]/2 - j;
+			Array<float> values(tim->shape());
+			Array<float> expected(tim->shape());
+			for (int i=0; i<tim->shape()[0]; i++) {
+				double x = (int)tim->shape()[0]/2 - i;
+				for (int j=0; j<tim->shape()[1]; j++) {
+					double y = (int)tim->shape()[1]/2 - j;
 					values(IPosition(2, i, j)) = exp(-(x*x*fac/9 + y*y*fac/36));
 					expected(IPosition(2, i, j)) = exp(-(x*x*fac/25 + y*y*fac/100));
                 }
@@ -146,9 +146,9 @@ int main() {
 			gauss[0] = Quantity(8, "arcsec");
 			gauss[1] = Quantity(4, "arcsec");
 			gauss[2] = Quantity(0, "deg");
-			Bool targetres = false;
+			bool targetres = false;
 
-			Image2DConvolver<Float> c(tim, nullptr, "", "", false);
+			Image2DConvolver<float> c(tim, nullptr, "", "", false);
 			c.setKernel("gauss", gauss[0], gauss[1], gauss[2]);
 			c.setAxes(make_pair(0, 1));
 			c.setScale(-1);
@@ -183,7 +183,7 @@ int main() {
 
 			cout << "*** Test targetres parameter for multibeam image" << endl;
 			csys.addCoordinate(SpectralCoordinate());
-			tim.reset(new TempImage<Float>(TiledShape(IPosition(3, 100, 100, 2)), csys));
+			tim.reset(new TempImage<float>(TiledShape(IPosition(3, 100, 100, 2)), csys));
 			tim->setUnits("Jy/beam");
 			got = tim;
 			info = tim->imageInfo();
@@ -201,19 +201,19 @@ int main() {
 				)
 			);
 			tim->setImageInfo(info);
-			values.assign(Array<Float>(tim->shape()));
-			expected.assign(Array<Float>(tim->shape()));
+			values.assign(Array<float>(tim->shape()));
+			expected.assign(Array<float>(tim->shape()));
 			IPosition pos(3);
-			for (Int i=0; i<tim->shape()[0]; i++) {
+			for (int i=0; i<tim->shape()[0]; i++) {
 				pos[0] = i;
-				Double x = tim->shape()[0]/2 - i;
-				for (Int j=0; j<tim->shape()[1]; j++) {
+				double x = tim->shape()[0]/2 - i;
+				for (int j=0; j<tim->shape()[1]; j++) {
 					pos[1] = j;
-					Double y = tim->shape()[1]/2 - j;
-					for (Int k=0; k<tim->shape()[2]; k++) {
+					double y = tim->shape()[1]/2 - j;
+					for (int k=0; k<tim->shape()[2]; k++) {
 						pos[2] = k;
-						Double sx = (k == 0) ? 9 : 4;
-						Double sy = (k == 0) ? 36 : 16;
+						double sx = (k == 0) ? 9 : 4;
+						double sy = (k == 0) ? 36 : 16;
 						values(pos) = exp(-(x*x*fac/sx + y*y*fac/sy));
 					}
 				}
@@ -221,25 +221,25 @@ int main() {
 			tim->put(values);
 			targetres = false;
 			Vector<GaussianBeam> eBeam(2);
-			for (uInt trial=0; trial<2; trial++) {
+			for (unsigned int trial=0; trial<2; trial++) {
 				targetres = trial == 1;
 				gauss[0] = Quantity(targetres ? 10 : 8, "arcsec");
 				gauss[1] = Quantity(targetres ? 5 : 4, "arcsec");
 				gauss[2] = Quantity(0, "deg");
-				for (Int k=0; k<tim->shape()[2]; k++) {
+				for (int k=0; k<tim->shape()[2]; k++) {
 					IPosition testPos(3, 48, 48, k);
 					IPosition start(3, 0, 0, k);
 					IPosition end(3, tim->shape()[0]-1, tim->shape()[1]-1, k);
 					WCBox box(
 						LCBox(start, end,  tim->shape()), csys
 					);
-					auto inChannelIm = SubImageFactory<Float>::createSubImageRO(
+					auto inChannelIm = SubImageFactory<float>::createSubImageRO(
 						*tim, box.toRecord(""), "", &log
 					);
 
 					IPosition inPos = testPos;
 					inPos[2] = 0;
-					Image2DConvolver<Float> c3(inChannelIm, nullptr, "", "", false);
+					Image2DConvolver<float> c3(inChannelIm, nullptr, "", "", false);
 					c3.setKernel("gauss", gauss[0], gauss[1], gauss[2]);
 					c3.setAxes(make_pair(0, 1));
 					c3.setScale(-1);
@@ -257,7 +257,7 @@ int main() {
 						);
 					}
 				}
-				Image2DConvolver<Float> c4(tim, nullptr, "", "", false);
+				Image2DConvolver<float> c4(tim, nullptr, "", "", false);
 				c4.setKernel("gauss", gauss[0], gauss[1], gauss[2]);
 				c4.setAxes(make_pair(0, 1));
 				c4.setScale(-1);
@@ -270,7 +270,7 @@ int main() {
 					);
 				}
 				else {
-					for (uInt k=0; k<2; k++) {
+					for (unsigned int k=0; k<2; k++) {
 						AlwaysAssert(
 							near(
 								got->imageInfo().restoringBeam(k, -1),

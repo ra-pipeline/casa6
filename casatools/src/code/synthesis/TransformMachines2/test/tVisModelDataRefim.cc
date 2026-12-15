@@ -69,7 +69,7 @@ main(int argc, char **argv){
     MeasurementSet mssel(myms(exprNode));
     
 
-    Block<Int> sort(0); // create empty block with sortColumns
+    Block<int> sort(0); // create empty block with sortColumns
     //VisibilityIterator vi(mssel,sort);
     vi::VisibilityIterator2 vi(mssel,vi::SortColumns(),false);
     vi::VisBuffer2 *vb=vi.getVisBuffer();
@@ -78,7 +78,7 @@ main(int argc, char **argv){
    
     // tm.mark();
     vi.originChunks();
-    Float meanval=0;
+    float meanval=0;
     for (vi.originChunks();vi.moreChunks(); vi.nextChunk()){
       for (vi.origin(); vi.more(); vi.next()){
 	

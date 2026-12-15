@@ -48,22 +48,22 @@
 
 using namespace casa;
 
-void checkNumbers (const ImageInterface<Float>& rIn,
-                   const ImageInterface<Float>& rOut,
-                   const ImageInterface<Float>& iOut,
-                   const ImageInterface<Float>& aOut,
-                   const ImageInterface<Float>& pOut,
+void checkNumbers (const ImageInterface<float>& rIn,
+                   const ImageInterface<float>& rOut,
+                   const ImageInterface<float>& iOut,
+                   const ImageInterface<float>& aOut,
+                   const ImageInterface<float>& pOut,
                    const ImageInterface<Complex>& cOut);
 
-void checkNumbers (const ImageInterface<Float>& rIn,
-                   const ImageInterface<Float>& rOut,
-                   const ImageInterface<Float>& iOut,
-                   const ImageInterface<Float>& aOut,
-                   const ImageInterface<Float>& pOut,
+void checkNumbers (const ImageInterface<float>& rIn,
+                   const ImageInterface<float>& rOut,
+                   const ImageInterface<float>& iOut,
+                   const ImageInterface<float>& aOut,
+                   const ImageInterface<float>& pOut,
                    const ImageInterface<Complex>& cOut,
-                   const Vector<Bool>& axes);
+                   const Vector<bool>& axes);
 
-void makeMask(ImageInterface<Float>& out);
+void makeMask(ImageInterface<float>& out);
 void makeMask(ImageInterface<Complex>& out);
 
 int main (int argc, const char* argv[])
@@ -94,7 +94,7 @@ try {
    inputs.readArguments(argc, argv);
 
    const std::string in = inputs.getString("in");
-   const Block<Int> axes = inputs.getIntArray("axes");
+   const Block<int> axes = inputs.getIntArray("axes");
    LogOrigin lor("tImageFFT", "main()", WHERE);
    LogIO os(lor);
  
@@ -112,17 +112,17 @@ try {
 
 // Make images
 
-      PagedImage<Float> inImage(in, true);
+      PagedImage<float> inImage(in, true);
 //
       {
         IPosition outShape(inImage.shape());
-        PagedImage<Float> outReal(outShape, inImage.coordinates(), "tImageFFT_tmp_real.img");
+        PagedImage<float> outReal(outShape, inImage.coordinates(), "tImageFFT_tmp_real.img");
         if (inImage.isMasked()) makeMask(outReal);
-        PagedImage<Float> outImag(outShape, inImage.coordinates(), "tImageFFT_tmp_imag.img");
+        PagedImage<float> outImag(outShape, inImage.coordinates(), "tImageFFT_tmp_imag.img");
         if (inImage.isMasked()) makeMask(outImag);
-        PagedImage<Float> outAmp(outShape, inImage.coordinates(), "tImageFFT_tmp_amp.img");
+        PagedImage<float> outAmp(outShape, inImage.coordinates(), "tImageFFT_tmp_amp.img");
         if (inImage.isMasked()) makeMask(outAmp);
-        PagedImage<Float> outPhase(outShape, inImage.coordinates(), "tImageFFT_tmp_phase.img");
+        PagedImage<float> outPhase(outShape, inImage.coordinates(), "tImageFFT_tmp_phase.img");
         if (inImage.isMasked()) makeMask(outPhase);
         PagedImage<Complex> outComplex(outShape, inImage.coordinates(), "tImageFFT_tmp_complex.img");
         if (inImage.isMasked()) makeMask(outComplex);
@@ -131,9 +131,9 @@ try {
 
         {
            os << LogIO::NORMAL << "FFT the sky" << LogIO::POST;
-           ImageFFT<Float> fft;
+           ImageFFT<float> fft;
            fft.fftsky(inImage);
-           Array<Float> rArray0 = inImage.get();
+           Array<float> rArray0 = inImage.get();
 //
            os << LogIO::NORMAL << "Get FFT and check values" << LogIO::POST;
            fft.getReal(outReal);
@@ -148,7 +148,7 @@ try {
 // Copy constructor
 
            os << LogIO::NORMAL << "Copy constructor, get FFT and check values" << LogIO::POST;
-           ImageFFT<Float> fft2(fft);
+           ImageFFT<float> fft2(fft);
            fft2.getReal(outReal);
            fft2.getImaginary(outImag);
            fft2.getAmplitude(outAmp);
@@ -161,7 +161,7 @@ try {
 // Assignment operator
 
            os << LogIO::NORMAL << "Assignment operator, get FFT and check values" << LogIO::POST;
-           ImageFFT<Float> fft3;
+           ImageFFT<float> fft3;
            fft3 = fft2;
            fft3.getReal(outReal);
            fft3.getImaginary(outImag);
@@ -179,31 +179,31 @@ try {
         {
            os << LogIO::NORMAL << "FFT all dimensions" << LogIO::POST;
            IPosition outShape(inImage.shape());
-           PagedImage<Float> outReal2(outShape, inImage.coordinates(), "tImageFFT_tmp_real2.img");
+           PagedImage<float> outReal2(outShape, inImage.coordinates(), "tImageFFT_tmp_real2.img");
            if (inImage.isMasked()) makeMask(outReal2);
-           PagedImage<Float> outImag2(outShape, inImage.coordinates(), "tImageFFT_tmp_imag2.img");
+           PagedImage<float> outImag2(outShape, inImage.coordinates(), "tImageFFT_tmp_imag2.img");
            if (inImage.isMasked()) makeMask(outImag2);
-           PagedImage<Float> outAmp2(outShape, inImage.coordinates(), "tImageFFT_tmp_amp2.img");
+           PagedImage<float> outAmp2(outShape, inImage.coordinates(), "tImageFFT_tmp_amp2.img");
            if (inImage.isMasked()) makeMask(outAmp2);
-           PagedImage<Float> outPhase2(outShape, inImage.coordinates(), "tImageFFT_tmp_phase2.img");
+           PagedImage<float> outPhase2(outShape, inImage.coordinates(), "tImageFFT_tmp_phase2.img");
            if (inImage.isMasked()) makeMask(outPhase2);
            PagedImage<Complex> outComplex2(outShape, inImage.coordinates(), "tImageFFT_tmp_complex2.img");
            if (inImage.isMasked()) makeMask(outComplex2);
 //
-           Vector<Bool> which(inImage.ndim(), true);
+           Vector<bool> which(inImage.ndim(), true);
            if (axes.nelements()==1 && axes[0]==-10) {
               ;
            } else {
-              for (uInt i=0; i<inImage.ndim(); i++) {
-                 Bool found = false;
-                 for (uInt j=0; j<axes.nelements(); j++) {
-                   if (axes[j]==Int(i)) found = true;
+              for (unsigned int i=0; i<inImage.ndim(); i++) {
+                 bool found = false;
+                 for (unsigned int j=0; j<axes.nelements(); j++) {
+                   if (axes[j]==int(i)) found = true;
                  }
                  which(i) = found;
               }
            }
 //
-           ImageFFT<Float> fft;
+           ImageFFT<float> fft;
            fft.fft(inImage, which);
            fft.getReal(outReal2);
            fft.getImaginary(outImag2);
@@ -230,7 +230,7 @@ try {
       Table::deleteTable(std::string("tImageFFT_tmp_phase2.img"), true);
       Table::deleteTable(std::string("tImageFFT_tmp_complex2.img"), true);
    } else {
-      os << LogIO::NORMAL << "images of type " << Int(imageType)
+      os << LogIO::NORMAL << "images of type " << int(imageType)
 	 << " not yet supported" << LogIO::POST;
       return 1;
    }
@@ -246,11 +246,11 @@ try {
 
 
 
-void checkNumbers (const ImageInterface<Float>& rIn,
-                   const ImageInterface<Float>& rOut,
-                   const ImageInterface<Float>& iOut,
-                   const ImageInterface<Float>& aOut,
-                   const ImageInterface<Float>& pOut,
+void checkNumbers (const ImageInterface<float>& rIn,
+                   const ImageInterface<float>& rOut,
+                   const ImageInterface<float>& iOut,
+                   const ImageInterface<float>& aOut,
+                   const ImageInterface<float>& pOut,
                    const ImageInterface<Complex>& cOut)
 //
 // Make tests on first plane of image only as ImageFFT
@@ -263,16 +263,16 @@ void checkNumbers (const ImageInterface<Float>& rIn,
       
       IPosition blc(rIn.ndim(),0);
       IPosition shape(rIn.shape());
-      for (uInt i=0; i<rIn.ndim(); i++) {
+      for (unsigned int i=0; i<rIn.ndim(); i++) {
          if (i>1) shape(i) = 1;
       }
-      Array<Float> r0 = rIn.getSlice(blc, shape, true);
-      Array<Bool> m0 = rIn.getMaskSlice(blc, shape, true);
+      Array<float> r0 = rIn.getSlice(blc, shape, true);
+      Array<bool> m0 = rIn.getMaskSlice(blc, shape, true);
       if (rIn.isMasked()) {
-         Bool deleteIt1, deleteIt2;
-         Float* pP = r0.getStorage(deleteIt1);
-         const Bool*  pM = m0.getStorage(deleteIt2);
-         for (Int i=0; i<r0.shape().product(); i++) {
+         bool deleteIt1, deleteIt2;
+         float* pP = r0.getStorage(deleteIt1);
+         const bool*  pM = m0.getStorage(deleteIt2);
+         for (int i=0; i<r0.shape().product(); i++) {
             if (!pM[i]) pP[i] = 0.0;
          }
          r0.putStorage(pP, deleteIt1);
@@ -284,7 +284,7 @@ void checkNumbers (const ImageInterface<Float>& rIn,
 
 // Make FFT server and FFT
 
-      FFTServer<Float,Complex> fftServer(c.shape(),FFTEnums::COMPLEX);
+      FFTServer<float,Complex> fftServer(c.shape(),FFTEnums::COMPLEX);
       fftServer.fft(c, true);
 
 // Check numbers
@@ -297,18 +297,18 @@ void checkNumbers (const ImageInterface<Float>& rIn,
 }
 
 
-void checkNumbers (const ImageInterface<Float>& rIn,
-                   const ImageInterface<Float>& rOut,
-                   const ImageInterface<Float>& iOut,
-                   const ImageInterface<Float>& aOut,
-                   const ImageInterface<Float>& pOut,
+void checkNumbers (const ImageInterface<float>& rIn,
+                   const ImageInterface<float>& rOut,
+                   const ImageInterface<float>& iOut,
+                   const ImageInterface<float>& aOut,
+                   const ImageInterface<float>& pOut,
                    const ImageInterface<Complex>& cOut,
-                   const Vector<Bool>& axes)
+                   const Vector<bool>& axes)
 {
 
 // Can only check if all axes transformed
 
-   for (uInt i=0; i<axes.nelements(); i++) {
+   for (unsigned int i=0; i<axes.nelements(); i++) {
       if (!axes(i)) return;
    }
       
@@ -316,13 +316,13 @@ void checkNumbers (const ImageInterface<Float>& rIn,
 // Fill a complex array with the real input
 // image.  Replace masked values by zero
       
-      Array<Float> r0 = rIn.get();
-      Array<Bool> m0 = rIn.getMask();
+      Array<float> r0 = rIn.get();
+      Array<bool> m0 = rIn.getMask();
       if (rIn.isMasked()) {
-         Bool deleteIt1, deleteIt2;
-         Float* pP = r0.getStorage(deleteIt1);
-         const Bool*  pM = m0.getStorage(deleteIt2);
-         for (Int i=0; i<r0.shape().product(); i++) {
+         bool deleteIt1, deleteIt2;
+         float* pP = r0.getStorage(deleteIt1);
+         const bool*  pM = m0.getStorage(deleteIt2);
+         for (int i=0; i<r0.shape().product(); i++) {
             if (!pM[i]) pP[i] = 0.0;
          }
          r0.putStorage(pP, deleteIt1);
@@ -334,7 +334,7 @@ void checkNumbers (const ImageInterface<Float>& rIn,
 
 // Make FFT server and FFT
 
-      FFTServer<Float,Complex> fftServer(c.shape(),FFTEnums::COMPLEX);
+      FFTServer<float,Complex> fftServer(c.shape(),FFTEnums::COMPLEX);
       fftServer.fft(c, true);
 
 // Check numbers
@@ -348,7 +348,7 @@ void checkNumbers (const ImageInterface<Float>& rIn,
 
 
 
-void makeMask(ImageInterface<Float>& out)
+void makeMask(ImageInterface<float>& out)
 {
    out.makeMask ("mask0", true, true);
 }

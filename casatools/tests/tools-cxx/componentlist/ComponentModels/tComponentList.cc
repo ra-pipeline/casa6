@@ -67,7 +67,7 @@ int main() {
       mymodel.add(defaultGauss);
       {
  	SkyComponent otherPoint(ComponentType::POINT);
-	otherPoint.flux() = Flux<Double>(2.0, 0.0, 0.1, 0.01);
+	otherPoint.flux() = Flux<double>(2.0, 0.0, 0.1, 0.01);
 	otherPoint.shape().setRefDirection(MDirection(Quantity(10, "deg"),
 						      Quantity(87,"deg"),
 						      MDirection::J2000));
@@ -80,7 +80,7 @@ int main() {
  	SkyComponent SkyCompGauss(ComponentType::GAUSSIAN);
  	mymodel.add(SkyCompGauss);
  	{
- 	  Flux<Double> flux(4.0, 2.0, 0.1, 0.1);
+ 	  Flux<double> flux(4.0, 2.0, 0.1, 0.1);
  	  SkyCompGauss.flux() = flux;
  	}
  	{
@@ -89,7 +89,7 @@ int main() {
  	  SkyCompGauss.shape().setRefDirection(newDirection);
  	}
  	{
- 	  Vector<Double> newParameters(3);
+ 	  Vector<double> newParameters(3);
  	  newParameters(0) = Quantity(30, "'").getValue("rad"); 
  	  newParameters(1) = Quantity(15, "'").getValue("rad");
  	  newParameters(2) = Quantity(60, "deg").getValue("rad");
@@ -102,14 +102,14 @@ int main() {
       // reset the flux of the first component. Reference semantics means
       // this changes the value in the list also.
       {
- 	Flux<Double> flux(5.0, 1.0, 0.1, 0.05);
+ 	Flux<double> flux(5.0, 1.0, 0.1, 0.05);
  	defaultGauss.flux() = flux;
       }
 
 
       std::string error;
       Record myrecord;
-      Bool ok=mymodel.toRecord(error, myrecord);
+      bool ok=mymodel.toRecord(error, myrecord);
       ComponentList model;
       ok= ok && model.fromRecord(error, myrecord);
       if(ok)
@@ -149,7 +149,7 @@ int main() {
       MDirection sampleDirection1, sampleDirection2, sampleDirection3;
       {
   	SkyComponent alpha1Crux(ComponentType::POINT);
-	alpha1Crux.flux() = Flux<Double>(0.235, 0.0, 0.0, 0.235);
+	alpha1Crux.flux() = Flux<double>(0.235, 0.0, 0.0, 0.235);
   	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(26, "min")).get() 
 				    + MVAngle(Quantity(35.9, "s")).get()), 
@@ -163,7 +163,7 @@ int main() {
       }
       {
   	SkyComponent alpha2Crux(ComponentType::POINT);
-  	alpha2Crux.flux() = Flux<Double>(0.147, 0.147, 0.0, 0.0);
+  	alpha2Crux.flux() = Flux<double>(0.147, 0.147, 0.0, 0.0);
   	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(26, "min")).get()
 				    + MVAngle(Quantity(36.5, "s")).get()), 
@@ -177,7 +177,7 @@ int main() {
       }
       {
   	SkyComponent betaCrux(ComponentType::POINT);
-  	betaCrux.flux() = Flux<Double>(0.318, 0.0, 0.318, 0.0);
+  	betaCrux.flux() = Flux<double>(0.318, 0.0, 0.318, 0.0);
   	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(47, "min")).get()
 				    + MVAngle(Quantity(43.3, "s")).get()), 
@@ -191,7 +191,7 @@ int main() {
       }
       {
 	SkyComponent gammaCrux(ComponentType::GAUSSIAN);
- 	gammaCrux.flux() = Flux<Double>(.225);
+ 	gammaCrux.flux() = Flux<double>(.225);
  	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(31, "min")).get()
 				    + MVAngle(Quantity(16.7, "s")).get()), 
@@ -203,7 +203,7 @@ int main() {
  	//	const MVAngle width(Quantity(35, "mas"));
  	const MVAngle width(Quantity(10, "'"));
  	const MVAngle pa(Quantity(0, "deg"));
- 	Vector<Double> shapeParms(gammaCrux.shape().nParameters());
+ 	Vector<double> shapeParms(gammaCrux.shape().nParameters());
  	shapeParms(0) = shapeParms(1) = width.radian();
  	shapeParms(2) = pa.radian();
 	gammaCrux.shape().setParameters(shapeParms);
@@ -214,7 +214,7 @@ int main() {
       {
  	SkyComponent deltaCrux(ComponentType::POINT,
 			       ComponentType::SPECTRAL_INDEX);
- 	const Flux<Double> flux(0.0769);
+ 	const Flux<double> flux(0.0769);
  	deltaCrux.flux() = flux;
  	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(15, "min")).get()
@@ -225,7 +225,7 @@ int main() {
 				   MDirection::J2000);
  	deltaCrux.shape().setRefDirection(direction);
 	deltaCrux.spectrum().setRefFrequency(MFrequency(Quantity(2, "GHz")));
-	Vector<Double> specParms(1, 0.5);
+	Vector<double> specParms(1, 0.5);
 	deltaCrux.spectrum().setParameters(specParms);
 	deltaCrux.label() = "Delta Crux";
  	crux.add(deltaCrux);
@@ -233,7 +233,7 @@ int main() {
       }
       {
 	SkyComponent epsilonCrux(ComponentType::POINT);
- 	epsilonCrux.flux() = Flux<Double>(0.0373);
+ 	epsilonCrux.flux() = Flux<double>(0.0373);
  	const MDirection direction((MVAngle(Quantity(12, "h")).get()
 				    + MVAngle(Quantity(21, "min")).get()
 				    + MVAngle(Quantity(21.5, "s")).get()),
@@ -248,7 +248,7 @@ int main() {
       }
       const MVAngle pixelSize(Quantity(1.0, "'"));
       const MVAngle halfSize(pixelSize.radian()/2.0);
-      Vector<Double> sampledFlux(4);
+      Vector<double> sampledFlux(4);
       const MFrequency defaultFreq(Quantity(4, "GHz"));
       crux.sample(sampleDirection1, pixelSize, pixelSize, defaultFreq)
 	.value(sampledFlux);
@@ -384,7 +384,7 @@ int main() {
   	}
       }
       ComponentList RW_Model(model0.copy());
-      Flux<Double> newFlux(1.0);
+      Flux<double> newFlux(1.0);
       RW_Model.component(1).flux() = newFlux;
       // I cannot use       
       // RO_Model.component(1).flux(); here because the component(i)
@@ -428,7 +428,7 @@ int main() {
 		   ComponentType::POINT, AipsError);
       AlwaysAssert(modified.component(2).shape().type() == 
 		   ComponentType::GAUSSIAN, AipsError);
-      Flux<Double> expectedFlux(1.0);
+      Flux<double> expectedFlux(1.0);
       AlwaysAssert(!allNear(original.component(0).flux().value(),
 			    expectedFlux.value(), C::dbl_epsilon), 
 		   AipsError);

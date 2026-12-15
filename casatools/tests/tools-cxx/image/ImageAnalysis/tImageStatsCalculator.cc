@@ -40,7 +40,7 @@ void writeTestString(const std::string& test) {
 
 
 int main() {
-	Bool ok = true;
+	bool ok = true;
 	try {
          std::string casapath = EnvironmentVariable::get("CASAPATH");
          if (casapath.empty()) {
@@ -54,26 +54,26 @@ int main() {
         delete [] parts;
 		writeTestString("Verify fix for CAS-2195: error if image has no direction coordinate but does have linear coordiante");
 		SPCIIF fits(new FITSImage(datadir + "/linearCoords.fits"));
-		Vector<Int> axes(2);
+		Vector<int> axes(2);
 		axes[0] = 0;
 		axes[1] = 1;
-		ImageStatsCalculator<Float> calculator(fits, 0, "", false);
+		ImageStatsCalculator<float> calculator(fits, 0, "", false);
 		calculator.setAxes(axes);
 		Record statsOut = calculator.statistics();
-		Vector<Int> got;
-		Vector<Int> expected(2);
+		Vector<int> got;
+		Vector<int> expected(2);
 		expected[0] = 4;
 		expected[1] = 0;
 		statsOut.get(RecordFieldId("minpos"), got);
 		AlwaysAssert(got.size() == expected.size(), AipsError);
-		for (uInt i = 0; i<expected.size(); i++) {
+		for (unsigned int i = 0; i<expected.size(); i++) {
 			AlwaysAssert(got[i] == expected[i], AipsError);
 		}
 		expected[0] = 3;
 		expected[1] = 10;
 		statsOut.get(RecordFieldId("maxpos"), got);
 		AlwaysAssert(got.size() == expected.size(), AipsError);
-		for (uInt i = 0; i<expected.size(); i++) {
+		for (unsigned int i = 0; i<expected.size(); i++) {
 			AlwaysAssert(got[i] == expected[i], AipsError);
 		}
 

@@ -35,7 +35,7 @@ using namespace casacore;
 using namespace casa;
 using namespace std;
 
-int parseString(std::string callibString, Bool testString=true) {
+int parseString(std::string callibString, bool testString=true) {
   /* Return value of 1 = parsing succeeded */
   try {
     cout << "\ntCalLibraryParse STRING " << endl;
@@ -113,7 +113,7 @@ int parseFile(std::string callibName) {
         ok4a = (gcalRec1.dataType("fldmap") == TpArrayInt); 
         cout << "gcal1 fldmap type is Array<Int> check: ";
         cout << (ok4a ? "PASS" : "FAIL") << endl;
-        Array<Int> fldmap = gcalRec1.asArrayInt("fldmap");
+        Array<int> fldmap = gcalRec1.asArrayInt("fldmap");
         ok4b = (fldmap.size() == 4);
         cout << "gcal1 fldmap size=4 check: ";
         cout << (ok4b ? "PASS" : "FAIL") << endl;

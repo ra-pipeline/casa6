@@ -54,7 +54,7 @@ int main() {
             writeTestString(
                 "test constructor throws error in case where file does not exist"
             );
-            Bool thrown = false;
+            bool thrown = false;
             try {
             	ProfileFitterEstimatesFileParser parser(datadir + "bogusfile.txt");
             }
@@ -70,7 +70,7 @@ int main() {
         	writeTestString(
         		"test constructor throws error in case where file is formatted incorrectly"
         	);
-        	Bool thrown = false;
+        	bool thrown = false;
             try {
             	ProfileFitterEstimatesFileParser parser(datadir + "badProfileEstimatesFormat.txt");
             }
@@ -86,7 +86,7 @@ int main() {
         	writeTestString(
         		"test constructor throws error in case where fixed parameters contain unrecognized flag"
         	);
-        	Bool thrown = false;
+        	bool thrown = false;
             try {
             	ProfileFitterEstimatesFileParser parser(
             		datadir + "badProfileFixedFormat.txt"
@@ -107,21 +107,21 @@ int main() {
             ProfileFitterEstimatesFileParser parser(datadir + "goodProfileEstimatesFormat.txt");
             SpectralList compList = parser.getEstimates();
             AlwaysAssert(compList.nelements() == 2, AipsError);
-            Vector<Double> expectedPeak(2);
+            Vector<double> expectedPeak(2);
             expectedPeak[0] = 74;
             expectedPeak[1] = 135;
             Vector<Quantity> flux;
-            Vector<Double> dirTuple;
-            Vector<Double> expectedCenter(2);
+            Vector<double> dirTuple;
+            Vector<double> expectedCenter(2);
             expectedCenter[0] = 4;
             expectedCenter[1] = 6.5;
-            Vector<Double> expectedFWHM(2);
+            Vector<double> expectedFWHM(2);
             expectedFWHM[0] = 3.0;
             expectedFWHM[1] = 4.1;
             Vector<std::string> expectedFixed(2);
             expectedFixed[0] = "";
             expectedFixed[1] = "p";
-            for (uInt i=0; i<compList.nelements(); i++) {
+            for (unsigned int i=0; i<compList.nelements(); i++) {
             	GaussianSpectralElement* g = dynamic_cast<GaussianSpectralElement *>(compList[i]);
                 AlwaysAssert(near(g->getAmpl(), expectedPeak[i]), AipsError);
                 AlwaysAssert(near(g->getCenter(), expectedCenter[i]), AipsError);

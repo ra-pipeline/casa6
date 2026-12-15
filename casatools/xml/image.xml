@@ -1270,7 +1270,7 @@ collapsed.done()
         <input>
             <param name="enable" type="bool">
                 <description>Enable history writing of tool methods? True means yes, False means no.</description>
-                <value>True</value>
+                <value>true</value>
             </param>
         </input>
         <returns type="bool"/>
@@ -2861,7 +2861,7 @@ ia.close()
      </param>
      <param name="verbose" type="bool">
         <description>Emit possibly useful messages.</description>
-        <value>True</value>
+        <value>true</value>
      </param>
 </input>
 <returns type="bool"/>
@@ -10370,7 +10370,7 @@ formatted as measures instead.
      </param>
      <param name="dovelocity" type="bool">
         <description>Compute corresponding spectral velocities if format='m'?</description>
-        <value>True</value>
+        <value>true</value>
      </param>
 </input>
 <returns type="record">Vector float, vector quantity, record, string or fail</returns>

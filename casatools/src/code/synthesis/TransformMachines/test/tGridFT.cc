@@ -57,31 +57,31 @@ using namespace casa;
 using namespace casacore;
 using namespace casa::test;
 
-Int main(/*int argc, char **argv*/){
+int main(/*int argc, char **argv*/){
 
   MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
   std::string msname("Test.ms");
   MakeMS::makems(msname, thedir);
   MeasurementSet thems(msname, Table::Update);
   thems.markForDelete();
-  Block<Int> sort;
+  Block<int> sort;
   VisibilityIterator vi(thems,sort,0.0);
   VisBuffer vb(vi);
   VisImagingWeight viw("natural");
   vi.useImagingWeight(viw);
   ComponentList cl;
   SkyComponent otherPoint(ComponentType::POINT);
-  otherPoint.flux() = Flux<Double>(6.66e-2, 0.0, 0.0, 0.00000);
+  otherPoint.flux() = Flux<double>(6.66e-2, 0.0, 0.0, 0.00000);
   otherPoint.shape().setRefDirection(thedir);
   cl.add(otherPoint);
-   Matrix<Double> xform(2,2);
+   Matrix<double> xform(2,2);
    xform = 0.0;
    xform.diagonal() = 1.0;
    DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
                           Quantity(0.5, "arcsec"), Quantity(0.5,"arcsec"),
                           xform, 50.0, 50.0, 999.0, 
                           999.0);
-   Vector<Int> whichStokes(1, Stokes::I);
+   Vector<int> whichStokes(1, Stokes::I);
    StokesCoordinate stc(whichStokes);
    SpectralCoordinate spc(MFrequency::LSRK, 1.5e9, 1e6, 0.0 , 1.420405752E9);
    CoordinateSystem cs;
@@ -91,7 +91,7 @@ Int main(/*int argc, char **argv*/){
    MPosition loc;
    MeasTable::Observatory(loc, MSColumns(thems).observation().telescopeName()(0));
    GridFT ftm(1000000, 16, "SF", loc, 1.0, false, false);
-   Matrix<Float> weight;
+   Matrix<float> weight;
    vi.originChunks();
    vi.origin();
    ftm.initializeToSky(im, weight, vb);

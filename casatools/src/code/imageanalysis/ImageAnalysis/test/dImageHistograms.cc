@@ -156,24 +156,24 @@ try {
    inputs.readArguments(argc, argv);
 
    const std::string in = inputs.getString("in");
-   const Block<Int> cursorAxesB(inputs.getIntArray("axes"));
-   const Block<Int> blcB(inputs.getIntArray("blc"));
-   const Block<Int> trcB(inputs.getIntArray("trc"));
-   const Block<Int> incB(inputs.getIntArray("inc"));
-   const Int nBins = inputs.getInt("nbins");
-   const Bool doGauss = inputs.getBool("gauss");
-   const Bool doCumu = inputs.getBool("cumu");
-   const Bool doLog = inputs.getBool("log");
-   const Block<Double> includeB = inputs.getDoubleArray("include");
-   const Bool doList = inputs.getBool("list");
-   const Block<Int> nxyB(inputs.getIntArray("nxy"));
+   const Block<int> cursorAxesB(inputs.getIntArray("axes"));
+   const Block<int> blcB(inputs.getIntArray("blc"));
+   const Block<int> trcB(inputs.getIntArray("trc"));
+   const Block<int> incB(inputs.getIntArray("inc"));
+   const int nBins = inputs.getInt("nbins");
+   const bool doGauss = inputs.getBool("gauss");
+   const bool doCumu = inputs.getBool("cumu");
+   const bool doLog = inputs.getBool("log");
+   const Block<double> includeB = inputs.getDoubleArray("include");
+   const bool doList = inputs.getBool("list");
+   const Block<int> nxyB(inputs.getIntArray("nxy"));
    const std::string device = inputs.getString("plotter");
-   const Bool force = inputs.getBool("disk");
+   const bool force = inputs.getBool("disk");
 
 
 // Create defaults array
  
-   Vector<Bool> validInputs(NDEFAULTS);
+   Vector<bool> validInputs(NDEFAULTS);
    validInputs = false;
    LogOrigin lor("imhist", "main()", WHERE);
    LogIO os(lor);
@@ -187,12 +187,12 @@ try {
 
 // Convert cursor axes array to a vector (0 relative)
   
-   Vector<Int> cursorAxes;
+   Vector<int> cursorAxes;
    if (cursorAxesB.nelements() == 1 && cursorAxesB[0] == -10) {
       cursorAxes.resize(0);   
    } else {
       cursorAxes.resize(cursorAxesB.nelements());
-      for (uInt i=0; i<cursorAxes.nelements(); i++) cursorAxes(i) = cursorAxesB[i] - 1;
+      for (unsigned int i=0; i<cursorAxes.nelements(); i++) cursorAxes(i) = cursorAxesB[i] - 1;
       validInputs(AXES) = true;
    }
 
@@ -205,28 +205,28 @@ try {
       blc.resize(0);
    } else {
       blc.resize(blcB.nelements());
-      for (uInt i=0; i<blcB.nelements(); i++) blc(i) = blcB[i] - 1;
+      for (unsigned int i=0; i<blcB.nelements(); i++) blc(i) = blcB[i] - 1;
       validInputs(REGION) = true;
    }
    if (trcB.nelements() == 1 && trcB[0] == -10) {
       trc.resize(0);
    } else {
       trc.resize(trcB.nelements());
-      for (uInt i=0; i<trcB.nelements(); i++) trc(i) = trcB[i] - 1;
+      for (unsigned int i=0; i<trcB.nelements(); i++) trc(i) = trcB[i] - 1;
       validInputs(REGION) = true;
    }
    if (incB.nelements() == 1 && incB[0] == -10) {
       inc.resize(0);
    } else {
       inc.resize(incB.nelements());
-      for (uInt i=0; i<incB.nelements(); i++) inc(i) = incB[i];
+      for (unsigned int i=0; i<incB.nelements(); i++) inc(i) = incB[i];
       validInputs(REGION) = true;
    }
 
 // Convert inclusion range to vector
    
-   Vector<Float> include(includeB.nelements());
-   uInt i;
+   Vector<float> include(includeB.nelements());
+   unsigned int i;
    for (i=0;i<include.nelements(); i++) {
      include(i) = includeB[i]; 
    }
@@ -239,7 +239,7 @@ try {
 
 // Plotting things
  
-   Vector<Int> nxy;
+   Vector<int> nxy;
    if (nxyB.nelements() == 1 && nxyB[0] == -1) {
       nxy.resize(0);
    } else {
@@ -256,8 +256,8 @@ try {
    
 // Construct image
      
-      PagedImage<Float> inImage(in);
-      SubImage<Float>* pSubImage2 = 0;
+      PagedImage<float> inImage(in);
+      SubImage<float>* pSubImage2 = 0;
     
       if (validInputs(REGION)) {  
          LCBox::verify(blc, trc, inc, inImage.shape());
@@ -265,31 +265,31 @@ try {
               << trc+1 << endl;
          const LCSlicer region(blc, trc);
 //
-         SubImage<Float>* pSubImage = 0;
+         SubImage<float>* pSubImage = 0;
          if (inImage.isMasked()) {
             ImageRegion mask =
               inImage.getRegion(inImage.getDefaultMask(),
                                 RegionHandler::Masks);
-            pSubImage = new SubImage<Float>(inImage, mask);
+            pSubImage = new SubImage<float>(inImage, mask);
          } else {
-            pSubImage = new SubImage<Float>(inImage);
+            pSubImage = new SubImage<float>(inImage);
          }
-         pSubImage2 = new SubImage<Float>(*pSubImage, ImageRegion(region));
+         pSubImage2 = new SubImage<float>(*pSubImage, ImageRegion(region));
          delete pSubImage;
       } else {
          if (inImage.isMasked()) {
             ImageRegion mask =
               inImage.getRegion(inImage.getDefaultMask(),
                                 RegionHandler::Masks);
-            pSubImage2 = new SubImage<Float>(inImage, mask);
+            pSubImage2 = new SubImage<float>(inImage, mask);
          } else {
-            pSubImage2 = new SubImage<Float>(inImage);
+            pSubImage2 = new SubImage<float>(inImage);
          }
       }
 
 // Construct histogram object
   
-      casa::ImageHistograms<Float> histo(*pSubImage2, os, true, force);
+      casa::ImageHistograms<float> histo(*pSubImage2, os, true, force);
       if (pSubImage2!=0) delete pSubImage2;
 
    
@@ -340,7 +340,7 @@ try {
 
 // Get histograms   
 
-      Array<Float> values, counts;
+      Array<float> values, counts;
       os << LogIO::NORMAL << "Recovering histogram arrays" << LogIO::POST;
       if (!histo.getHistograms(values,counts)) {
          os << histo.errorMessage() << LogIO::POST;
@@ -350,7 +350,7 @@ try {
 //      cout << "counts=" << counts << endl;
  
       os << LogIO::NORMAL << "Recovering individual histogram arrays" << LogIO::POST;
-      Vector<Float> valuesV, countsV;
+      Vector<float> valuesV, countsV;
       IPosition pos(histo.displayAxes().nelements(),0);
       if (!histo.getHistogram(valuesV,countsV,pos,false)) {
          os << histo.errorMessage() << LogIO::POST;
@@ -364,7 +364,7 @@ try {
 // Test copy constructor
 
       os << LogIO::NORMAL << "Applying copy constructor" << endl;
-      casa::ImageHistograms<Float> histo2(histo);
+      casa::ImageHistograms<float> histo2(histo);
 
 // Test assignment operator
 
@@ -384,7 +384,7 @@ try {
      }
 
    } else {
-      os << "images of type " << Int(imageType)
+      os << "images of type " << int(imageType)
 	 << " not yet supported" << endl;
       return 1;
    }

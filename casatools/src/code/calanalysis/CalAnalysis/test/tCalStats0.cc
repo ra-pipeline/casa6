@@ -18,21 +18,21 @@ int main( void ) {
 
   // Initialize the shape of the input cubes
 
-  uInt uiNumPol = 2;
-  uInt uiNumFreq = 64;
-  uInt uiNumTime = 100;
+  unsigned int uiNumPol = 2;
+  unsigned int uiNumFreq = 64;
+  unsigned int uiNumTime = 100;
 
   IPosition oShape( 3, uiNumPol, uiNumFreq, uiNumTime );
 
 
   // Initialize the input data cube (constant across frequency axis)
 
-  Cube<Double> oData( oShape );
+  Cube<double> oData( oShape );
 
-  for ( uInt p=0; p<uiNumPol; p++ ) {
-    for ( uInt t=0; t<uiNumTime; t++ ) {
-      Double dData = 10.0 * ( ((Double) rand())/((Double) RAND_MAX) - 0.5);
-      for ( uInt f=0; f<uiNumFreq; f++ ) {
+  for ( unsigned int p=0; p<uiNumPol; p++ ) {
+    for ( unsigned int t=0; t<uiNumTime; t++ ) {
+      double dData = 10.0 * ( ((double) rand())/((double) RAND_MAX) - 0.5);
+      for ( unsigned int f=0; f<uiNumFreq; f++ ) {
         oData.operator()(p,f,t) = dData + 0.1*rgauss();
       }
     }
@@ -41,12 +41,12 @@ int main( void ) {
 
   // Initialize the input data error cube
 
-  Cube<Double> oDataErr( oShape );
+  Cube<double> oDataErr( oShape );
 
-  for ( uInt p=0; p<uiNumPol; p++ ) {
-    for ( uInt t=0; t<uiNumTime; t++ ) {
-      Double dDataErr = 0.1;
-      for ( uInt f=0; f<uiNumFreq; f++ ) {
+  for ( unsigned int p=0; p<uiNumPol; p++ ) {
+    for ( unsigned int t=0; t<uiNumTime; t++ ) {
+      double dDataErr = 0.1;
+      for ( unsigned int f=0; f<uiNumFreq; f++ ) {
         oDataErr.operator()(p,f,t) = dDataErr;
       }
     }
@@ -55,7 +55,7 @@ int main( void ) {
 
   // Initialize the input flag cube
 
-  Cube<Bool> oFlag( oShape, false );
+  Cube<bool> oFlag( oShape, false );
 
 
   // Initialize the polarization (feed) abscissa
@@ -67,14 +67,14 @@ int main( void ) {
 
   // Initialize the frequency abscissa
 
-  Vector<Double> oFreq( uiNumFreq );
-  for ( uInt f=0; f<uiNumFreq; f++ ) oFreq[f] = f*2.0E+06 + 10.0E+09;
+  Vector<double> oFreq( uiNumFreq );
+  for ( unsigned int f=0; f<uiNumFreq; f++ ) oFreq[f] = f*2.0E+06 + 10.0E+09;
 
 
   // Initialize the time abscissa
 
-  Vector<Double> oTime( uiNumTime );
-  for ( uInt t=0; t<uiNumTime; t++ ) oTime[t] = (Double) t;
+  Vector<double> oTime( uiNumTime );
+  for ( unsigned int t=0; t<uiNumTime; t++ ) oTime[t] = (double) t;
 
 
   // Initialize the user-supplied iteration axis (the polarization axis is
@@ -95,8 +95,8 @@ int main( void ) {
 
   // Write the data for each polarization and time axis
 
-  for ( uInt p=0; p<uiNumPol; p++ ) {
-    for ( uInt t=0; t<uiNumTime; t++ ) {
+  for ( unsigned int p=0; p<uiNumPol; p++ ) {
+    for ( unsigned int t=0; t<uiNumTime; t++ ) {
       cout << endl << flush;
       cout << p << ' ' << t << endl << flush;
       cout << oMatrix(p,t).oAxes.eAxisIterFeedID << ' '

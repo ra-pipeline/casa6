@@ -75,8 +75,8 @@ int main(int argc, char **argv)
       shape=IPosition(4, 100, 100, 1, 5);
       csys=CoordinateUtil::defaultCoords4D();
        
-      PagedImage<Float> curImage(TiledShape(shape),csys,curimname);
-      PagedImage<Float> prevImage(TiledShape(shape),csys,previmname);
+      PagedImage<float> curImage(TiledShape(shape),csys,curimname);
+      PagedImage<float> prevImage(TiledShape(shape),csys,previmname);
       // no mask case (all true)
       prevImage.set(1);
       curImage.setUnits(Unit("Jy/pixel"));
@@ -92,20 +92,20 @@ int main(int argc, char **argv)
       curImage.putAt(1.0, IPosition(4,45,56,0,4));
     }
 
-    Float fracChange = 0.0;
-    CountedPtr<ImageInterface<Float> > im;
-    im = ImageUtilities::openImage<Float>(curimname);
+    float fracChange = 0.0;
+    CountedPtr<ImageInterface<float> > im;
+    im = ImageUtilities::openImage<float>(curimname);
     IPosition shp=im->shape();
-    Int nchan = shp(3);
+    int nchan = shp(3);
     csys = im->coordinates();
-    CountedPtr<ImageInterface<Float> > previm;
-    previm = ImageUtilities::openImage<Float>(previmname);
+    CountedPtr<ImageInterface<float> > previm;
+    previm = ImageUtilities::openImage<float>(previmname);
     IPosition constshp=im->shape();
     SDMaskHandler maskhandler;
-    Vector<Bool> chanflag(nchan);
-    Vector<Bool> zeromask(nchan);
+    Vector<bool> chanflag(nchan);
+    Vector<bool> zeromask(nchan);
     Matrix<std::string> type(1,nchan);
-    Bool isthresholdreached(false);
+    bool isthresholdreached(false);
     type.set("noise");
     chanflag.set(false);
     maskhandler.skipChannels(fracChange, *previm, *im, type, isthresholdreached, chanflag, zeromask);

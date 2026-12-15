@@ -57,7 +57,7 @@ public:
 
     void SetUp();
     void TearDown();
-    casacore::Bool getTestResult() {return testResult_p;}
+    bool getTestResult() {return testResult_p;}
 
 protected:
 
@@ -67,8 +67,8 @@ protected:
     virtual void initTestConfiguration(casacore::Record &configuration) = 0;
     virtual void initReferenceConfiguration(casacore::Record &configuration) = 0;
 
-    casacore::Bool autoMode_p;
-    casacore::Bool testResult_p;
+    bool autoMode_p;
+    bool testResult_p;
     std::string inpFile_p;
     std::string testFile_p;
     std::string referenceFile_p;
@@ -104,7 +104,7 @@ public:
      * Create the TVI stack to access the MS. 
      */
     void instantiateVI(std::vector<ViiLayerFactory*>& factories,
-                       casacore::Int nRowBlocking_p = -1);
+                       int nRowBlocking_p = -1);
 
     /*
      * Iterate the whole MS calling a user provided function.
@@ -146,25 +146,25 @@ protected:
 //////////////////////////////////////////////////////////////////////////
 // Convenience methods
 //////////////////////////////////////////////////////////////////////////
-template <class T> void compareVector(const casacore::Char* column,
+template <class T> void compareVector(const char* column,
                                       const casacore::Vector<T> &inp,
                                       const casacore::Vector<T> &ref,
-                                      casacore::Float tolerance = FLT_EPSILON);
+                                      float tolerance = FLT_EPSILON);
 
-template <class T> void compareMatrix(const casacore::Char* column,
+template <class T> void compareMatrix(const char* column,
                                       const casacore::Matrix<T> &inp,
                                       const casacore::Matrix<T> &ref,
-                                      casacore::Float tolerance = FLT_EPSILON);
+                                      float tolerance = FLT_EPSILON);
 
-template <class T> void compareCube(const casacore::Char* column,
+template <class T> void compareCube(const char* column,
                                     const casacore::Cube<T> &inp,
                                     const casacore::Cube<T> &ref,
-                                    casacore::Float tolerance = FLT_EPSILON);
+                                    float tolerance = FLT_EPSILON);
 
-template <class T> void compareCubesVector(const casacore::Char* column,
+template <class T> void compareCubesVector(const char* column,
                                            const casacore::Vector<casacore::Cube<T>> &inp,
                                            const casacore::Vector<casacore::Cube<T>> &ref,
-                                           casacore::Float tolerance = FLT_EPSILON);
+                                           float tolerance = FLT_EPSILON);
 
 /*
  * Compare two VisBuffers
@@ -178,7 +178,7 @@ template <class T> void compareCubesVector(const casacore::Char* column,
 void compareVisBuffers(VisBuffer2 &testVb,
                        VisBuffer2 &refVb,
                        VisBufferComponents2 &columns,
-                       casacore::Float tolerance = FLT_EPSILON,
+                       float tolerance = FLT_EPSILON,
                        std::map<casacore::MS::PredefinedColumns,casacore::MS::PredefinedColumns> *datacolmap = NULL);
 
 /*
@@ -195,7 +195,7 @@ void compareVisBuffers(VisBuffer2 &testVb,
 void compareVisibilityIterators(VisibilityIterator2 &testTVI,
                                 VisibilityIterator2 &refTVI,
                                 VisBufferComponents2 &columns,
-                                casacore::Float tolerance = FLT_EPSILON,
+                                float tolerance = FLT_EPSILON,
                                 std::map<casacore::MS::PredefinedColumns,casacore::MS::PredefinedColumns> *datacolmap = NULL);
 
 /*

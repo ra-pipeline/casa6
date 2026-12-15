@@ -14,7 +14,7 @@ using namespace casa;
 using namespace std;
 extern casa::Applicator casa::applicator;
 
-int main(Int argc, Char *argv[])
+int main(int argc, char *argv[])
 {
 WriteMSAlgorithm *pw=new WriteMSAlgorithm();
 casa::applicator.defineAlgorithm(pw);
@@ -39,9 +39,9 @@ if(casa::applicator.isController()){
   
   
   cerr << "Number of procs: " << casa::applicator.numProcs() << endl;
-  Int rank(0);
-  Bool assigned; //(casa::casa::applicator.nextAvailProcess(pwrite, rank));
-  Bool allDone(false);
+  int rank(0);
+  bool assigned; //(casa::casa::applicator.nextAvailProcess(pwrite, rank));
+  bool allDone(false);
   
     for (int k=0; k < 4; ++k){
       assigned=casa::applicator.nextAvailProcess(pwrite, rank);
@@ -49,7 +49,7 @@ if(casa::applicator.isController()){
       while(!assigned){
         rank = casa::applicator.nextProcessDone(pwrite, allDone);
         cerr << "while rank " << rank << endl;
-        Int status;
+        int status;
         casa::applicator.get(status);
         cerr <<"STATUS " << status << endl;
         if(status != 0)
@@ -61,7 +61,7 @@ if(casa::applicator.isController()){
       }
       
       ///send process to write the next 100 rows in ms
-      Vector<Int> rowids(100);
+      Vector<int> rowids(100);
       indgen(rowids, k*100);
       casa::applicator.put(msname);
       casa::applicator.put(rowids);
@@ -72,7 +72,7 @@ if(casa::applicator.isController()){
     // Wait for all outstanding processes to return
     rank = casa::applicator.nextProcessDone(pwrite, allDone);
     while (!allDone) {
-      Int status;
+      int status;
       if(casa::applicator.isSerial())
         casa::applicator.get(status);// get that extra put
       casa::applicator.get(status);

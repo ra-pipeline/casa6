@@ -67,12 +67,12 @@ int main()
     cout << "Position Measure reference: " << meas_ref.showMe() << endl;
     cout << "Position Measure reference: " << meas_ref.getType() << endl;
 
-    ScalarColumn<Double> times(MSMainColumns(ms).time());
-    ScalarColumn<Int> fields(MSMainColumns(ms).fieldId());
+    ScalarColumn<double> times(MSMainColumns(ms).time());
+    ScalarColumn<int> fields(MSMainColumns(ms).fieldId());
     ROScalarMeasColumn<Muvw> uvw(MSMainColumns(ms).uvwMeas());
     //    ArrayColumn<Double> uvw(MSMainColumns(ms).uvw());
-    ScalarColumn<Int> antenna1(MSMainColumns(ms).antenna1());
-    ScalarColumn<Int> antenna2(MSMainColumns(ms).antenna2());
+    ScalarColumn<int> antenna1(MSMainColumns(ms).antenna1());
+    ScalarColumn<int> antenna2(MSMainColumns(ms).antenna2());
 
     for (unsigned i = 31; i < 32; i++) {
         cout << "row = " << i << endl;
@@ -108,8 +108,8 @@ int main()
                                                 meas_ref.getFrame()));
 
         // Form an MBaseline (use first antenna as baseline origin).
-        Vector<Double> pos1 = position_column(a1).getValue().getVector();
-        Vector<Double> pos2 = position_column(a2).getValue().getVector();
+        Vector<double> pos1 = position_column(a1).getValue().getVector();
+        Vector<double> pos2 = position_column(a2).getValue().getVector();
 
         cout << "position1 = " << pos1 << endl;
         cout << "position2 = " << pos2 << endl;

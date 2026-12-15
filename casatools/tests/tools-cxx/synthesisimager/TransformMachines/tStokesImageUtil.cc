@@ -43,7 +43,7 @@ int main() {
 		std::string datadir = parts[0] + "/data/regression/unittest/synthesis/";
 		delete [] parts;
 		FITSImage gaussianModel(datadir + "gaussian_model.fits");
-		Vector<Float> beam(3, 0);
+		Vector<float> beam(3, 0);
 		AlwaysAssert(
 			StokesImageUtil::FitGaussianPSF(gaussianModel, beam, 0.35),
 			AipsError
@@ -61,13 +61,13 @@ int main() {
 		AlwaysAssert(gbeam.getMinor("arcsec") == 1.25, AipsError);
 		AlwaysAssert(near(gbeam.getPA(Unit("deg")), 57.2958, 1e-6), AipsError);
 
-		TempImage<Float> t(
+		TempImage<float> t(
 			TiledShape(gaussianModel.shape()),
 			gaussianModel.coordinates()
 		);
 		t.put(gaussianModel.get());
 
-		Bool b = true;
+		bool b = true;
 		Quantity bmaj(5, "arcsec");
 		Quantity bmin(2.5, "arcsec");
 		Quantity bpa(20, "deg");

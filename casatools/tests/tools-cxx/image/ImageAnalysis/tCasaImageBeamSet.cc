@@ -343,7 +343,7 @@ int main() {
 
         	beamSet = CasaImageBeamSet(3,4, beam0);
         	IPosition gotPos;
-        	for (uInt i=0; i<4; i++) {
+        	for (unsigned int i=0; i<4; i++) {
         		GaussianBeam gotBeam = beamSet.getMaxAreaBeamForPol(gotPos, i);
         		AlwaysAssert(gotBeam == beam0, AipsError);
         		AlwaysAssert(gotPos == IPosition(2, 0, i), AipsError);
@@ -364,7 +364,7 @@ int main() {
         		Quantity(20, "deg")
         	);
         	 beamSet.setBeam(1, 1, beam2);
-        	for (uInt i=0; i<4; i++) {
+        	for (unsigned int i=0; i<4; i++) {
         		GaussianBeam gotBeam = beamSet.getMaxAreaBeamForPol(gotPos, i);
         		if (i == 1) {
         			AlwaysAssert(gotBeam == beam1, AipsError);
@@ -395,7 +395,7 @@ int main() {
         	}
 
         	beamSet = CasaImageBeamSet(4, 4, beam0);
-        	for (uInt i=0; i<4; i++) {
+        	for (unsigned int i=0; i<4; i++) {
         		GaussianBeam gotBeam = beamSet.getMaxAreaBeamForPol(gotPos, i);
         		AlwaysAssert(gotBeam == beam0, AipsError);
         		AlwaysAssert(gotPos == IPosition(2, 0, i), AipsError);
@@ -413,7 +413,7 @@ int main() {
         		Quantity(20, "deg")
         	);
         	beamSet.setBeam(0, 1, beam3);
-        	for (uInt i=0; i<4; i++) {
+        	for (unsigned int i=0; i<4; i++) {
         		GaussianBeam gotBeam = beamSet.getMaxAreaBeamForPol(gotPos, i);
         		if (i == 1) {
         			AlwaysAssert(gotBeam == beam1, AipsError);

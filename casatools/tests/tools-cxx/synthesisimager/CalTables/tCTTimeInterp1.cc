@@ -44,18 +44,18 @@
 
 using namespace casa;
 
-void doTest1 (Bool verbose=false) {
+void doTest1 (bool verbose=false) {
 
   {  
   // The correctness tolerance
-  Double tol(2e-7);
+  double tol(2e-7);
 
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(1), nAnt(1), nSpw(1), nObs(1),nScan(1), nTime(100);
-  Vector<Int> nChan(nSpw,1);
-  Double refTime(4832568000.0); // 2012 Jan 06 @ noon
-  Double tint(60.0);
-  Bool disk(verbose);
+  unsigned int nFld(1), nAnt(1), nSpw(1), nObs(1),nScan(1), nTime(100);
+  Vector<int> nChan(nSpw,1);
+  double refTime(4832568000.0); // 2012 Jan 06 @ noon
+  double tint(60.0);
+  bool disk(verbose);
   NewCalTable tnct("tCTTimeInterp1_test1.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -73,9 +73,9 @@ void doTest1 (Bool verbose=false) {
   AlwaysAssert( (tnct.nrow()==nObs*nScan*nTime*nSpw*nAnt), AipsError);
 
   // Make a CTInterp
-  Matrix<Float> result(2,1);
+  Matrix<float> result(2,1);
   result(0,0)=1.0; result(1,0)=0.0;
-  Matrix<Bool> rflag(1,1); rflag.set(false);
+  Matrix<bool> rflag(1,1); rflag.set(false);
   std::string itype("nearest");
   CTTimeInterp1 sci(tnct,itype,result,rflag);
 
@@ -87,7 +87,7 @@ void doTest1 (Bool verbose=false) {
 
   {
     // Testing nearest in various ways
-    Vector<Double> timelist(6), ntimelist(6);
+    Vector<double> timelist(6), ntimelist(6);
     timelist(0)=refTime-1.e5*tint; ntimelist(0)=refTime;   // an early point
     timelist(1)=refTime+tint;      ntimelist(1)=refTime+tint;  // an exact point
     timelist(2)=refTime+2.2*tint;  ntimelist(2)=refTime+2*tint;  // nearest left
@@ -96,14 +96,14 @@ void doTest1 (Bool verbose=false) {
     timelist(5)=refTime+1.e5*tint; ntimelist(5)=refTime+(nTime-1)*tint;  // a late point
     
     if (verbose) cout << "Testing 'nearest' (tol="<<tol<<")..." << endl;
-    for (uInt itime=0;itime<timelist.nelements();++itime) {
+    for (unsigned int itime=0;itime<timelist.nelements();++itime) {
       // Call time interpolation
       sci.interpolate(timelist(itime));
       Complex cfval=NewCalTable::NCTtestvalueC(0,0,0,ntimelist(itime),refTime,tint);
       RIorAPArray f(result);
       //    Matrix<Complex> c(f.c());
       Complex rc=Matrix<Complex>(f.c())(0,0);
-      Float diff=abs(rc-cfval);
+      float diff=abs(rc-cfval);
       //if (verbose)
 	cout << "t="<<timelist(itime)<<" (dt="<<(timelist(itime)-refTime)/tint<<")"
 	     << " result = " << rc << " cf=" << cfval << "  diff="<< diff << " near=" << boolalpha << nearAbs(diff,0.0f,tol) << endl;
@@ -125,7 +125,7 @@ void doTest1 (Bool verbose=false) {
 
   {
     // Testing linear in various ways
-    Vector<Double> timelist(6), ntimelist(6);
+    Vector<double> timelist(6), ntimelist(6);
     timelist(0)=refTime-1.e5*tint; ntimelist(0)=refTime;   // a way early point
     timelist(1)=refTime+tint;      ntimelist(1)=timelist(1);  // an exact point
     timelist(2)=refTime+2.2*tint;  ntimelist(2)=timelist(2);  // nearest to left
@@ -134,13 +134,13 @@ void doTest1 (Bool verbose=false) {
     timelist(5)=refTime+1.e5*tint; ntimelist(5)=refTime+(nTime-1)*tint;  // a way late point
     
     if (verbose) cout << "Testing 'linear' (tol="<<tol<<")..." << endl;
-    for (uInt itime=0;itime<timelist.nelements();++itime) {
+    for (unsigned int itime=0;itime<timelist.nelements();++itime) {
       // Call time interpolation
       sci.interpolate(timelist(itime));
       Complex cfval=NewCalTable::NCTtestvalueC(0,0,0,ntimelist(itime),refTime,tint);
       RIorAPArray f(result);
       Complex rc=Matrix<Complex>(f.c())(0,0);
-      Float diff=abs(rc-cfval);
+      float diff=abs(rc-cfval);
       //if (verbose)
 	cout << "t="<<timelist(itime)<<" (dt="<<(timelist(itime)-refTime)/tint<<")"
 	     << " result = " << rc << " cf=" << cfval << "  diff="<<diff<< " near=" << boolalpha << nearAbs(diff,0.0f,tol) << endl;
@@ -162,7 +162,7 @@ void doTest1 (Bool verbose=false) {
 
   {
     // Testing cubic in various ways
-    Vector<Double> timelist(6), ntimelist(6);
+    Vector<double> timelist(6), ntimelist(6);
     timelist(0)=refTime-1.e5*tint; ntimelist(0)=refTime;   // a way early point
     timelist(1)=refTime+tint;      ntimelist(1)=timelist(1);  // an exact point
     timelist(2)=refTime+2.2*tint;  ntimelist(2)=timelist(2);  // nearest to left
@@ -171,13 +171,13 @@ void doTest1 (Bool verbose=false) {
     timelist(5)=refTime+1.e5*tint; ntimelist(5)=refTime+(nTime-1)*tint;  // a way late point
     
     if (verbose) cout << "Testing 'cubic' (tol="<<tol<<")..." << endl;
-    for (uInt itime=0;itime<timelist.nelements();++itime) {
+    for (unsigned int itime=0;itime<timelist.nelements();++itime) {
       // Call time interpolation
       sci.interpolate(timelist(itime));
       Complex cfval=NewCalTable::NCTtestvalueC(0,0,0,ntimelist(itime),refTime,tint);
       RIorAPArray f(result);
       Complex rc=Matrix<Complex>(f.c())(0,0);
-      Float diff=abs(rc-cfval);
+      float diff=abs(rc-cfval);
       //if (verbose)
 	cout << "t="<<timelist(itime)<<" (dt="<<(timelist(itime)-refTime)/tint<<")"
 	     << " result = " << rc << " cf=" << cfval << "  diff="<<diff<< " near=" << boolalpha << nearAbs(diff,0.0f,tol) << endl;

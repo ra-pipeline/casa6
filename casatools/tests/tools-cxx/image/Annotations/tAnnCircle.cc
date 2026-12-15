@@ -44,7 +44,7 @@ int main () {
 		LogIO log;
 		IPosition shape(4, 400, 400, 1, 5500);
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
-		Vector<Double> refpix = csys.referencePixel();
+		Vector<double> refpix = csys.referencePixel();
 		refpix[0] = 200;
 		csys.setReferencePixel(refpix);
 		AnnRegion::unitInit();
@@ -52,7 +52,7 @@ int main () {
 			log << LogIO::NORMAL
 				<<"Test mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "pix");
 			Quantity radius(30, "arcsec");
@@ -89,7 +89,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(0.01, "deg");
 			Quantity centery(0.01, "cm");
 			Quantity radius(30, "arcsec");
@@ -127,7 +127,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity radius(30, "arcsec");
@@ -149,12 +149,12 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity radius(30, "arcsec");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnCircle circle(
 					centerx, centery, radius,
@@ -332,8 +332,8 @@ int main () {
 				dopplerString, restfreq, stokes, false
 			);
 			MDirection center = circle.getCenter();
-			Double xnew = 0.012055422536187882;
-			Double ynew = 0.00485808148440817;
+			double xnew = 0.012055422536187882;
+			double ynew = 0.00485808148440817;
 			AlwaysAssert(
 				near(
 					center.getAngle("rad").getValue("rad")[0],

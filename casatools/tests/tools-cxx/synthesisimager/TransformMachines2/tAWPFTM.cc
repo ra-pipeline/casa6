@@ -66,25 +66,25 @@ using namespace casa::test;
 void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
 			const std::string& telescopeName,
 			MPosition& observatoryLocation,
-			const Int cfBufferSize=1024,
-			const Int cfOversampling=20,
+			const int cfBufferSize=1024,
+			const int cfOversampling=20,
 			//------------------------------
-			const Int wprojPlane=1,
+			const int wprojPlane=1,
 			//const Float=1.0,
-			const Bool useDoublePrec=true,
+			const bool useDoublePrec=true,
 			//------------------------------
-			const Bool aTermOn= true,
-			const Bool psTermOn= true,
-			const Bool mTermOn= false,
-			const Bool wbAWP= true,
+			const bool aTermOn= true,
+			const bool psTermOn= true,
+			const bool mTermOn= false,
+			const bool wbAWP= true,
 			const std::string cfCache= "testCF.cf",
-			const Bool doPointing= false,
-			const Bool doPBCorr= true,
-			const Bool conjBeams= true,
-			const Float computePAStep=360.0,
-			const Float rotatePAStep=5.0,
-			const Int cache=1000000000,
-			const Int tile=16,
+			const bool doPointing= false,
+			const bool doPBCorr= true,
+			const bool conjBeams= true,
+			const float computePAStep=360.0,
+			const float rotatePAStep=5.0,
+			const int cache=1000000000,
+			const int tile=16,
 			const std::string imageNamePrefix=std::string(""))
   
 {
@@ -129,7 +129,7 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   // Finally construct the FTMachine with the CFCache, ConvFunc and
   // Re-sampler objects.  
   //
-  Float pbLimit_l=1e-3;
+  float pbLimit_l=1e-3;
   vector<float> posigdev = {10.0,10.0};
   theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
 				      cfCacheObj, awConvFunc, 
@@ -159,9 +159,9 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   
 }
 
-Int main(int argc, char **argv)
+int main(int argc, char **argv)
 {
-  Int NX=256, NY=256, cfBufferSize=512, cfOversampling=20;
+  int NX=256, NY=256, cfBufferSize=512, cfOversampling=20;
   if (argc > 1) {sscanf(argv[1],"%d",&NX); NY=NX;}
   if (argc > 2) {sscanf(argv[2],"%d",&cfBufferSize);};
   if (argc > 3) {sscanf(argv[3],"%d",&cfOversampling);};
@@ -179,17 +179,17 @@ Int main(int argc, char **argv)
       vi2.useImagingWeight(viw);
       ComponentList cl;
       SkyComponent otherPoint(ComponentType::POINT);
-      otherPoint.flux() = Flux<Double>(6.66e-2, 0.0, 0.0, 0.00000);
+      otherPoint.flux() = Flux<double>(6.66e-2, 0.0, 0.0, 0.00000);
       otherPoint.shape().setRefDirection(thedir);
       cl.add(otherPoint);
-      Matrix<Double> xform(2,2);
+      Matrix<double> xform(2,2);
       xform = 0.0;
       xform.diagonal() = 1.0;
       DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
 			     Quantity(10.5, "arcsec"), Quantity(10.5,"arcsec"),
 			     xform, (NX/2.0), (NY/2.0), 999.0, 
 			     999.0);
-      Vector<Int> whichStokes(1, Stokes::I);
+      Vector<int> whichStokes(1, Stokes::I);
       StokesCoordinate stc(whichStokes);
       SpectralCoordinate spc(MFrequency::LSRK, 1.5e9, 1e6, 0.0 , 1.420405752E9);
       CoordinateSystem cs;
@@ -208,7 +208,7 @@ Int main(int argc, char **argv)
 	thisSelection.setSpwExpr(std::string("*"));
 	TableExprNode exprNode=thisSelection.toTableExprNode(&thems);
 	
-	Matrix<Double> mssFreqSel;
+	Matrix<double> mssFreqSel;
 	mssFreqSel  = thisSelection.getChanFreqList(NULL,true);
 	// Send in Freq info.
 	cerr << "Sending frequency selection information " <<  mssFreqSel  <<  " to AWP FTM." << endl;
@@ -218,7 +218,7 @@ Int main(int argc, char **argv)
 
       {
 	im.set(Complex(0.0));
-	Matrix<Float> weight;
+	Matrix<float> weight;
 	vi2.originChunks();
 	vi2.origin();
 	ftm->initializeToSky(im, weight, *vb);

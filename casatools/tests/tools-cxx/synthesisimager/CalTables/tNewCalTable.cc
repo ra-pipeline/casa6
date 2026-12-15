@@ -47,7 +47,7 @@ using namespace casacore;
 // Test program for NewCalTable class.
 // </summary>
 
-Bool foundError = false;
+bool foundError = false;
 
 void doTest1 () 
 {
@@ -144,12 +144,12 @@ void doTest3 ()
   memcaltab.addRow(1);
   cout<<"getRowMain and modify Field_ID to set to 2"<<endl;
   Record rec=memcaltab.getRowMain(0);
-  RecordFieldPtr<Int> savref (rec, "FIELD_ID");  
+  RecordFieldPtr<int> savref (rec, "FIELD_ID");  
   *savref=2;
-  Int inrow=0;
+  int inrow=0;
   // test CTMainRecord accessors
   CTMainRecord calrec(rec);
-  Int fid;
+  int fid;
   calrec.getFieldId(fid);
   cout<<"Field ID="<<fid<<endl;
   cout<<"PutRowMain and print out"<<endl;
@@ -234,8 +234,8 @@ void doTest5 ()
   CTDesc caltabdesc;
   NewCalTable memcaltab("testTempCal.tab",caltabdesc, Table::Scratch, Table::Memory);
   memcaltab.addRow(10);
-  Vector<Int> fldids(10);
-  for (Int j =0; j < 10; j++) {
+  Vector<int> fldids(10);
+  for (int j =0; j < 10; j++) {
     if (j % 2 == 0){ 
       fldids(j) = 0;
     }
@@ -244,12 +244,12 @@ void doTest5 ()
     }
   } 
 
-  for (Int i =0; i < 10; i++) {
+  for (int i =0; i < 10; i++) {
     Record rec=memcaltab.getRowMain(0);
-    RecordFieldPtr<Double> tref (rec, "TIME");
-    RecordFieldPtr<Int> spwref (rec, "SPECTRAL_WINDOW_ID");
-    RecordFieldPtr<Int> fldref (rec, "FIELD_ID");
-    RecordFieldPtr<Int> ant1ref (rec, "ANTENNA1");
+    RecordFieldPtr<double> tref (rec, "TIME");
+    RecordFieldPtr<int> spwref (rec, "SPECTRAL_WINDOW_ID");
+    RecordFieldPtr<int> fldref (rec, "FIELD_ID");
+    RecordFieldPtr<int> ant1ref (rec, "ANTENNA1");
     *ant1ref = 0;
     if (i == 0 || i == 3 || i == 6 || i == 9) {
       *spwref = 2;

@@ -51,7 +51,7 @@
 // Control verbosity
 #define FJONES_TEST_VERBOSE false
 
-void testEMM (Bool verbose=false) {
+void testEMM (bool verbose=false) {
 
   {
 
@@ -84,9 +84,9 @@ void testEMM (Bool verbose=false) {
 
 
     //  Loop over times
-    Double time=when.getValue().getTime("s").getValue();  // time in seconds
+    double time=when.getValue().getTime("s").getValue();  // time in seconds
     MVDirection towardV=toward.getValue();
-    for (Int i=0;i<25;++i) {
+    for (int i=0;i<25;++i) {
       frame.resetEpoch(Quantity(time,"s"));
       fm.calculate(towardV);
       cout << MVTime(time/86400.0).string(MVTime::YMD,7)
@@ -97,7 +97,7 @@ void testEMM (Bool verbose=false) {
   }
 }
 
-void testEMM2 (Bool verbose=false) {
+void testEMM2 (bool verbose=false) {
 
   // (more like FJones implementation...)
 
@@ -115,7 +115,7 @@ void testEMM2 (Bool verbose=false) {
 
     // What time is it?
     MEpoch when(MVEpoch(MVTime(2015,1,1,0.0).day()));
-    Double time=when.getValue().getTime("s").getValue();  // time in seconds
+    double time=when.getValue().getTime("s").getValue();  // time in seconds
     mframe.set(when);
 
     // Set position in the frame
@@ -135,7 +135,7 @@ void testEMM2 (Bool verbose=false) {
 
     //  Loop over times
     MVDirection towardV=toward.getValue();
-    for (Int i=0;i<25;++i) {
+    for (int i=0;i<25;++i) {
       when.set(Quantity(time,"s"));
       mframe.set(when);
       emm->calculate(towardV);

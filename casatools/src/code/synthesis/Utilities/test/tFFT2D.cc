@@ -51,19 +51,19 @@ int main(int argc, char **argv)
   try{ 
     
 
- Matrix<Double> xform(2,2);
+ Matrix<double> xform(2,2);
    xform = 0.0;
    xform.diagonal() = 1.0;
    DirectionCoordinate dc(MDirection::J2000, Projection::SIN, Quantity(20.0,"deg"), Quantity(20.0, "deg"),
                           Quantity(0.5, "arcsec"), Quantity(0.5,"arcsec"),
                           xform, 50.0, 50.0, 999.0, 
                           999.0);
-   Vector<Int> whichStokes(1, Stokes::I);
+   Vector<int> whichStokes(1, Stokes::I);
    StokesCoordinate stc(whichStokes);
    SpectralCoordinate spc(MFrequency::LSRK, 1.5e9, 1e6, 0.0 , 1.420405752E9);
    CoordinateSystem cs;
    cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
-   Int x=10000; Int y=12000;
+   int x=10000; int y=12000;
    PagedImage<Complex> im(IPosition(4,x,y,1,1), cs, "gulu0.image");
    im.set(0.0);
    im.putAt(Complex(3.0, 1.5),IPosition(4,x/100*20,y/100*80,0,0));
@@ -72,11 +72,11 @@ int main(int argc, char **argv)
    im.putAt(Complex(2.0, 1.0),IPosition(4,x/100*75,y/100*25,0,0));
    PagedImage<Complex> im3(IPosition(4,x,y,1,1), cs, "gulu_lat.image");
    im3.copyData(im);
-   Double wtime0=0.0;
-   Double wtime1=0.0;
-   Double wtime2=0.0;
+   double wtime0=0.0;
+   double wtime1=0.0;
+   double wtime2=0.0;
    
-   Int numthreads=-1;
+   int numthreads=-1;
    if(argc >1 ){
      numthreads=atoi(argv[1]);
 #ifdef _OPENMP
@@ -103,13 +103,13 @@ int main(int argc, char **argv)
        wtime0=omp_get_wtime();
 #endif
        // make sure set the plan outside of OMP loop
-       ft.makeUnthreadedPlan(Long(x), Long(y), true, false);
+       ft.makeUnthreadedPlan(long(x), long(y), true, false);
 #pragma omp parallel for default(none) firstprivate(x,y, numplanes), shared(arr0, ft)
        for (int k =0; k <numplanes; ++k){
-    	   Bool del;
+    	   bool del;
     	   Complex *scr= arr0[k].getStorage(del);
        //ft.fftShift(scr, Long(x), Long(y), true);
-    	   ft.doFFT(scr, Long(x), Long(y), true);
+    	   ft.doFFT(scr, long(x), long(y), true);
     	   arr0[k].putStorage(scr,del);
        }
 #ifdef _OPENMP
@@ -117,12 +117,12 @@ int main(int argc, char **argv)
        wtime0=omp_get_wtime();
 #endif
        // make reverse plan outside omp loop
-       ft.makeUnthreadedPlan(Long(x), Long(y), false, false);
+       ft.makeUnthreadedPlan(long(x), long(y), false, false);
 #pragma omp parallel for default(none) firstprivate(x,y, numplanes), shared(arr0,ft)
        for(int k=0; k <numplanes; ++k){
-    	   Bool del;
+    	   bool del;
     	   Complex *scr= arr0[k].getStorage(del);
-    	   ft.doFFT(scr, Long(x), Long(y), false);
+    	   ft.doFFT(scr, long(x), long(y), false);
     	   arr0[k].putStorage(scr,del);
        }
 #ifdef _OPENMP
@@ -143,9 +143,9 @@ int main(int argc, char **argv)
        wtime0=omp_get_wtime();
 #endif
        for (int k=0; k<numplanes; ++k){
-    	   Bool del;
+    	   bool del;
     	   Complex *scr= arr1[k].getStorage(del);
-    	   ftw.doFFT(scr, Long(x), Long(y), true);
+    	   ftw.doFFT(scr, long(x), long(y), true);
     	   arr1[k].putStorage(scr,del);
        }
 #ifdef _OPENMP
@@ -153,9 +153,9 @@ int main(int argc, char **argv)
        wtime0=omp_get_wtime();
 #endif
        for (int k=0; k<numplanes; ++k){
-           Bool del;
+           bool del;
 		   Complex *scr= arr1[k].getStorage(del);
-		   ftw.doFFT(scr, Long(x), Long(y), false);
+		   ftw.doFFT(scr, long(x), long(y), false);
 		   arr1[k].putStorage(scr,del);
        }
 
@@ -178,9 +178,9 @@ int main(int argc, char **argv)
 #endif
 
        FFT2D ft(true);
-       Bool del;
+       bool del;
        Complex *scr= arr1[0].getStorage(del);
-       ft.doFFT(scr, Long(x), Long(y), true);
+       ft.doFFT(scr, long(x), long(y), true);
 
 #ifdef _OPENMP
        cerr << "FFTW 1-thread forward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
@@ -188,7 +188,7 @@ int main(int argc, char **argv)
        wtime0=omp_get_wtime();
 #endif
 
-       ft.doFFT(scr, Long(x), Long(y), false);
+       ft.doFFT(scr, long(x), long(y), false);
 
 #ifdef _OPENMP
        cerr << "FFTW 1-thread backward " << x << " by " << y << " complex takes " << omp_get_wtime()-wtime0 << endl;
@@ -204,27 +204,27 @@ int main(int argc, char **argv)
   wtime0=omp_get_wtime();
 #endif
   Array<Complex> arr;
-   Bool isRef=im.get(arr, true);
+   bool isRef=im.get(arr, true);
 #ifdef _OPENMP
    wtime1=omp_get_wtime();
 #endif
-   Bool del;
+   bool del;
    Complex *scr= arr.getStorage(del);
    cerr << "isRef " << isRef << " storage is copy " << del << endl;
    FFT2D ftw(true);
-   ftw.c2cFFT(scr, Long(x), Long(y));
+   ftw.c2cFFT(scr, long(x), long(y));
 #ifdef _OPENMP
    wtime2=omp_get_wtime();
 #endif
     if(!isRef)
      im.put(arr.reform(IPosition(4, x, y,1,1)));
-    Double totTimeFFT2D=0.0;
+    double totTimeFFT2D=0.0;
 #ifdef _OPENMP
       totTimeFFT2D= -wtime0  +  omp_get_wtime();
     cerr << "getting array " << wtime1-wtime0 << " fft " << wtime2-wtime1 << " put " << omp_get_wtime()-wtime2 << endl;
    wtime0=omp_get_wtime();
 #endif
-   ftw.c2cFFT(scr, Long(x), Long(y), false);
+   ftw.c2cFFT(scr, long(x), long(y), false);
 #ifdef _OPENMP  
    wtime1=omp_get_wtime();
 #endif

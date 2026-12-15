@@ -344,7 +344,7 @@ std::tuple<Vector<Int>, Vector<Int> > loadMS(const String& msname,
 //-------------------------------------------------------------------------
 //
 */
-Int main(int argc, char **argv)
+int main(int argc, char **argv)
 {
 /*
   String casadata = EnvironmentVariable::get("CASADATA");

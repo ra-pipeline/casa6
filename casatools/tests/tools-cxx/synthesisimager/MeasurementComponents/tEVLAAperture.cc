@@ -80,7 +80,7 @@ int main()
     CoordinateSystem coordsys3Small;
     CoordinateSystem coordsys4;
     {
-      Matrix<Double> xform(2,2);                                    
+      Matrix<double> xform(2,2);                                    
       xform = 0.0; xform.diagonal() = 1.0;                          
       DirectionCoordinate dirCoords(MDirection::J2000,                  
 				    Projection(Projection::SIN),        
@@ -106,10 +106,10 @@ int main()
       
 
       // StokesCoordinate
-      Vector<Int> iquv(1);                                         
+      Vector<int> iquv(1);                                         
       iquv(0) = Stokes::I;
       StokesCoordinate stokesCoordsBad(iquv);	
-      Vector<Int> stoks(4);
+      Vector<int> stoks(4);
       stoks(0) = Stokes::RR;
       stoks(1) = Stokes::RL;
       stoks(2) = Stokes::LR;
@@ -170,9 +170,9 @@ int main()
     TiledShape ts2(IPosition(4,128,128,4,1));
 
     PagedImage<Complex> im1(ts, coordsys, name);
-    PagedImage<Float> im2(ts, coordsys, "tab2");
+    PagedImage<float> im2(ts, coordsys, "tab2");
     PagedImage<Complex> im3(ts2, coordsys3, "tab3");
-    PagedImage<Float> im4(ts2, coordsys3, "tab4");
+    PagedImage<float> im4(ts2, coordsys3, "tab4");
 
     im1.set(Complex(1.0,1.0));
     im2.set(0.0);
@@ -216,13 +216,13 @@ int main()
 	cout << "new EVLAAperture" << endl;
 	EVLAAperture apB;
 	
-	Int count = 0;
+	int count = 0;
 	
 	for(vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	  cout << "next chunk" << endl;
 	  for(vi.origin();vi.more();vi++) {
-	    Int nUnique = 0;
-	    Vector<Int> map = apB.vbRow2CFKeyMap(vb, nUnique);
+	    int nUnique = 0;
+	    Vector<int> map = apB.vbRow2CFKeyMap(vb, nUnique);
 	    cout << "map " << map << endl;
 	    cout << "Unique " << nUnique << endl;
 	  }
@@ -240,7 +240,7 @@ int main()
 	    // the following can't be tested here since getVisParams is protected
 	    //cout << "band id " << apB.getVisParams(vb) << endl;
 
-	    Int cfKey = 0;
+	    int cfKey = 0;
 
 	    try{
 	      apB.applySky(im1, vb, true, cfKey);
@@ -258,7 +258,7 @@ int main()
 	cout << endl << "******** ApplySky to unity image with squint and without ***********" << endl << endl;
 
 	count = 0;
-	Int count2 = 0;
+	int count2 = 0;
 
 	for(vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	  cout << "next chunk" << endl;
@@ -266,7 +266,7 @@ int main()
 
 	    if(count2==0){ // first occurence
 
-	      Int cfKey = 0;
+	      int cfKey = 0;
 
 	      PagedImage<Complex> im5(ts2, coordsys3, "pb_squintEVLA");
 	      im5.set(Complex(1.0,1.0));
@@ -289,7 +289,7 @@ int main()
 	    }
 	    else if(count2>100){ // pick later occurance (to vary PA) 
 	      
-	      Int cfKey = 0;
+	      int cfKey = 0;
 	      
 	      PagedImage<Complex> im15(ts2, coordsys3, "pb2_squintEVLA");
 	      im15.set(Complex(1.0,1.0));
@@ -351,8 +351,8 @@ int main()
 	
 	cout << endl << "******** ApplySky to unity image with squint and without ***********" << endl << endl;
 
-	Int count = 0;
-	Int count2 = 0;
+	int count = 0;
+	int count2 = 0;
 
 	for(vi.originChunks();vi.moreChunks();vi.nextChunk()) {
 	  cout << "next chunk" << endl;
@@ -360,7 +360,7 @@ int main()
 
 	    if(count2==0){ // first occurence
 
-	      Int cfKey = 0;
+	      int cfKey = 0;
 
 	      PagedImage<Complex> im5(ts2, coordsys4, "pb3_squintEVLA");
 	      im5.set(Complex(1.0,1.0));
@@ -375,7 +375,7 @@ int main()
 	    }
 	    else if(count2>100){ // pick later occurance (to vary PA) 
 	      
-	      Int cfKey = 0;
+	      int cfKey = 0;
 	      
 	      PagedImage<Complex> im15(ts2, coordsys4, "pb4_squintEVLA");
 	      im15.set(Complex(1.0,1.0));

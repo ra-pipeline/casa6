@@ -65,7 +65,7 @@ int main() {
       const MVAngle pixelSize(Quantity(1.0,"''"));
       // Sample the Disk at the Maximum and a bit more ands a bit less than
       // half an arc-min on either side.
-      const Double peak = square(pixelSize.radian())/
+      const double peak = square(pixelSize.radian())/
 	(C::pi_4*square(Quantity(1, "arcmin").getValue("rad")));
       {
 	MVDirection sampleDirVal(Quantity(0,"deg"), 
@@ -108,7 +108,7 @@ int main() {
       const Quantity minorAxis(2, "deg");
       const Quantity pa(1, "deg");
       const MVAngle pixelSize(Quantity(1.0,"''"));
-      const Double peak = square(pixelSize.radian())/
+      const double peak = square(pixelSize.radian())/
 	(C::pi_4*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
       DiskShape ds(dir, majorAxis, minorAxis, pa);
       Vector<MDirection::MVType> dirs(8);
@@ -120,7 +120,7 @@ int main() {
       dirs(5) = MVDirection(Quantity(-0.999,"deg"), Quantity(0.0, "deg"));
       dirs(6) = MVDirection(Quantity(1.001,"deg"), Quantity(0.0, "deg"));
       dirs(7) = MVDirection(Quantity(0.999,"deg"), Quantity(0.0, "deg"));
-      Vector<Double> results(8, -1.0);
+      Vector<double> results(8, -1.0);
       ds.sample(results, dirs, MeasRef<MDirection>(MDirection::J2000),
 		pixelSize, pixelSize);
       AlwaysAssert(nearAbs(results(0), 0.0), AipsError);
@@ -219,8 +219,8 @@ int main() {
       MDirection dir(MVDirection(0.0, 0.0), MDirection::J2000);
       DiskShape ds(dir, Quantity(1, "deg"), 0.5, Quantity(90, "deg"));
 
-      Vector<Double> uvw(3,0.0);
-      Double freq = 1E6;
+      Vector<double> uvw(3,0.0);
+      double freq = 1E6;
       AlwaysAssert(near(ds.visibility(uvw, freq).real(), 1.0), AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);
       uvw(1) = 3.8317 / C::pi * C::c / freq / ds.minorAxisInRad();
@@ -232,7 +232,7 @@ int main() {
 		   AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);
       
-      Matrix<Double> uvws(3, 2);
+      Matrix<double> uvws(3, 2);
       uvws = 0.0; 
       uvws(1,0) = -uvw(0)*2;
       uvws(0,1) = -uvw(0);

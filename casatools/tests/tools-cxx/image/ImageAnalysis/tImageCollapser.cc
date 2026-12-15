@@ -47,7 +47,7 @@
 
 using namespace casa;
 
-uInt testNumber = 0;
+unsigned int testNumber = 0;
 
 void writeTestString(const std::string& test) {
     cout << "\n" << "*** " << testNumber << ": "
@@ -67,13 +67,13 @@ void checkImage(
 ) {
 	FITSImage expectedImage(expectedName);
 	AlwaysAssert(gotImage->shape() == expectedImage.shape(), AipsError);
-	Array<Float> diffData = gotImage->get() - expectedImage.get();
+	Array<float> diffData = gotImage->get() - expectedImage.get();
 	AlwaysAssert(max(abs(diffData)) == 0, AipsError);
 	CoordinateSystem gotCsys = gotImage->coordinates();
 	CoordinateSystem expectedCsys = expectedImage.coordinates();
-	Array<Double> diffPixels = gotCsys.referencePixel() - expectedCsys.referencePixel();
+	Array<double> diffPixels = gotCsys.referencePixel() - expectedCsys.referencePixel();
 	AlwaysAssert(max(abs(diffPixels)) == 0, AipsError);
-	Array<Double> fracDiffRef = (
+	Array<double> fracDiffRef = (
 			gotCsys.referenceValue() - expectedCsys.referenceValue()
 		)/expectedCsys.referenceValue();
 	AlwaysAssert(max(abs(fracDiffRef)) <= 1.5e-6, AipsError);
@@ -87,7 +87,7 @@ void checkImage(
 void checkImage(
 	const std::string& gotName, const std::string& expectedName
 ) {
-	SPCIIF gotImage(new PagedImage<Float>(gotName));
+	SPCIIF gotImage(new PagedImage<float>(gotName));
 	checkImage(gotImage, expectedName);
 }
 
@@ -95,13 +95,13 @@ void checkImage(
 void testException(
 	const std::string& test, const std::string& aggString,
     SPCIIF image, const std::string& mask,
-    const uInt compressionAxis
+    const unsigned int compressionAxis
 ) {
 	writeTestString(test);
-	Bool exceptionThrown = true;
+	bool exceptionThrown = true;
 	IPosition axes(1, compressionAxis);
 	try {
-		ImageCollapser<Float> collapser(
+		ImageCollapser<float> collapser(
 			aggString, image, nullptr,
 			mask, axes, false, outname(), false
 		);
@@ -128,7 +128,7 @@ int main() {
     SPCIIF goodImage(new FITSImage(datadir + "collapse_in.fits"));
     const std::string ALL = CasacRegionManager::ALL;
 	workdir.create();
-	uInt retVal = 0;
+	unsigned int retVal = 0;
     try {
     	testException(
     		"Exception if no aggregate string given", "",
@@ -140,7 +140,7 @@ int main() {
     	);
     	{
     		writeTestString("average full image collapse along axis 0");
-    		ImageCollapser<Float> collapser(
+    		ImageCollapser<float> collapser(
     			"mean", goodImage, nullptr, "", IPosition(1, 0),
 				false, outname(), false
     		);
@@ -149,7 +149,7 @@ int main() {
     	}
     	{
     		writeTestString("average full image collapse along axis 2");
-    		ImageCollapser<Float> collapser(
+    		ImageCollapser<float> collapser(
     			"mean", goodImage, nullptr, "", IPosition(1, 2),
 				false, outname(), false
     		);
@@ -159,7 +159,7 @@ int main() {
     	{
     		writeTestString("sum subimage collapse along axis 1");
                 std::string diagnostics;
-    		uInt nSelectedChannels;
+    		unsigned int nSelectedChannels;
                 std::string stokes = "qu";
                 std::string mask;
                 std::string chans = "1~2";
@@ -172,13 +172,13 @@ int main() {
 				goodImage->shape(), goodImage->name(),
 				false
     		);
-    		ImageCollapser<Float> collapser(
+    		ImageCollapser<float> collapser(
     			"sum", goodImage, &region, "",
 				IPosition(1, 2), false, outname(), false
     		);
     		collapser.collapse();
     		// and check that we can overwrite the previous output
-    		ImageCollapser<Float> collapser2(
+    		ImageCollapser<float> collapser2(
         		"sum", goodImage, &region, "", IPosition(1, 1),
 				false, outname(), true
         	);
@@ -187,7 +187,7 @@ int main() {
     	}
     	{
     		writeTestString("Check not specifying out file is ok");
-    		ImageCollapser<Float> collapser(
+    		ImageCollapser<float> collapser(
     			"mean", goodImage, nullptr, "",
 				IPosition(1, 2), false, "", false
     		);
@@ -198,7 +198,7 @@ int main() {
     		writeTestString("average full image collapse along all axes but 0");
     		IPosition axes(3, 1, 2, 3);
 
-    		ImageCollapser<Float> collapser(
+    		ImageCollapser<float> collapser(
     			"max", goodImage, nullptr, "", axes,
 				false, outname(), false
     		);
@@ -209,7 +209,7 @@ int main() {
         	writeTestString("average full temporary image collapse along axis 0");
         	auto ret = ImageFactory::fromImage("", goodImage->name(), Record(), "");
         	auto tIm = std::get<0>(ret);
-        	ImageCollapser<Float> collapser(
+        	ImageCollapser<float> collapser(
         		"mean", tIm, nullptr, "", IPosition(1, 0),
 				false, outname(), false
         	);
@@ -219,7 +219,7 @@ int main() {
        	{
         	writeTestString("full image collapse along axes 0, 1");
         	IPosition axes(2, 0, 1);
-        	ImageCollapser<Float> collapser(
+        	ImageCollapser<float> collapser(
         		"mean", goodImage, nullptr, "", axes,
 				false, outname(), false
         	);

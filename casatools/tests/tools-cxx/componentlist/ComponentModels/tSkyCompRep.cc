@@ -60,9 +60,9 @@ using namespace std;
 using namespace casa;
 using namespace casacore;
 
-Bool pixelReflection (const SkyCompRep& sky, const CoordinateSystem& cSys,
+bool pixelReflection (const SkyCompRep& sky, const CoordinateSystem& cSys,
                       const GaussianBeam& beam, const Unit& unit,
-                      Double tol=1.0e-5);
+                      double tol=1.0e-5);
 
 int main() {
   try {
@@ -92,7 +92,7 @@ int main() {
 		 ComponentType::SPECTRAL_INDEX, AipsError);
 //   SkyCompRep & operator=(const SkyCompRep & other);
     {
-      Flux<Double> flux(10, 5, 2, 1);
+      Flux<double> flux(10, 5, 2, 1);
       PointShape shape((MDirection(Quantity(1, "deg"), 
 				   Quantity(2, "deg"), 
 				   MDirection::B1950)));
@@ -132,7 +132,7 @@ int main() {
 //   SkyCompRep(const SkyCompRep & other);
     SkyCompRep saveComp(gComp);
 //   virtual Flux<Double> & flux();
-    gComp.flux() = Flux<Double>(100,99,98,97);
+    gComp.flux() = Flux<double>(100,99,98,97);
 //   virtual ComponentShape & shape();
     gComp.setShape(GaussianShape());
 //   virtual SpectralModel & spectrum();
@@ -194,9 +194,9 @@ int main() {
 
 // Make CoordinateSystem
 
-      Matrix<Double> xform(2,2);
+      Matrix<double> xform(2,2);
       xform = 0.0; xform.diagonal() = 1.0;
-      Vector<Double> incr(2), rp(2), rv(2);
+      Vector<double> incr(2), rp(2), rv(2);
       incr(0) = -3.8785096e-05;
       incr(1) = 5.817764e-05;
       rp(0) = 55.0;
@@ -220,10 +220,10 @@ int main() {
 
 // Now Flux and shape
 
-      Flux<Double> flux(100.0, 0.1, 0.2, 0.01);
-      Quantum<Double> majorAxis(100.0, std::string("arcsec"));
-      Quantum<Double> minorAxis(50.0, std::string("arcsec"));
-      Quantum<Double> pa(120.0, std::string("deg"));
+      Flux<double> flux(100.0, 0.1, 0.2, 0.01);
+      Quantum<double> majorAxis(100.0, std::string("arcsec"));
+      Quantum<double> minorAxis(50.0, std::string("arcsec"));
+      Quantum<double> pa(120.0, std::string("deg"));
       ConstantSpectrum cs;
 
 // Try reflection test for just one case.  We are only testing
@@ -234,7 +234,7 @@ int main() {
          MDirection dir(MVDirection(0.01, -0.01), MDirection::J2000);
          GaussianShape gc(dir, majorAxis, minorAxis, pa);
          SkyCompRep sky(flux, gc, cs);
-         Bool ok = pixelReflection(sky, cSys, beam, unit, 1.0e-3);
+         bool ok = pixelReflection(sky, cSys, beam, unit, 1.0e-3);
          AlwaysAssert(ok, AipsError);
       }
 //
@@ -245,18 +245,18 @@ int main() {
 // First check the scale factor function
 
          Unit brightnessUnit(std::string("mJy/beam"));
-         Double facToJy = SkyCompRep::convertToJy (brightnessUnit);
+         double facToJy = SkyCompRep::convertToJy (brightnessUnit);
          AlwaysAssert(near(facToJy, 1.0e-3), AipsError);      
 
 // Now convert a point source 
 
          {
-            Quantum<Double> peakFlux(1.0, brightnessUnit);
-            Quantum<Double> integralFlux = 
+            Quantum<double> peakFlux(1.0, brightnessUnit);
+            Quantum<double> integralFlux = 
                SkyCompRep::peakToIntegralFlux (dC, ComponentType::GAUSSIAN,
                                                peakFlux, beam.getMajor(), beam.getMinor(),
                                                beam);
-            Quantum<Double> peakFlux2 = 
+            Quantum<double> peakFlux2 = 
                 SkyCompRep::integralToPeakFlux (dC, ComponentType::GAUSSIAN,
                                                 integralFlux, brightnessUnit,
                                                 beam.getMajor(), beam.getMinor(), beam);
@@ -266,12 +266,12 @@ int main() {
 // Now an extended source
 
          {
-            Quantum<Double> peakFlux(1.0, brightnessUnit);
-            Quantum<Double> integralFlux = 
+            Quantum<double> peakFlux(1.0, brightnessUnit);
+            Quantum<double> integralFlux = 
                SkyCompRep::peakToIntegralFlux (dC, ComponentType::GAUSSIAN,
                                                peakFlux, majorAxis, minorAxis,
                                                beam);
-            Quantum<Double> peakFlux2 = 
+            Quantum<double> peakFlux2 = 
                 SkyCompRep::integralToPeakFlux (dC, ComponentType::GAUSSIAN,
                                                 integralFlux, brightnessUnit,
                                                 majorAxis, minorAxis, beam);
@@ -290,17 +290,17 @@ int main() {
   return 0;
 }
 
-Bool pixelReflection (const SkyCompRep& sky, const CoordinateSystem& cSys,
+bool pixelReflection (const SkyCompRep& sky, const CoordinateSystem& cSys,
                       const GaussianBeam& beam, const Unit& unit,
-                      Double tol)
+                      double tol)
 {
-   Vector<Double> pars1 = sky.toPixel(unit, beam, cSys, Stokes::I);
+   Vector<double> pars1 = sky.toPixel(unit, beam, cSys, Stokes::I);
    AlwaysAssert(pars1.nelements()==6, AipsError);
 //
    SkyCompRep sky2;
-   Double ratio;
+   double ratio;
    sky2.fromPixel (ratio, pars1, unit, beam, cSys, ComponentType::GAUSSIAN, Stokes::I);
-   Vector<Double> pars2 = sky2.toPixel(unit, beam, cSys, Stokes::I);
+   Vector<double> pars2 = sky2.toPixel(unit, beam, cSys, Stokes::I);
 /*
    cerr << pars1 << endl;
    cerr << pars2 << endl;

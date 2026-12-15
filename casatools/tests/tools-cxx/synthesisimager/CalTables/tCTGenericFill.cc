@@ -39,7 +39,7 @@ using namespace casacore;
 // Test program for NewCalTable class.
 // </summary>
 
-Bool foundError = false;
+bool foundError = false;
 
 void doTest1 () 
 {
@@ -52,23 +52,23 @@ void doTest1 ()
   std::string tableName("tCTGenericFill");
   NewCalTable ct(tableName,VisCalEnum::COMPLEX,"T Jones",msname,true);
 
-  Int nAnt(5);  // from the above ms
-  Int nSpw(1);
-  Int nTime(10);
-  Double interval(60.0);
+  int nAnt(5);  // from the above ms
+  int nSpw(1);
+  int nTime(10);
+  double interval(60.0);
 
   Cube<Complex> cpar(1,1,nAnt);
-  Cube<Bool>    flag(1,1,nAnt); flag.set(false);
-  Cube<Float>   err(1,1,nAnt);  err.set(0.0);
-  Cube<Float>   snr(1,1,nAnt);  snr.set(3.0);
+  Cube<bool>    flag(1,1,nAnt); flag.set(false);
+  Cube<float>   err(1,1,nAnt);  err.set(0.0);
+  Cube<float>   snr(1,1,nAnt);  snr.set(3.0);
 
-  for (Int itime=0;itime<nTime;++itime) {
-    Double time=4832568000.0+Double(itime)*interval;;
-    for (Int ispw=0;ispw<nSpw;++ispw) {
+  for (int itime=0;itime<nTime;++itime) {
+    double time=4832568000.0+double(itime)*interval;;
+    for (int ispw=0;ispw<nSpw;++ispw) {
       // Set the antenna-based cpar
       cpar.set(Complex(0.0));
-      for (Int iant=0;iant<nAnt;++iant) {
-	Float phase=Float(iant)+0.1*Float(itime);
+      for (int iant=0;iant<nAnt;++iant) {
+	float phase=float(iant)+0.1*float(itime);
 	cpar(0,0,iant)=Complex(cos(phase),sin(phase));
       }
 
@@ -79,7 +79,7 @@ void doTest1 ()
 			      0,
 			      ispw,
 			      -1,
-			      Vector<Int>(),
+			      Vector<int>(),
 			      -1,
 			      cpar,
 			      flag,

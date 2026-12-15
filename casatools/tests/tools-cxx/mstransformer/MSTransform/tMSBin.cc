@@ -48,16 +48,16 @@
 
 using namespace std;
 
-casacore::Vector<casacore::Double> increment_p(2);
-casacore::Vector<casacore::Int> center_p(2);
-casacore::Vector<casacore::Int> npix_p(2);
-casacore::Vector<casacore::Int> chanMap_p;
-casacore::Vector<casacore::Int> polMap_p;
+casacore::Vector<double> increment_p(2);
+casacore::Vector<int> center_p(2);
+casacore::Vector<int> npix_p(2);
+casacore::Vector<int> chanMap_p;
+casacore::Vector<int> polMap_p;
 
-casacore::Int makeUVW(const casacore::DirectionCoordinate& thedir, casacore::Matrix<casacore::Double>& uvw, const casacore::Int nx, const casacore::Int ny, const casacore::Double reffreq){
-	casacore::Vector<casacore::Int> shp(2);
+int makeUVW(const casacore::DirectionCoordinate& thedir, casacore::Matrix<double>& uvw, const int nx, const int ny, const double reffreq){
+	casacore::Vector<int> shp(2);
 	shp(0)=nx; shp(1)=ny;
-	casacore::Coordinate *ftcoord=thedir.makeFourierCoordinate(casacore::Vector<casacore::Bool>(2, true), shp);
+	casacore::Coordinate *ftcoord=thedir.makeFourierCoordinate(casacore::Vector<bool>(2, true), shp);
 	increment_p=ftcoord->increment();
 	increment_p *= casacore::C::c/reffreq;
 	center_p(0)=nx/2;
@@ -66,13 +66,13 @@ casacore::Int makeUVW(const casacore::DirectionCoordinate& thedir, casacore::Mat
 	npix_p(1)=ny;
 	uvw.resize(3, nx*ny);
 	uvw.set(0.0);
-	casacore::Vector<casacore::Double> px(2);
-	casacore::Vector<casacore::Double> wld(2);
-	casacore::Int counter=0;
-    for (casacore::Int k=0; k < ny;++k ){
-    	px(1)=casacore::Double(k);
-    	for(casacore::Int j=0; j < nx; ++j){
-    		px(0)=casacore::Double(j);
+	casacore::Vector<double> px(2);
+	casacore::Vector<double> wld(2);
+	int counter=0;
+    for (int k=0; k < ny;++k ){
+    	px(1)=double(k);
+    	for(int j=0; j < nx; ++j){
+    		px(0)=double(j);
     		if(ftcoord->toWorld(wld, px)){
     			uvw(0, k*nx+j)=wld(0)*casacore::C::c/reffreq;
     			uvw(1, k*nx+j)=wld(1)*casacore::C::c/reffreq;
@@ -83,36 +83,36 @@ casacore::Int makeUVW(const casacore::DirectionCoordinate& thedir, casacore::Mat
 	return counter;
 }
 
-void locateuvw(casacore::Matrix<casacore::Int>& locuv, const casacore::Matrix<casacore::Double>& uvw){
+void locateuvw(casacore::Matrix<int>& locuv, const casacore::Matrix<double>& uvw){
 	locuv.resize(2, uvw.shape()(1));
-	for (casacore::Int k=0; k <uvw.shape()(1); ++k){
-		for(casacore::Int j=0; j < 2; ++j)
-			locuv(j,k)=casacore::Int(center_p(j)+uvw(j,k)/increment_p(j));
+	for (int k=0; k <uvw.shape()(1); ++k){
+		for(int j=0; j < 2; ++j)
+			locuv(j,k)=int(center_p(j)+uvw(j,k)/increment_p(j));
 	}
 
 
 }
 
 void gridData(const casa::vi::VisBuffer2& vb, casacore::Cube<casacore::Complex>& grid,
-		casacore::Matrix<casacore::Float>& wght, casacore::Cube<casacore::Float>& wghtSpec,
-		casacore::Cube<casacore::Bool>& flag, casacore::Vector<casacore::Bool>& rowFlag, casacore::Matrix<casacore::Double>& uvw){
+		casacore::Matrix<float>& wght, casacore::Cube<float>& wghtSpec,
+		casacore::Cube<bool>& flag, casacore::Vector<bool>& rowFlag, casacore::Matrix<double>& uvw){
 //all pixel that are touched the flag and flag Row shall be unset and the w be assigned
 	//later we'll deal with multiple w for the same uv
 	//we need polmap and chanmap;
-    casacore::Matrix<casacore::Int>	locuv;
+    casacore::Matrix<int>	locuv;
     //Dang i thought the new vb will return Data or FloatData if correctedData was
     //not there
-    casacore::Bool hasCorrected=!(casacore::MSMainColumns(vb.getVi()->ms()).correctedData().isNull());
+    bool hasCorrected=!(casacore::MSMainColumns(vb.getVi()->ms()).correctedData().isNull());
 	locateuvw(locuv, vb.uvw());
-	for (casacore::Int k=0; k < vb.nRows(); ++k){
-		casacore::Int newrow=locuv(1,k)*npix_p(0)+locuv(0,k);
+	for (int k=0; k < vb.nRows(); ++k){
+		int newrow=locuv(1,k)*npix_p(0)+locuv(0,k);
 		if(rowFlag(newrow) && !(vb.flagRow()(k))){
 			rowFlag(newrow)=false;
 			uvw(2,newrow)=vb.uvw()(2,k);
 
 		}
-		for(casacore::Int chan=0; chan < vb.nChannels(); ++chan ){
-			for(casacore::Int pol=0; pol < vb.nCorrelations(); ++pol){
+		for(int chan=0; chan < vb.nChannels(); ++chan ){
+			for(int pol=0; pol < vb.nCorrelations(); ++pol){
 				if(!vb.flagCube()(pol,chan, k)){
 					grid(polMap_p(pol),chanMap_p(chan), newrow)
 								+= hasCorrected ? vb.visCubeCorrected()(pol,chan,k):
@@ -123,7 +123,7 @@ void gridData(const casa::vi::VisBuffer2& vb, casacore::Cube<casacore::Complex>&
 			}
 		}
 		//sum wgtspec along channels for weight
-		for (casacore::Int pol=0; pol < wght.shape()(0); ++pol){
+		for (int pol=0; pol < wght.shape()(0); ++pol){
 			wght(pol,newrow)=sum(wghtSpec.xyPlane(k).row(pol));
 		}
 	}

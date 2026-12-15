@@ -42,7 +42,7 @@ int main () {
 	try {
 		LogIO log;
 		CoordinateSystem csys = CoordinateUtil::defaultCoords4D();
-		Vector<Double> refpix = csys.referencePixel();
+		Vector<double> refpix = csys.referencePixel();
 		refpix[0] = 200;
 		csys.setReferencePixel(refpix);
 		IPosition shape(4, 400,400,1,5500);
@@ -51,7 +51,7 @@ int main () {
 			log << LogIO::NORMAL
 				<<"Test mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(-0.01, "deg");
 			Quantity centery(0.01, "pix");
 			Quantity inner(30, "arcsec");
@@ -88,7 +88,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(-0.01, "deg");
 			Quantity centery(0.01, "cm");
 			Quantity inner(30, "arcsec");
@@ -126,7 +126,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that inner radius larger than outer radius throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(-0.01, "deg");
 			Quantity centery(0.01, "deg");
 			Quantity inner(30, "arcsec");
@@ -164,7 +164,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test that shape and coordinate system mismatch throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(-0.01, "deg");
 			Quantity centery(0.01, "deg");
 			Quantity inner(30, "arcsec");
@@ -202,7 +202,7 @@ int main () {
 		{
 			log << LogIO::NORMAL << "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity inner(30, "arcsec");
@@ -224,13 +224,13 @@ int main () {
 		{
 			log << LogIO::NORMAL << "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity centerx(450, "pix");
 			Quantity centery(400, "pix");
 			Quantity inner(30, "arcsec");
 			Quantity outer(40, "arcsec");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnAnnulus ann(
 					centerx, centery, inner, outer,
@@ -305,7 +305,7 @@ int main () {
 			TableRecord regionRec = annulus.asRecord();
 			QuantumHolder qh;
 			std::string err;
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
 					regionRec.asRecord("regions").asRecord(i).asRecord("center").asRecord(0)
@@ -356,8 +356,8 @@ int main () {
 				dopplerString, restfreq, stokes, false
 			);
 			MDirection center = annulus.getCenter();
-			Double xnew = 0.012055422536187882;
-			Double ynew = 0.00485808148440817;
+			double xnew = 0.012055422536187882;
+			double ynew = 0.00485808148440817;
 			AlwaysAssert(
 				near(
 					center.getAngle("rad").getValue("rad")[0],
@@ -373,7 +373,7 @@ int main () {
 			TableRecord regionRec = annulus.asRecord();
 			QuantumHolder qh;
 			std::string err;
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				qh.fromRecord(
 					err,
 					regionRec.asRecord("regions").asRecord(i).asRecord("center").asRecord(0)
@@ -480,7 +480,7 @@ int main () {
 				beginFreq, endFreq, freqRefFrameString,
 				dopplerString, restfreq
 			);
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				Vector<MFrequency> freqs = annulus[i].getFrequencyLimits();
 				AlwaysAssert(
 					near(freqs[0].get("Hz").getValue(), beginFreq.getValue("Hz")),
@@ -544,7 +544,7 @@ int main () {
 			cout << "'" << s[1] << "'" << endl;
 
 			AlwaysAssert(s[0] == s[1], AipsError);
-			for (uInt i=0; i<2; i++) {
+			for (unsigned int i=0; i<2; i++) {
 				Vector<MFrequency> freqs = annulus[i].getFrequencyLimits();
 				AlwaysAssert(
 					near(freqs[0].get("Hz").getValue(), 1415508785.4853702),
@@ -713,7 +713,7 @@ int main () {
 			);
 			{
 				// we don't support this color name
-				Bool thrown = false;
+				bool thrown = false;
 				try {
 					annulus.setColor("purple");
 					AlwaysAssert(false, AipsError);
@@ -726,7 +726,7 @@ int main () {
 			}
 			{
 				// bad hex spec
-				Bool thrown = false;
+				bool thrown = false;
 				try {
 					annulus.setColor("GG0022");
 					AlwaysAssert(false, AipsError);

@@ -37,7 +37,7 @@
 using namespace std;
 using namespace casacore;
 
-Bool copyImages(const std::string& dirname, Vector<std::string>& images){
+bool copyImages(const std::string& dirname, Vector<std::string>& images){
   
   {
     File elfil(dirname);
@@ -50,7 +50,7 @@ Bool copyImages(const std::string& dirname, Vector<std::string>& images){
   Directory eldir(dirname);
   eldir.create();
   std::string rootdir=eldir.path().absoluteName();
-  for (uInt k=0; k< images.nelements(); ++k){
+  for (unsigned int k=0; k< images.nelements(); ++k){
     Path elpath(images[k]);
     std::string newimage=rootdir+"/"+elpath.baseName();
     system(std::string("cp -rf "+images[k]+ " "+ newimage).c_str());
@@ -61,7 +61,7 @@ Bool copyImages(const std::string& dirname, Vector<std::string>& images){
 
 }
 
-Bool testImage(const std::string& image){
+bool testImage(const std::string& image){
   LatticeBase * latt=nullptr;
   latt=ImageOpener::openImage(image);
   AlwaysAssertExit(latt);
@@ -78,9 +78,9 @@ int main() {
 // Make some Arrays
 
     IPosition shape(4,5,10, 1,1);
-    Array<Float> a1(shape);
-    Array<Float> a2(shape);
-      Int i, j;
+    Array<float> a1(shape);
+    Array<float> a2(shape);
+      int i, j;
       for (i=0; i<shape(0); i++) {
 	for (j=0; j<shape(1); j++) {
 	  a1(IPosition(4,i,j,0,0)) = i + j;
@@ -90,9 +90,9 @@ int main() {
 
 // Make some PagedImages and give them a mask
       {
-	PagedImage<Float> im1(shape, CoordinateUtil::defaultCoords4D(),
+	PagedImage<float> im1(shape, CoordinateUtil::defaultCoords4D(),
 			      "tImageConcat_tmp1.img");
-	PagedImage<Float> im2(shape, CoordinateUtil::defaultCoords4D(),
+	PagedImage<float> im2(shape, CoordinateUtil::defaultCoords4D(),
 			      "tImageConcat_tmp2.img");
 	im1.makeMask("mask0", true, true, true, true); 
 	im2.makeMask("mask0", true, true, true, false);
@@ -101,8 +101,8 @@ int main() {
 
 	// Make a MaskedLattice as well
 	
-	ArrayLattice<Float> al1(a1);
-	SubLattice<Float> ml1(al1);
+	ArrayLattice<float> al1(a1);
+	SubLattice<float> ml1(al1);
 	
 //
       {
@@ -110,7 +110,7 @@ int main() {
 	
 	// Concatenate along Spectral axis
 
-	ImageConcat<Float> lc (3, true);
+	ImageConcat<float> lc (3, true);
 	lc.setImage(im1, true);
 	lc.setImage(im2, true);
 	
@@ -120,7 +120,7 @@ int main() {
 	
 	// Make output
 	IPosition outShape=lc.shape();
-	PagedImage<Float> ml3(outShape, CoordinateUtil::defaultCoords4D(),
+	PagedImage<float> ml3(outShape, CoordinateUtil::defaultCoords4D(),
 			      "tImageConcat_tmp3.img");
 	ml3.makeMask("mask0", true, true, true, true);
 	

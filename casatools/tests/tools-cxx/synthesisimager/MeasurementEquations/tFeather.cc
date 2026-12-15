@@ -48,14 +48,14 @@ int main(int argc, char **argv)
       cout <<"Usage: tFeather lowResImag highResImage"<<endl;
       exit(1);
     }
-    PagedImage<Float> lowImage(argv[1]);
-    PagedImage<Float> highImage(argv[2]);
+    PagedImage<float> lowImage(argv[1]);
+    PagedImage<float> highImage(argv[2]);
     //Feather plume(lowImage, highImage);
     Feather plume;
     plume.setINTImage(highImage);
     plume.setSDImage(lowImage);
     plume.setSDScale(0.999);
-    Vector<Float> ux, xamp, uy, yamp;
+    Vector<float> ux, xamp, uy, yamp;
     plume.getFTCutSDImage(ux, xamp, uy, yamp);
     cerr << "SD: ux " << ux << endl;
     cerr << "xamp " << xamp << endl;

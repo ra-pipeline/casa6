@@ -38,7 +38,7 @@ using namespace casacore;
 // Test program for CalInterpolation class.
 // </summary>
 
-Bool foundError = false;
+bool foundError = false;
 
 int main (int argc, char** argv)
 {
@@ -49,7 +49,7 @@ int main (int argc, char** argv)
     // Excercise the data accessor methods:
     //
     // Test setAxes(), axes()
-    Vector<Int> axes(2);
+    Vector<int> axes(2);
     axes(0) = MSC::TIME;
     axes(1) = MSC::SPECTRAL_WINDOW_ID;
     calIntp.setAxes(axes);

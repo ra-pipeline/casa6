@@ -55,7 +55,7 @@ using namespace casacore;
 int main(int argc, char* argv[])
 {
   // Parse argument(s), if any.
-  Bool require_ephems = true;
+  bool require_ephems = true;
   if(argc > 1){
     const std::string arg(argv[1]);
 
@@ -66,7 +66,7 @@ int main(int argc, char* argv[])
       require_ephems = false;
     }
     else{
-      Int retval = 1;    // Exit with fail val unless user _asked_ for help.
+      int retval = 1;    // Exit with fail val unless user _asked_ for help.
 
       cout << argv[0] << ": Test program for Perley-Butler 2013 FluxStandard.\n"
            << "\nUse:\n\t" << argv[0] << " [[-h|--help]|y|n]\n"
@@ -87,7 +87,7 @@ int main() {
 ***/
   try {
     std::string fluxScaleName;
-    Bool matchedScale=false;
+    bool matchedScale=false;
 
     //leave possibility to expand
     Vector<std::string> qsScNames(1);          Vector<FluxStandard::FluxScale> qsScEnums(1);
@@ -111,11 +111,11 @@ int main() {
     MEpoch mtime(Quantity(54832.0,"d"));
     
     // Expected flux densities for qsScNames with srcNames at freqs.
-    Vector<Vector<Vector<Float> > > expfds(1);
-    for(Int scNum = qsScNames.nelements(); scNum--;){
+    Vector<Vector<Vector<float> > > expfds(1);
+    for(int scNum = qsScNames.nelements(); scNum--;){
       //expfds[scNum].resize(3);
       expfds[scNum].resize(4);
-      for(Int srcInd = srcNames.nelements(); srcInd--;)
+      for(int srcInd = srcNames.nelements(); srcInd--;)
         expfds[scNum][srcInd].resize(2);
     }
     //expfds[0][0][0] = 10.5213241;       // Perley-Butler 2013, 3C196, 2.0 GHz
@@ -132,7 +132,7 @@ int main() {
     expfds[0][3][0] = 12.21949673;       // Perley-Butler 2013, 3C48, 2.0 GHz(Oct4st,2012)
     //expfds[0][3][1] = 1.325679183;       // Perley-Butler 2013, 3C48, 20.0 GHz(Oct4st,2012)
     expfds[0][3][1] = 1.392722368;       // Perley-Butler 2013, 3C48, 20.0 GHz(at epoch 2009.01.01)
-    Vector<Double> fluxUsed(4);
+    Vector<double> fluxUsed(4);
 
     MDirection srcDir(MVDirection(Quantity(0.0,"rad"),Quantity(0.0,"rad")),MDirection::J2000);
 
@@ -140,7 +140,7 @@ int main() {
     cout << "AIPSROOT: " << Aipsrc::aipsRoot() << endl;
 
     std::string horpath;
-    Bool foundStd = false;
+    bool foundStd = false;
     const string coeffpath = "nrao/VLA/standards/PerleyButler2013Coeffs";
     string resolvepath = casatools::get_state( ).resolve(coeffpath);
     if ( resolvepath != coeffpath ) {
@@ -168,7 +168,7 @@ int main() {
     }
 
 
-    for(Int scNum = qsScNames.nelements(); scNum--;){
+    for(int scNum = qsScNames.nelements(); scNum--;){
       FluxStandard::FluxScale fluxScaleEnum;
       matchedScale = FluxStandard::matchStandard(qsScNames[scNum], fluxScaleEnum,
                                                  fluxScaleName);
@@ -179,12 +179,12 @@ int main() {
            << qsScNames[scNum] << ") test" << endl;
 
       FluxStandard fluxStd(fluxScaleEnum);
-      Flux<Double> returnFlux, returnFluxErr;
+      Flux<double> returnFlux, returnFluxErr;
      
       fluxStd.setInterpMethod("spline"); 
-      for(Int srcInd = srcNames.nelements(); srcInd--;){
-        for(Int freqInd = freqs.nelements(); freqInd--;){
-          Bool foundStd = fluxStd.compute(srcNames[srcInd], srcDir, freqs[freqInd],
+      for(int srcInd = srcNames.nelements(); srcInd--;){
+        for(int freqInd = freqs.nelements(); freqInd--;){
+          bool foundStd = fluxStd.compute(srcNames[srcInd], srcDir, freqs[freqInd],
                                           mtime, returnFlux, returnFluxErr);
           AlwaysAssert(foundStd, AipsError);
           cout << "Passed foundStd for " << qsScNames[scNum]

@@ -48,7 +48,7 @@ int main() {
 					MDirection(), Quantity(10, "arcsec"),
 					Quantity(5, "arcsec"), Quantity(20, "deg")
 			);
-			Flux<Double> flux(1.0);
+			Flux<double> flux(1.0);
 			SkyComponent convolved(flux, gauss, ConstantSpectrum());
 			GaussianBeam beam(
 					Quantity(8, "arcsec"), Quantity(4, "arcsec"),

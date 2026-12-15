@@ -43,15 +43,15 @@ using namespace casacore;
 #define KJONES_TEST_VERBOSE false
 
 
-Vector<Complex> appdel(Int nchan,Float f0,Float df,Float tau, Float ftau) {
+Vector<Complex> appdel(int nchan,float f0,float df,float tau, float ftau) {
 
-    Vector<Float> ph(nchan);
+    Vector<float> ph(nchan);
     indgen(ph);
     ph*=df;
     ph+=(f0-ftau);
     ph*=tau;
-    ph*=Float(C::_2pi);
-    Vector<Float> fph(nchan*2);
+    ph*=float(C::_2pi);
+    Vector<float> fph(nchan*2);
     fph(Slice(0,nchan,2))=cos(ph);
     fph(Slice(1,nchan,2))=sin(ph);
     Vector<Complex> cph(nchan);
@@ -60,14 +60,14 @@ Vector<Complex> appdel(Int nchan,Float f0,Float df,Float tau, Float ftau) {
 }
 
 
-void testDelayFFT (Bool verbose=false) {
+void testDelayFFT (bool verbose=false) {
 
   {
 
-    Int nchan0(10),nchan1(20);
-    Double df0(0.1),df1(0.05);
-    Double rf0(90.0), rf1(91.0);
-    Float tau(0.5333);
+    int nchan0(10),nchan1(20);
+    double df0(0.1),df1(0.05);
+    double rf0(90.0), rf1(91.0);
+    float tau(0.5333);
 
     Cube<Complex> Vobs0(1,nchan0,1), Vobs1(1,nchan1,1);
     Vobs0.set(Complex(1.0));
@@ -82,7 +82,7 @@ void testDelayFFT (Bool verbose=false) {
     //    cout << "phase(Vobs0) = " << phase(Vobs0)*180/C::pi << endl;
     //    cout << "phase(Vobs1) = " << phase(Vobs1)*180/C::pi << endl;
 
-    Double pbw(64.0);
+    double pbw(64.0);
 
     DelayFFT sum(90.0,df1,pbw,1,1,-1,Complex(0.0));
       

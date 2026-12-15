@@ -70,11 +70,11 @@ try {
    const std::string in = inputs.getString("in");
    const std::string out = inputs.getString("out");
    const std::string kernelType = inputs.getString("type");
-   Int axis = inputs.getInt("axis");
-   Double fwhm = inputs.getDouble("width");
-   Bool autoScale = inputs.getBool("autoscale");
-   Bool show = inputs.getBool("show");
-   Bool useShapeExactly = false;
+   int axis = inputs.getInt("axis");
+   double fwhm = inputs.getDouble("width");
+   bool autoScale = inputs.getBool("autoscale");
+   bool show = inputs.getBool("show");
+   bool useShapeExactly = false;
 
 //
    if (in.empty()) {
@@ -99,8 +99,8 @@ try {
 
 // Construct images
 
-   PagedImage<Float> inImage(in);
-   if (axis > Int(inImage.ndim())) {
+   PagedImage<float> inImage(in);
+   if (axis > int(inImage.ndim())) {
       cout << "Axis must be <=" << inImage.ndim() << endl;
       return 1;
    }
@@ -108,17 +108,17 @@ try {
    std::string out1(out+std::string("_a"));
    std::string out2(out+std::string("_b"));
    {
-     PagedImage<Float> outImage1(TiledShape(inImage.shape()),
+     PagedImage<float> outImage1(TiledShape(inImage.shape()),
                                 inImage.coordinates(), out1);
 
-     PagedImage<Float> outImage2(TiledShape(inImage.shape()),
+     PagedImage<float> outImage2(TiledShape(inImage.shape()),
                                 inImage.coordinates(), out2);
 
 // Make a Gaussian kernel parameters
 
      IPosition shape = inImage.shape();
-     const Double sigma = fwhm / sqrt(Double(8.0) * C::ln2);
-     Double norm = 1.0 / (sigma * sqrt(2.0 * C::pi));
+     const double sigma = fwhm / sqrt(double(8.0) * C::ln2);
+     double norm = 1.0 / (sigma * sqrt(2.0 * C::pi));
      if (!autoScale) norm = 1.0;
      LogOrigin lor("tSeparableImageConvolver", "main()", WHERE);
      LogIO os(lor);
@@ -131,24 +131,24 @@ try {
 
 // Make convolver
 
-        SepImageConvolver<Float> sic(inImage, os, true);
+        SepImageConvolver<float> sic(inImage, os, true);
 //
 // Set the state of the convolver
 
         if (axis<=0) {
-           for (uInt j=0; j<shape.nelements(); j++) {
-              const Double refPix = shape(j)/2;
-              const Gaussian1D<Double> gauss(norm, refPix, fwhm);
-              Vector<Float> kernel(shape(j));
-              for (Int i=0; i<shape(j); i++) kernel(i) = gauss(Double(i));
+           for (unsigned int j=0; j<shape.nelements(); j++) {
+              const double refPix = shape(j)/2;
+              const Gaussian1D<double> gauss(norm, refPix, fwhm);
+              Vector<float> kernel(shape(j));
+              for (int i=0; i<shape(j); i++) kernel(i) = gauss(double(i));
               sic.setKernel(j, kernel);
            }
         } else {
            axis--;
-           const Double refPix = shape(axis)/2;
-           const Gaussian1D<Double> gauss(norm, refPix, fwhm);
-           Vector<Float> kernel(shape(axis));
-           for (Int i=0; i<shape(axis); i++) kernel(i) = gauss(Double(i));
+           const double refPix = shape(axis)/2;
+           const Gaussian1D<double> gauss(norm, refPix, fwhm);
+           Vector<float> kernel(shape(axis));
+           for (int i=0; i<shape(axis); i++) kernel(i) = gauss(double(i));
            sic.setKernel(axis, kernel);
         }
         sic.convolve(outImage1);
@@ -161,12 +161,12 @@ try {
 
 // Make convolver
 
-        SepImageConvolver<Float> sic(inImage, os, true);
+        SepImageConvolver<float> sic(inImage, os, true);
 //
 // Set the state of the convolver
 
         if (axis<=0) {
-           for (uInt j=0; j<shape.nelements(); j++) {
+           for (unsigned int j=0; j<shape.nelements(); j++) {
               sic.setKernel(j, type, fwhm, autoScale, useShapeExactly);
            }
         } else {
@@ -179,11 +179,11 @@ try {
 // Test some other things
 
      {
-        SepImageConvolver<Float> sic(inImage, os, true);
+        SepImageConvolver<float> sic(inImage, os, true);
 
 // Copy constructor
         cout << "Copy constructor" << endl;
-        SepImageConvolver<Float> sic2(sic);
+        SepImageConvolver<float> sic2(sic);
 
 // Assignment
         cout << "Assignment" << endl;
@@ -192,7 +192,7 @@ try {
 // Set/Get a kernel
       
         sic.setKernel(0, type, fwhm, autoScale, useShapeExactly);
-        Vector<Float> kernel = sic.getKernel(uInt(0));
+        Vector<float> kernel = sic.getKernel(static_cast<unsigned int>(0));
         if (show) {
            cout << "Kernel = " << kernel << endl;
            cout << "Sum of kernel = " << sum(kernel) << endl;

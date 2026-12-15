@@ -37,23 +37,23 @@
 #include <iomanip>
 using namespace casa;
 using namespace casacore;
-Int main(){
+int main(){
   CoordinateSystem cs;
   CoordinateUtil::addDirAxes(cs);
   CoordinateUtil::addIAxis(cs);
   CoordinateUtil::addFreqAxis(cs);
   LogIO os;
   IPosition d1, d2;
-  Vector<Double> incr=cs.increment();
+  Vector<double> incr=cs.increment();
   cerr << "incr " << incr << endl;
   incr[0] /=60.0;
   incr[1] /=60.0;
   cs.setIncrement(incr);
   cs.list(os, MDoppler::RADIO, d1, d2);
   MDirection thedir(Quantity(0.0, "deg"), Quantity(0.0, "deg"), MDirection::J2000);
-  Vector<Double> pixworld=cs.referenceValue();
+  Vector<double> pixworld=cs.referenceValue();
   PagedImage<Complex> im(IPosition(4, 1000, 1000, 1, 1), cs, "GULU");
-  PBMath1DEVLA pbm(Quantity(0.7, "deg"), True, 1.425e9);
+  PBMath1DEVLA pbm(Quantity(0.7, "deg"), true, 1.425e9);
   std::vector<double> freqs={1.e9, 2.e9, 4.e9, 8.e9, 16.e9, 32.e9, 48.e9};
   std::vector<std::string> band={"L", "S", "C", "X", "U", "K", "A", "Q"};
   pbm.summary(10);

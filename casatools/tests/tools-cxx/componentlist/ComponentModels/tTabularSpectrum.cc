@@ -55,10 +55,10 @@ int main() {
     MVFrequency f2(Quantity(2.0, "GHz"));
     MVFrequency f4(Quantity(4.0, "GHz"));
     MFrequency::Ref frame(MFrequency::LSRK);
-    Flux<Double> j1(1.0, 0.1, 0.2, 0.1);
-    Flux<Double> j2(2.0, 0.15, 0.25, 0.05);
-    Flux<Double> j4(4.0, 0.1, 0.1, 0.1);
-    Vector<Flux<Double> >js(3);
+    Flux<double> j1(1.0, 0.1, 0.2, 0.1);
+    Flux<double> j2(2.0, 0.15, 0.25, 0.05);
+    Flux<double> j4(4.0, 0.1, 0.1, 0.1);
+    Vector<Flux<double> >js(3);
     js[0]=j1; js[1]=j2; js[2]=j4;
     Vector<MVFrequency> fs(3);
     fs[0]=f1; fs[1]=f2; fs[2]=f4;
@@ -75,20 +75,20 @@ int main() {
       //AlwaysAssert(near(siModel.sample(MFrequency(f1, MFrequency::LSRK)), 0.666667), AipsError);
       //AlwaysAssert(near(siModel.sample(MFrequency(f2, MFrequency::LSRK)), 1.33333), AipsError);
        
-    Vector<Double> scale;
+    Vector<double> scale;
     siModel.sample(scale, fs, frame);
     cout << "Scale " << scale << endl;
 
-    Matrix<Double> vals(5, 4);
+    Matrix<double> vals(5, 4);
     
     siModel.setRefFrequency(MFrequency(Quantity(1.0, "GHz"), MFrequency::LSRK));
   
-    Vector<Double> rowZero = vals.row(0).copy();
+    Vector<double> rowZero = vals.row(0).copy();
     siModel.sampleStokes(f2, rowZero);
     cout << "value at f2 " << rowZero << endl;
     Vector<MVFrequency> freqs(5);
-    for (Int K=0; K< 5; ++K){
-      Double ff=1.0+ Double(K)*0.1;
+    for (int K=0; K< 5; ++K){
+      double ff=1.0+ double(K)*0.1;
       freqs[K]=MVFrequency(Quantity(ff, "GHz"));
     }
     siModel.sampleStokes(vals, freqs, frame);
@@ -124,7 +124,7 @@ int main() {
     
     TabularSpectrum newSp;
     newSp.fromRecord(errMsg, rec);
-    Vector<Double> scale1;
+    Vector<double> scale1;
     newSp.sample(scale, fs, frame);
     cout << "Scale " << scale << endl;
 

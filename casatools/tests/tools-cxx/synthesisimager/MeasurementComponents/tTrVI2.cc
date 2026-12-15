@@ -78,38 +78,38 @@ std::string datacol("CORRECTED");  //  this is trapped in MSTransformDataHandler
 
 
 // Simple factor to calibrate with
-Float calfactor(100.0);
+float calfactor(100.0);
 
 // Averaging timescale (where relevant)
-Double avetime(5000.0);  // non-trivial
+double avetime(5000.0);  // non-trivial
 //Double avetime(0.1);  // trivial  (averaging code will be exercised, but no reduction in volume)
 
 // Should summary of each VB be printed out?
-Bool verbose(true);
+bool verbose(true);
 
 // Control which tests are done
-Bool doCalVi2synth(false);  // Ordinary CalibratingVi2 test via synthesis interfaces
-Bool doCalVi2msvis(false);  // Ordinary CalibratingVi2 test via msvis interfaces (incl. static init)
-Bool doLayeredVi2(true);    // LayeredVi2Factory test, w/ cal and averaging
-Bool doMSTransVi2(true);    // MSTransformIteratorFactory test, w/ cal and averaging
+bool doCalVi2synth(false);  // Ordinary CalibratingVi2 test via synthesis interfaces
+bool doCalVi2msvis(false);  // Ordinary CalibratingVi2 test via msvis interfaces (incl. static init)
+bool doLayeredVi2(true);    // LayeredVi2Factory test, w/ cal and averaging
+bool doMSTransVi2(true);    // MSTransformIteratorFactory test, w/ cal and averaging
 
 // END OF CONFIGURATION
 //-----------------------------------------------------------------------------
 
 // A function to test VB contents, etc.
-Bool testVB(VisBuffer2* vb, Float calfactor, Bool verbose) {
+bool testVB(VisBuffer2* vb, float calfactor, bool verbose) {
 
   // A is corr/data/calfactor which should = 1.0
-  Cube<Float> A=amplitude(vb->visCubeCorrected()/vb->visCube())/calfactor;
+  Cube<float> A=amplitude(vb->visCubeCorrected()/vb->visCube())/calfactor;
   A(vb->flagCube())=1.0;  // make sure flagged samples are 1.0
-  Float Am=mean(A);
-  Float Ae=stddev(A);
+  float Am=mean(A);
+  float Ae=stddev(A);
   
   // W is  wt(corr)/wt(data)*calfactor^2, which should =1.0
-  Matrix<Float> W=vb->weight()*square(vb->sigma())*calfactor*calfactor;
+  Matrix<float> W=vb->weight()*square(vb->sigma())*calfactor*calfactor;
   //  W(W==0.0)=1.0;  // make any zeros 1.0
-  Float Wm=mean(W);
-  Float We=stddev(W);
+  float Wm=mean(W);
+  float We=stddev(W);
   
   if (verbose) {
     // Report on the attached vb
@@ -134,13 +134,13 @@ Bool testVB(VisBuffer2* vb, Float calfactor, Bool verbose) {
   return true;  // will add actual tests later
 }
 
-Bool doIteration(VisibilityIterator2* vi, Float calfactor, Bool verbose) {
+bool doIteration(VisibilityIterator2* vi, float calfactor, bool verbose) {
 
   vi::VisBuffer2 *vb = vi->getVisBuffer();
 
-  Int iChunk(0);
+  int iChunk(0);
   for(vi->originChunks();vi->moreChunks();++iChunk,vi->nextChunk()) {
-    Int iIter(0);
+    int iIter(0);
     for (vi->origin();vi->more();++iIter,vi->next()) {
       //cout << "Chunk="<<iChunk<<" Iter="<<iIter<<endl;
       testVB(vb,calfactor,verbose);
@@ -167,7 +167,7 @@ int main() {
 
     // make some sort columns (this matches MSTransform default, apparently)
     Block<int> sort(5);
-    Int icol(0);
+    int icol(0);
     sort[icol++] = MS::ARRAY_ID;
     sort[icol++] = MS::SCAN_NUMBER;
     sort[icol++] = MS::FIELD_ID;

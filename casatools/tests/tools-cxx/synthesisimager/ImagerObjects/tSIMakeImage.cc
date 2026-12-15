@@ -43,7 +43,7 @@ int main()
 	
 	
 	std::string msname("TestCube.ms");
-	const Int numchan=10;
+	const int numchan=10;
 	MDirection phasecenter;
 	Quantity freqBeg;
 	Quantity freqWidth;
@@ -53,7 +53,7 @@ int main()
 	{
 		MDirection thedir(Quantity(20.0, "deg"), Quantity(20.0, "deg"));
 		
-		const Int numchan=10;
+		const int numchan=10;
 		MakeMS::makems(msname, thedir, 1.0e9, 1e8, numchan, 20);
 		//MakeMS::makems(msname, thedir, 1.5e9, 1e6, numchan, 20);
 		MeasurementSet thems(msname, Table::Update);
@@ -61,10 +61,10 @@ int main()
 		MSColumns(thems).correctedData().fillColumn(Matrix<Complex>(4,numchan, Complex(6.66e-2)));
 		phasecenter=MSFieldColumns(thems.field()).phaseDirMeas(0,0.0);
 		freqBeg=MSSpWindowColumns(thems.spectralWindow()).chanFreqQuant()(0)(IPosition(1,0));
-		Int ndataChan=MSSpWindowColumns(thems.spectralWindow()).numChan()(0);
+		int ndataChan=MSSpWindowColumns(thems.spectralWindow()).numChan()(0);
 		freqWidth=MSSpWindowColumns(thems.spectralWindow()).chanFreqQuant()(0)(IPosition(1,ndataChan-1));
 		freqWidth-=freqBeg;
-		freqWidth /= Double(numchan);
+		freqWidth /= double(numchan);
 		
 		thems.flush();
 	}
@@ -80,8 +80,8 @@ int main()
 		imSel.imsize.resize(2); imSel.imsize.set(100);
 		imSel.cellsize.resize(2); imSel.cellsize.set( Quantity(10.0,"arcsec") );
 		imSel.stokes="I";imSel.phaseCenter=phasecenter;imSel.phaseCenterFieldId=-1;
-		imSel.projection=Projection::SIN;imSel.useNCP=False;imSel.startModel=Vector<std::string>(0);
-		imSel.overwrite=False;imSel.pseudoi=False;imSel.nchan=numchan;imSel.mode="cube";
+		imSel.projection=Projection::SIN;imSel.useNCP=false;imSel.startModel=Vector<std::string>(0);
+		imSel.overwrite=false;imSel.pseudoi=false;imSel.nchan=numchan;imSel.mode="cube";
 		imSel.start="";imSel.step="";imSel.chanStart=0;imSel.chanStep=1;    imSel.freqStart=freqBeg;imSel.freqStep=freqWidth;imSel.velStart=Quantity(0,"");
         imSel.velStep=Quantity(0,"");imSel.veltype=std::string("radio");
         imSel.restFreq=Vector<Quantity>(1,Quantity(1.420, "GHz"));
@@ -106,21 +106,21 @@ int main()
         imgr.makeImage("psf", "psf.real", "psf.cmplx");
         }
 
-        PagedImage<Float> dirty( "dirty.image");
+        PagedImage<float> dirty( "dirty.image");
         ////////////////////////////////////
         CoordinateSystem csys=dirty.coordinates();
         IPosition shp=dirty.shape();
-        PagedImage<Bool> boolim(shp, csys, "boolean.image");
-        boolim.set(False);
-        boolim.putAt(True, shp/2);
-        PagedImage<Int> intim(shp, csys, "integer.image");
+        PagedImage<bool> boolim(shp, csys, "boolean.image");
+        boolim.set(false);
+        boolim.putAt(true, shp/2);
+        PagedImage<int> intim(shp, csys, "integer.image");
         boolim.set(22);
         boolim.putAt(-23, shp/2);
 
         ////////////////////////////////////
         LatticeExprNode LENMaxRes = max(dirty);
         AlwaysAssertExit(near(6.66e-2, LENMaxRes.getFloat(), 1.0e-5));
-        PagedImage<Float> psf( "psf.real");
+        PagedImage<float> psf( "psf.real");
         LatticeExprNode LENMaxPsf = max(psf);
         AlwaysAssertExit(near(1.0, LENMaxPsf.getFloat(), 1.0e-5));
   

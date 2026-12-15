@@ -76,7 +76,7 @@ int main () {
 		AnnRegion::unitInit();
 		LogIO log;
 		IPosition shape(4, 400,400,1,6000);
-		Vector<Double> refVal = csys.referenceValue();
+		Vector<double> refVal = csys.referenceValue();
 		refVal[0] = 300;
 		csys.setReferenceValue(refVal);
 
@@ -84,7 +84,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity blcx(0.01, "deg");
 			Quantity blcy(0, "deg");
 			Quantity trcx(0, "deg");
@@ -124,7 +124,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity blcx(0.01, "km/s");
 			Quantity blcy(0, "deg");
 			Quantity trcx(0, "deg");
@@ -163,7 +163,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity blcx(401, "pix");
 			Quantity blcy(200, "pix");
 			Quantity trcx(450, "pix");
@@ -186,13 +186,13 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity blcx(401, "pix");
 			Quantity blcy(200, "pix");
 			Quantity trcx(450, "pix");
 			Quantity trcy(250, "pix");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnRectBox box(
 					blcx, blcy, trcx, trcy,

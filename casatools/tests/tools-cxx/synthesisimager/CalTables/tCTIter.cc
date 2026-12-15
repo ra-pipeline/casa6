@@ -44,16 +44,16 @@ using namespace casacore;
 // Control verbosity
 #define CTITERTEST_VERBOSE false
 
-Bool foundError = false;
+bool foundError = false;
 
-void doTest1 (Bool verbose=false) {
+void doTest1 (bool verbose=false) {
 
   cout << "****----tCTIter doTest1()----****" << endl;
   
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(1), nAnt(10), nSpw(2), nObs(1), nScan(1),nTime(3);
-  Vector<Int> nChan(nSpw,1);
-  Bool disk(verbose);
+  unsigned int nFld(1), nAnt(10), nSpw(2), nObs(1), nScan(1),nTime(3);
+  Vector<int> nChan(nSpw,1);
+  bool disk(verbose);
   NewCalTable tnct("tCTIter1.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -79,7 +79,7 @@ void doTest1 (Bool verbose=false) {
 
   // Count iterations
   //  TBD: provide this service in CalIter itself!
-  uInt niter(0);
+  unsigned int niter(0);
   while (!nctiter.pastEnd()) {
     niter+=1;
     nctiter.next();
@@ -93,13 +93,13 @@ void doTest1 (Bool verbose=false) {
   // Test individual iterations
   nctiter.reset();
   Vector<NewCalTable> tablist(niter);
-  Int iter=0;
+  int iter=0;
   if (verbose) cout << "Testing iteration." << endl;
   while (!nctiter.pastEnd()) {
-    Int expectSpw(iter/nAnt);
-    Int expectAnt(iter%nAnt);    
-    Int thisspw(nctiter.thisSpw());
-    Int thisant(nctiter.thisAntenna1());
+    int expectSpw(iter/nAnt);
+    int expectAnt(iter%nAnt);    
+    int thisspw(nctiter.thisSpw());
+    int thisant(nctiter.thisAntenna1());
 
     NewCalTable tab(nctiter.table());
     tablist(iter)=tab;
@@ -124,14 +124,14 @@ void doTest1 (Bool verbose=false) {
 
   // Test recorded reference table contents
   if (verbose) cout << "Testing iteration reference table contents:" << endl;
-  for (uInt i=0;i<niter;++i) {
-    Int expectSpw(i/nAnt);
-    Int expectAnt(i%nAnt);
+  for (unsigned int i=0;i<niter;++i) {
+    int expectSpw(i/nAnt);
+    int expectAnt(i%nAnt);
     
     CTMainColumns mc(tablist(i));
     
-    Vector<Int> thisspw=mc.spwId().getColumn();
-    Vector<Int> thisant=mc.antenna1().getColumn();
+    Vector<int> thisspw=mc.spwId().getColumn();
+    Vector<int> thisant=mc.antenna1().getColumn();
 
     if (verbose) {
       cout << i << " "
@@ -154,7 +154,7 @@ void doTest1 (Bool verbose=false) {
 
   }
 }
-void doTest2 (Bool verbose=false) {
+void doTest2 (bool verbose=false) {
   
   cout << "****----tCTIter doTest2()----****" << endl;
 
@@ -162,10 +162,10 @@ void doTest2 (Bool verbose=false) {
   // Test (the writable) CTIter
 
   // Make a testing NewCalTable (Table::Memory)
-  uInt nFld(2), nAnt(10), nSpw(3), nObs(4), nScan(2), nTime(3);
-  Vector<Int> nChan(nSpw,1);
-  Double rtime(0.0), tint(60.0);  // trigger default times
-  Bool disk(verbose);
+  unsigned int nFld(2), nAnt(10), nSpw(3), nObs(4), nScan(2), nTime(3);
+  Vector<int> nChan(nSpw,1);
+  double rtime(0.0), tint(60.0);  // trigger default times
+  bool disk(verbose);
   NewCalTable tnct("tCTIter2.ct","Complex",
 		   nObs,nScan,nTime,
 		   nAnt,nSpw,nChan,
@@ -183,7 +183,7 @@ void doTest2 (Bool verbose=false) {
 		    << " (should be " << Table::Memory << ")" << endl;
   AlwaysAssert( (tnct.tableType() == Table::Memory), AipsError);
 
-  Int nTotRow(tnct.nrow());
+  int nTotRow(tnct.nrow());
   if (verbose) cout << "nrow = " << nTotRow
 		    << " (should be " << nObs*nScan*nTime*nSpw*nAnt << ")"
 		    << endl;
@@ -198,7 +198,7 @@ void doTest2 (Bool verbose=false) {
 
   // Count iterations
   //  TBD: provide this service in CalIter itself!
-  uInt niter(0);
+  unsigned int niter(0);
   while (!nctiter.pastEnd()) {
     niter+=1;
     nctiter.next();
@@ -211,18 +211,18 @@ void doTest2 (Bool verbose=false) {
   // Test individual iterations
   nctiter.reset();
   Vector<NewCalTable> tablist(niter);
-  Int iter=0;
+  int iter=0;
   if (verbose) cout << "Testing iteration." << endl;
   while (!nctiter.pastEnd()) {
-    Int expectObs(iter/(nAnt*nSpw));
-    Int expectSpw((iter%(nAnt*nSpw))/nAnt);
-    Int expectAnt(iter%nAnt);    
-    Int thisobs(nctiter.thisObs());
-    Int thisspw(nctiter.thisSpw());
-    Int thisant(nctiter.thisAntenna1());
+    int expectObs(iter/(nAnt*nSpw));
+    int expectSpw((iter%(nAnt*nSpw))/nAnt);
+    int expectAnt(iter%nAnt);    
+    int thisobs(nctiter.thisObs());
+    int thisspw(nctiter.thisSpw());
+    int thisant(nctiter.thisAntenna1());
 
-    Vector<Int> obsv(nctiter.obs());
-    Vector<Int> scanv(nctiter.scan());
+    Vector<int> obsv(nctiter.obs());
+    Vector<int> scanv(nctiter.scan());
 
     NewCalTable tab(nctiter.table());
     tablist(iter)=tab;
@@ -240,15 +240,15 @@ void doTest2 (Bool verbose=false) {
 	   << endl;
     }
 
-    AlwaysAssert( (nctiter.nrow()==Int(nTotRow/niter)) , AipsError);
+    AlwaysAssert( (nctiter.nrow()==int(nTotRow/niter)) , AipsError);
     AlwaysAssert( (thisobs==expectObs) , AipsError);
     AlwaysAssert( (thisspw==expectSpw) , AipsError);
     AlwaysAssert( (thisant==expectAnt) , AipsError);
 
     // Play with setable columns
-    Cube<Bool> flag(nctiter.flag());
+    Cube<bool> flag(nctiter.flag());
     //    cout << boolalpha << " flag = " << flag << endl;
-    if (thisant==Int(nAnt/2))
+    if (thisant==int(nAnt/2))
       flag=true;
     nctiter.setflag(flag);
 
@@ -259,16 +259,16 @@ void doTest2 (Bool verbose=false) {
 
   // Test recorded reference table contents
   if (verbose) cout << "Testing iteration reference table contents:" << endl;
-  for (uInt i=0;i<niter;++i) {
-    Int expectObs(i/(nAnt*nSpw));
-    Int expectSpw((i%(nAnt*nSpw))/nAnt);
-    Int expectAnt(i%nAnt);
+  for (unsigned int i=0;i<niter;++i) {
+    int expectObs(i/(nAnt*nSpw));
+    int expectSpw((i%(nAnt*nSpw))/nAnt);
+    int expectAnt(i%nAnt);
     
     CTMainColumns mc(tablist(i));
     
-    Vector<Int> thisobs=mc.obsId().getColumn();
-    Vector<Int> thisspw=mc.spwId().getColumn();
-    Vector<Int> thisant=mc.antenna1().getColumn();
+    Vector<int> thisobs=mc.obsId().getColumn();
+    Vector<int> thisspw=mc.spwId().getColumn();
+    Vector<int> thisant=mc.antenna1().getColumn();
 
     if (verbose) {
       cout.precision(15);
@@ -291,8 +291,8 @@ void doTest2 (Bool verbose=false) {
     AlwaysAssert( allEQ(thisant,expectAnt) , AipsError);
 
     // Test the flags we wrote
-    if (thisant(0)==Int(nAnt/2)) {
-      Bool f(Cube<Bool>(mc.flag().getColumn())(0,0,0));
+    if (thisant(0)==int(nAnt/2)) {
+      bool f(Cube<bool>(mc.flag().getColumn())(0,0,0));
       AlwaysAssert( (f), AipsError);
     }
 

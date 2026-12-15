@@ -44,7 +44,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity x(0.01, "pix");
 			Quantity y(0, "deg");
 			std::string t = "blah";
@@ -70,7 +70,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Quantity x(0.01, "km/s");
 			Quantity y(0, "deg");
 			std::string t = "blah";

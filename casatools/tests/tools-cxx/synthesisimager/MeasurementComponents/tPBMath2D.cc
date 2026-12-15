@@ -70,14 +70,14 @@ int main()
     cout << "--------------------------------------" << endl;
 
     // Form coordinate systems and test images
-    Vector<Double> imsize(2);
+    Vector<double> imsize(2);
     imsize=512.0;
 
    LogIO os; 
     CoordinateSystem coordsys;
     {
       
-      Matrix<Double> xform(2,2);                                    
+      Matrix<double> xform(2,2);                                    
       xform = 0.0; xform.diagonal() = 1.0;                          
       DirectionCoordinate dirCoords(MDirection::AZELGEO,                  
 				    Projection(Projection::SIN),        
@@ -92,7 +92,7 @@ int main()
       
       Vector<std::string> units(2); units = "deg";
       dirCoords.setWorldAxisUnits(units);                               
-      Vector<Int> stokes(4);
+      Vector<int> stokes(4);
       stokes(0)=Stokes::XX; stokes(1)=Stokes::XY; stokes(2)=Stokes::YX;
       stokes(3)=Stokes::YY;
       StokesCoordinate stokesCoords(stokes);	
@@ -117,7 +117,7 @@ int main()
      
     }
     
-    TiledShape ts(IPosition(4,Int(imsize(0)),Int(imsize(1)),4,1));
+    TiledShape ts(IPosition(4,int(imsize(0)),int(imsize(1)),4,1));
 
     PagedImage<Complex> im1(ts, coordsys,"ALMA_12M.VP");
     PagedImage<Complex> im2(ts, coordsys,"ALMA_7M.VP");
@@ -150,13 +150,13 @@ int main()
      PBMath2DImage impb12 (PagedImage<Complex>("ALMA_12M.VP"));
      PBMath2DImage impb7 (PagedImage<Complex>("ALMA_7M.VP"));
 
-     Vector<Int> stokesI(1);
+     Vector<int> stokesI(1);
      stokesI(0)=Stokes::I;
      StokesCoordinate stokesCoordsI(stokesI);
      coordsys.replaceCoordinate(stokesCoordsI, 1);
-     TiledShape tsreal(IPosition(4,Int(imsize(0)),Int(imsize(1)),1,1));
-     PagedImage<Float> someimage(tsreal, coordsys, "imbeam");
-     PagedImage<Float> otherimage(tsreal, coordsys, "cannedbeam");
+     TiledShape tsreal(IPosition(4,int(imsize(0)),int(imsize(1)),1,1));
+     PagedImage<float> someimage(tsreal, coordsys, "imbeam");
+     PagedImage<float> otherimage(tsreal, coordsys, "cannedbeam");
      someimage.set(1.0);
      otherimage.set(1.0);
      impb12.applyPB( someimage, someimage, coord1,  

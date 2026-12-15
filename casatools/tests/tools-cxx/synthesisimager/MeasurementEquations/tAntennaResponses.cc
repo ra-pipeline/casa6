@@ -89,7 +89,7 @@ int main() {
       funcName(1) = "tAntennaResponses2.in";
       funcName(2) = "tAntennaResponses3.in";
 
-      Vector<uInt> funcChannel(3,0);
+      Vector<unsigned int> funcChannel(3,0);
       
       Vector<AntennaResponses::FuncTypes> fTypB(3, AntennaResponses::VP);
 
@@ -102,7 +102,7 @@ int main() {
 
       AntennaResponses aR(""); // empty table in memory
 
-      uInt ui = 0;
+      unsigned int ui = 0;
 
       AlwaysAssert(aR.putRow(ui,"ALMA", 0, bName, minFreq, maxFreq, fTyp, funcName, funcChannel, nomFreq,
 			     rotAngOffset, "DV", MEpoch(MVEpoch(Quantity(50000., "d")), MEpoch::UTC),
@@ -225,7 +225,7 @@ int main() {
     AlwaysAssert(aR.init("testAntennaResponses_tmp.dat"), AipsError);
 
     std::string theImageName;
-    uInt theImageChannel;
+    unsigned int theImageChannel;
     MFrequency theNomFreq;
     AntennaResponses::FuncTypes theFType;
     MVAngle theRotAngOffset;

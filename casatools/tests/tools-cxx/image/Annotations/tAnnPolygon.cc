@@ -49,7 +49,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test mixed world and pixel coordinates throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Vector<Quantity> x(3);
 			Vector<Quantity> y(3);
 
@@ -92,7 +92,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test bad quantity for world direction coordinate throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Vector<Quantity> x(3);
 			Vector<Quantity> y(3);
 			x[0] = Quantity(0.01, "km/s");
@@ -136,7 +136,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image throws exception"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Vector<Quantity> x(3);
 			Vector<Quantity> y(3);
 			x[0] = Quantity(4001, "pix");
@@ -162,7 +162,7 @@ int main () {
 			log << LogIO::NORMAL
 				<< "Test region outside image not required"
 				<< LogIO::POST;
-			Bool thrown = true;
+			bool thrown = true;
 			Vector<Quantity> x(3);
 			Vector<Quantity> y(3);
 			x[0] = Quantity(4001, "pix");
@@ -172,7 +172,7 @@ int main () {
 			x[2] = Quantity(4200, "pix");
 			y[2] = Quantity(2500, "pix");
 			Vector<Stokes::StokesTypes> stokes(0);
-			Bool requireRegion(false);
+			bool requireRegion(false);
 			try {
 				AnnPolygon poly(
 					x, y, csys, shape, stokes, requireRegion
@@ -315,7 +315,7 @@ int main () {
 			);
 			cout << poly.getCorners() << endl;
 		}
-		Vector<Double> refVal = csys.referenceValue();
+		Vector<double> refVal = csys.referenceValue();
 		refVal[0] = 100;
 		refVal[1] = 0.0;
 		csys.setReferenceValue(refVal);
@@ -425,7 +425,7 @@ int main () {
 				AipsError
 			);
 		}
-		csys.setReferenceValue(Vector<Double>(4, 0));
+		csys.setReferenceValue(Vector<double>(4, 0));
 
 		{
 			log << LogIO::NORMAL
