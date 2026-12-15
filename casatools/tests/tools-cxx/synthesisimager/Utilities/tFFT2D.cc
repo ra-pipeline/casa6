@@ -34,12 +34,10 @@
 #include <images/Images/PagedImage.h>
 #include <images/Images/ImageConcat.h>
 #include <casa/namespace.h>
-#include <scimath/Mathematics/FFTPack.h>
 #include <images/Images/TempImage.h>
 #include <images/Images/PagedImage.h>
 #include <coordinates/Coordinates/CoordinateUtil.h>
 
-#include <scimath/Mathematics/FFTPack.h>
 #include <synthesis/Utilities/FFT2D.h>
 #include <lattices/LatticeMath/LatticeFFT.h>
 #ifdef _OPENMP
