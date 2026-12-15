@@ -25,6 +25,7 @@
 //#
 //# $Id$
 #include <string>
+#include <memory>
 #include <measures/Measures/Stokes.h>
 #include <coordinates/Coordinates/CoordinateSystem.h>
 #include <coordinates/Coordinates/DirectionCoordinate.h>
@@ -63,7 +64,7 @@ using namespace casa::refim;
 using namespace casacore;
 using namespace casa::test;
 
-void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::FTMachine>& theIFT, 
+void createAWPFTMachine(std::shared_ptr<refim::FTMachine>& theFT, std::shared_ptr<refim::FTMachine>& theIFT, 
 			const std::string& telescopeName,
 			MPosition& observatoryLocation,
 			const int cfBufferSize=1024,
@@ -107,23 +108,23 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   
   // MSObservationColumns msoc(mss4vi_p[0].observation());
   // String telescopeName=msoc.telescopeName()(0);
-  CountedPtr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
+  std::shared_ptr<refim::ConvolutionFunction> awConvFunc = AWProjectFT::makeCFObject(telescopeName, 
 									 aTermOn,
 									 psTermOn, true, mTermOn, wbAWP,
 									 false);
-   CountedPtr<refim::PointingOffsets> po = new refim::PointingOffsets();
+   auto po = std::make_shared<refim::PointingOffsets>();
    po->setOverSampling(awConvFunc->getOversampling());
    po->setDoPointing(doPointing);
    // awConvFunc->setPointingOffsets(po);
   //
   // Construct the appropriate re-sampler.
   //
-  CountedPtr<refim::VisibilityResamplerBase> visResampler;
-  visResampler = new refim::AWVisResampler();
+  std::shared_ptr<refim::VisibilityResamplerBase> visResampler;
+  visResampler = std::make_shared<refim::AWVisResampler>();
   //
   // Construct and initialize the CF cache object.
   //
-  CountedPtr<refim::CFCache> cfCacheObj;
+  std::shared_ptr<refim::CFCache> cfCacheObj;
   
   //
   // Finally construct the FTMachine with the CFCache, ConvFunc and
@@ -131,14 +132,14 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   //
   float pbLimit_l=1e-3;
   vector<float> posigdev = {10.0,10.0};
-  theFT = new refim::AWProjectWBFTNew(wprojPlane, cache/2, 
+  theFT = std::make_shared<refim::AWProjectWBFTNew>(wprojPlane, cache/2, 
 				      cfCacheObj, awConvFunc, 
 				      visResampler,
 				      /*true */doPointing, posigdev, doPBCorr, 
 				      tile, computePAStep, pbLimit_l, true,conjBeams,
 				      useDoublePrec);
   
-  cfCacheObj = new refim::CFCache();
+  cfCacheObj = std::make_shared<refim::CFCache>();
   cfCacheObj->setCacheDir(cfCache.data());
   cfCacheObj->setWtImagePrefix(imageNamePrefix.c_str());
   cfCacheObj->initCache2();
@@ -150,7 +151,7 @@ void createAWPFTMachine(CountedPtr<refim::FTMachine>& theFT, CountedPtr<refim::F
   static_cast<refim::AWProjectWBFTNew &>(*theFT).setObservatoryLocation(observatoryLocation);
   static_cast<refim::AWProjectWBFTNew &>(*theFT).setPAIncrement(Quantity(computePAStep,"deg"),rotateOTF);
   
-  theIFT = new refim::AWProjectWBFTNew(static_cast<refim::AWProjectWBFTNew &>(*theFT));
+  theIFT = std::make_shared<refim::AWProjectWBFTNew>(static_cast<refim::AWProjectWBFTNew &>(*theFT));
   
   //// Send in Freq info.
   // os << "Sending frequency selection information " <<  mssFreqSel_p  <<  " to AWP FTM." << LogIO::POST;
@@ -196,7 +197,7 @@ int main(int argc, char **argv)
       cs.addCoordinate(dc); cs.addCoordinate(stc); cs.addCoordinate(spc);
       TempImage<Complex> im(IPosition(4,NX,NY,1,1), cs);//, "gulu.image");
 
-      CountedPtr<refim::FTMachine> ftm,iftm;
+      std::shared_ptr<refim::FTMachine> ftm,iftm;
       //FTMachine * ftm=nullptr;
       MPosition loc;
       MeasTable::Observatory(loc, MSColumns(thems).observation().telescopeName()(0));

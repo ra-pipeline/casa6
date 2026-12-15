@@ -33,6 +33,7 @@
 
 
 #include <string>
+#include <memory>
 #include <casacore/images/Images/ImageUtilities.h>
 #include <casa/iostream.h>
 #include <casa/aips.h>
@@ -96,7 +97,7 @@ int main(int argc, char **argv)
       }
     }
 
-    CountedPtr<ImageInterface<float> > im;
+    std::shared_ptr<ImageInterface<float> > im;
     im = ImageUtilities::openImage<float>(imagename);
     IPosition shp=im->shape();
     int nchan = shp(3);

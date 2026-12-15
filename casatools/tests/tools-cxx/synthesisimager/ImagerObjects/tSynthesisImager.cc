@@ -33,6 +33,7 @@
 
 
 #include <string>
+#include <memory>
 #include <casa/iostream.h>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -166,12 +167,13 @@ using namespace casacore;
 	  		  imgr->defineImage(/*imagename*/"test_cubesliced_image", nx, ny, cellx, celly,
 	  				  stokes,phasecenter, nchan,
 	  				  freqBeg, freqWidth, Vector<Quantity>(1,Quantity(1.420, "GHz")), 1);
-	  		  CountedPtr<SIImageStore> si=imgr->imageStore(0);
-	  		  CountedPtr<ImageInterface<float> > resid=si->residual();
-	  		  CountedPtr<ImageInterface<float> > psf=si->psf();
-	  		  CountedPtr<ImageInterface<float> > wgt=si->weight();
-	  		  CountedPtr<ImageInterface<float> > mod=si->model();
-	  		  CountedPtr<ImageInterface<float> > restor=si->image();
+	  		  std::shared_ptr<SIImageStore> si=imgr->imageStore(0);
+	  		  AlwaysAssert(si, AipsError);
+	  		  std::shared_ptr<ImageInterface<float> > resid=si->residual();
+	  		  std::shared_ptr<ImageInterface<float> > psf=si->psf();
+	  		  std::shared_ptr<ImageInterface<float> > wgt=si->weight();
+	  		  std::shared_ptr<ImageInterface<float> > mod=si->model();
+	  		  std::shared_ptr<ImageInterface<float> > restor=si->image();
 	  		  /////Imaging a channel at a time
 	  		  ////you could do a chunk at a time if memory allows
 
@@ -235,8 +237,8 @@ using namespace casacore;
 	  imgr->executeMajorCycle(rec);
 	  imgr->makePSF();
 	  //imgr->makePSF(useViVb2);
-	  CountedPtr<SIImageStore> images=imgr->imageStore(0);
-	  if(images.null())
+	  std::shared_ptr<SIImageStore> images=imgr->imageStore(0);
+	  if(!images)
 	    throw(AipsError(" no image store out " ));
 	  images->dividePSFByWeight();
 	  images->divideResidualByWeight();

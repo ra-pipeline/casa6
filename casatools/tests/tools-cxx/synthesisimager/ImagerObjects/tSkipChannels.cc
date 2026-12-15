@@ -28,6 +28,7 @@
  */
 
 #include <string>
+#include <memory>
 #include <casacore/images/Images/ImageUtilities.h>
 #include <casa/iostream.h>
 #include <casa/aips.h>
@@ -93,12 +94,12 @@ int main(int argc, char **argv)
     }
 
     float fracChange = 0.0;
-    CountedPtr<ImageInterface<float> > im;
+    std::shared_ptr<ImageInterface<float> > im;
     im = ImageUtilities::openImage<float>(curimname);
     IPosition shp=im->shape();
     int nchan = shp(3);
     csys = im->coordinates();
-    CountedPtr<ImageInterface<float> > previm;
+    std::shared_ptr<ImageInterface<float> > previm;
     previm = ImageUtilities::openImage<float>(previmname);
     IPosition constshp=im->shape();
     SDMaskHandler maskhandler;

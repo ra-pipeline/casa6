@@ -28,6 +28,7 @@
  */
 
 #include <string>
+#include <memory>
 #include <casacore/images/Images/ImageUtilities.h>
 #include <casa/iostream.h>
 #include <casa/aips.h>
@@ -92,11 +93,11 @@ int main(int argc, char **argv)
       InImage.putAt(1.0, IPosition(4,45,56,0,4));
     }
 
-    CountedPtr<ImageInterface<float> > im;
+    std::shared_ptr<ImageInterface<float> > im;
     im = ImageUtilities::openImage<float>(imagename);
     IPosition shp=im->shape();
     csys = im->coordinates();
-    CountedPtr<ImageInterface<float> > constraintim;
+    std::shared_ptr<ImageInterface<float> > constraintim;
     constraintim = ImageUtilities::openImage<float>(constraintimagename);
     IPosition constshp=im->shape();
     PagedImage<float> outmaskimage(TiledShape(shp), csys, outMaskName);
