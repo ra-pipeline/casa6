@@ -26,6 +26,7 @@
 //# $Id$
 
 //# Includes
+#include <cmath>
 #include <casa/aips.h>
 #include <synthesis/TransformMachines/BeamSquint.h>
 #include <coordinates/Coordinates.h>
@@ -70,7 +71,7 @@ int main()
     DirectionCoordinate dirCoords(MDirection::J2000,                  
                                   Projection(Projection::SIN),        
                                   0.0, 0.0,    
-                                  -1*C::pi/180.0/3600, 1*C::pi/180/3600,        
+                                  -1*M_PI/180.0/3600, 1*M_PI/180/3600,        
                                   xform,                              
                                   128, 128);  
     MDirection oldPointing(Quantity(0.0,"deg"), Quantity(0.0,"deg"), 
@@ -95,12 +96,12 @@ int main()
     cout << " RR-  rot .1 pointing: " << newPointing.getAngle("deg") << endl;
     cout << " original    pointing: " << oldPointing.getAngle("deg") << endl;
     oneBS.getPointingDirection(oldPointing,
-			       Quantity(C::pi/4, "rad"),Quantity(1.0, "GHz"),
+			       Quantity(M_PI/4, "rad"),Quantity(1.0, "GHz"),
 			       BeamSquint::LL, newPointing);	
     cout << " RR-rot pi/4 pointing: " << newPointing.getAngle("deg") << endl;
     cout << " original    pointing: " << oldPointing.getAngle("deg") << endl;
     oneBS.getPointingDirection(oldPointing,
-			       Quantity(C::pi/2, "rad"),Quantity(1.0, "GHz"),
+			       Quantity(M_PI/2, "rad"),Quantity(1.0, "GHz"),
 			       BeamSquint::RR, newPointing);	
     cout << " RR-rot pi/2 pointing: " << newPointing.getAngle("deg") << endl;
     cout << " original    pointing: " << oldPointing.getAngle("deg") << endl;

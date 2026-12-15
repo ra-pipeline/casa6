@@ -25,6 +25,7 @@
 //#
 //# $Id: tDiskShape.cc 18093 2004-11-30 17:51:10Z ddebonis $
 
+#include <cmath>
 #include <casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/DiskShape.h>
@@ -66,7 +67,7 @@ int main() {
       // Sample the Disk at the Maximum and a bit more ands a bit less than
       // half an arc-min on either side.
       const double peak = square(pixelSize.radian())/
-	(C::pi_4*square(Quantity(1, "arcmin").getValue("rad")));
+	(M_PI_4*square(Quantity(1, "arcmin").getValue("rad")));
       {
 	MVDirection sampleDirVal(Quantity(0,"deg"), 
 				 Quantity(90, "deg") - Quantity(.5001, "'"));
@@ -109,7 +110,7 @@ int main() {
       const Quantity pa(1, "deg");
       const MVAngle pixelSize(Quantity(1.0,"''"));
       const double peak = square(pixelSize.radian())/
-	(C::pi_4*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
+	(M_PI_4*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
       DiskShape ds(dir, majorAxis, minorAxis, pa);
       Vector<MDirection::MVType> dirs(8);
       dirs(0) = MVDirection(Quantity(0,"deg"), Quantity(-2.001, "deg"));
@@ -223,7 +224,7 @@ int main() {
       double freq = 1E6;
       AlwaysAssert(near(ds.visibility(uvw, freq).real(), 1.0), AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);
-      uvw(1) = 3.8317 / C::pi * C::c / freq / ds.minorAxisInRad();
+      uvw(1) = 3.8317 / M_PI * C::c / freq / ds.minorAxisInRad();
       AlwaysAssert(nearAbs(ds.visibility(uvw, freq).real(), 0.0, 2E-6),
 		   AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);

@@ -26,6 +26,7 @@
 //# $Id$
 
 //# Includes
+#include <cmath>
 #include <string>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -105,8 +106,8 @@ int main()
       xform = 0.0; xform.diagonal() = 1.0;                          
       DirectionCoordinate dirCoords(MDirection::B1950,                  
                                     Projection(Projection::SIN),        
-                                    186.63854*C::pi/180.0, 2.3286917*C::pi/180.0,    
-                                    -10.0*C::pi/180.0/3600.0, 10.0*C::pi/180.0/3600.0,
+                                    186.63854*M_PI/180.0, 2.3286917*M_PI/180.0,    
+                                    -10.0*M_PI/180.0/3600.0, 10.0*M_PI/180.0/3600.0,
                                     xform,                              
                                     64, 0);  
       Vector<std::string> units(2); units = "deg";

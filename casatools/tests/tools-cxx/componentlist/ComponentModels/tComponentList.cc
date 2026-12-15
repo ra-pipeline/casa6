@@ -25,6 +25,7 @@
 //#
 //# $Id: tComponentList.cc 19477 2006-06-15 22:32:06Z kgolap $
 
+#include <cfloat>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <casa/aips.h>
@@ -256,7 +257,7 @@ int main() {
       crux.sample(sampleDirection1, pixelSize, halfSize, defaultFreq)
 	.value(sampledFlux);
       AlwaysAssert(near(sampledFlux(0), 0.00099286, 1E-6), AipsError);
-      AlwaysAssert(near(sampledFlux(1), 0.0, C::dbl_epsilon), AipsError);
+      AlwaysAssert(near(sampledFlux(1), 0.0, DBL_EPSILON), AipsError);
       AlwaysAssert(near(sampledFlux(2), 0.0, 1E-10), AipsError);
       AlwaysAssert(near(sampledFlux(3), 0.0, 1E-10), AipsError);
       crux.sample(sampleDirection2, pixelSize, pixelSize, defaultFreq)
@@ -392,10 +393,10 @@ int main() {
       // recommend if opening a Model file readonly to always use
       // const ComponentList model(...)
       AlwaysAssert(allNear(RW_Model.component(1).flux().value(), 
-			   newFlux.value(), C::dbl_epsilon),
+			   newFlux.value(), DBL_EPSILON),
  		   AipsError);
       AlwaysAssert(!allNear(model0.component(1).flux().value(), 
-			    newFlux.value(), C::dbl_epsilon),
+			    newFlux.value(), DBL_EPSILON),
  		   AipsError);
       RW_Model.remove(0);
       AlwaysAssert(model0.nelements() == 6, AipsError);
@@ -430,23 +431,23 @@ int main() {
 		   ComponentType::GAUSSIAN, AipsError);
       Flux<double> expectedFlux(1.0);
       AlwaysAssert(!allNear(original.component(0).flux().value(),
-			    expectedFlux.value(), C::dbl_epsilon), 
+			    expectedFlux.value(), DBL_EPSILON), 
 		   AipsError);
       AlwaysAssert(!allNear(original.component(1).flux().value(),
-			    expectedFlux.value(), C::dbl_epsilon),
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(allNear(modified.component(0).flux().value(),
-			   expectedFlux.value(), C::dbl_epsilon),
+			   expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       ComponentList newList(modified);
       newList.remove(0);
       expectedFlux.setValue(2.0);
       newList.component(0).flux() = expectedFlux;
       AlwaysAssert(!allNear(modified.component(0).flux().value(), 
-			    expectedFlux.value(), C::dbl_epsilon),
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(allNear(modified.component(1).flux().value(),
-			   expectedFlux.value(), C::dbl_epsilon),
+			   expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       newList = original;
       AlwaysAssert(newList.nelements() == 6, AipsError);
@@ -455,10 +456,10 @@ int main() {
       AlwaysAssert(newList.nelements() == 5, AipsError);
       newList.component(0).flux() = expectedFlux;
       AlwaysAssert(!allNear(original.component(0).flux().value(),
-			    expectedFlux.value(), C::dbl_epsilon),
+			    expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       AlwaysAssert(allNear(original.component(1).flux().value(),
-			   expectedFlux.value(), C::dbl_epsilon),
+			   expectedFlux.value(), DBL_EPSILON),
 		   AipsError);
       cout << "Passed the copy and assignment tests" << endl;
       //      original.rename("junk.model", Table::Scratch);

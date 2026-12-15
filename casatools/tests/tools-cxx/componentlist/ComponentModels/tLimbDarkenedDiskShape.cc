@@ -25,6 +25,7 @@
 //#
 //# $Id$
 
+#include <cmath>
 #include <casa/aips.h>
 #include <components/ComponentModels/ComponentType.h>
 #include <components/ComponentModels/LimbDarkenedDiskShape.h>
@@ -65,7 +66,7 @@ int main() {
       // Sample the Disk at the Maximum and a bit more ands a bit less than
       // half an arc-min on either side.
       const double peak = square(pixelSize.radian())/
-	(C::pi*square(Quantity(1, "arcmin").getValue("rad")));
+	(M_PI*square(Quantity(1, "arcmin").getValue("rad")));
       {
 	MVDirection sampleDirVal(Quantity(0,"deg"), 
 				 Quantity(90, "deg") - Quantity(.5001, "'"));
@@ -107,7 +108,7 @@ int main() {
       const float nfactor = 0.0;
       const MVAngle pixelSize(Quantity(1.0,"''"));
       const double peak = square(pixelSize.radian())/
-	(C::pi*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
+	(M_PI*majorAxis.getValue("rad")*minorAxis.getValue("rad"));
       LimbDarkenedDiskShape ds(dir, majorAxis, minorAxis, pa, nfactor);
       Vector<MDirection::MVType> dirs(8);
       dirs(0) = MVDirection(Quantity(0,"deg"), Quantity(-2.001, "deg"));
@@ -224,7 +225,7 @@ int main() {
       double freq = 1E6;
       AlwaysAssert(near(ds.visibility(uvw, freq).real(), 1.0), AipsError);
       AlwaysAssert(near(ds.visibility(uvw, freq).imag(), 0.0), AipsError);
-      uvw(1) = 3.8317 / C::pi * C::c / freq / ds.minorAxisInRad();
+      uvw(1) = 3.8317 / M_PI * C::c / freq / ds.minorAxisInRad();
       cerr<<"uvw(0)="<<uvw(0)<<" uvw(1)="<<uvw(1)<<endl;
       cerr<<"ds.vis="<<ds.visibility(uvw,freq).real()<<endl;
       AlwaysAssert(nearAbs(ds.visibility(uvw, freq).real(), 0.0, 2E-6),

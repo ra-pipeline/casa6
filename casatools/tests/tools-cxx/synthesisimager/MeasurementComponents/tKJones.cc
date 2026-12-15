@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <cmath>
 #include <casa/Arrays/Array.h>
 #include <casa/Arrays/ArrayMath.h>
 #include <casa/Exceptions/Error.h>
@@ -50,7 +51,7 @@ Vector<Complex> appdel(int nchan,float f0,float df,float tau, float ftau) {
     ph*=df;
     ph+=(f0-ftau);
     ph*=tau;
-    ph*=float(C::_2pi);
+    ph*=float(2.0*M_PI);
     Vector<float> fph(nchan*2);
     fph(Slice(0,nchan,2))=cos(ph);
     fph(Slice(1,nchan,2))=sin(ph);

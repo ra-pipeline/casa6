@@ -25,6 +25,7 @@
 //#
 //# $Id: tGaussianShape.cc 21130 2011-10-18 07:39:05Z gervandiepen $
 
+#include <cmath>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <casa/aips.h>
@@ -82,7 +83,7 @@ int main() {
    
       // This is not exact. To be exact I should do a integration over the
       // pixel area. Instead I set the pixel size to be something small enough!
-      const double peak = 4. * 3600 * pow(180.,2.) * C::ln2 * pow(C::pi,-3.0) *
+      const double peak = 4. * 3600 * pow(180.,2.) * M_LN2 * pow(M_PI,-3.0) *
   	square(pixelSize.radian());
       AlwaysAssert(near(defGaussian.sample(sampleDir, pixelSize, pixelSize), 
 			peak*0.5, 1E-11), AipsError);
@@ -124,8 +125,8 @@ int main() {
       // maximum.
       const MVAngle pixelSize(Quantity(1.0,"''"));
       MDirection sampledDirection;
-      const double peak = 4. * square(180. * 60. /2.) * C::ln2 * 
-	pow(C::pi,-3.) * square(pixelSize.radian());
+      const double peak = 4. * square(180. * 60. /2.) * M_LN2 * 
+	pow(M_PI,-3.) * square(pixelSize.radian());
       for (unsigned int i = 0; i < 6; i++){
 	sampledDirection = MDirection(sampleDir*pole2src, MDirection::J2000);
  	AlwaysAssert(near(J1934.sample(sampledDirection, pixelSize,pixelSize), 
@@ -217,8 +218,8 @@ int main() {
       MDirection::Ref ref(shapePtr->refDirection().getRef());
       Vector<double> scales(5, -1.0);
       gc.sample(scales, dirs, ref, pixSize, pixSize);
-      const double peak = 2. * square(6.*60) * C::ln2 * 
-	pow(C::pi,-3.) * square(pixSize.radian());
+      const double peak = 2. * square(6.*60) * M_LN2 * 
+	pow(M_PI,-3.) * square(pixSize.radian());
       AlwaysAssert(near(scales(0), peak), AipsError);
       AlwaysAssert(near(scales(1), peak/2), AipsError);
       AlwaysAssert(near(scales(2), peak/2), AipsError);
@@ -236,7 +237,7 @@ int main() {
       double freq = 1E6;
       AlwaysAssert(near(gc.visibility(uvw, freq).real(), 1.0), AipsError);
       AlwaysAssert(near(gc.visibility(uvw, freq).imag(), 0.0), AipsError);
-      uvw(0) = 4*C::ln2/square(C::pi)*180.*C::c/freq;
+      uvw(0) = 4*M_LN2/square(M_PI)*180.*C::c/freq;
       AlwaysAssert(near(gc.visibility(uvw, freq).real(), 0.5), AipsError);
       AlwaysAssert(near(gc.visibility(uvw, freq).imag(), 0.0), AipsError);
       uvw(1) = uvw(0)/2; uvw(0) = 0.0;
@@ -265,12 +266,12 @@ int main() {
     {
       AlwaysAssert(shapePtr->nParameters() == 3, AipsError);
       Vector<double> v = shapePtr->parameters().copy();
-      AlwaysAssert(near(v(0), 1.0/60/60/180.*C::pi), AipsError);
-      AlwaysAssert(near(v(1), 0.5/60/60/180.*C::pi), AipsError);
-      AlwaysAssert(near(v(2), 170.0/180.*C::pi), AipsError);
-      v(0) = 1.0/180*C::pi;
-      v(1) = 0.1/180*C::pi;
-      v(2) = 10.0/180*C::pi;
+      AlwaysAssert(near(v(0), 1.0/60/60/180.*M_PI), AipsError);
+      AlwaysAssert(near(v(1), 0.5/60/60/180.*M_PI), AipsError);
+      AlwaysAssert(near(v(2), 170.0/180.*M_PI), AipsError);
+      v(0) = 1.0/180*M_PI;
+      v(1) = 0.1/180*M_PI;
+      v(2) = 10.0/180*M_PI;
       shapePtr->setParameters(v);
       AlwaysAssert(near(shapePtr->majorAxis().getValue("deg"), 1.0), AipsError);
       AlwaysAssert(near(shapePtr->minorAxis().getValue("deg"), 0.1), AipsError);

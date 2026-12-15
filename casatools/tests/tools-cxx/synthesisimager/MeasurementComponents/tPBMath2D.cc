@@ -26,6 +26,7 @@
 //# $Id$
 
 //# Includes
+#include <cmath>
 #include <string>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -82,7 +83,7 @@ int main()
       DirectionCoordinate dirCoords(MDirection::AZELGEO,                  
 				    Projection(Projection::SIN),        
 				    0.0,0.0,    
-				    -1*C::pi/180.0/3600.0, 1*C::pi/180.0/3600.0,        
+				    -1*M_PI/180.0/3600.0, 1*M_PI/180.0/3600.0,        
 				    xform,                              
 				    imsize(0)/2.0, imsize(1)/2.0);  
       /* (MDirection::AZELGEO, dc_p.projection(), 0.0, 

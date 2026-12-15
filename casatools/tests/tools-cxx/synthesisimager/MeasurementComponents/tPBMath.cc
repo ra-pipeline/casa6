@@ -26,6 +26,7 @@
 //# $Id$
 
 //# Includes
+#include <cmath>
 #include <string>
 #include <casa/aips.h>
 #include <casa/Exceptions/Error.h>
@@ -76,8 +77,8 @@ int main()
       xform = 0.0; xform.diagonal() = 1.0;                          
       DirectionCoordinate dirCoords(MDirection::J2000,                  
 				    Projection(Projection::SIN),        
-				    135*C::pi/180.0, 60*C::pi/180.0,    
-				    -1*C::pi/180.0/3600.0, 1*C::pi/180.0/3600.0,        
+				    135*M_PI/180.0, 60*M_PI/180.0,    
+				    -1*M_PI/180.0/3600.0, 1*M_PI/180.0/3600.0,        
 				    xform,                              
 				    0, 0);  
       // reference position is in lower left corner; easier for beam inspection!

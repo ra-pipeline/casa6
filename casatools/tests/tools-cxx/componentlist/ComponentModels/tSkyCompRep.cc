@@ -25,6 +25,7 @@
 //#
 //# $Id: tSkyCompRep.cc 21292 2012-11-28 14:58:19Z gervandiepen $
 
+#include <cfloat>
 #include <string>
 #include <casa/aips.h>
 #include <casa/Arrays/Matrix.h>
@@ -69,7 +70,7 @@ int main() {
     //  SkyCompRep();
     const SkyCompRep constComp;
 //   virtual const Flux<Double> & flux() const;
-    AlwaysAssert(near(constComp.flux().value(0), 1.0, C::dbl_epsilon), 
+    AlwaysAssert(near(constComp.flux().value(0), 1.0, DBL_EPSILON), 
 		 AipsError);
 //   virtual const ComponentShape & shape() const;
     AlwaysAssert(constComp.shape().type() == ComponentType::POINT, AipsError);
@@ -109,24 +110,24 @@ int main() {
 					  MFrequency::LSRK));
       spectrum.setIndex(1.0);
     }
-    AlwaysAssert(near(gComp.flux().value(0), 10, C::dbl_epsilon), AipsError);
+    AlwaysAssert(near(gComp.flux().value(0), 10, DBL_EPSILON), AipsError);
     AlwaysAssert(gComp.shape().type() == ComponentType::POINT,
 		 AipsError);
     AlwaysAssert(gComp.shape().refDirection().getValue().near
 		 (MVDirection(Quantity(1, "deg"), Quantity(2, "deg")), 
-		  C::dbl_epsilon), AipsError);
+		  DBL_EPSILON), AipsError);
     AlwaysAssert(gComp.shape().refDirection().getRef().getType() == 
 		 MDirection::B1950, AipsError);
     AlwaysAssert(gComp.spectrum().type() == 
 		 ComponentType::SPECTRAL_INDEX, AipsError);
     AlwaysAssert(gComp.spectrum().refFrequency().getValue().near
-		 (MVFrequency(Quantity(100, "MHz")), C::dbl_epsilon),
+		 (MVFrequency(Quantity(100, "MHz")), DBL_EPSILON),
 		 AipsError);
     AlwaysAssert(gComp.spectrum().refFrequency().getRef().getType() == 
 		 MFrequency::TOPO, AipsError);
     {
       const SpectralIndex & si((const SpectralIndex &) gComp.spectrum());
-      AlwaysAssert(near(si.index(), -0.2, C::dbl_epsilon), AipsError);
+      AlwaysAssert(near(si.index(), -0.2, DBL_EPSILON), AipsError);
     }
     AlwaysAssert(gComp.label() == std::string("Original component"), AipsError);
 //   SkyCompRep(const SkyCompRep & other);
@@ -139,32 +140,32 @@ int main() {
     gComp.setSpectrum(ConstantSpectrum());
 //   virtual String & label();
     gComp.label() = std::string("New one");
-    AlwaysAssert(near(saveComp.flux().value(0), 10, C::dbl_epsilon), AipsError);
+    AlwaysAssert(near(saveComp.flux().value(0), 10, DBL_EPSILON), AipsError);
     AlwaysAssert(saveComp.shape().type() == ComponentType::POINT,
 		 AipsError);
     AlwaysAssert(saveComp.shape().refDirection().getValue().near
 		 (MVDirection(Quantity(1, "deg"), Quantity(2, "deg")), 
-		  C::dbl_epsilon), AipsError);
+		  DBL_EPSILON), AipsError);
     AlwaysAssert(saveComp.shape().refDirection().getRef().getType() == 
 		 MDirection::B1950, AipsError);
     AlwaysAssert(saveComp.spectrum().type() == 
 		 ComponentType::SPECTRAL_INDEX, AipsError);
     AlwaysAssert(saveComp.spectrum().refFrequency().getValue().near
-		 (MVFrequency(Quantity(100, "MHz")), C::dbl_epsilon),
+		 (MVFrequency(Quantity(100, "MHz")), DBL_EPSILON),
 		 AipsError);
     AlwaysAssert(saveComp.spectrum().refFrequency().getRef().getType() == 
 		 MFrequency::TOPO, AipsError);
     {
       const SpectralIndex & si((const SpectralIndex &) saveComp.spectrum());
-      AlwaysAssert(near(si.index(), -0.2, C::dbl_epsilon), AipsError);
+      AlwaysAssert(near(si.index(), -0.2, DBL_EPSILON), AipsError);
     }
     AlwaysAssert(saveComp.label() == std::string("Original component"), AipsError);
-    AlwaysAssert(near(gComp.flux().value(0), 100, C::dbl_epsilon), AipsError);
+    AlwaysAssert(near(gComp.flux().value(0), 100, DBL_EPSILON), AipsError);
     AlwaysAssert(gComp.shape().type() == ComponentType::GAUSSIAN,
 		 AipsError);
     AlwaysAssert(gComp.shape().refDirection().getValue().nearAbs
 		 (MVDirection(Quantity(0, "deg"), Quantity(90, "deg")), 
-		  C::dbl_epsilon), AipsError);
+		  DBL_EPSILON), AipsError);
     AlwaysAssert(gComp.shape().refDirection().getRef().getType() == 
 		 MDirection::J2000, AipsError);
     AlwaysAssert(gComp.spectrum().type() == 

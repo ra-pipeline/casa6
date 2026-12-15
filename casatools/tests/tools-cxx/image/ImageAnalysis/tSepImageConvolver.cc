@@ -25,6 +25,7 @@
 //#
 //# $Id: tSepImConvolver.cc 20329 2008-06-06 07:59:22Z gervandiepen $
 //
+#include <cmath>
 #include <string>
 #include <casacore/tables/Tables/TableUtil.h>
 #include <casa/aips.h>
@@ -118,8 +119,8 @@ try {
 // Make a Gaussian kernel parameters
 
      IPosition shape = inImage.shape();
-     const double sigma = fwhm / sqrt(double(8.0) * C::ln2);
-     double norm = 1.0 / (sigma * sqrt(2.0 * C::pi));
+     const double sigma = fwhm / sqrt(double(8.0) * M_LN2);
+     double norm = 1.0 / (sigma * sqrt(2.0 * M_PI));
      if (!autoScale) norm = 1.0;
      LogOrigin lor("tSeparableImageConvolver", "main()", WHERE);
      LogIO os(lor);

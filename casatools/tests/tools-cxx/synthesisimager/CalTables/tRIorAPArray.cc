@@ -24,6 +24,7 @@
 //#                        Charlottesville, VA 22903-2475 USA
 //#
 
+#include <cmath>
 #include <synthesis/CalTables/RIorAParray.h>
 #include <casa/Arrays/Array.h>
 #include <casa/Arrays/ArrayMath.h>
@@ -51,8 +52,8 @@ void doTest1 (bool verbose=false) {
   {  
     Matrix<float> fl(2,3);
     fl(0,0)=1.0;  fl(1,0)=0.0;
-    fl(0,1)=1.0;  fl(1,1)=C::pi_2;
-    fl(0,2)=5.0;  fl(1,2)=-C::pi+1.0e-6;
+    fl(0,1)=1.0;  fl(1,1)=M_PI_2;
+    fl(0,2)=5.0;  fl(1,2)=-M_PI+1.0e-6;
     
     cout << "fl = " << fl << endl;
     
@@ -93,7 +94,7 @@ void doTest2 (bool verbose=false) {
     unsigned int n(5);
     Vector<Complex> gain(n);
     for (unsigned int i=0;i<n;++i) {
-      float ph=(-178.0-float(i))*C::pi/180.0;
+      float ph=(-178.0-float(i))*M_PI/180.0;
       gain(i)=Complex(cos(ph),sin(ph));
     }
 

@@ -25,6 +25,7 @@
 //#
 //# $Id: tComponentImager.cc 20622 2009-06-11 13:52:35Z gervandiepen $
 
+#include <cfloat>
 #include <string>
 #include <casa/aips.h>
 #include <imageanalysis/ImageAnalysis/ComponentImager.h>
@@ -110,7 +111,7 @@ int main() {
 				AipsError
 			);
 			image2D.putAt(0.0f, IPosition(2,nx/2,ny/2));
-			AlwaysAssert(allNear(image2D.get(), 0.0f, C::flt_min), AipsError);
+			AlwaysAssert(allNear(image2D.get(), 0.0f, double(FLT_MIN)), AipsError);
 			image2D.table().markForDelete();
 		}
 		cerr << "Passed the 2-D Image test" << endl;

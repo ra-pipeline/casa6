@@ -25,6 +25,7 @@
 //#
 //# $Id: $
 
+#include <cmath>
 #include <string>
 #include <casacore/tables/Tables/TableUtil.h>
 #include <imageanalysis/ImageAnalysis/ImageFitter.h>
@@ -103,7 +104,7 @@ int main() {
     std::string dirName = os.str();
 	Directory workdir(dirName);
 	workdir.create(true);
-  	const double DEGREES_PER_RADIAN = 180/C::pi;
+  	const double DEGREES_PER_RADIAN = 180/M_PI;
     double arcsecsPerRadian = DEGREES_PER_RADIAN*3600;
     std::string test;
 	std::string *parts = new std::string[2];

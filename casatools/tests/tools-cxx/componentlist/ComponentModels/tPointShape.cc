@@ -25,6 +25,8 @@
 //#
 //# $Id: tPointShape.cc 18093 2004-11-30 17:51:10Z ddebonis $
 
+#include <cmath>
+#include <cfloat>
 #include <casacore/casa/BasicSL/String.h>
 #include <string>
 #include <casa/aips.h>
@@ -66,9 +68,9 @@ int main() {
       const MDirection dirB1950(defMVdir, MDirection::B1950);
       const MVAngle tol = Quantity(1E-3, "mas");
       AlwaysAssert(near(defPoint.sample(dirJ2000, tol, tol), 1.0, 
-			C::dbl_epsilon), AipsError);
+			DBL_EPSILON), AipsError);
       AlwaysAssert(nearAbs(defPoint.sample(dirB1950, tol, tol), 0.0,
- 			   C::dbl_min), AipsError);
+ 			   DBL_MIN), AipsError);
       cout << "Passed the default Point component test" << endl;
     }
     {
@@ -79,7 +81,7 @@ int main() {
 		     AipsError);
 	const Vector<double> v = pc.refDirection().getValue().get();
 	AlwaysAssert(nearAbs(v(0), 0.0), AipsError);
-	AlwaysAssert(near(v(1), C::pi_2), AipsError);
+	AlwaysAssert(near(v(1), M_PI_2), AipsError);
       }
       {
 	const MVDirection dir1934(Quantity(180,"deg"), Quantity(45, "deg"));
@@ -90,8 +92,8 @@ int main() {
 	AlwaysAssert(pc.refDirection().getRef().getType() == MDirection::B1950,
 		     AipsError);
 	const Vector<double> v = pc.refDirection().getValue().get();
-	AlwaysAssert(nearAbs(v(0), C::pi), AipsError);
-	AlwaysAssert(near(v(1), C::pi/4.0), AipsError);
+	AlwaysAssert(nearAbs(v(0), M_PI), AipsError);
+	AlwaysAssert(near(v(1), M_PI/4.0), AipsError);
       }
       cout << "Passed the arbitrary Point component test" << endl;
       // test the copy semantics
@@ -126,8 +128,8 @@ int main() {
 	AlwaysAssert(shapePtr->refDirection().getRef().getType() 
 		     == MDirection::SUPERGAL, AipsError);
 	const Vector<double> v = shapePtr->refDirection().getValue().get();
-	AlwaysAssert(near(v(0), C::pi_2), AipsError);
-	AlwaysAssert(near(v(1), C::pi_4), AipsError);
+	AlwaysAssert(near(v(0), M_PI_2), AipsError);
+	AlwaysAssert(near(v(1), M_PI_4), AipsError);
 	AlwaysAssert(near(shapePtr->refDirectionErrorLat().getValue(), 3.0),
 		     AipsError);
 	AlwaysAssert(near(shapePtr->refDirectionErrorLong().getValue(), 4.0),
@@ -141,8 +143,8 @@ int main() {
 	AlwaysAssert(otherpc.refDirection().getRef().getType() 
 		     == MDirection::B1950, AipsError);
 	const Vector<double> v = otherpc.refDirection().getValue().get();
-	AlwaysAssert(near(v(0), C::pi), AipsError);
-	AlwaysAssert(near(v(1), C::pi_4), AipsError);
+	AlwaysAssert(near(v(0), M_PI), AipsError);
+	AlwaysAssert(near(v(1), M_PI_4), AipsError);
 	AlwaysAssert(near(otherpc.refDirectionErrorLat().getValue(), 0.0),
 		     AipsError);
 	AlwaysAssert(near(otherpc.refDirectionErrorLong().getValue(), 0.0),
