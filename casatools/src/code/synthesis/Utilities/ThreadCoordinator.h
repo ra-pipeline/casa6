@@ -108,8 +108,9 @@ private:
   Barrier * barrier_p;
   bool logStates_p;
   async::Mutex * mutex_p;
-  volatile int nThreadsAtBarrier_p;
-  volatile int nThreadsDispatched_p;
+  // Both counters are protected by mutex_p.
+  int nThreadsAtBarrier_p;
+  int nThreadsDispatched_p;
   volatile bool readyForWork_p;
   async::Condition * stateChanged_p;
   //const VisBuffer * vb_p;

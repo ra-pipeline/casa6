@@ -1407,9 +1407,9 @@ void CTPatchedInterp::setFldMap(const MSFieldColumns& fcol) {
 	 //cout << "   c:" << ctFlds(iCTFld) << ":" << ctdir.getValue() << endl;
 	 sep(iCTFld)=ctdir.getValue().separation(msdir.getValue());
        }
-       // Sort separations
+       // Keep tied separations for the ambiguity check below.
        Vector<unsigned int> ord;
-       int nsep=genSort(ord,sep,Sort::Ascending,(Sort::QuickSort | Sort::Ascending));
+       int nsep=genSort(ord,sep,Sort::Ascending,Sort::QuickSort);
 
        /*
        cout << "    ord=" << ord << endl;
