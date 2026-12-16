@@ -862,11 +862,21 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 			parsePerFieldPhaseCenterDict(configuration.asRecord(exists),
 						    inputPhaseCenterFieldIdPerField_p,
 						    inputPhaseCenterStringPerField_p);
-			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-					<< "Phase center overrides are given for "
-					<< inputPhaseCenterFieldIdPerField_p.size() +
-					   inputPhaseCenterStringPerField_p.size()
-					<< " fields" << LogIO::POST;
+			const size_t nOverrides =
+					inputPhaseCenterFieldIdPerField_p.size() +
+					inputPhaseCenterStringPerField_p.size();
+			logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__);
+			if (nOverrides == 0)
+			{
+				logger_p << "The phasecenter dictionary is empty: using the "
+					 << "phase center of each field";
+			}
+			else
+			{
+				logger_p << "Phase center overrides are given for "
+					 << nOverrides << " fields";
+			}
+			logger_p << LogIO::POST;
 			perFieldPhaseCenter_p = true;
 		}
 		else if (type == TpInt)
@@ -893,9 +903,8 @@ void MSTransformManager::parseRefFrameTransParams(Record &configuration)
 	if (perFieldPhaseCenter_p)
 	{
 		logger_p << LogIO::NORMAL << LogOrigin("MSTransformManager", __FUNCTION__)
-				<< "Using the phase center of each field for the spectral "
-				<< "coordinate transformation where no explicit phase center "
-				<< "was given" << LogIO::POST;
+				<< "Using per-field phase centers for the spectral coordinate "
+				<< "transformation" << LogIO::POST;
 	}
 
 	exists = -1;
