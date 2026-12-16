@@ -496,35 +496,31 @@ also not been tested for use with downstream methods that use those columns.
       <value>False</value>
     </param>
 
-    <param name="spw" type="any">
-      <shortdescription>spw(s) to select</shortdescription>
-      <description>Spectral window IDs (0-relative) to select, -1 is interpreted as all, strings
-      can be used to specify ranges of spectral window ids. These values are the SPECTRAL_WINDOW_ID in
-      the resulting filled MeasurementSet. Those are not necessarily the same as the spectralWindowId
-      in the ASDM. The sdm tool get_spwid_filled can be used to determine how the spectralWindowId and
-      SPECTRAL_WINDOW_ID are related.
+    <param name="spws" type="any">
+      <shortdescription>Select binary data to be filled by spectral window.</shortdescription>
+      <description>Spectral window IDs (0-relative) to select. An empty value, a value of -1, or
+      "-1" selects all spectral windows. A string value van be used to select ranges of spectral windows.
+      
+      These values are the SPECTRAL_WINDOW_ID in the resulting filled MeasurementSet. The SPECTRAL_WINDOW_ID
+      is not necessarily the same as the spectralWindowId in the ASDM being used. The get_spwid_filled method
+      of the sdm tool can be used to determine the relationship between SPECTRAL_WINDOW_ID and
+      spectralWindowId for a specific ASDM.
 
-      A value of None, an empty string, a value of -1, or a list with only one element having a value
-      of -1 are all interpreted as select all spectral windows.
+      This parameter selects which rows of the Main table of the ASDM are to be used.
 
-      The default value is -1 (all spectral windows).
+      NOTE: All of the spectral windows found in the selected Main table rows are filled, including
+      spectral windows not explicitly selected using this parameter.
 
-      A list can consist of either integer values or strings. Strings are first parsed by splitting
-      the string using any "," values as separators. The resulting list must then either consist of
-      integers or a range of spectral windows.  Ranges are indicated using the "~" symbol. For exmaple
-      "2~5" is all spectral windows from 2 through 5, inclusive. The "~" can also be used at start of
-      the string to mean the lowest spectral window (0) or at the end of the string to mean the
-      highest spectral window. For example, "~3" is all spectral windows from 0 through 3, inclusive
-      ([0,1,2,3]) and "12~" is all spectral windows from 12 through the highest spectral window found
-      in the data. All characters in a string apart from "~" must be integers and there can only be at
-      most one value before "~" and one value after "~". A "~" by itself is an error. When more than one
-      spectral window is given, none of the values can be -1. Spectral windows larger than the maximum
-      for this ASDM are ignored. The spw parameter is converted to a list of integers and passed to the
-      "toms" method of the sdm tool using the spwid parameter.
+      A value of None, an empty string, -1, "-1" or [-1] selects all spectral windows (the default).
 
-      Note that this selects all binary data files (BDFs) that have data for the selected spectral
-      window(s). All of the spectral windows found in the selected BDFs are filled, even if some of
-      those spectral windows were not explicitly selected using this parameter.
+      This can be a list of integers, a list of strings as well as an individual integer or string. Strings
+      can be comma separated lists of allowed values. Individual string values (or string values in a comma
+      separated list) can specify a range of spectral windows using the "~" character between two integers giving
+      the range of spectral windows to select. A range with a missing integer before "~" selects all spectral
+      windows from 0 through the end of that range. A missing integer after the "~" selects all spectral windows
+      from the start of that range through the largest possible spectral window for that ASDM. Ranges are inclusive.
+
+      See the examples in the task description for additional details.
       </description>
       <any type="variant"/>
       <value>-1</value>

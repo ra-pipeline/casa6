@@ -43,7 +43,7 @@ from casatasks.private import flaghelper as fh
 from casatasks.private import convertephem as ce
 from casatestutils import testhelper as th
 
-from casatasks.private.task_importasdm import _parse_spw as task_parse_spw
+from casatasks.private.task_importasdm import _parse_spws as task_parse_spws
 
 
 tblocal = table( )
@@ -3963,7 +3963,7 @@ class asdm_import_use_durations(test_base):
                 self.fail(checkValue)
 
 class asdm_import_spws(test_base):
-    # use the internal spw parser here for testing withotu invoking the entire fill process
+    # use the internal spws parser here for testing withotu invoking the entire fill process
 
     def setUp(self):
         # nothing to do, uses the data where it exists so nothing to copy over
@@ -3978,7 +3978,7 @@ class asdm_import_spws(test_base):
             if os.path.exists(flagVers):
                 shutil.rmtree(flagVers)
 
-    def check_main_spw(self, refMS, filledMS, expected_spw_list):
+    def check_main_spws(self, refMS, filledMS, expected_spw_list):
         # check filledMS against refMS
         # refMS and filledMS are paths to each MS
         # checks that the SPECTRAL_WINDOW_ID values via DATA_DESC_ID match the expected_spw_list
@@ -4023,42 +4023,42 @@ class asdm_import_spws(test_base):
         # it can only return True, errors raise exceptions
         return True
 
-    def test_parse_spw(self):
+    def test_parse_spws(self):
 
         # integers
-        self.assertTrue(task_parse_spw(12) == [12])
-        self.assertTrue(task_parse_spw(-1) == [-1])
+        self.assertTrue(task_parse_spws(12) == [12])
+        self.assertTrue(task_parse_spws(-1) == [-1])
 
         # this should raise an exception
         exceptionSeen = False
         try:
-            spwlist = task_parse_spw(-2)
+            spwlist = task_parse_spws(-2)
         except:
             exceptionSeen = True
         self.assertTrue(exceptionSeen,"Expected exception testing parsing of integer -2 not seen")
 
         # integer lists
-        self.assertTrue(task_parse_spw([0,1,4,7]) == [0,1,4,7])
-        self.assertTrue(task_parse_spw([0,1,2,2,4,6,9]) == [0,1,2,2,4,6,9])
+        self.assertTrue(task_parse_spws([0,1,4,7]) == [0,1,4,7])
+        self.assertTrue(task_parse_spws([0,1,2,2,4,6,9]) == [0,1,2,2,4,6,9])
 
         # raises an exception
         exceptionSeen = False
         try:
-            spwlist = task_parse_spw([2,5,7,8,9,-1])
+            spwlist = task_parse_spws([2,5,7,8,9,-1])
         except:
             exceptionSeen = True
         self.assertTrue(exceptionSeen,"Expected exception testing parsing of integer list with a negative number not seen")
 
         # strings
-        self.assertTrue(task_parse_spw("-1") == [-1])
-        self.assertTrue(task_parse_spw("1,2,4") == [1,2,4])
-        self.assertTrue(task_parse_spw("0~2") == [0,1,2])
-        self.assertTrue(task_parse_spw("2,4,5~7,9,13") == [2,4,5,6,7,9,13])
+        self.assertTrue(task_parse_spws("-1") == [-1])
+        self.assertTrue(task_parse_spws("1,2,4") == [1,2,4])
+        self.assertTrue(task_parse_spws("0~2") == [0,1,2])
+        self.assertTrue(task_parse_spws("2,4,5~7,9,13") == [2,4,5,6,7,9,13])
 
         # raises an exception
         exceptionSeen = False
         try:
-            spwlist = task_parse_spw("-1,2,4~9")
+            spwlist = task_parse_spws("-1,2,4~9")
         except:
             exceptionSeen = True
         self.assertTrue(exceptionSeen,"Expected exception testing parsing of string list with multiple value and one -=1 not seen")
@@ -4066,25 +4066,25 @@ class asdm_import_spws(test_base):
 
         exceptionSeen = False
         try:
-            spwlist = task_parse_spw("1.45")
+            spwlist = task_parse_spws("1.45")
         except:
             exceptionSeen = True
         self.assertTrue(exceptionSeen,"Expected exception testing parsging of a string with a non-integer value not seen")
         
         exceptionSeen = False
         try:
-            spwlist = task_parse_spw("1:5")
+            spwlist = task_parse_spws("1:5")
         except:
             exceptionSeen = True
         self.assertTrue(exceptionSeen,"Expected exception testing parsging of a string with incorrect range symbol not seen")
 
         # end ranges result in a list that ends with the start of the range and -1
-        self.assertTrue(task_parse_spw("1,2~4,7~") == [1,2,3,4,7,-1])
+        self.assertTrue(task_parse_spws("1,2~4,7~") == [1,2,3,4,7,-1])
 
         # overlapping ranges at end produce one range at the end that covers all end ranges
-        self.assertTrue(task_parse_spw("1,4,14~,5,8,10~") == [1,4,5,8,10,-1])
+        self.assertTrue(task_parse_spws("1,4,14~,5,8,10~") == [1,4,5,8,10,-1])
 
-    def test_spw_selection(self):
+    def test_spws_selection(self):
         sdmPath = os.path.join(rootpath, "uid___A002_X6218fb_X264")
 
         # reference fill, all SPW
@@ -4096,19 +4096,19 @@ class asdm_import_spws(test_base):
             # a single SPW
         
             # select SPW 14 -> also gets 10, 12, 16
-            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spw=14)
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spws=14)
             self.assertEqual(self.res, None)
             
-            self.check_main_spw("ref.ms", "spw_sel.ms", [10,12,14,16])
+            self.check_main_spws("ref.ms", "spw_sel.ms", [10,12,14,16])
 
             shutil.rmtree("spw_sel.ms")
             shutil.rmtree("spw_sel.ms.flagversions")
 
             # all SPWs using the "-1" syntax
-            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spw="-1")
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spws="-1")
             self.assertEqual(self.res, None)
 
-            self.check_main_spw("ref.ms", "spw_sel.ms", [])
+            self.check_main_spws("ref.ms", "spw_sel.ms", [])
 
             shutil.rmtree("spw_sel.ms")
             shutil.rmtree("spw_sel.ms.flagversions")
@@ -4116,10 +4116,10 @@ class asdm_import_spws(test_base):
             # a range to the end, plus 1/2 of the SPWs in the first set by selecting spw=3
             # 3 -> 1,3,5,7
             # 12: -> 9,10,11,12,13,14,15,16
-            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spw="3,12~")
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", lazy=dolazy, bdfflags=True, spws="3,12~")
             self.assertEqual(self.res, None)
 
-            self.check_main_spw("ref.ms", "spw_sel.ms", [1,3,5,7,9,10,11,12,13,14,15,16])
+            self.check_main_spws("ref.ms", "spw_sel.ms", [1,3,5,7,9,10,11,12,13,14,15,16])
 
             shutil.rmtree("spw_sel.ms")
             shutil.rmtree("spw_sel.ms.flagversions")
@@ -4128,7 +4128,7 @@ class asdm_import_spws(test_base):
         
         # an incompatible combination of spw and scan selection
         # scan 7 only has spws 0,1,2,3,4,5,6,7,8
-        self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, scans="0:7", spw="12")
+        self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, scans="0:7", spws="12")
         self.assertEqual(self.res, None)
 
         # the resulting MS should have 0 rows
@@ -4142,7 +4142,7 @@ class asdm_import_spws(test_base):
         # an invalid selection, raises an exception
         exceptionSeen = False
         try:
-            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, spw="12:15")
+            self.res = importasdm(asdm=sdmPath, vis="spw_sel.ms", bdfflags=True, spws="12:15")
         except:
             exceptionSeen = True
         self.assertTrue(exceptionSeen)

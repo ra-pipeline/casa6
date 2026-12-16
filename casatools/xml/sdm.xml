@@ -311,9 +311,15 @@
         </param>
 
         <param name="spwids" type="intVec">
-          <shortdescription>spwid(s) to select</shortdescription>
+          <shortdescription>A list of spectral window ids (0 relative) to be selected.</shortdescription>
           <description>
-            A list of spectral window ids (0 relative) to be selected, an empty list selects all spectral windows. These are the spectral window ids as found in the filled MeasurementSet SPECTRAL_WINDOW table. They are translated to spectralWindowId values in the ASDM and used to select data to be filled.  Only binary data files (BDF) that contain a selected spectral window are filled. All spectral windows found in any BDF that is filled are filled, even if a spectral window use there was not one of the slected ones.
+            A list of spectral window ids (0 relative) to be selected, an empty list selects all spectral windows.
+
+            These are SPECTRAL_WINDOW_ID values as found in the filled MeasurementSet. They are also the row number
+            in the SPECTRAL_WINDOW table of that MS. They are translated to spectralWindowId values in the SDM and
+            used to select rows in the Main table to be filled.  Only binary data files (BDFs) in the selected rows
+            are used. All spectral windows found in the selected BDFs are filled, including spectral windows
+            not explicitly selected with this parameter.
           </description>
           <value/>
         </param>
@@ -329,17 +335,21 @@
       <input/>
       <returns type="intVec"/>
       <description>
-        Get a list of spectralWindowId Tag values for each filled SPECTRAL_WINDOW row. Since each
-        row corresponds to a SPECTRAL_WINDOW_ID having that row number (numbered from 0) each ith
-        element of the returned list gives the ASDM spectralWindowId Tag value corresponding to
-        a SPECTRAL_WINDOW_ID equal to i. Note that an ASDM Tag is the tag_type plus it's value, e.g.
-        a Tag of "SpectralWindow_9" corresponds to a type of "SpectralWindow" and a value of 9. That
-        value is always an integer and that is the value that is returned in this list.
+        Get a list of SDM spectralWindowId Tag values for each filled SPECTRAL_WINDOW row in an MS
+        filled using this SDM.
 
-        The sdm tool must have a valid path to an ASDM and the returned list is appropriate if that
-        ASDM has been filled to a MS or will be filled to a MS. Filling the SPECTRAL_WINDOW table does
-        not involve any data selection. Rows from the ASDM SpectralWindow table are used to fill the
-        SPECTRAL_WINDOW table in the order that they appear first in the ASDM DataDescription table.
+        The row number in the SPECTRAL_WINDOW table in a MeasurementSet is the  SPECTRAL_WINDOW_ID
+        for that row (numbered from 0). This function returns a list of spectralWindowId values
+        that would be used to fill each row in the SPECTRAL_WINDOW table in the order that they were
+        used. The index of the returned list is the row number (SPECTRAL_WINDOW_ID) and the value at
+        that index is the spectralWindowId Tag value used to fill that row. Note that an SDM spectral
+        window Tag consists of "SpectralWindow_" plus the Tag value. For example, a Tag value of
+        9 is "SpectralWindow_9" in the SDM.
+
+        The sdm tool must have a valid path to an SDM. Rows from the SDM SpectralWindow table are
+        used to fill the SPECTRAL_WINDOW table in the order that the spectralWindowId values appear
+        in the DataDescription table. All rows required by the DataDescription table are filled
+        even when the spectral window selection is used to select which binary data files are used.
       </description>
       <example/>
     </method>

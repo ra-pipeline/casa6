@@ -10,38 +10,38 @@ from .parallel.parallel_data_helper import ParallelDataHelper
 
 _tb = table()
 
-def _parse_spw(spw):
+def _parse_spws(spws):
     result = []
 
-    if spw is not None:
-        if isinstance(spw,int):
-            result = [spw]
-        elif isinstance(spw,str):
-            result = _parse_spw_string(spw)
+    if spws is not None:
+        if isinstance(spws,int):
+            result = [spws]
+        elif isinstance(spws,str):
+            result = _parse_spws_string(spws)
         else:
             # if it's iterable, do each one individually
             # this will catch lists, tuples, and numpy arrays, and other things that might work
             try:
-                for item in iter(spw):
+                for item in iter(spws):
                     # but more than one depth isn't allowed. this is either an integer or a string
                     if isinstance(item, int):
                         result.append(item)
                     elif isinstance(item, str):
-                        result = result + _parse_spw_string(item)
+                        result = result + _parse_spws_string(item)
                     else:
-                        raise Exception("spw iterable elements must consist of only strings or integers")
+                        raise Exception("spws iterable elements must consist of only strings or integers")
             except TypeError:
-                raise Exception("spw argument must be an integer, string, or an iterable object (list, tuple, array)") from None
+                raise Exception("spws argument must be an integer, string, or an iterable object (list, tuple, array)") from None
 
     # the only time a negative value is allowed here is if it's the only value and its -1
     # tuples can have a -1 as the second value, but that's handled below, there the -1 is added during the parsing, not by the user
     if len(result) == 1:
         if result[0] < -1:
-            raise Exception("spw argument must not contain any negative values except -1")
+            raise Exception("spws argument must not contain any negative values except -1")
     else:
         for item in result:
             if (not isinstance(item, tuple)) and (item < 0):
-                raise Exception("negative spw elements are not allowed except when -1 is the only element")
+                raise Exception("negative spws elements are not allowed except when -1 is the only element")
 
     # extract tuples from the list, they should all be end-of-list selections to be gathered into one and handed off to
     # the tool to turn into a full list using the asdm info
@@ -54,7 +54,7 @@ def _parse_spw(spw):
         if isinstance(item, tuple):
             # this should never happen
             if len(item) != 2 or item[1] != -1:
-                raise Exception(f"spw parsing, internal error, this should never happen. Badly formed end of range tuple : {item}")
+                raise Exception(f"spws parsing, internal error, this should never happen. Badly formed end of range tuple : {item}")
             if minStart is None:
                 minStart = item[0]
             else:
@@ -72,20 +72,20 @@ def _parse_spw(spw):
             
     return result
 
-def _parse_spw_string(spw_str):
+def _parse_spws_string(spws_str):
     result = []
-    if len(spw_str) > 0:
-        if spw_str.find(",") >= 0:
-            split_spw_str = spw_str.split(',')
-            for spw_item in split_spw_str:
-                result = result + _parse_spw_string(spw_item)
+    if len(spws_str) > 0:
+        if spws_str.find(",") >= 0:
+            split_spws_str = spws_str.split(',')
+            for spws_item in split_spws_str:
+                result = result + _parse_spws_string(spws_item)
         else:
-            if spw_str.find("~") >= 0:
-                spw_range_parts = spw_str.split("~")
-                if len(spw_range_parts) != 2:
-                    raise Exception("spw range elements can not contain more than one '~'")
-                first = _parse_spw_int(spw_range_parts[0])
-                last = _parse_spw_int(spw_range_parts[1])
+            if spws_str.find("~") >= 0:
+                spws_range_parts = spws_str.split("~")
+                if len(spws_range_parts) != 2:
+                    raise Exception("spws range elements can not contain more than one '~'")
+                first = _parse_spws_int(spws_range_parts[0])
+                last = _parse_spws_int(spws_range_parts[1])
                 if first is None:
                     first = 0
                 if last is None:
@@ -101,28 +101,28 @@ def _parse_spw_string(spw_str):
                     else:
                         result = list(range(last,(first+1)))
             else:
-                result = _parse_spw_int(spw_str)
+                result = _parse_spws_int(spws_str)
                 if result is not None:
                     result = [result]
     return result
 
-def _parse_spw_int(spw_str):
-    # spw_str is known to not contain any commas or range indicators
+def _parse_spws_int(spws_str):
+    # spws_str is known to not contain any commas or range indicators
     # it can be either empty or an integer value
-    # this returns None if spw_str is empty or it returns an integer using spw_str
-    # an exception is raised if spw_str is not empty and it contains more than digits
+    # this returns None if spws_str is empty or it returns an integer using spws_str
+    # an exception is raised if spws_str is not empty and it contains more than digits
     # after striping the leading and trailing whitespace
     result = None
-    if len(spw_str) > 0:
+    if len(spws_str) > 0:
         # after stripping any leading and trailing whitespace, what remains must be only digit
         # special case, it equals "-1" translate that to -1, additional checks happen above
-        if spw_str == "-1":
+        if spws_str == "-1":
             result = -1
         else:
-            spw_str_stripped = spw_str.strip()
-            if not spw_str_stripped.isdigit():
-                raise Exception("the individual parts of spw must contain only digits")
-            result = int(spw_str_stripped)
+            spws_str_stripped = spws_str.strip()
+            if not spws_str_stripped.isdigit():
+                raise Exception("the individual parts of spws must contain only digits")
+            result = int(spws_str_stripped)
             
     return result
 
@@ -158,7 +158,7 @@ def importasdm(
     convert_ephem2geo=None,
     polyephem_tabtimestep=None,
     use_durations=None,
-    spw=None
+    spws=None
     ):
     """Convert an ALMA Science Data Model observation into a CASA visibility file (MS) or single-dish data format (Scantable).
            The conversion of the ALMA SDM archive format into a measurement set.  This version
@@ -280,12 +280,12 @@ def importasdm(
                         if False or none available use the same value as the INTERVAL column.
                         default : False
 
-       spw -- used to select data based on the filled SPECTRAL_WINDOW_ID. spw can be either a string, a single
+       spws -- used to select data based on the filled SPECTRAL_WINDOW_ID. spws can be either a string, a single
               integer, a list of strings, or a list of individual integers. The argument is parsed here into a list
               of single integers which are then passed on to the sdm tool where they are converted into equivalent
               spectralWindowId tag values and used as part of the data selection to determine which Main table rows 
               are filled. All of the spectral windows associated with each Main table row that is filled are filled
-              (which may include spw that were not explicitly selected). A empty value selects all spectral windows.
+              (which may include spws that were not explicitly selected). A empty value selects all spectral windows.
               A value of -1 or "-1" selects all spectral windows. Strings first parsed to individual spectral windows
               by splitting on commas and recognizing ranges and < and > symbols. The value of the an invidual string
               (after splitting by ",") may include a "~" to indicate range. "2~6" is all spectral windows in the range
@@ -395,9 +395,9 @@ def importasdm(
 
     spwids = []
     try:
-        spwids = _parse_spw(spw)
+        spwids = _parse_spws(spws)
     except Exception as instance:
-        raise RuntimeError(f'There was a problem parsing the spw value : {instance}')
+        raise RuntimeError(f'There was a problem parsing the spws value : {instance}')
 
     try:
         exitcode = sdmlocal.toms( vis, createmms, separationaxis, numsubms, corr_mode, srt, time_sampling,
