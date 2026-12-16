@@ -236,6 +236,17 @@ class test_base(unittest.TestCase):
         os.system('cp -RL {0} {1}'.format(os.path.join(datapath, filename), filename))
 
     @staticmethod
+    def _get_data(visname, field, spw='0'):
+        '''Read DATA and FLAG of one field (and SPW) from an MS.'''
+        mslocal = ms()
+        mslocal.open(visname)
+        try:
+            mslocal.msselect({'spw': str(spw), 'field': str(field)})
+            return mslocal.getdata(['data', 'flag'])
+        finally:
+            mslocal.close()
+
+    @staticmethod
     def removeInputMS(self):
         os.system('rm -rf '+ self.vis)
 
@@ -1331,16 +1342,6 @@ class test_regridms_default_phasecenter_multiple_fields(test_base):
         os.system('rm -rf ' + ' '.join(
             [self.outvis, self.field2vis, self.field3vis]))
 
-    @staticmethod
-    def _get_data(visname, field):
-        mslocal = ms()
-        mslocal.open(visname)
-        try:
-            mslocal.msselect({'spw': '0', 'field': str(field)})
-            return mslocal.getdata(['data', 'flag'])
-        finally:
-            mslocal.close()
-
     def test_default_phasecenter_is_per_field(self):
         '''mstransform: the default phasecenter follows each field'''
 
@@ -1391,24 +1392,18 @@ class test_regridms_per_field_phasecenter_dict(test_base):
         os.system('rm -rf ' + self.outvis)
         os.system('rm -rf test_regrid_phasecenter_dict_field*.ms')
 
-    @staticmethod
-    def _get_data(visname, field):
-        mslocal = ms()
-        mslocal.open(visname)
-        try:
-            mslocal.msselect({'spw': '0', 'field': str(field)})
-            return mslocal.getdata(['data', 'flag'])
-        finally:
-            mslocal.close()
-
-    def _compare_with_scalar_phasecenter(self, phasecenter, scalar_by_field):
+    def _compare_with_scalar_phasecenter(self, phasecenter, scalar_by_field,
+                                         vis=None, **extra_args):
         '''Run with a per-field phasecenter dictionary and compare each output
         field against a separate single-field run with the equivalent scalar
         phasecenter.'''
 
-        common = dict(vis=self.vis, datacolumn='data', regridms=True, spw='0',
+        if vis is None:
+            vis = self.vis
+        common = dict(vis=vis, datacolumn='data', regridms=True, spw='0',
                       mode='frequency', nchan=64, start='36392.0MHz',
                       width='250kHz', outframe='LSRK', veltype='radio')
+        common.update(extra_args)
 
         mstransform(outputvis=self.outvis, field='2,3',
                     phasecenter=phasecenter, **common)
@@ -1490,6 +1485,60 @@ class test_regridms_per_field_phasecenter_dict(test_base):
         '''mstransform: an empty phasecenter dictionary uses the defaults'''
 
         self._compare_with_scalar_phasecenter({}, {2: '', 3: ''})
+
+    def test_phasecenter_dict_fftshift_does_not_affect_other_fields(self):
+        '''mstransform: a fftshift phasecenter override for one field does not
+        change the other fields'''
+
+        common = dict(vis=self.vis, datacolumn='data', regridms=True, spw='0',
+                      mode='frequency', nchan=64, start='36392.0MHz',
+                      width='250kHz', outframe='LSRK', veltype='radio',
+                      interpolation='fftshift')
+        run_a = 'test_regrid_phasecenter_fftshift_a.ms'
+        run_b = 'test_regrid_phasecenter_fftshift_b.ms'
+        os.system('rm -rf ' + run_a + ' ' + run_b)
+        try:
+            # Both runs process fields 2 and 3, and only the field 2 override
+            # changes. Field 3 has no override, so its fftshift reference grid
+            # must use field 3 in both runs and give identical results.
+            mstransform(outputvis=run_a, field='2,3',
+                        phasecenter={2: 0}, **common)
+            mstransform(outputvis=run_b, field='2,3',
+                        phasecenter={2: 3}, **common)
+
+            # Output fields are reindexed by input field ID.
+            data_a = self._get_data(run_a, 1)
+            data_b = self._get_data(run_b, 1)
+
+            self.assertEqual(
+                data_a['data'].shape, data_b['data'].shape,
+                'Changing the field 2 override changes the data shape of '
+                'field 3')
+            numpy.testing.assert_allclose(
+                data_a['data'], data_b['data'], rtol=1e-5, atol=1e-6,
+                err_msg='Changing the field 2 override changes the fftshift '
+                        'result of field 3')
+            numpy.testing.assert_array_equal(
+                data_a['flag'], data_b['flag'],
+                err_msg='Changing the field 2 override changes the fftshift '
+                        'flags of field 3')
+        finally:
+            os.system('rm -rf ' + run_a + ' ' + run_b)
+
+    def test_phasecenter_dict_input_mms(self):
+        '''mstransform: per-field phasecenter dictionary with a Multi-MS input'''
+
+        inputmms = 'test_regrid_phasecenter_dict_input.mms'
+        os.system('rm -rf ' + inputmms)
+        try:
+            mstransform(vis=self.vis, outputvis=inputmms, datacolumn='data',
+                        createmms=True, separationaxis='scan', numsubms=2,
+                        disableparallel=True)
+            self._compare_with_scalar_phasecenter({2: 3, 3: 2},
+                                                  {2: 3, 3: 2},
+                                                  vis=inputmms)
+        finally:
+            os.system('rm -rf ' + inputmms)
 
     def test_phasecenter_dict_invalid_key(self):
         '''mstransform: phasecenter dictionary keys must be field IDs'''
@@ -3289,6 +3338,49 @@ class test_radial_velocity_correction(test_base_compare):
         self.tolerance['WEIGHT'] = 1
                 
         self.post_process()     
+
+    def _compare_phasecenter_with_scalar(self, phasecenter, scalar):
+        '''Run outframe=SOURCE with a phasecenter dictionary and with the
+        equivalent scalar value, and compare the results.'''
+
+        dictvis = 'test_radial_velocity_correction-phasecenter_dict.ms'
+        scalarvis = 'test_radial_velocity_correction-phasecenter_scalar.ms'
+        common = dict(vis=self.vis, datacolumn='DATA', regridms=True,
+                      outframe='SOURCE', mode='velocity', width='0.1km/s',
+                      restfreq='354.50547GHz')
+        os.system('rm -rf ' + dictvis + ' ' + scalarvis)
+        try:
+            mstransform(outputvis=dictvis, phasecenter=phasecenter, **common)
+            mstransform(outputvis=scalarvis, phasecenter=scalar, **common)
+
+            dict_data = self._get_data(dictvis, 0)
+            scalar_data = self._get_data(scalarvis, 0)
+
+            self.assertEqual(dict_data['data'].shape,
+                             scalar_data['data'].shape,
+                             'Dictionary and scalar data shapes differ')
+            numpy.testing.assert_allclose(
+                dict_data['data'], scalar_data['data'],
+                rtol=1e-5, atol=1e-6,
+                err_msg='Dictionary and scalar phasecenter give different '
+                        'data with outframe=SOURCE')
+            numpy.testing.assert_array_equal(
+                dict_data['flag'], scalar_data['flag'],
+                err_msg='Dictionary and scalar phasecenter give different '
+                        'flags with outframe=SOURCE')
+        finally:
+            os.system('rm -rf ' + dictvis + ' ' + scalarvis)
+
+    def test_phasecenter_dict_with_source_frame(self):
+        '''mstransform: per-field phasecenter dictionary with outframe=SOURCE'''
+
+        # A field ID value is resolved the same way as the scalar field ID.
+        self._compare_phasecenter_with_scalar({0: 0}, 0)
+
+    def test_phasecenter_dict_empty_entry_with_source_frame(self):
+        '''mstransform: an empty phasecenter dictionary entry uses the default'''
+
+        self._compare_phasecenter_with_scalar({0: ''}, '')
 
     def test_too_low_width(self):
         # test for no crash
