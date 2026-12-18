@@ -2769,8 +2769,9 @@ void MSTransformManager::initRefFrameTransParams()
 
   phaseCenter_p = determinePhaseCenter();
   initPhaseCenterPerField();
+  checkMultipleSources();
   if (radialVelocityCorrection_p) {
-    checkSourceFrameFields();
+    warnSourceRadialVelocityRange(checkSourceFrameFields());
   }
 }
 
@@ -2938,10 +2939,11 @@ void MSTransformManager::initPhaseCenterPerField()
 }
 
 // Check the selected fields for outframe='SOURCE': every field must provide
-// a GEO ephemeris radial velocity.
+// a GEO ephemeris radial velocity. Returns the radial velocity of each field
+// for warnSourceRadialVelocityRange().
 // Called once the FIELD columns and reference time are available, only for
 // outframe='SOURCE' (radialVelocityCorrection_p).
-void MSTransformManager::checkSourceFrameFields()
+std::map<Int, Double> MSTransformManager::checkSourceFrameFields()
 {
   std::set<Int> fieldIds;
   for (rownr_t row = 0; row < selectedInputMsCols_p->fieldId().nrow(); ++row) {
@@ -2949,6 +2951,7 @@ void MSTransformManager::checkSourceFrameFields()
   }
 
   const Double refTime = referenceTime_p.get("s").getValue();
+  std::map<Int, Double> radialVelocities;
   std::set<Int> fieldsWithoutEphemeris;
   std::map<Int, String> nonGeocentricRadialVelocityFields;
 
@@ -2963,6 +2966,7 @@ void MSTransformManager::checkSourceFrameFields()
 	  nonGeocentricRadialVelocityFields[fieldId] =
 	      MRadialVelocity::showType(radialVelocity.getRef().getType());
 	}
+	radialVelocities[fieldId] = radialVelocity.get("m/s").getValue();
       } catch (const AipsError &x) {
 	logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
 		 << "Cannot determine the radial velocity of field " << fieldId
@@ -2978,7 +2982,7 @@ void MSTransformManager::checkSourceFrameFields()
 	<< "every selected field.";
     if (not fieldsWithoutEphemeris.empty()) {
       oss << " No ephemeris or polynomial direction for field(s): ";
-      Bool first = true;
+      bool first = true;
       for (const Int fieldId : fieldsWithoutEphemeris) {
 	if (not first) {
 	  oss << ", ";
@@ -2990,7 +2994,7 @@ void MSTransformManager::checkSourceFrameFields()
     }
     if (not nonGeocentricRadialVelocityFields.empty()) {
       oss << " Unsupported radial velocity reference for field(s): ";
-      Bool first = true;
+      bool first = true;
       for (const auto &entry : nonGeocentricRadialVelocityFields) {
 	if (not first) {
 	  oss << ", ";
@@ -3002,6 +3006,113 @@ void MSTransformManager::checkSourceFrameFields()
     }
     throw AipsError(oss.str());
   }
+
+  return radialVelocities;
+}
+
+bool MSTransformManager::gridExplicitlySet() const
+{
+  const bool freqOrVelMode =
+      (mode_p == "frequency") or (mode_p == "velocity");
+  // In channel mode the defaults are start=0 and width=1.
+  const bool startGiven =
+      not startPerSpw_p.empty()
+      or (freqOrVelMode ? not start_p.empty() : start_p != "0");
+  const bool sizeGiven =
+      nChan_p > 0 or not nChanPerSpw_p.empty()
+      or not widthPerSpw_p.empty()
+      or (freqOrVelMode ? not width_p.empty() : width_p != "1");
+  return startGiven and sizeGiven;
+}
+
+// Warn when fields sharing the output SPW grid have different radial
+// velocities: the grid is built from the first selected field, so the other
+// fields will not share its rest frame.
+void MSTransformManager::warnSourceRadialVelocityRange(
+    const std::map<Int, Double> &radialVelocities)
+{
+  if (radialVelocities.size() <= 1) {
+    return;
+  }
+
+  Double minRadVel = radialVelocities.begin()->second;
+  Double maxRadVel = minRadVel;
+  for (const auto &entry : radialVelocities) {
+    if (entry.second < minRadVel) {
+      minRadVel = entry.second;
+    }
+    if (entry.second > maxRadVel) {
+      maxRadVel = entry.second;
+    }
+  }
+
+  // Match the 1E-6 m/s tolerance used to decide whether a radial velocity
+  // correction is significant.
+  if (maxRadVel - minRadVel > 1.0e-6) {
+    // If the user controls the grid this is informational; otherwise the
+    // first field's derived grid may truncate the others.
+    if (gridExplicitlySet()) {
+      logger_p << LogIO::NORMAL;
+    } else {
+      logger_p << LogIO::WARN;
+    }
+    logger_p << LogOrigin("MSTransformManager", __FUNCTION__)
+	     << "The selected fields have radial velocities spanning "
+	     << (maxRadVel - minRadVel) << " m/s. With outframe='SOURCE' the "
+	     << "output SPW is a shared rest-frequency axis: make sure the "
+	     << "requested grid covers all fields and that downstream tools "
+	     << "convert each field with its own ephemeris"
+	     << LogIO::POST;
+  }
+}
+
+// Report when the selected fields belong to more than one source. They share
+// one output SPW grid, which is built from the first selected field.
+void MSTransformManager::checkMultipleSources()
+{
+  std::set<Int> fieldIds;
+  for (rownr_t row = 0; row < selectedInputMsCols_p->fieldId().nrow(); ++row) {
+    fieldIds.insert(selectedInputMsCols_p->fieldId()(row));
+  }
+
+  MSField fieldTable = selectedInputMs_p->field();
+  const bool hasEphemerisId =
+      fieldTable.tableDesc().isColumn(MSField::columnName(MSField::EPHEMERIS_ID));
+
+  std::set<String> sourceKeys;
+  for (const Int fieldId : fieldIds) {
+    const Int ephemerisId =
+	hasEphemerisId ? inputMSFieldCols_p->ephemerisId()(fieldId) : -1;
+    if (ephemerisId >= 0) {
+      sourceKeys.insert(String("ephemeris ") + String::toString(ephemerisId));
+    } else {
+      sourceKeys.insert(String("source ") +
+			String::toString(inputMSFieldCols_p->sourceId()(fieldId)));
+    }
+  }
+
+  if (sourceKeys.size() <= 1) {
+    return;
+  }
+
+  const bool explicitGrid = gridExplicitlySet();
+  if (explicitGrid) {
+    logger_p << LogIO::NORMAL;
+  } else {
+    logger_p << LogIO::WARN;
+  }
+  logger_p << LogOrigin("MSTransformManager", __FUNCTION__)
+	   << "The selected fields belong to " << sourceKeys.size()
+	   << " different sources and share the output SPW grid. ";
+  if (explicitGrid) {
+    logger_p << "Please ensure that the output SPW grid, given by the "
+	     << "nchan/start/width parameters, covers all sources";
+  } else {
+    logger_p << "The output SPW grid is built from the first selected field; "
+	     << "you will normally need to give the nchan/start/width "
+	     << "parameters to ensure that it covers all sources";
+  }
+  logger_p << LogIO::POST;
 }
 
 // -----------------------------------------------------------------------

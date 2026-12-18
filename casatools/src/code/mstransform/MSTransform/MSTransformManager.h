@@ -410,7 +410,10 @@ protected:
 	casacore::MFrequency::Types determineInputRefFrame();
 	casacore::MDirection determinePhaseCenter();
 	void initPhaseCenterPerField();
-	void checkSourceFrameFields();
+	std::map<int, double> checkSourceFrameFields();
+	bool gridExplicitlySet() const;
+	void warnSourceRadialVelocityRange(const std::map<int, double> &radialVelocities);
+	void checkMultipleSources();
 	void regridSpwSubTable();
 	void regridAndCombineSpwSubtable();
 	/// Regrids one SPW
