@@ -4,9 +4,9 @@ import numpy as np
 
 from casatasks import casalog
 from casatools import calibrater
-from . import correct_ant_posns as getantposns
-from .jyperk import gen_factor_via_web_api, JyPerKReader4File
-from .eop import generate_eop
+from casatasks.private import correct_ant_posns as getantposns
+from casatasks.private.jyperk import gen_factor_via_web_api, JyPerKReader4File
+from casatasks.private.eop import generate_eop
 
 _cb = calibrater()
 

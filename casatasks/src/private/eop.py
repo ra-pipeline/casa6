@@ -72,9 +72,10 @@ def add_row(tb, obsid, field, antenna, spws, reffreq, t, pos, pc,
     snr = np.ones(shape=(8,1), dtype='float32')
     weight = np.ones(shape=(8,1), dtype='float32')
 
-    param[1] = delay * 1e9
+    # Delays in seconds after CAS-14723.
+    param[1] = delay
     param[2] = rate
-    param[5] = delay * 1e9
+    param[5] = delay
     param[6] = rate
 
     for spw in spws:
@@ -353,6 +354,8 @@ def do_generate_eop(vis, caltable, infile):
         continue
 
     nrows = tb.nrows()
+    # Add CalTableVersion keyword, added by CAS-14723.
+    tb.putkeyword("CalTableVersion", "2.0")
     tb.close()
 
     return nrows
