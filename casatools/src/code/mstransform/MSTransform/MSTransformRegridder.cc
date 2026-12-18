@@ -1953,6 +1953,12 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		// For vrad and vopt also need to keep this adjusted value
 		lDouble theChanWidthX = -1.;
 
+		// The user fully specified the grid (start converted to center, and
+		// a size), so honor it even if it extends beyond the frequency range
+		// of the first field, which is all that transNewXin covers.
+		const Bool userSetGrid = (regridCenterF >= 0.)
+				&& (nchan > 0 || regridChanWidthF > 0. || regridBandwidthF > 0.);
+
 		if (regridCenterF < 0.) // means "not set"
 		{
 			// Keep regrid center as it is in the data
@@ -1963,9 +1969,10 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 		// regridCenterF was set
 		else
 		{
-			// Keep center in limits
+			// Keep center in limits, unless the grid was explicitly requested
 			theRegridCenterF = regridCenterF;
-			if ((theRegridCenterF - (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.)) > 1.)  // 1 Hz tolerance
+			if (not userSetGrid
+					&& (theRegridCenterF - (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.)) > 1.)  // 1 Hz tolerance
 			{
 				oss << "*** Requested center of SPW " << theRegridCenterF
 						<< " Hz is too large by "
@@ -1974,7 +1981,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				theRegridCenterF = transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.;
 				oss << "*** Reset to maximum possible value " << theRegridCenterF << " Hz";
 			}
-			else if (theRegridCenterF < (transNewXin[0] - transCHAN_WIDTH[0] / 2.))
+			else if (not userSetGrid
+					&& theRegridCenterF < (transNewXin[0] - transCHAN_WIDTH[0] / 2.))
 			{
 				Double diff = (transNewXin[0] - transCHAN_WIDTH[0] / 2.) - theRegridCenterF;
 
@@ -1991,6 +1999,14 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				{
 					oss << "\n*** Reset to minimum possible value " << theRegridCenterF << " Hz";
 				}
+			}
+			else if (userSetGrid
+					&& (theRegridCenterF > (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.)
+						|| theRegridCenterF < (transNewXin[0] - transCHAN_WIDTH[0] / 2.)))
+			{
+				oss << "*** Requested center of SPW " << theRegridCenterF
+						<< " Hz is outside the input SPW range; keeping the explicitly requested grid."
+						<< endl;
 			}
 		}
 
@@ -2119,7 +2135,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 				rangeTol = transCHAN_WIDTH[0];
 			}
 
-			if ((theRegridCenterF + theRegridBWF / 2.) - (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.) > rangeTol)
+			if (not userSetGrid
+					&& (theRegridCenterF + theRegridBWF / 2.) - (transNewXin[oldNUM_CHAN - 1] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2.) > rangeTol)
 			{
 				oss	<< " *** Input spectral window exceeds upper end of original window. "
 						"Adjusting to max. possible value." << endl;
@@ -2136,7 +2153,8 @@ Bool MSTransformRegridder::regridChanBounds(	Vector<Double>& newChanLoBound,
 					               - transNewXin[0] + transCHAN_WIDTH[oldNUM_CHAN - 1] / 2. + transCHAN_WIDTH[0] / 2.;
 				}
 			}
-			if ((theRegridCenterF - theRegridBWF / 2.) - (transNewXin[0] - transCHAN_WIDTH[0] / 2.) < -rangeTol)
+			if (not userSetGrid
+					&& (theRegridCenterF - theRegridBWF / 2.) - (transNewXin[0] - transCHAN_WIDTH[0] / 2.) < -rangeTol)
 			{
 				oss << " *** Input spectral window exceeds lower end of original window. "
 						" Adjusting to max. possible value."<< endl;
