@@ -1073,9 +1073,11 @@ class test_regridms_jupiter(test_base):
         '''mstransform 12: Check that output columns are the same when using mstransform'''
         self.outputvis = 'reg31.ms'
 
+        # Stay inside the input SPW range: outside it cvel clamps the start,
+        # while mstransform honors an explicitly requested grid.
         mstransform(vis=self.vis, outputvis=self.outputvis, field='6',
                     combinespws=True, regridms=True, datacolumn='data',
-                    mode='frequency', nchan=2, start='4.8101 GHz', width='50 MHz',
+                    mode='frequency', nchan=2, start='4.86 GHz', width='50 MHz',
                     outframe='')
 
         ret = th.verifyMS(self.outputvis, 1, 2, 0)
@@ -1084,7 +1086,7 @@ class test_regridms_jupiter(test_base):
         # Now run with cvel to compare the columns, CAS-4866
         outputvis = 'cvel31.ms'
         cvel(vis=self.vis, outputvis=outputvis, field='6',
-            passall=False,mode='frequency',nchan=2,start='4.8101 GHz',
+            passall=False,mode='frequency',nchan=2,start='4.86 GHz',
             width='50 MHz',outframe='')
 
         # Sort the output MSs so that they can be compared
