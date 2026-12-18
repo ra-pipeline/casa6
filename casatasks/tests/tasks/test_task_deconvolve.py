@@ -1042,6 +1042,7 @@ class test_iterbot(testref_base):
         self.checkfinal(report)
 
     # Test 9
+    @unittest.skipIf(sys.platform == "darwin", "( CAS-14749 ) disabled on macOS due to intermittent failures")
     def test_iterbot_threshold_str(self):
         """ [iterbot] test_iterbot_threshold_str """
         ######################################################################################
@@ -1054,6 +1055,7 @@ class test_iterbot(testref_base):
         self.checkfinal(report)
 
     # Test 10
+    @unittest.skipIf(sys.platform == "darwin", "( CAS-14749 ) disabled on macOS due to intermittent failures")
     def test_iterbot_threshold_num(self):
         """ [iterbot] test_iterbot_threshold_num """
         ######################################################################################

@@ -959,6 +959,105 @@ class test_regridms_with_dict_params(test_base):
                         nchan={1: 8, '1': 16})
 
 
+class test_regridms_explicit_grid_range(test_base):
+    '''Tests for explicit regridding grids extending beyond the first field'''
+
+    def setUp(self):
+        # Four ephemeris fields (Uranus, Neptune, Ceres, Vesta) with
+        # different radial velocities.
+        self.vis = ctsys.resolve(
+            'measurementset/alma/A002Xaec9ef.flxcal.ms')
+        self.outputvis = 'test_regrid_explicit_grid_range.ms'
+        os.system('rm -rf ' + self.outputvis)
+
+    def tearDown(self):
+        os.system('rm -rf ' + self.outputvis)
+
+    def _check_start(self, **grid_params):
+        '''Run with an explicit grid and check that start is honored.'''
+
+        requested = 239034.0e6
+        mstransform(vis=self.vis, outputvis=self.outputvis,
+                    datacolumn='data', field='0,1', spw='2',
+                    regridms=True, mode='frequency',
+                    outframe='SOURCE', **grid_params)
+
+        tb_local.open(self.outputvis + '/SPECTRAL_WINDOW')
+        try:
+            chan_freq = tb_local.getcol('CHAN_FREQ')
+        finally:
+            tb_local.close()
+
+        # Without the fix the start is clamped to the first field's range,
+        # which is about 5.4 MHz above the requested value.
+        self.assertLess(
+            abs(chan_freq[0, 0] - requested), 1.0e6,
+            'The start was clamped to the first field range')
+
+    def test_per_spw_grid_extends_beyond_first_field(self):
+        '''mstransform: a per-SPW grid is not clamped to the first field'''
+
+        self._check_start(nchan={2: 7}, start={2: '239034.0MHz'},
+                          width={2: '32MHz'})
+
+    def test_scalar_grid_extends_beyond_first_field(self):
+        '''mstransform: a scalar grid is not clamped to the first field'''
+
+        self._check_start(nchan=7, start='239034.0MHz', width='32MHz')
+
+    def test_width_only_keeps_default_center(self):
+        '''mstransform: width without start keeps the first field center'''
+
+        common = dict(vis=self.vis, datacolumn='data', spw='2',
+                      regridms=True, mode='frequency', width='32MHz',
+                      outframe='SOURCE')
+        single = 'test_regrid_explicit_grid_range_field0.ms'
+        os.system('rm -rf ' + single)
+        try:
+            mstransform(outputvis=self.outputvis, field='0,1', **common)
+            mstransform(outputvis=single, field='0', **common)
+
+            tb_local.open(self.outputvis + '/SPECTRAL_WINDOW')
+            try:
+                multi_freq = tb_local.getcol('CHAN_FREQ')
+            finally:
+                tb_local.close()
+
+            tb_local.open(single + '/SPECTRAL_WINDOW')
+            try:
+                single_freq = tb_local.getcol('CHAN_FREQ')
+            finally:
+                tb_local.close()
+
+            multi_center = (multi_freq[0, 0] + multi_freq[-1, 0]) / 2.
+            single_center = (single_freq[0, 0] + single_freq[-1, 0]) / 2.
+            self.assertLess(
+                abs(multi_center - single_center), 1.0e6,
+                'Width without start should keep the first field center')
+        finally:
+            os.system('rm -rf ' + single)
+
+    def test_partial_grid_is_still_clamped(self):
+        '''mstransform: start without a size is still clamped to the first field'''
+
+        requested = 239034.0e6
+        mstransform(vis=self.vis, outputvis=self.outputvis,
+                    datacolumn='data', field='0,1', spw='2',
+                    regridms=True, mode='frequency',
+                    start='239034.0MHz', outframe='SOURCE')
+
+        tb_local.open(self.outputvis + '/SPECTRAL_WINDOW')
+        try:
+            chan_freq = tb_local.getcol('CHAN_FREQ')
+        finally:
+            tb_local.close()
+
+        # Without nchan/width the grid is derived from the first field, so
+        # start is clamped to its lower edge, about 5.4 MHz above the request.
+        self.assertGreater(chan_freq[0, 0], requested + 1.0e6,
+                           'A partially specified grid should still be clamped')
+
+
 class test_regridms_jupiter(test_base):
     '''Tests for regridms parameter using Jupiter MS'''
 
