@@ -410,6 +410,7 @@ protected:
 	casacore::MFrequency::Types determineInputRefFrame();
 	casacore::MDirection determinePhaseCenter();
 	void initPhaseCenterPerField();
+	void checkSourceFrameFields();
 	void regridSpwSubTable();
 	void regridAndCombineSpwSubtable();
 	/// Regrids one SPW

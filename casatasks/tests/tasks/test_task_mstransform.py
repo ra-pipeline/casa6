@@ -1486,6 +1486,20 @@ class test_regridms_per_field_phasecenter_dict(test_base):
 
         self._compare_with_scalar_phasecenter({}, {2: '', 3: ''})
 
+    def test_phasecenter_non_ephemeris_with_source_frame(self):
+        '''mstransform: outframe=SOURCE requires an ephemeris for every field'''
+
+        # phasecenter=2 is a scalar field ID, so the initial phase center
+        # check is bypassed and the per-field validation has to reject the
+        # non-ephemeris field.
+        with self.assertRaisesRegex(
+                RuntimeError,
+                "outframe='SOURCE' requires a GEO ephemeris radial velocity"):
+            mstransform(vis=self.vis, outputvis=self.outvis, field='2',
+                        phasecenter=2, datacolumn='data', regridms=True,
+                        outframe='SOURCE', mode='velocity', width='0.1km/s',
+                        restfreq='36392.0MHz')
+
     def test_phasecenter_dict_fftshift_does_not_affect_other_fields(self):
         '''mstransform: a fftshift phasecenter override for one field does not
         change the other fields'''

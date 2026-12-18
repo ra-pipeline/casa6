@@ -2769,6 +2769,9 @@ void MSTransformManager::initRefFrameTransParams()
 
   phaseCenter_p = determinePhaseCenter();
   initPhaseCenterPerField();
+  if (radialVelocityCorrection_p) {
+    checkSourceFrameFields();
+  }
 }
 
 /**
@@ -2931,6 +2934,73 @@ void MSTransformManager::initPhaseCenterPerField()
   const auto it = phaseCenterPerField_p.find(firstSelectedField);
   if (it != phaseCenterPerField_p.end()) {
     phaseCenter_p = it->second;
+  }
+}
+
+// Check the selected fields for outframe='SOURCE': every field must provide
+// a GEO ephemeris radial velocity.
+// Called once the FIELD columns and reference time are available, only for
+// outframe='SOURCE' (radialVelocityCorrection_p).
+void MSTransformManager::checkSourceFrameFields()
+{
+  std::set<Int> fieldIds;
+  for (rownr_t row = 0; row < selectedInputMsCols_p->fieldId().nrow(); ++row) {
+    fieldIds.insert(selectedInputMsCols_p->fieldId()(row));
+  }
+
+  const Double refTime = referenceTime_p.get("s").getValue();
+  std::set<Int> fieldsWithoutEphemeris;
+  std::map<Int, String> nonGeocentricRadialVelocityFields;
+
+  for (const Int fieldId : fieldIds) {
+    if (not inputMSFieldCols_p->needInterTime(fieldId)) {
+      fieldsWithoutEphemeris.insert(fieldId);
+    } else {
+      try {
+	const MRadialVelocity radialVelocity =
+	    inputMSFieldCols_p->radVelMeas(fieldId, refTime);
+	if (radialVelocity.getRef().getType() != MRadialVelocity::GEO) {
+	  nonGeocentricRadialVelocityFields[fieldId] =
+	      MRadialVelocity::showType(radialVelocity.getRef().getType());
+	}
+      } catch (const AipsError &x) {
+	logger_p << LogIO::WARN << LogOrigin("MSTransformManager", __FUNCTION__)
+		 << "Cannot determine the radial velocity of field " << fieldId
+		 << ": " << x.getMesg() << LogIO::POST;
+      }
+    }
+  }
+
+  if (not fieldsWithoutEphemeris.empty() or
+      not nonGeocentricRadialVelocityFields.empty()) {
+    ostringstream oss;
+    oss << "outframe='SOURCE' requires a GEO ephemeris radial velocity for "
+	<< "every selected field.";
+    if (not fieldsWithoutEphemeris.empty()) {
+      oss << " No ephemeris or polynomial direction for field(s): ";
+      Bool first = true;
+      for (const Int fieldId : fieldsWithoutEphemeris) {
+	if (not first) {
+	  oss << ", ";
+	}
+	oss << fieldId;
+	first = false;
+      }
+      oss << ".";
+    }
+    if (not nonGeocentricRadialVelocityFields.empty()) {
+      oss << " Unsupported radial velocity reference for field(s): ";
+      Bool first = true;
+      for (const auto &entry : nonGeocentricRadialVelocityFields) {
+	if (not first) {
+	  oss << ", ";
+	}
+	oss << entry.first << " (" << entry.second << ")";
+	first = false;
+      }
+      oss << ".";
+    }
+    throw AipsError(oss.str());
   }
 }
 
