@@ -110,6 +110,99 @@ def countlines(txtfile):
         for count,l in enumerate(f,1):
             pass
     return count
+
+def checkCrossFlag(mspath):
+    # checks the FLAG column for auto-corelation (ANTENNA1==ANTENNA2)
+    # rows with 4 polarizations that the cross terms (e.g. XY and YX)
+    # have the same value for all rows
+    # return True if they do OR there are no such rows in the MS
+    # at mspath
+
+    print(f"top of checkCrossFlag for {mspath}")
+
+    # raises a FileNotFoundError exception if mspath does not exist
+
+    if not os.path.exists(mspath):
+        raise(FileNotFoundError,f"{mspath} does not exist")
+
+    # MSs without cross pols and auto correlations are OK
+    # nothing to do except return True for those cases
+
+    # find all of the rows with 4 polarizations, that look like
+    # cross polarizations, that come from autocorrelations
+    # (ANTENNA1==ANTENNA2)
+
+    # there's probably a table query that would do all of this
+    # in one query, but knowing which are the cross terms
+    # would still be necessary to be not dependent on known
+    # things aren't required to be in that order
+    
+    polTab = table()
+    res = polTab.open(os.path.join(mspath,"POLARIZATION"))
+    polIds = numpy.where(polTab.getcol("NUM_CORR")==4)[0].tolist()
+
+    if len(polIds) == 0:
+        polTab.close()
+        print("no NUM_CORR==4 rows found")
+        return True
+    
+    usePolIds = []
+    useCrossTerms = [] # one array for each polId to be checked
+    for polId in polIds:
+        corrProd = polTab.getcell("CORR_PRODUCT",polId)
+        crossTerms = numpy.where(corrProd[0] != corrProd[1])[0]
+        # as long as there are exactly 2 elements here, use this polId
+        if len(crossTerms) == 2:
+            usePolIds.append(polId)
+            useCrossTerms.append(crossTerms)
+
+    if len(usePolIds) == 0:
+        polTab.close()
+        print("no cross terms found")
+        return True
+    
+    ddTab = table()
+    mainTab = table()
+    res = ddTab.open(os.path.join(mspath,"DATA_DESCRIPTION"))
+    res = mainTab.open(mspath)
+    polIdCol = ddTab.getcol("POLARIZATION_ID")
+    
+    ok = True
+    
+    for polIndx in range(len(usePolIds)):
+        thisPolId = usePolIds[polIndx]
+        thisCrossTerms = useCrossTerms[polIndx]
+                
+        ddIds = numpy.where(polIdCol == thisPolId)[0].tolist()
+        for thisDd in ddIds:
+            mainTab_sel = mainTab.query(f"DATA_DESC_ID=={thisDd} and ANTENNA1==ANTENNA2")
+            if mainTab_sel.nrows() > 0:
+                # there are rows to check
+                flagCol = mainTab_sel.getcol("FLAG")
+                # first element of shape MUST be 4, or this is very confused
+                if flagCol.shape[0] != 4:
+                    raise(IndexError,"A FLAG column does not have the expected shape with 4 elements along the first axis, this should never happen")
+
+                # xy and yx here may not be XY and YX pols, but they are cross terms
+                flagCol_xy = flagCol[thisCrossTerms[0]]
+                flagCol_yx = flagCol[thisCrossTerms[1]]
+
+                if not numpy.array_equal(flagCol_xy, flagCol_yx):
+                    ok = False
+                    # defer return until later so tables can be closed
+                    break
+
+            mainTab_sel.close()
+
+        if not ok:
+            break
+
+    polTab.close()
+    ddTab.close()
+    mainTab.close()
+
+    print(f"check returning {ok}")
+    return ok
         
 #########################
 
@@ -1911,7 +2004,7 @@ class asdm_import7(test_base):
         self.setUp_SD()
         
     def tearDown(self):
-        for myasdmname in ['uid___A002_X71e4ae_X317_short', 'uid___A002_X997a62_X8c-short', 'uid___A002_X6218fb_X264']:
+        for myasdmname in ['uid___A002_X71e4ae_X317_short', 'uid___A002_X997a62_X8c-short', 'uid___A002_X6218fb_X264', 'uid___A002_X9bb85e_Xcb']:
             os.system('rm -f '+myasdmname) # a link
             shutil.rmtree(myasdmname+".ms",ignore_errors=True)
             shutil.rmtree(myasdmname+'.ms.flagversions',ignore_errors=True)
@@ -2274,7 +2367,7 @@ class asdm_import7(test_base):
                     except:
                         retValue['success'] = False
                         print("ERROR for table %s" % subtname)
-            
+
         self.assertTrue(retValue['success'],retValue['error_msgs'])
 
     def test7_lazy3(self):
@@ -3012,8 +3105,48 @@ class asdm_import7(test_base):
                     except:
                         retValue['success'] = False
                         print("ERROR for table %s" % subtname)
+
         self.assertTrue(retValue['success'],retValue['error_msgs'])
 
+    def test_bdfflag_autocorr(self):
+        
+        '''check that the fixes in CAS-14737 work as expected'''
+        # rows from auto-correlations (ANTENNA1==ANTENNA2) and 4 polarization elements filled using
+        # bdfflags=True should have the cross polarization terms equal for all such rows.
+
+        retValue = {'success': True, 'msgs': "", 'error_msgs': ''}
+        
+        myasdmname = 'uid___A002_X9bb85e_Xcb'
+        themsname = myasdmname+".ms"
+
+        asdmPath = os.path.join(rootpath, myasdmname)
+
+        # first, lazy=False (default)
+        self.res = importasdm(asdmPath, vis=themsname, bdfflags=True)
+        self.assertEqual(self.res, None)
+        checkOK = checkCrossFlag(themsname)
+        if not checkOK:
+            thisMsg = f"bdfflag check for the auto correlation case fails for {themsname} with lazy=False"
+            print(thisMsg)
+            retValue['success']=False
+            if len(retValue['error_msgs'])>0:
+                retValue['error_msgs'] = retValue['error_msgs'] + " "
+            retValue['error_msgs'] = retValue['error_msgs'] + thisMsg
+
+
+        # lazy=True, overwrite the same MS
+        self.res = importasdm(asdmPath, vis=themsname, bdfflags=True, lazy=True, overwrite=True)
+        self.assertEqual(self.res, None)
+        checkOK = checkCrossFlag(themsname)
+        if not checkOK:
+            thisMsg = f"bdfflag check for the auto correlation case fails for {themsname} with lazy=True"
+            print(thisMsg)
+            retValue['success'] = False
+            if len(retValue['error_msgs'])>0:
+                retValue['error_msgs'] = retValue['error_msgs'] + " "
+            retValue['error_msgs'] = retValue['error_msgs'] + thisMsg
+            
+        self.assertTrue(retValue['success'], retValue['error_msgs'])
 
 class asdm_import8(test_base):
     # these are more like unit tests, difficult to test without invoking all of importasdm
@@ -3854,7 +3987,7 @@ class asdm_import_use_durations(test_base):
 
     def tearDown(self):
         # the tests all write to either useDir.on.ms or useDir.off.ms
-        for this_asdm_name in ['useDirOn.ms','useDir.off.ms']:
+        for this_asdm_name in ['useDir.on.ms','useDir.off.ms']:
             os.system('rm -rf ' + this_asdm_name+"*")
 
     def checkTables(self, onMSPath, offMSPath, expectDiffs=True):
