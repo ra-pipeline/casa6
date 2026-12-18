@@ -30,7 +30,7 @@ import numpy as np
 # only
 VERBOSE = False
 from casatools import ms, ctsys, table
-from casatasks import fringefit, flagmanager, flagdata
+from casatasks import fringefit, flagmanager, flagdata, applycal
 
 from casatestutils import testhelper as th
 ctsys_resolve = ctsys.resolve
@@ -70,7 +70,7 @@ class Fringefit_tests(unittest.TestCase):
         fringefit(vis=self.msfile, caltable=sbdcal, field='4C39.25',
                   refant='EF', zerorates=True)
         fringefit(vis=self.msfile, caltable=mbdcal, field='J0916+3854',
-                   combine='spw', gaintable=[sbdcal], refant='EF')
+                  combine='spw', gaintable=[sbdcal], refant='EF')
         reference = os.path.join(datapath, mbdcal)
         self.assertTrue(th.compTables(mbdcal, reference, ['WEIGHT', 'SNR']))
     # def test_mbd_combo(self):
@@ -155,10 +155,16 @@ class Fringefit_single_tests(unittest.TestCase):
                 # Loop over stations; it seems like station 2 is the one with non zero results
                 for j in range(4):
                     if not pactive[i]:
+                        print(f"Checking zeroness of parameter {i} for station {j} with {pactive=}:")
+                        print(f"{fparam[i+1, 0, j]=}, {fparam[i+5, 0, j]}")
+                        if (i==0) and pactive[2]:
+                            # If we solve for dispersive delay we get
+                            # group delay in the result, so we skip this case
+                            continue
                         self.assertTrue(abs(fparam[i+1, 0, j]) < eps )
                         self.assertTrue(abs(fparam[i+5, 0, j]) < eps)
                     else:
-                        # Obviously the reference antenna show have zero values for all parameters!
+                        # Obviously the reference antenna should have zero values for all parameters!
                         if j==refant: continue
                         # We don't report dispersion being zero when it
                         # is included in the parameters to solve
@@ -210,6 +216,31 @@ class Fringefit_dispersive_tests(unittest.TestCase):
         reference = os.path.join(datapath, dispcal)
         self.assertTrue(th.compTables(dispcal, reference, ['WEIGHT', 'SNR']))
 
+class Fringefit_dispersive_tests_table(unittest.TestCase):
+    prefix = 'DispDelayTest'
+    msfile = f'{prefix}.ms'
+    
+    def setUp(self):
+        shutil.copytree(os.path.join(datapath, self.msfile), self.msfile)
+
+    def tearDown(self):
+        shutil.rmtree(self.msfile)
+        shutil.rmtree(f'{self.prefix}.fj', True)
+
+    def test_manual_phase_cal(self):
+        fringefit(vis=self.msfile,  caltable=f'{self.prefix}.fj', niter=20, solint='30s',
+              refant='0', spw='0', paramactive=[True, True, True])
+        applycal(vis=self.msfile, gaintable=[f'{self.prefix}.fj'], spwmap=4*[0], parang=False)
+        tb = table()
+        try:
+            tb.open(self.msfile)
+            ant1_t =tb.query('ANTENNA1=0 and ANTENNA2=1 and DATA_DESC_ID=3 and TIME in [{MJD(2023/06/17/09:08:00),MJD(2023/06/17/09:10:00)}]')
+            angles = np.angle(ant1_t.getcol('CORRECTED_DATA'))[0:4:3]
+            self.assertTrue(np.max(np.abs(angles)) < 0.005)
+        finally:
+            tb.close()
+
+        
 class Fringefit_refant_bookkeeping_tests(unittest.TestCase):
     prefix = 'n08c1-single'
     msfile = prefix + '.ms'

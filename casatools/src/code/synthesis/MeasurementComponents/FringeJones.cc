@@ -69,7 +69,7 @@
 
 // DEVDEBUG gates the development debugging information to standard
 // error; it should be set to 0 for production.
-#define DEVDEBUG false
+#define DEVDEBUG False
 #define KDISPSCALE 1e6
 
 using namespace casa::vi;
@@ -91,6 +91,7 @@ class AuxParamBundle {
 public:
     SDBList &sdbs;    
     size_t nCalls;
+    Double fmin, fmax;
 private:
     // We make sure there are no copy or default constructors to
     // preserve the integrity of our reference member.
@@ -142,7 +143,20 @@ public:
                 throw(AipsError("No parameters specified!"));
             }
             nParams = i; // There's always at least one parameter!
-            // cerr << "AuxParamBundle reftime " << reftime << " t0 " << t0 <<" dt " << tlast - t0 << endl;
+
+            // Figure out fmin and fmax here for use in dispersions.
+            // I am not thrilled about doing the loop here but where else?
+
+            SolveDataBuffer& s(sdbs(0));
+            fmin = min(s.freqs());
+            fmax = max(s.freqs());
+            for (Int i = 1; i != sdbs.nSDB(); i++) {
+                SolveDataBuffer& s (sdbs(i));
+                Double fmin0 = min(s.freqs());
+                Double fmax0 = max(s.freqs());
+                fmin = min(fmin, fmin0);
+                fmax = max(fmax, fmax0);
+            }
         }
 
     Int nParameters() {
@@ -268,7 +282,6 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
     Double refTime = bundle->get_t0();
     
     gsl_vector_set_zero(f);
-    //    Vector<Double> freqs = sdbs.freqs();
 
     const Double reffreq0=sdbs(0).freqs()(0);  // First freq in first SDB
     
@@ -282,8 +295,8 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
         if (!s.Ok()) continue;
 
 	const Vector<Double> freqs(s.freqs()); // This ibuf's freqs
-        Float fmin_ = min(freqs);
-        Float fmax = max(freqs);
+        Float fmin = bundle->fmin;
+        Float fmax = bundle->fmax;
 
         const Cube<Complex>& v(s.visCubeCorrected());
         const Cube<Bool>& fl(s.flagCube());
@@ -328,11 +341,11 @@ expb_f(const gsl_vector *param, void *d, gsl_vector *f)
                 disp = disp2-disp1;
             }
             
-            for (size_t ichan = 0; ichan != v.ncolumn(); ichan++) {
+            for (size_t ichan = 0; ichan != (size_t)v.ncolumn(); ichan++) {
                 if (fl(dcorr, ichan, irow)) continue;
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
 
                 Complex vis = v(dcorr, ichan, irow);
                 Double w0 = weights(dcorr, ichan, irow);
@@ -404,8 +417,8 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
         if (!s.Ok()) continue;
 
 	const Vector<Double>& freqs(s.freqs()); // This ibuf's freqs
-        Float fmin_ = min(freqs);
-        Float fmax = max(freqs);
+        Float fmin = bundle->fmin;
+        Float fmax = bundle->fmax;
         const Cube<Complex>& vis(s.visCubeCorrected());
         const Cube<Bool>& fl(s.flagCube());
         const Cube<Float>& weights(s.weightSpectrum());
@@ -459,7 +472,7 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
             Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
             bool found_data = false;
 
-            for (size_t ichan = 0; ichan != vis.ncolumn(); ichan++) {
+            for (size_t ichan = 0; ichan != (size_t)vis.ncolumn(); ichan++) {
                 if (fl(dcorr, ichan, irow)) continue;
                 Double w0 = weights(dcorr, ichan, irow);
                 Double w = sqrt(w0);
@@ -467,7 +480,7 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
                 found_data = true;
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
                     
                 // Add a 1e-9 factor because tau parameter is in nanoseconds.
                 //Double wDf = (2.0*M_PI)*(freqs(ichan) - freqs(0))*1e-9;
@@ -604,7 +617,7 @@ expb_df(CBLAS_TRANSPOSE_t TransJ, const gsl_vector* param, const gsl_vector *u, 
         print_baselines(baselines);
         cerr << "count " << count << endl;
         cerr << "v = ";
-        for (size_t i=0; i!=v->size; i++) {
+        for (size_t i=0; i != (size_t)v->size; i++) {
             cerr << gsl_vector_get(v, i) << " ";
         }
         cerr << endl;
@@ -663,8 +676,8 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
         if (!s.Ok()) continue;
 
 	const Vector<Double> freqs(s.freqs()); // This ibuf's freqs
-        Float fmin_ = min(freqs);
-        Float fmax = max(freqs);
+        Float fmin = bundle->fmin;
+        Float fmax = bundle->fmax;
             
         const Cube<Complex>& v(s.visCubeCorrected());
         const Cube<Bool>& fl(s.flagCube());
@@ -711,7 +724,7 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 disp = disp2-disp1;
             }
 
-            for (size_t ichan = 0; ichan != v.ncolumn(); ichan++) {
+            for (size_t ichan = 0; ichan != (size_t)v.ncolumn(); ichan++) {
                 if (fl(dcorr, ichan, irow)) continue;
                 Complex vis = v(dcorr, ichan, irow);
                 // Fixme: this isn't a square root.
@@ -733,7 +746,9 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
                 Double wDt = (2.0*M_PI)*(t1 - refTime) * reffreq0; 
 
                 Float freq = freqs(ichan);
-                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
+                // Here frequencies are still in GHz so effectively we are multiplying by 1e-9
+                // And k_disp scales that back up by 10e6
+                Float k_disp = KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
 
                 Double mtheta = -(phi0 + tau*wDf + r*wDt + disp*k_disp); 
                 Double vtheta = arg(vis);
@@ -803,8 +818,8 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     if (DEVDEBUG && 0) {
         cerr << "The matrix is" << endl;
         cerr << setprecision(3) << scientific;
-        for (size_t i = 0; i != hess->size1; i++) {
-            for (size_t j = 0; j < hess->size2; j++) {
+        for (size_t i = 0; i != (size_t)hess->size1; i++) {
+            for (size_t j = 0; j < (size_t)hess->size2; j++) {
                 cerr << gsl_matrix_get(hess,i,j) << " ";
             }
             cerr << endl;
@@ -825,7 +840,7 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     if ((fabs(det) < GSL_DBL_EPSILON) || std::isnan(det)) {
         logSink << "Hessian matrix singular (determinant=" << det << "); setting signal-to-noise ratio to zero." << LogIO::POST;
        // Singular matrix; fill snrs with zero.
-        for (size_t i=0; i < hess->size1; i+=bundle->nParameters()) {
+        for (size_t i=0; i < (size_t)hess->size1; i+=bundle->nParameters()) {
             Double snr = 0;
             gsl_vector_set(snr_vector, i, snr);
         }
@@ -835,7 +850,7 @@ expb_hess(gsl_vector *param, AuxParamBundle *bundle, gsl_matrix *hess, Double xi
     
         Double sigma2 = xi_squared / (nobs - numpar) * nobs / sumwt;
         // cerr << "xi_squared " << xi_squared << " Nobs " << nobs << " sumwt " << sumwt << " sigma2 " << sigma2 << endl;
-        for (size_t i=0; i < hess->size1; i+=bundle->nParameters()) {
+        for (size_t i=0; i < (size_t)hess->size1; i+=bundle->nParameters()) {
             Double h = gsl_matrix_get(inv_hess, i, i);
             Double snr0 = sqrt(sigma2*h*0.5);
             snr0 = min(snr0, 9999.999);
@@ -1052,16 +1067,14 @@ least_squares_inner_driver (const size_t maxiter,
 
 
 void
-least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& casa_flags, Matrix<Float>& casa_snr, Int refant,
-                     const std::map< Int, std::set<Int> >& activeAntennas, Int maxits, Vector<Bool> paramActive, LogIO& logSink) {
+least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& casa_flags, Matrix<Float>& casa_snr, 
+                     Int maxits, AuxParamBundle& bundle, LogIO& logSink) {
     // The variable casa_param is the Casa calibration framework's RParam matrix; we transcribe our results into it only at the end.
     // n below is number of variables,
     // p is number of parameters
 
     gsl_error_handler_t *old_handler = gsl_set_error_handler (&my_gsl_error_handler);
 
-    // We could pass in an AuxParamBundle instead I guess?
-    AuxParamBundle bundle(sdbs, refant, activeAntennas, paramActive);
     for (size_t icor=0; icor != bundle.get_num_corrs(); icor++) {
         bundle.set_active_corr(icor);
         if (bundle.get_num_antennas() == 0) {
@@ -1084,20 +1097,12 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
             cerr << "p " << p << " n " << n << endl;
         }
         // Parameters for the least-squares solver.
-        // param_tol sets roughly the number of decimal places accuracy you want in the answer;
-        // I feel that 3 is probably plenty for fringe fitting.
-        // param_tol is not used
-        //const double param_tol = 1.0e-3;
-        // gtol is not used
-        // const double gtol = pow(GSL_DBL_EPSILON, 1.0/3.0);
-        // ftol is not used
-        // const double ftol = 1.0e-20;   
         const size_t max_iter = maxits ;
 
         const gsl_multilarge_nlinear_type *T = gsl_multilarge_nlinear_trust;
         gsl_multilarge_nlinear_parameters params = gsl_multilarge_nlinear_default_parameters();
         // the Moré scaling is the best equipped to handle very different scales;
-        //it should be the best choice to accommodate dispersive terms of O(f)
+        // it should be the best choice to accommodate dispersive terms of O(f)
         params.scale = gsl_multilarge_nlinear_scale_more;
         params.trs = gsl_multilarge_nlinear_trs_lm;
 	// REVERT REVERT!
@@ -1121,7 +1126,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         gsl_vector_set_zero(gp);
 
         // We transcribe Casa parameters into gsl vector format, as required by the solver.
-        for (size_t iant=0; iant != bundle.get_max_antenna_index()+1; iant++) {
+        for (size_t iant=0; iant != (size_t)bundle.get_max_antenna_index()+1; iant++) {
             if (!bundle.isActive(iant)) {
                 continue;
             }
@@ -1156,7 +1161,7 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
         expb_hess(gp, &bundle, hess, chi1*chi1, snr_vector, logSink);
         
         // Transcribe parameters back into CASA arrays
-        for (size_t iant=0; iant != bundle.get_max_antenna_index()+1; iant++) {
+        for (size_t iant=0; iant != (size_t)bundle.get_max_antenna_index()+1; iant++) {
             if (!bundle.isActive(iant)) continue;
             Int iparam = bundle.get_param_corr_param_index(iant, 0);
             if (iparam<0) {
@@ -1179,6 +1184,9 @@ least_squares_driver(SDBList& sdbs, Matrix<Float>& casa_param, Matrix<Bool>& cas
                 }
                 if ((i=bundle.get_param_corr_param_index(iant, 2))>=0) {
                     logSink << " rate " << gsl_vector_get(res, i);
+                }
+                if ((i=bundle.get_param_corr_param_index(iant, 3))>=0) {
+                    logSink << " dispersion " << gsl_vector_get(res, i);
                 }
                 logSink << "." << LogIO::POST;
             }
@@ -1317,8 +1325,6 @@ void CTRateAwareTimeInterp1::applyPhaseRate(Bool single)
 }
 
 
-
-
 // **********************************************************
 //  FringeJones Implementations
 //
@@ -1347,7 +1353,6 @@ FringeJones::FringeJones(const MSMetaInfoForCal& msmc) :
     glsAggTime_p(0.0),
     totalAggTime_p(0.0)
 {
-
   if (prtlev()>2) cout << "FringeJones::FringeJones(msmc)" << endl;
 }
 
@@ -1362,6 +1367,23 @@ FringeJones::FringeJones(Int nAnt) :
 FringeJones::~FringeJones() {
     if (prtlev()>2) cout << "FringeJones::~FringeJones()" << endl;
 }
+
+void FringeJones::writeCalTableVersion() {
+  
+  if (ct_) {
+    TableRecord& keyWordRec(ct_->rwKeywordSet());
+    keyWordRec.define("CalTableVersion", String("2.0"));
+    if (0) {
+      String version=ct_->keywordSet().asString("CalTableVersion");
+      cout << "Did we write something? Usually not! version=" << version << endl;
+    }
+  } else {
+    cout << "No caltable" << endl;
+  }
+}
+
+
+
 
 void FringeJones::setApply(const Record& apply) {
     // Call parent to do conventional things
@@ -1419,7 +1441,6 @@ void FringeJones::setApply(const Record& apply) {
 	  KrefFreqs_(ispw)=tmpfreqs(spwMap()(ispw));
     }
 
-    KrefFreqs_/=1.0e9;  // in GHz
 }
 
 void FringeJones::setApply() {
@@ -1433,7 +1454,7 @@ void FringeJones::setApply() {
 
   // Set the ref freqs to something usable
   KrefFreqs_.resize(nSpw());
-  KrefFreqs_.set(5.0);
+  KrefFreqs_.set(5.0e9);
 
 }
 
@@ -1444,28 +1465,9 @@ void FringeJones::setCallib(const Record& callib,
     // Call parent to do conventional things
     SolvableVisCal::setCallib(callib,selms);
 
-    /*
-    if (calWt()) 
-        logSink() << " (" << this->typeName() << ": Enforcing calWt()=false for phase/delay-like terms)" << LogIO::POST;
-    */
     // Enforce calWt() = false for delays
     calWt()=false;
 
-    /*
-    // Extract per-spw ref Freq for phase(delay) calculation
-    //  from the CalTable 
-   KrefFreqs_.assign(cpp_->refFreqIn());
-    KrefFreqs_/=1.0e9;  // in GHz
-
-    // Re-assign KrefFreq_ according spwmap (if any)
-    if (spwMap().nelements()>0) {
-        Vector<Double> tmpfreqs;
-        tmpfreqs.assign(KrefFreqs_);
-        for (uInt ispw=0;ispw<spwMap().nelements();++ispw)
-            if (spwMap()(ispw)>-1)
-                KrefFreqs_(ispw)=tmpfreqs(spwMap()(ispw));
-    }
-    */
 
     // Use the "physical" (centroid) frequency, per spw 
     KrefFreqs_.resize(nSpw());
@@ -1474,7 +1476,6 @@ void FringeJones::setCallib(const Record& callib,
       Int nf=f.nelements();
       KrefFreqs_[ispw]=f[nf/2];  // center (usually this will be same as [0])
     }
-    KrefFreqs_/=1.0e9;  // In GHz
 
     // Re-assign KrefFreq_ according spwmap (if any)
     if (spwMap().nelements()>0) {
@@ -1486,6 +1487,8 @@ void FringeJones::setCallib(const Record& callib,
     }
     
 }
+
+
 
 void FringeJones::setSolve(const Record& solve) {
 
@@ -1544,6 +1547,31 @@ void FringeJones::specify(const Record& specify) {
 }
 
 void FringeJones::calcAllJones() {
+  try {
+      // FIXME:
+      // This fails if the keyword isn't defined and I don't have a way
+      // to check if it is defined so I just catch the exception (which
+      // is presumably that) to identify old tables.
+      //
+      // This should presumably be re-written in a less disastrous way by
+      // someone who understands casacore's table system.
+      
+      String version= ct_->keywordSet().asString("CalTableVersion");
+      
+      if (version==String("2.0")) {
+          // cout << "New style table " << version << endl;
+          calcAllJonesNew();
+      }
+  }
+  catch (AipsError x) {
+      String version = String("1.0");
+      // cout << "Old style table " << version << endl;    
+      calcAllJonesOld();
+  }
+}
+
+// This is the externally-visible hook for applying calibrations
+void FringeJones::calcAllJonesNew() {
 
   if (prtlev()>6) cout << "       FringeJones::calcAllJones()" << endl;
 
@@ -1566,7 +1594,77 @@ void FringeJones::calcAllJones() {
     onePar.reference(Piter.array());
     onePOK.reference(POKiter.array());
 
-    Float fmin_ = min(currFreq());
+    Double fmin = min(currFreqHz());
+    Double fmax = max(currFreqHz());
+    if (DEVDEBUG && 0) {
+        cerr << "fmin " << fmin << " fmax " << fmax
+             << " KrefFreqs_(currSpw) " << KrefFreqs_(currSpw()) << endl;
+        
+    }
+    for (Int ich=0; ich<nChanMat(); ich++) {
+      
+      oneJones.reference(Jiter.array());
+      oneJOK.reference(JOKiter.array());
+
+      for (Int ipar=0;ipar<nPar();ipar+=4) {
+	if (onePOK(ipar)) {
+          Double freq = currFreqHz()(ich);
+          Double ref_freq = KrefFreqs_(currSpw());
+          // All frequencies are now in Hz!
+	  phase = onePar(ipar);
+          // KrefFreqs_ now in Hz 
+	  phase += 2.0*M_PI*onePar(ipar+1)*(freq-ref_freq);
+	  phase += 2.0*M_PI*onePar(ipar+2)*ref_freq*(currTime() - refTime());
+          Double dph_d = fmod(onePar(ipar+3)/freq, 1.0)*2.0*M_PI ;
+          if (DEVDEBUG) {
+              cerr << "New! fmin " << fmin << " fmax " << fmax
+                   << " freq - ref_freq " << (freq-ref_freq)
+                   << " k_param " << onePar(ipar+3)
+                   << " dph_d " << dph_d << endl;
+              cerr << "Effective disp delay " << onePar(ipar+3)*KDISPSCALE/freq/freq
+                   << " regular delay " << onePar(ipar+1) 
+                   << " of which " << KDISPSCALE*(1/fmax/fmin) * onePar(ipar+3)
+                   << endl;
+          }
+          phase+=dph_d;
+	  oneJones(ipar/4)=Complex(cos(phase),sin(phase));
+	  oneJOK(ipar/4)=True;
+	} else {
+	  oneJOK(ipar/4)=False;
+	}
+      }
+      // Advance iterators
+      Jiter.next();
+      JOKiter.next();
+    }
+    // Step to next antenns's pars
+    Piter.next();
+    POKiter.next();
+  }
+}
+
+
+void FringeJones::calcAllJonesOld() {
+
+  if (prtlev()>6) cout << "       FringeJones::calcAllJones()" << endl;
+
+  Vector<Complex> oneJones;
+  Vector<Bool> oneJOK;
+  Vector<Float> onePar;
+  Vector<Bool> onePOK;
+
+  ArrayIterator<Complex> Jiter(currJElem(),1);
+  ArrayIterator<Bool>    JOKiter(currJElemOK(),1);
+  ArrayIterator<Float>   Piter(currRPar(),1);
+  ArrayIterator<Bool>    POKiter(currParOK(),1);
+
+  Double phase;
+
+  for (Int iant=0; iant<nAnt(); iant++) {
+    onePar.reference(Piter.array());
+    onePOK.reference(POKiter.array());
+
+    Float fmin = min(currFreq());
     Float fmax = max(currFreq());
     for (Int ich=0; ich<nChanMat(); ich++) {
       
@@ -1576,17 +1674,21 @@ void FringeJones::calcAllJones() {
       for (Int ipar=0;ipar<nPar();ipar+=4) {
 	if (onePOK(ipar)) {
           Float freq = currFreq()(ich);
-          Float k_disp = 1e-9*KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin_-fmax)/(fmin_*fmax));
-                          
-	  phase=onePar(ipar);
-	  phase+=2.0*M_PI*onePar(ipar+1)*
-	    (currFreq()(ich)-KrefFreqs_(currSpw()));
-	  phase+=2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*1e9*
-	    (currTime() - refTime());
+          // Note: These frequencies are in GHz, hence the 1e-9
+          Float k_disp = 1e-9*KDISPSCALE*(2.0*M_PI)*(1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
+          Float k_huh = (1.0/freq + (freq-fmin-fmax)/(fmin*fmax));
+	  phase = onePar(ipar);
+          // In the old table delays were in nanoseconds, and KrefFreqs was in GHz.
+          // We changed KrefFreqs_ to Hz to match the new table, but 
+          // and currFreq() is still in GHz; we use the new currFreqHz() method now for the new tables
+	  phase += 2.0*M_PI*onePar(ipar+1)*
+              (currFreq()(ich)-1e-9*KrefFreqs_(currSpw()));
+	  phase += 2.0*M_PI*onePar(ipar+2)*KrefFreqs_(currSpw())*(currTime() - refTime());
           Float dph_d = onePar(ipar+3) * k_disp;
-          if (DEVDEBUG && 0) {
-              cerr << "fmin_ " << fmin_ << " fmax " << fmax << " k_disp " << k_disp
-                   << " param " << onePar(ipar+3) << " dph_d " << dph_d << endl;
+          if (DEVDEBUG) {
+              cerr << "Old! fmin " << fmin << " fmax " << fmax << " k_disp " << k_disp
+                   << " k_huh " << k_huh << " freq " << freq 
+                   << " disp_param " << onePar(ipar+3) << " dph_d " << dph_d << endl;
           }
           phase+=dph_d;
 	  oneJones(ipar/4)=Complex(cos(phase),sin(phase));
@@ -1650,14 +1752,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     solveRPar()=0.0;
     solveParOK()=false; 
     solveParErr()=1.0; // Does nothing?
-    // Maybe we put refFreq, refTime stuff in here?
-    Vector<Double> myRefFreqs;
-    // Cannot assume we have a calibration table (ct_) in this method.
-    // MSSpectralWindow msSpw(ct_->spectralWindow());
-    /// MSSpWindowColumns spwCol(msSpw);
-    // spwCol.refFrequency().getColumn(myRefFreqs, true);
-    //Double ref_freq = myRefFreqs(currSpw());
-    //Double ref_freq = sdbs.freqs()(0);
     if (DEVDEBUG) {
         cerr << "Solving for fringes for spw=" << currSpw() << endl
              << "Valid spws are " << freqMetaData_.validSpws() << endl;
@@ -1666,8 +1760,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     Double reffreq = freqMetaData_.freq(spw)(0); 
     Double t0 = sdbs(0).time()(0);
     Double dt0 = refTime() - t0;
-    //Double df0 = ref_freq - sdbs.freqs()(0);
-    //Double df0 = 0; 
     Double df0 = reffreq - sdbs(0).freqs()(0);  // global center to global edge
 
     logSink() << LogOrigin("FringeJones","")
@@ -1697,10 +1789,6 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
  
     // We arrange that we can use either the DelayRateFFT based on concatenation
     // or the new one that combines spectral windows after the FFT
-    if (DEVDEBUG) {
-        std::cerr << "Making a DelayRateFFT" << endl;
-    }
-
     Double time0,fftsolvetime,fftsearchtime,globsolvetime,totalsolvetime;
 
     time0=timer_p.real();
@@ -1710,12 +1798,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     const std::vector<Bool>& paramFlags = paramActive().tovector();
 
     DelayRateFFT *drfp = DelayRateFFT::makeAChild(concatSPWs(), sdbs, refant(), paramFlags, delayWindow(), rateWindow(), logSink());
-    if (DEVDEBUG) {
-        cerr << "Made a DelayRateFFT of some kind!" << endl;
-    }
-
     drfp->FFT();
-
+    
     fftsolvetime=timer_p.real();
 
     drfp->searchPeak();
@@ -1745,15 +1829,16 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         if (nrow > 3)
             sPok(IPosition(2, 7, i)) = true;
     }
+
     size_t nCorrOrig(sdbs(0).nCorrelations());
     size_t nCorr = (nCorrOrig> 1 ? 2 : 1); // number of p-hands
     calculateSNR(nCorr, *drfp);
     set<Int> belowThreshold;
     Float threshold = minSNR();
-    
-    for (size_t icor=0; icor != nCorr; icor++) {
+
+    for (size_t icor=0; icor != (size_t)nCorr; icor++) {
         const set<Int>& activeAntennas = drfp->getActiveAntennasCorrelation(icor);
-        for (Int iant=0; iant != nAnt(); iant++) {
+        for (size_t iant=0; iant != (size_t)nAnt(); iant++) {
             if (iant != refant() && (activeAntennas.find(iant) != activeAntennas.end())) {
                 Float s = sSNR(4*icor + 0, iant);
                 // Start the log message; finished below
@@ -1774,6 +1859,7 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         }
         // We currently remove the antennas below SNR threshold from
         // the object used to handle the FFT fringe search.
+        // FIXME! 
         drfp->removeAntennasCorrelation(icor, belowThreshold);
         if (DEVDEBUG) {
             drfp->printActive();
@@ -1781,23 +1867,20 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     }
 
     fftsearchtime=timer_p.real();
+    const std::map<casacore::Int, std::set<casacore::Int> >& activeAntennas = drfp->getActiveAntennas();
+    AuxParamBundle bundle(sdbs, refant(), activeAntennas, paramActive());
 
-    
     if (globalSolve()) {
-      
         logSink() << "Starting least squares optimization." << LogIO::POST;
         // Note that least_squares_driver is *not* a method of
         // FringeJones so we pass everything in, including the logSink
         // reference.  Note also that sRP is passed by reference and
         // altered in place.
-        least_squares_driver(sdbs, sRP, sPok, sSNR, refant(), drfp->getActiveAntennas(), maxits(),
-                             paramActive(), logSink());
+        least_squares_driver(sdbs, sRP, sPok, sSNR, maxits(), bundle, logSink());
     }
-    else {
+    else {        
         logSink() << "Skipping least squares optimisation." << LogIO::POST;
     }
-    
-
     
     if (DEVDEBUG) {
         cerr << "Ref time " << MVTime(refTime()/C::day).string(MVTime::YMD,7) << endl;
@@ -1807,23 +1890,31 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
         cerr << "sRP " << sRP << endl; 
     }
 
-    for (Int iant=0; iant != nAnt(); iant++) {
-        for (size_t icor=0; icor != nCorr; icor++) {
+    for (size_t iant=0; iant != (size_t)nAnt(); iant++) {
+        for (size_t icor=0; icor != (size_t)nCorr; icor++) {
             const set<Int>& activeAntennas = drfp->getActiveAntennasCorrelation(icor);
             if (activeAntennas.find(iant) == activeAntennas.end()) {
                 continue;
             }
             Double phi0 = sRP(4*icor + 0, iant);
-            Double delay = sRP(4*icor + 1, iant);
+            Double delay = sRP(4*icor + 1, iant); // ns
             Double rate = sRP(4*icor + 2, iant);
-            Double k_disp = sRP(4*icor + 3, iant);
-            aggregateTime.find(iant);
+            Double k_param = sRP(4*icor + 3, iant);
             // We assume the reference frequency for fringe fitting
             // (which is NOT the one stored in the SPECTRAL_WINDOW
             // table) is the left-hand edge of the frequency grid.
             Double delta1 = df0*delay/1e9;
             Double delta2 = reffreq*dt0*rate;
+            // Correction for constant term in radians;
+            // fmin and fmax are in Hz here
+            Double fmin = bundle.fmin;
+            Double fmax = bundle.fmax;
             Double delta3 = (2.0*M_PI)*(delta1+delta2);
+            // Correction for constant term from dispersion
+            // recalling that we do not fold the 2pi term into these!
+            Double delta_disp_delay = +KDISPSCALE*(1/fmax/fmin) * k_param;
+            Double delta_disp_const1 = -KDISPSCALE*(fmin+fmax)/(fmax * fmin) * k_param;
+            Double delta_disp_const2 = +KDISPSCALE*(1/fmax/fmin)*k_param*reffreq;
             Double dt;
             auto p = aggregateTime.find(iant);
             if (zeroRates() && p != aggregateTime.end()) {
@@ -1832,12 +1923,25 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
                 dt = refTime() - t0;
             }
             if (DEVDEBUG) {
-                cerr << "Antenna " << iant << ": phi0 " << phi0 << " delay " << delay << " rate " << rate << " dt " << dt << endl
-                     << "k_disp " << k_disp << endl
+                cerr << "Antenna " << iant << ": phi0 " << phi0
+                     << " delay " << delay << " rate " << rate
+                     << " dt " << dt << endl
+                     << "k_param " << k_param << endl
                      << "reffreq "<< reffreq << " Adding corrections for frequency (" << 360*delta1 << ")" 
                      << " and time (" << 360*delta2 << ") degrees." << endl;
+                cerr << "fmin " << fmin << " fmax " << fmax << endl;
+                cerr << "Delay correction for dispersion: " << delta_disp_delay << " s" << endl;
+                cerr << "Phase correction for dispersion 1: " << delta_disp_const1 << endl;
+                cerr << "Phase correction for dispersion 2: " << delta_disp_const2 << endl;
             }
-            sRP(4*icor + 0, iant) += delta3;
+            Double delta_disp_const = delta_disp_const1 + delta_disp_const2;
+            sRP(4*icor + 0, iant) += (delta3 + 2.0*M_PI*delta_disp_const);
+            // And now we rescale.
+            sRP(4*icor + 1, iant) /= 1e9; // From nanoseconds to seconds  
+            sRP(4*icor + 1, iant) += delta_disp_delay;
+            // From dimensionless ns*GHz to dimensionless s*Hz
+            sRP(4*icor + 2, iant) /= 1; 
+            sRP(4*icor + 3, iant) *= KDISPSCALE; // The table results don't need KDISPSCALE
         }
     }
     
@@ -1845,8 +1949,8 @@ FringeJones::selfSolveOne(SDBList& sdbs) {
     if (zeroRates()) {
         logSink() << "Zeroing delay rates in calibration table." << LogIO::POST;
         
-        for (size_t icor=0; icor != nCorr; icor++) {
-            for (Int iant=0; iant != nAnt(); iant++) {
+        for (size_t icor=0; icor != (size_t)nCorr; icor++) {
+            for (Int iant=0; iant != (size_t)nAnt(); iant++) {
                 sRP(4*icor + 2, iant) = 0.0;
             }
         }
@@ -1908,6 +2012,8 @@ void FringeJones::globalPostSolveTinker() {
 
   // Re-reference the phase, if requested
   if (refantlist()(0)>-1) applyRefAnt();
+  writeCalTableVersion();
+
 }
 
 void FringeJones::applyRefAnt() {

@@ -142,9 +142,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
                        casacore::LogIO& logSink
                );
           virtual ~DelayRateFFT() {};
-          // Declaring makeAChild static seems to upset the package builder
-          // Meanwhile *not* making it static means that calling it without an object
-          // (which we do) is an error.
           static DelayRateFFT *makeAChild(int concat, SDBList& sdbs,
                                           casacore::Int refant,
                                           const std::vector<casacore::Bool>& paramFlags,

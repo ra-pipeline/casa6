@@ -476,6 +476,15 @@ String NewCalTable::CASAvers() {
     return this->keywordSet().asString("CASA_Version");
 }
 
+String NewCalTable::CalTableVers() {
+  if (this->keywordSet().fieldNumber("Cal_Table_Version")==-1)
+    // Handle non-existent keyword
+    return String("Unknown");
+  else
+    return this->keywordSet().asString("Cal_Table_Version");
+}
+
+
 //----------------------------------------------------------------------------
 Record NewCalTable::getRowMain (const Int& jrow)
 {

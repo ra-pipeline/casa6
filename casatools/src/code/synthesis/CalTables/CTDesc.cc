@@ -137,6 +137,7 @@ TableDesc CTDesc::defaultCalMain (const String& partype,
   keyWordRec.define ("VisCal",viscal);
   keyWordRec.define ("PolBasis",polbasis);
   keyWordRec.define ("CASA_Version",VersionInfo::str());  // Basic CASA version string
+  keyWordRec.define ("CalTableVersion", String("Unknown"));  // Cal Table version string
   // Add to table descriptor
   td.rwKeywordSet().assign (keyWordRec);
 

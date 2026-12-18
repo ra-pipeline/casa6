@@ -53,6 +53,20 @@ def run_pccor(vis=def_ms, refant=def_refant, scan=def_scan, timerange=def_range,
     return ret_dict
 
 
+def get_delay_scaling_factor(tb_obj):
+    keywords = tb_obj.keywordnames()
+    if "CalTableVersion" in keywords:
+        caltable_version = tb_obj.getkeyword("CalTableVersion")
+        if caltable_version == "2.0":
+            delay_scaling_factor = 1.0
+        else:
+            raise RuntimeError(f"Unknown caltable version: {caltable_version}")
+    else:
+        delay_scaling_factor = 1e-9
+
+    return delay_scaling_factor
+
+
 def extract_ff_solution(caltable, antenna, spw):
     ff_tbl = table()
     ff_tbl.open(caltable+'/ANTENNA')
@@ -66,11 +80,12 @@ def extract_ff_solution(caltable, antenna, spw):
     antcol = ff_tbl.getcol('ANTENNA1')
     spwcol = ff_tbl.getcol('SPECTRAL_WINDOW_ID')
     ff_solution = ff_tbl.getcol('FPARAM')
+    delay_scaling_factor = get_delay_scaling_factor(ff_tbl)
     ff_tbl.close()
 
     selection = np.logical_and(antcol == ant_id, spwcol == spw)
     this_solution = ff_solution[:, 0, selection]
-    ff_delay = 1e-9 * this_solution[1::4, 0]
+    ff_delay = delay_scaling_factor * this_solution[1::4, 0]
     ff_phase = this_solution[0::4, 0]
     return ff_phase, ff_delay
 
@@ -79,7 +94,9 @@ def extract_fparam(caltable):
     ff_tbl = table()
     ff_tbl.open(caltable)
     solutions = ff_tbl.getcol('FPARAM')
+    delay_scaling_factor = get_delay_scaling_factor(ff_tbl)
     ff_tbl.close()
+    solutions[1::4, :, :] *= delay_scaling_factor
     return solutions
 
 datapath = ctsys.resolve('unittest/pccor/')
@@ -104,12 +121,10 @@ class pccor_test_parse(unittest.TestCase):
         with self.assertRaises(KeyError):
             ret_dict = run_pccor(antenna=f'!{bad_ant}')
             ant_dict = ret_dict[f'ant_{bad_ant}']
-        #self.assertTrue(passed, 'Return dict must not contain data for an excluded antenna')
 
     def test_parseAntenna_refant_excluded(self):
         with self.assertRaises(RuntimeError):
             run_pccor(antenna=f'!{def_refant}')
-        #self.assertTrue(passed, 'pccor must throw RuntimeError if refant is excluded from processing antennas')
 
     def test_parseAntenna_antennas_specified(self):
         ant_list = ['LA', 'FD', 'MK']
@@ -127,13 +142,11 @@ class pccor_test_parse(unittest.TestCase):
     def test_parseAntenna_mixes_excluded(self):
         with self.assertRaises(ValueError):
             run_pccor(antenna=f'!LA, FD')
-        #self.assertTrue(passed, 'pccor must throw ValueError if user mixes excluding and adding antennas')
 
     def test_parseAntenna_nonexistent_antenna(self):
         with self.assertRaises(ValueError):
             ant_list = ['LA', 'FD', 'MK', '30m']
             run_pccor(antenna=f','.join(ant_list))
-        #self.assertTrue(passed, 'pccor must throw ValueError if user wants to use a non existent antenna')
 
     def test_parseSpw(self):
         ret_dict = run_pccor(spw=f'!{bad_spw}')
@@ -181,27 +194,22 @@ class pccor_test_parse(unittest.TestCase):
     def test_parseScanAndTimerange_bad_timerange(self):
         with self.assertRaises(ValueError):
             run_pccor(timerange=bad_timerange)
-        #self.assertTrue(passed, 'pccor must raise ValueError if timerange is outside observed times')
 
     def test_parseScanAndTimerange_incompatible_scan(self):
         with self.assertRaises(ValueError):
             run_pccor(timerange=def_range, scan=alt_scan)
-        #self.assertTrue(passed, 'pccor must raise ValueError if timerange is incompatible with scan')
 
     def test_parseScanAndTimerange_bad_scan(self):
         with self.assertRaises(ValueError):
             run_pccor(scan=bad_scan)
-        #self.assertTrue(passed, 'pccor must raise ValueError if scan is not present in data')
 
     def test_parseScanAndTimerange_invalid_scan(self):
         with self.assertRaises(ValueError):
             run_pccor(scan='32e')
-        #self.assertTrue(passed, 'pccor must raise ValueError if scan is not a valid integer')
 
     def test_parseScanAndTimerange_invalid_timerange(self):
         with self.assertRaises(ValueError):
             run_pccor(timerange='asdrubal')
-        #self.assertTrue(passed, 'pccor must raise ValueError if timerange is not a valid time range')
 
     def test_provideFringeFitTable(self):
         with self.assertRaises(RuntimeError):
@@ -226,8 +234,6 @@ class pccor_test_parse(unittest.TestCase):
                       parang=False
                       )
             run_pccor(ff_table=alt_ff_caltable)
-        #self.assertTrue(passed, 'pccor must raise RuntimeError if given fringefit caltable solution time is '
-        #                        'incompatible with pccor timerange')
 
     def test_provideFringeFitTable_equal(self):
         fringefit(vis=def_ms,
@@ -304,7 +310,6 @@ class pccor_test_missing(unittest.TestCase):
     def test_missingPhaseCalSubtable(self):
         with self.assertRaises(RuntimeError):
             run_pccor(no_phase_cal_ms)
-        #self.assertTrue(passed, 'pccor must throw an exception if no PHASE_CAL subtable is present')
 
     def test_missingPcDataUseFringefit(self):
         ret_data = run_pccor()
@@ -325,8 +330,7 @@ class pccor_test_missing(unittest.TestCase):
     def test_missingPcDataForRefant(self):
         with self.assertRaises(RuntimeError):
             run_pccor(refant=bad_ant)
-        #self.assertTrue(passed, 'pccor must throw RuntimeError when there is no refant pc data')
-
+        
 
 class pccor_test_splitMses(unittest.TestCase):
 

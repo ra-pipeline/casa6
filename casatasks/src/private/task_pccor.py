@@ -15,6 +15,8 @@ lnbr = '\n'
 pol_str = np.array(
     ["0", "I", "Q", "U", "V", "RR", "RL", "LR", "LL", "XX", "XY", "YX", "YY"]
 )
+# Keyword to be fetched from fringefit caltable to decide if delays are in sec or nanosec.
+caltable_version_keyword = "CalTableVersion"
 
 
 #########################################################
@@ -802,6 +804,12 @@ def _pccor_get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
     times = tb_obj.getcol('TIME')
     spw_id = tb_obj.getcol('SPECTRAL_WINDOW_ID')
     ff_solution = tb_obj.getcol('FPARAM')
+    keyword_names = tb_obj.keywordnames()
+    if caltable_version_keyword in keyword_names:
+        caltable_version = tb_obj.getkeyword(caltable_version_keyword)
+    else:
+        caltable_version = "1.0"
+
     tb_obj.close()
     tb_obj.open(f'{ff_table}/SPECTRAL_WINDOW')
     freqs = tb_obj.getcol('CHAN_FREQ')[0, :]  # mpc solution frequencies (1 per spw)
@@ -823,6 +831,14 @@ def _pccor_get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
     if np.sum(valid_times) <= 0:
         raise RuntimeError('Fringe fit solutions not available for specified times')
 
+    # Delay in Fringe fit table might be in nanosec depending on cal table version
+    if caltable_version == "2.0":
+        delay_scaling_factor = 1.0
+    elif caltable_version == "1.0":
+        delay_scaling_factor = 1e-9
+    else:
+        raise RuntimeError(f'Unsupported fringefit caltable version: {caltable_version}')
+
     ff_data = {}
     for i_ant in metadata['ant_list']:
         ant_key = _pccor_get_ant_key(i_ant, ant_names)
@@ -837,8 +853,7 @@ def _pccor_get_delay_and_phase_from_ff_table(ff_table, metadata, pc_data):
             if selected_time.shape[0] != 1:
                 raise Exception('Expected a single fringe fit solution for the time interval')
 
-            # Delay in Fringe fit table is in nanosec
-            ff_delay = 1e-9 * this_solution[1::4, 0]
+            ff_delay = delay_scaling_factor * this_solution[1::4, 0]
             ff_phase = this_solution[0::4, 0]
 
             ant_dict[spw_key] = {
@@ -1116,14 +1131,14 @@ def _pccor_create_pccor_caltable(metadata, output_dict, cal_table_name):
     fparam = np.zeros((8, 1, n_times))
     for i_pol in range(n_pol):
         fparam[4 * i_pol, 0, :] = sorted_dict['phase'][i_pol, :]
-        # delay in table needs to be in nano sec
-        fparam[4 * i_pol + 1, 0, :] = sorted_dict['delay'][i_pol, :] * 1e9
+        fparam[4 * i_pol + 1, 0, :] = sorted_dict['delay'][i_pol, :]
 
     snr = np.full_like(fparam, 999.0)
     weight = np.ones_like(fparam)
     flags = np.zeros_like(fparam)
 
     tb_obj.open(cal_table_name, nomodify=False)
+    tb_obj.putkeyword(caltable_version_keyword, "2.0")
     tb_obj.addrows(n_times)
     tb_obj.putcol('TIME', sorted_dict['time'])
     tb_obj.putcol('SPECTRAL_WINDOW_ID', sorted_dict['spw_id'])
