@@ -12,7 +12,6 @@ from casatools import synthesisutils as su
 from .imager_base import PySynthesisImager
 from .input_parameters import ImagerParameters
 from typing import Tuple, List, Union, Optional
-import pdb
 _ia = _image()
 _tb = _table()
 _qa = quanta()
@@ -44,20 +43,26 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         mfsparams = copy.deepcopy(params)
         mfsparams.allimpars["0"]["specmode"] = "mfs"
         mfsparams.alldecpars["0"]["specmode"] = "mfs"
-        # if there is a startmodel make the model
+        # if there is a startmodel make the model and it is a restart
         if (
             len(mfsparams.alldecpars["0"]["startmodel"])
             == mfsparams.alldecpars["0"]["nterms"]
         ):
-            self.copy_startmodel(
-                mfsparams.alldecpars["0"],
-                mfsparams.allimpars["0"],
-                mfsparams.allnormpars["0"],
-            )
-            mfsparams.alldecpars["0"]["startmodel"] = ""
-            mfsparams.allimpars["0"]["startmodel"] = ""
-            params.alldecpars["0"]["startmodel"] = ""
-            params.allimpars["0"]["startmodel"] = ""
+            if(os.path.exists(mfsparams.alldecpars["0"]["imagename"]+".psf.tt0")):
+                #temporaily assign decpars and impars should be overwritten by super_init
+                #copy_startmodel calls cube2tt that needs it
+                self.alldecpars=params.alldecpars
+                self.allimpars=params.allimpars
+                self.copy_startmodel(
+                    mfsparams.alldecpars["0"],
+                    mfsparams.allimpars["0"],
+                    mfsparams.allnormpars["0"],
+                    )
+                mfsparams.alldecpars["0"]["startmodel"] = ""
+                mfsparams.allimpars["0"]["startmodel"] = ""
+
+        params.alldecpars["0"]["startmodel"] = ""
+        params.allimpars["0"]["startmodel"] = ""
 
 
         #################################
@@ -68,7 +73,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 f"Can't use specmode {self.allimpars['0']['specmode']} with imager helper {self.__class__.__name__}!"
             )
 
-        ### Set up and check nchan and reffreq settings. 
+        ### Set up and check nchan and reffreq settings.
         nchan = self.allimpars["0"]["nchan"]
         freqbeg, freqwidth = self.determineFreqRange()
         if nchan < 1 :
@@ -90,7 +95,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         in_reffreq =  mfsparams.allimpars["0"]["reffreq"]     ##### NEED TO MAKE THIS WORK FOR MULTIFIELD...
         if in_reffreq == "":  ## User has not set it. Calculate default
             midfreq = freqbeg + 0.5*freqwidth  # midpoint of the freq range found by "determineFreqRange()" in Hz
-            
+
             for k in mfsparams.allimpars:
                 mfsparams.allimpars[k]["reffreq"] = str(midfreq) + "Hz"
                 params.allimpars[k]["reffreq"] = str(midfreq)+"Hz"
@@ -105,7 +110,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
 
         self.mfsImager = PySynthesisImager(mfsparams)
 
-            
+
         freqwidth = freqwidth / nchan
         #print(f"#####freqbeg={freqbeg}, freqwidth={freqwidth}, nchan={nchan} for cube")
         # Update some settings:
@@ -129,11 +134,27 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         self.fresh_images: List[str] = []
         self.verify_dec_pars()
         #######################################
+    def dealWithStartModel(self):
+        if (
+            len(self.mfsImager.alldecpars["0"]["startmodel"])
+            == self.mfsImager.alldecpars["0"]["nterms"]
+        ):
+            ## have to make sure pb.tt0 has been calculated
+
+            suffixes = ["pb"]
+            for immod in range(0, self.NF):
+                self.cube2tt(immod, suffixes=suffixes)
+            self.copy_startmodel(
+                self.mfsImager.alldecpars["0"],
+                self.mfsImager.allimpars["0"],
+                self.mfsImager.allnormpars["0"],
+                )
+            self.mfsImager.alldecpars["0"]["startmodel"] = ""
+            self.mfsImager.allimpars["0"]["startmodel"] = ""
     @time_func
     def determineFreqRange(self) -> Tuple[np.double, np.double]:
         minFreq = 1.0e20
         maxFreq = 0.0
-        #pdb.set_trace()
         for msid in self.allselpars:
             msname = self.allselpars[msid]["msname"]
             spwsel = (
@@ -160,7 +181,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 maxFreq = _qa.convert(frange["freqend"], "Hz")["value"]
             if(minFreq > maxFreq):
                 raise Exception("Failed to determine the frequency range to build the cube from the field and spw selection")
-        
+
         #print(f"@@@@@@@MinFreq and MaxFreq = {minFreq},      {maxFreq}")
         freqwidth = maxFreq - minFreq
         return (minFreq, freqwidth)
@@ -228,9 +249,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                     self.regrid_image(
                         refImage, f"{basemod}.tt{k}", decpars["startmodel"][k]
                     )
-        # As this is being called before __init__ temporarily assign alldecpars
-        self.alldecpars = {"0": decpars}
-        self.allimpars = {"0": impars}
+
         self.tt2cube(0)
         inpcube = self.get_image_name(0, "model")
         pbcube = self.get_image_name(0, "pb")
@@ -246,11 +265,9 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
             t1 = time.time()
             #print(f'#######---- Function apply_freq_dep_pb  took {(t1-t0)}s')
 
-        del self.alldecpars
-        del self.allimpars
 
     ##################################################
-    
+
     def get_image_name(self, immod: int, suffix: str, ttN: Optional[int] = None):
         decpars = self.get_dec_pars_for_immod(immod)
         imagename = decpars["imagename"]
@@ -334,6 +351,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         time1 = time.time()
          #####have to ensure the pb is made
         super().makePB()
+        self.dealWithStartModel()
         pblimit = self.allnormpars['0']["pblimit"]
         ##can't call self.makePB at this srage as the SIImageStore for MT will barf without psf on disk
         pbcube = self.get_image_name(0, "pb")
@@ -343,14 +361,14 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         #self.cubePB2ttPB(pbcube, pbcube + ".tt0", cubewt, np.fabs(pblimit))
         #suffixes = ["psf", "sumwt", "weight"]
         ##cube2tt in c++ becasue of siimagestore is finicky it has to have psf before handling pb
-        ##but then it has to have pb to do the psf tts 
+        ##but then it has to have pb to do the psf tts
         suffixes = ["pb", "psf", "sumwt"]
         for immod in range(0, self.NF):
             self.cube2tt(immod, suffixes=suffixes)
             #now that we donot call dividepsfbyweight which did the fitting
             #we have to do it now explicitly
             self.mfsImager.PStools[immod].makepsfbeamset()
-       
+
 
         #print(f"MAKE psf time, core={time1-time0} s, cube2tt={time2-time1}")
 
@@ -423,8 +441,8 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 _su.apply_freq_dep_pb(cubename=imname,mtname=imname,pblimit=np.fabs(pblimit))
         # Now we call the cube prediction
         super().predictModel()
-                
-        
+
+
     ###########################################################
     @time_func
     def updateMask(self) -> None:
@@ -537,7 +555,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                     imtype=0   ## num_terms should be 2*nterms-1
                 if suffix == "residual":
                     imtype=1   ## num_terms should be nterms
-                if suffix == 'pb':   ## may not be used..... 
+                if suffix == 'pb':   ## may not be used.....
                     imtype=2   ## num_terms is 1 (for now)
                 if suffix == "sumwt":
                     imtype=3
@@ -547,7 +565,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 t1 = time.time()
                 #print(f'#######---- Function cube_to_taylor_sum  took {(t1-t0)}s')
 
-                
+
             if not dopsf and pblimit>0.0:
                 for theTerm in range(num_terms):
                     ttname = self.get_image_name(immod, suffix, ttN=theTerm)
@@ -1174,7 +1192,7 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
         _ia.done()
     def outer_pb_ones(self, pbimage=""):
         """
-        This set beam outside the limit to be 1 
+        This set beam outside the limit to be 1
         """
         _ia.open(pbimage)
         _ia.maskhandler('set', '')

@@ -181,7 +181,6 @@ namespace casa { //# NAMESPACE CASA - BEGIN
     itsChanId = 0;
     itsNPolChunks = 1;
     itsPolId = 0;
-
     Bool exists=true;
     Bool sumwtexists=true;
     Bool modelexists=true;
@@ -223,6 +222,11 @@ namespace casa { //# NAMESPACE CASA - BEGIN
 	    //cout << "Opening Model image to read csys" << endl;
 	    //	    imptr.reset( new PagedImage<Float> (itsImageName+String(".model.tt0")) );
 	  }
+	else if( doesImageExist(itsImageName+String(".pb.tt0")) )
+		  {
+		    buildImage( imptr, (itsImageName+String(".pb.tt0")) );
+		    //	    imptr.reset( new PagedImage<Float> (itsImageName+String(".model.tt0")) );
+		  }
 	else
 	  {
 	    // How can this be right ?
