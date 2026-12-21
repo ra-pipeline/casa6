@@ -407,6 +407,11 @@ public:
   casacore::String cfCache;
   casacore::Float computePAStep, rotatePAStep;
 
+  // CAS-12220: PSF mode for PB-aware gridders (mosaic/awproject) —
+  // "pbweighted" (default, current PB-baked PSF) or "flat" (PB-free PSF via
+  // the flat-kernel gridding path; keeps the PB/weights PB-aware).
+  casacore::String psfMode;
+
   // For single-dish imaging
   casacore::String pointingDirCol;
   casacore::String convertFirst;
@@ -463,6 +468,7 @@ public:
   casacore::Int growIterations;
   casacore::Bool doGrowPrune;
   casacore::Float minPercentChange;
+  casacore::Bool copyStokesIMask;
   casacore::Bool verbose;
   casacore::Bool fastnoise;
   casacore::Float nsigma;

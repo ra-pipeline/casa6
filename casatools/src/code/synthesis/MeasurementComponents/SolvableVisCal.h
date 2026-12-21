@@ -191,6 +191,9 @@ public:
   inline const SolNorm&         solNorm()        { return solnorm_;};
   inline casacore::Bool         solnorm()        { return solnorm_.donorm();};
   inline casacore::Float&       minSNR()         { return minSNR_; };
+  inline casacore::Bool&        reportClosure()  { return reportclosure_; };
+  inline casacore::Int&         numBins()        { return numbins_; };
+  inline casacore::Float&       closureThreshold()  { return closurethreshold_; };
 
   inline casacore::String&      combine()        { return combine_; };
   inline casacore::Bool         combspw()        { return upcase(combine_).contains("SPW"); };
@@ -337,9 +340,9 @@ public:
     
   // get antenna map
   virtual std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>> getAntennaMap() {return antennaMap_;};
+  virtual std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Float>>> getAntennaNormMap() {return antennaNormMap_;};
   // get refant map
   virtual std::map<casacore::Int, std::map<casacore::Int, casacore::Int>> getRefantMap() {return refantMap_;};
-    
 
   // Synchronize the meta data with a solvable VisBuffer
   //   (returns false if VisBuffer has no valid data)
@@ -454,6 +457,10 @@ public:
 
   // Normalize a solution (generic implementation)
   virtual void normalize();
+
+  // Put the normalization factors in a map and record
+  virtual void fillNormMap();
+  virtual casacore::Record makeNormRecord();
 
   // Determine and apply flux density scaling
   virtual void fluxscale(const casacore::String& outfile,
@@ -723,6 +730,15 @@ private:
   // SNR threshold
   casacore::Float minSNR_;
 
+  // Report closure statistics
+  casacore::Bool reportclosure_;
+
+  // Number of bins for the closure statistics
+  casacore::Int numbins_;
+
+  // Threshold for the closure statistics (rms)
+  casacore::Float closurethreshold_;
+
   // axes to combine for solve
   casacore::String combine_;
 
@@ -750,7 +766,10 @@ private:
   casacore::Vector<casacore::Complex> srcPolPar_;
     
   // Map for antenna information
+  // ANT KEY VALUE
   std::map<casacore::Int, std::map<casacore::String, casacore::Vector<casacore::Int>>> antennaMap_;
+  // SPW ANT VALUE
+  std::map<casacore::Int, std::map<casacore::Int, casacore::Vector<casacore::Float>>> antennaNormMap_;
   // Map for refant information SPW || ANT || VAL
   // std::map<casacore::Int, std::map<casacore::Int, casacore::Int>> refantMap_;
 

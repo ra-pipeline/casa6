@@ -414,7 +414,7 @@ solve
                      Subparameter of solmode='R' or 'L1R'
 
                      See CASA Docs for more information
-                     (https://casa.nrao.edu/casadocs/)
+                     (https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.calibration.gaincal.html)
 </description>
         <value/>
     </param>
@@ -618,6 +618,41 @@ solve
 </description>
         <value>False</value>
     </param>
+
+    <param name="reportclosure" type="bool">
+    <shortdescription>Report closure statistics</shortdescription>
+    <description>Report the fraction of times that the 
+                 data in a solution interval is closurethreshold times 
+                 above its rms.
+                 
+                 Default: False
+    </description>
+    <value>False</value>
+    </param>
+
+    <param name="numbins" type="int" subparam="true">
+    <shortdescription>Number of bins for the closure statistics</shortdescription>
+    <description>Number of bins used to report closure statistics.
+                 The bin width will be 100%/numbins.
+                 To reproduce the bin width used by AIPS set to 50.
+                 
+                 Default: 20
+    </description>
+    <value>20</value>
+    </param>
+
+    <param name="closurethreshold" type="double" subparam="true">
+    <shortdescription>Threshold for closure statistics, times the rms</shortdescription>
+    <description>Threshold used for counting closure statistics.
+                 The closure statistics will report the number of
+                 times that the residuals are above 
+                 closurethreshold times the rms.
+                  
+                 Default: 2.5
+    </description>
+    <value>2.5</value>
+    </param>
+
    <constraints>
     <when param="selectdata">
         <equals value="True" type="bool">
@@ -658,6 +693,12 @@ solve
                 <equals value="True" type="bool">
                         <default param="callib"><value type="string"/></default>
         </equals>
+        </when>
+        <when param="reportclosure">
+          <equals value="True" type="bool">
+            <default param="numbins"><value>20</value></default>
+            <default param="closurethreshold"><value>2.5</value></default>
+          </equals>
         </when>
    </constraints>
 </input>

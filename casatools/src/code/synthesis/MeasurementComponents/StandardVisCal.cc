@@ -1193,11 +1193,6 @@ void BJones::setSolve(const Record& solve) {
   // call parent to get general stuff
   GJones::setSolve(solve);
 
-  if (solmode()!="") {
-    solmode()="";
-    cout << "solmode options not yet supported for B solutions; ignoring." << endl;
-  }
-
   // get max chan gap from user
   maxchangap_p=0;
   if (solve.isDefined("maxgap"))

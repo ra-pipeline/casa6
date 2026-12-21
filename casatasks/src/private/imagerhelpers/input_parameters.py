@@ -89,6 +89,7 @@ class ImagerParameters:
         cfcache="",
         dopbcorr=True,
         conjbeams=True,
+        psfmode="pbweighted",
         computepastep=360.0,
         rotatepastep=360.0,
         pointingoffsetsigdev=[30.0, 30.0],
@@ -142,6 +143,7 @@ class ImagerParameters:
         growiterations=100,
         dogrowprune=True,
         minpercentchange=0.0,
+        copystokesimask=False,
         verbose=False,
         fastnoise=True,
         fusedthreshold=0.0,
@@ -239,6 +241,8 @@ class ImagerParameters:
                 "dopbcorr": dopbcorr,
                 # conjbeams group
                 "conjbeams": conjbeams,
+                # CAS-12220: 'pbweighted' (default) or 'flat' (PB-free PSF)
+                "psfmode": psfmode,
                 "computepastep": computepastep,
                 #
                 "rotatepastep": rotatepastep,  #'mtype':mtype, # 'weightlimit':weightlimit,
@@ -344,6 +348,7 @@ class ImagerParameters:
                 "growiterations": growiterations,
                 "dogrowprune": dogrowprune,
                 "minpercentchange": minpercentchange,
+                "copystokesimask": copystokesimask,
                 "verbose": verbose,
                 "fastnoise": fastnoise,
                 "interactive": interactive,

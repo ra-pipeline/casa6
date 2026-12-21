@@ -499,6 +499,7 @@ SolvableVisCal::SolvableVisCal(VisSet& vs) :
   solveAllParSNR_(vs.numberSpw(),NULL),
   srcPolPar_(),
   antennaMap_(),
+  antennaNormMap_(),
   chanmask_(NULL),
   simulated_(false),
   simint_("integration"),
@@ -1649,6 +1650,15 @@ void SolvableVisCal::setSolve(const Record& solve)
 
   if (solve.isDefined("minsnr"))
     minSNR()=solve.asFloat("minsnr");
+
+  if (solve.isDefined("reportclosure"))
+    reportClosure()=solve.asBool("reportclosure");
+
+  if (solve.isDefined("numbins"))
+    numBins()=solve.asInt("numbins");
+
+  if (solve.isDefined("closurethreshold"))
+    closureThreshold()=solve.asFloat("closurethreshold");
 
   if (solve.isDefined("combine"))
     combine()=solve.asString("combine");
@@ -4748,7 +4758,10 @@ void SolvableVisCal::globalPostSolveTinker() {
   if (apmode()!="AP") enforceAPonSoln();
   
   // Apply normalization
-  if (solnorm()) normalize();
+  if (solnorm()) {
+    fillNormMap();
+    normalize(); // This changes the table values
+  }
 
 }
 
@@ -4842,6 +4855,55 @@ void SolvableVisCal::normalize() {
     }
 
   }
+}
+
+void SolvableVisCal::fillNormMap() {
+  // Only if we have a CalTable, and it is not empty
+  if (ct_ && ct_->nrow()>0) {
+    Block<String> col(2);
+    col[0]="SPECTRAL_WINDOW_ID";
+    col[1]="ANTENNA1";
+    CTIter ctiter(*ct_,col);
+    while (!ctiter.pastEnd()) {
+      Cube<Complex> p(ctiter.cparam());
+      Cube<Bool> fl(ctiter.flag());
+      Int npol=p.nrow();
+      Vector<Float> polvec(npol, 1.0);
+      antennaNormMap_[ctiter.thisSpw()][ctiter.thisAntenna1()] = polvec;
+      // Split flags and parameters by correlation
+      // to report them individually.
+      for (Int np=0; np<npol; np++) {
+        Cube<Bool> flp(fl.yzPlane(np));
+        Cube<Complex> pp(p.yzPlane(np));
+        if (nfalse(flp)>0) {
+	        Complex normfactor=normSolnArray(pp,!flp,false);  // don't do phase
+          antennaNormMap_[ctiter.thisSpw()][ctiter.thisAntenna1()](np) = abs(normfactor);
+        }
+      }
+      ctiter.next();
+    }
+  }
+}
+
+Record SolvableVisCal::makeNormRecord() {
+  Record normRec = Record();
+  Record resultRec = Record();
+  Int nSpw = antennaNormMap_.size();
+  for (Int spw=0; spw<nSpw; ++spw) {
+    Record spwRec = Record();
+    Int nAnt = antennaNormMap_[spw].size();
+    for (Int ant=0; ant<nAnt; ++ant) {
+      Int nPol = antennaNormMap_[spw][ant].nelements();
+      Vector<Float> normFactors(nPol, 1.0);
+      for (Int pol=0; pol<nPol; ++pol) {
+        normFactors(pol) = antennaNormMap_[spw][ant](pol);
+      }
+      spwRec.define(RecordFieldId("ant"+to_string(ant)), normFactors);
+    }
+    resultRec.defineRecord(RecordFieldId("spw"+to_string(spw)), spwRec);
+  }
+  normRec.defineRecord(RecordFieldId("solnorm"), resultRec);
+  return normRec;
 }
 
 void SolvableVisCal::storeNCT() {

@@ -375,7 +375,10 @@ calibrater::setsolve(const std::string& type,
                      const vector<bool>& paramactive,
                      const bool concatspws,
 		     const std::string& solmode,
-		     const vector<double>& rmsthresh
+		     const vector<double>& rmsthresh,
+         const bool reportclosure,
+         const long numbins,
+         const float closurethreshold
     )
 {
   if (! itsMS) {
@@ -409,7 +412,8 @@ calibrater::setsolve(const std::string& type,
 			    solnorm,normtype, minsnr,combine,fillgaps,
 			    cfcache, painc, fitorder, fraction, numedge, radius, smooth,
                             zerorates, globalsolve, niter, corrcomb, delaywindowV, ratewindowV,
-			    paramactiveV, concatspws, solmode, rmsthreshV);
+			    paramactiveV, concatspws, solmode, rmsthreshV, 
+          reportclosure, numbins, closurethreshold);
   } catch(AipsError x) {
     *itsLog << LogIO::SEVERE << "Exception Reported: " << x.getMesg() << LogIO::POST;
     RETHROW(x);

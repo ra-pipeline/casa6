@@ -706,7 +706,17 @@ namespace casa{
 	  for (Int j=0; j < shp[1]; j++)
 	    for (Int k=0; k < shp[2]; k++)
 	      {
-		int cfNX = SynthesisUtils::getCFShape(getCFCacheDir(), cfCells_p(i,j,k)->fileName_p)[0];
+		// Use the in-memory shape (cached by CFCell::initCache())
+		// when available; fall back to reading the CF image from
+		// the disk CFCache otherwise.  Memory-only CF stores (e.g.
+		// the flat-PSF store, CAS-12220) are never persisted and
+		// have no fileName_p to read.
+		int cfNX;
+		const IPosition& memShape = cfCells_p(i,j,k)->shape_p;
+		if ((memShape.nelements() > 0) && (memShape(0) > 0))
+		  cfNX = memShape(0);
+		else
+		  cfNX = SynthesisUtils::getCFShape(getCFCacheDir(), cfCells_p(i,j,k)->fileName_p)[0];
 		if (cfNX > maxCFSize_p) maxCFSize_p=cfNX;
 	      }
       }

@@ -94,6 +94,7 @@ def tclean(
     psterm,  # =True,
     wbawp,  # = True,
     conjbeams,  # = True,
+    psfmode,  # = 'pbweighted',
     cfcache,  # = "",
     usepointing,  # =false
     computepastep,  # =360.0,
@@ -156,6 +157,7 @@ def tclean(
     growiterations,  # =100
     dogrowprune,  # =True
     minpercentchange,  # =0.0
+    copystokesimask, # =False
     verbose,  # =False
     fastnoise,  # =False
     ## Misc
@@ -222,9 +224,9 @@ def tclean(
 
     ## Part of CAS-13814, checking for the only options compatible with mtmfs_via_cube.
     if specmode == "mvc":
-        if deconvolver != "mtmfs" or nterms <= 1:
+        if deconvolver != "mtmfs" or nterms < 1:
             casalog.post(
-                "The specmode='mvc' option requires the deconvolver to be 'mtmfs' and 'nterms>1.",
+                "The specmode='mvc' option requires the deconvolver to be 'mtmfs' and nterms>=1.",
                 "WARN",
                 "task_tclean",
             )
@@ -325,6 +327,15 @@ def tclean(
             "WARN",
             "task_tclean",
         )
+
+    #CAS-14917
+    if copystokesimask and 'I' not in stokes:
+        casalog.post(
+            "copystokesimask=True is only valid if Stokes I is listed in stokes. Please set copystokesimask=False or include 'I' in stokes.",
+            "WARN",
+            "task_tclean",
+        )
+        return 
 
     #####################################################
     #### Construct ImagerParameters object
