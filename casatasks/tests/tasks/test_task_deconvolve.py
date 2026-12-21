@@ -1049,8 +1049,9 @@ class test_iterbot(testref_base):
         # Threshold test, where the threshold is set with a string.
         ######################################################################################
         self.ibsetup()
-        results = deconvolve(imagename=self.img, threshold='2mJy', niter=2000)
-        report = th.checkall(ret=results, stopcode=2, iterdone=1080, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
+        results = deconvolve(imagename=self.img, threshold='400mJy', niter=2000)
+        report = th.checkall(ret=results, stopcode=2, iterdone=10, peakres=0.3923, firstcyclethresh=0.4,
+                             imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
         self.checkfinal(report)
 
@@ -1062,8 +1063,9 @@ class test_iterbot(testref_base):
         # Threshold test, where the threshold is set with a float.
         ######################################################################################
         self.ibsetup()
-        results = deconvolve(imagename=self.img, threshold=2e-3, niter=2000)
-        report = th.checkall(ret=results, stopcode=2, iterdone=1080, imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
+        results = deconvolve(imagename=self.img, threshold=0.4, niter=2000)
+        report = th.checkall(ret=results, stopcode=2, iterdone=10, peakres=0.3923, firstcyclethresh=0.4,
+                             imgexist=[self.img+'.psf', self.img+'.residual', self.img+'.image'])
 
         self.checkfinal(report)
 
