@@ -199,9 +199,9 @@ class PyMtmfsViaCubeSynthesisImager(PySynthesisImager):
                 raise RuntimeError(
                     f"specmode {pars['specmode']} requires 'mtmfs' deconvolver but instead got '{pars['deconvolver']}'!"
                 )
-            if pars["nterms"] < 2:
+            if pars["nterms"] < 1:
                 raise RuntimeError(
-                    f"specmode {pars['specmode']} requires nterms >1 !"
+                    f"specmode {pars['specmode']} requires nterms >=1 !"
                 )
         return True
     ##############################################
