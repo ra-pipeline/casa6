@@ -2981,7 +2981,7 @@ std::map<Int, Double> MSTransformManager::checkSourceFrameFields()
     oss << "outframe='SOURCE' requires a GEO ephemeris radial velocity for "
 	<< "every selected field.";
     if (not fieldsWithoutEphemeris.empty()) {
-      oss << " No ephemeris or polynomial direction for field(s): ";
+      oss << " No ephemeris or time-dependent direction for field(s): ";
       bool first = true;
       for (const Int fieldId : fieldsWithoutEphemeris) {
 	if (not first) {
@@ -3004,6 +3004,8 @@ std::map<Int, Double> MSTransformManager::checkSourceFrameFields()
       }
       oss << ".";
     }
+    oss << " Use a common outframe (for example LSRK or BARY) for fields "
+	<< "without ephemerides.";
     throw AipsError(oss.str());
   }
 
@@ -3060,8 +3062,8 @@ void MSTransformManager::warnSourceRadialVelocityRange(
 	     << "The selected fields have radial velocities spanning "
 	     << (maxRadVel - minRadVel) << " m/s. With outframe='SOURCE' the "
 	     << "output SPW is a shared rest-frequency axis: make sure the "
-	     << "requested grid covers all fields and that downstream tools "
-	     << "convert each field with its own ephemeris"
+	     << "output SPW grid covers all fields and that downstream tools "
+	     << "convert each field with its own ephemeris."
 	     << LogIO::POST;
   }
 }
