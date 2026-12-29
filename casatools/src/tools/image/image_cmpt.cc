@@ -1248,6 +1248,87 @@ template<class T> image* image::_convolve2d(
     return new image(convolver.convolve());
 }
 
+
+image* image::convolveGaussianByFTMultiplication(
+    const string& outFile, const variant& major, const variant& minor,
+    const variant& pa, const variant& region,
+    const variant& vmask, bool overwrite
+) {
+    try {
+        _log << _ORIGIN;
+        if (_detached()) {
+            return nullptr;
+        }
+        ThrowIf(
+            ! (_imageF || _imageD),
+            String(__func__) + " only supports real-valued images"
+        );
+        if (_imageF) {
+            return _convolveGaussian(
+                _imageF, outFile,   major, minor, pa, 
+                region, vmask, overwrite
+            );
+        }
+        
+        else if (_imageD) {
+            return _convolveGaussian(
+                _imageD, outFile, major, minor, pa,
+                region, vmask, overwrite
+            );
+        }
+        else {
+            ThrowCc("Logic error");
+        }
+    }
+    catch (const AipsError& x) {
+        _log << LogIO::SEVERE << "Exception Reported: "
+            << x.getMesg() << LogIO::POST;
+        RETHROW(x);
+    }
+    return nullptr;
+}
+
+template<class T> image* image::_convolveGaussian(
+    SPIIT myImage, const string& outFile, const variant& major, const variant& minor,
+    const variant& pa, const variant& region,
+    const variant& vmask, bool overwrite
+) {
+    UnitMap::putUser("pix", UnitVal(1.0), "pixel units");
+    std::shared_ptr<Record> Region(_getRegion(region, false));
+    auto mask = _getMask(vmask);
+    casacore::Quantity majorKernel;
+    casacore::Quantity minorKernel;
+    casacore::Quantity paKernel;
+    _log << _ORIGIN;
+
+    majorKernel = _casaQuantityFromVar(major);
+    minorKernel = _casaQuantityFromVar(minor);
+    paKernel = _casaQuantityFromVar(pa);
+  
+    Image2DConvolver<T> convolver(
+        myImage, Region.get(), mask, outFile, overwrite
+    );
+    convolver.setKernel("Gaussian", majorKernel, minorKernel, paKernel);
+    if (_doHistory) {
+        vector<String> names = {
+            "outfile", "major",
+            "minor", "pa", "region",
+            "mask", "overwrite"
+        };
+        vector<variant> values = {
+            outFile, major, minor,
+            pa, region, vmask,
+            overwrite
+        };
+        auto msgs = _newHistory("convolve2d", names, values);
+        convolver.addHistory(_ORIGIN, msgs);
+    }
+    return new image(convolver.convByMultiplyGaussInFT(majorKernel, minorKernel, paKernel));
+}
+
+  
+
+  
 record* image::coordmeasures(
     const std::vector<double>&pixel, const string& dframe,
     const string& sframe
